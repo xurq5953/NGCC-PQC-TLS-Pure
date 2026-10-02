@@ -1,0 +1,33 @@
+Plan Pack v1.0.0 - document/router validation ONLY
+Main plans: 10
+Required gates specified (not application-executed): 62
+Structure/DAG/sections/model/scope/gate/fence checks: PASS
+Application P01-P10 status: NOT EXECUTED
+Real project root: NOT CONFIRMED
+Subagents invoked in this authoring session: NONE
+
+test_added_source_detected (test_route_plan.RouterTests.test_added_source_detected) ... ok
+test_after_p02_parallel_ready (test_route_plan.RouterTests.test_after_p02_parallel_ready) ... ok
+test_after_p03_ready (test_route_plan.RouterTests.test_after_p03_ready) ... ok
+test_all_pass (test_route_plan.RouterTests.test_all_pass) ... ok
+test_blocked_allows_independent_plan (test_route_plan.RouterTests.test_blocked_allows_independent_plan) ... ok
+test_cache_files_ignored (test_route_plan.RouterTests.test_cache_files_ignored) ... ok
+test_changed_source_stales_descendants (test_route_plan.RouterTests.test_changed_source_stales_descendants) ... ok
+test_claim_not_stolen (test_route_plan.RouterTests.test_claim_not_stolen) ... ok
+test_deleted_scope_detected (test_route_plan.RouterTests.test_deleted_scope_detected) ... ok
+test_dependency_evidence_changed (test_route_plan.RouterTests.test_dependency_evidence_changed) ... ok
+test_duplicate_json_keys_rejected (test_route_plan.RouterTests.test_duplicate_json_keys_rejected) ... ok
+test_empty_gate_assertions_rejected (test_route_plan.RouterTests.test_empty_gate_assertions_rejected) ... ok
+test_empty_repo_starts_p01 (test_route_plan.RouterTests.test_empty_repo_starts_p01) ... ok
+test_existing_without_evidence_reconcile (test_route_plan.RouterTests.test_existing_without_evidence_reconcile) ... ok
+test_gate_registration_change_stale (test_route_plan.RouterTests.test_gate_registration_change_stale) ... ok
+test_log_tamper_detected (test_route_plan.RouterTests.test_log_tamper_detected) ... ok
+test_map_identity_mismatch (test_route_plan.RouterTests.test_map_identity_mismatch) ... ok
+test_missing_gate_rejected (test_route_plan.RouterTests.test_missing_gate_rejected) ... ok
+test_path_traversal_and_absolute_rejected (test_route_plan.RouterTests.test_path_traversal_and_absolute_rejected) ... ok
+test_read_only_no_files_written (test_route_plan.RouterTests.test_read_only_no_files_written) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.766s
+
+OK

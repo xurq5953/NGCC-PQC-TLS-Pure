@@ -1,0 +1,28 @@
+{
+  "status": "EXACT_TERMINAL_GATE_MARKER_RETIRED",
+  "project_only": true,
+  "business_rows_modified": false,
+  "gate_id": "P08-G02",
+  "run_ids": [
+    "813bc06c-be53-4d3c-a77d-4d4c23bcf0fd"
+  ],
+  "reasons": [
+    "P07-CLEANUP-BLOCKED cancel-api-GateSetupError run_id=813bc06c-be53-4d3c-a77d-4d4c23bcf0fd"
+  ],
+  "unregistered_workers": [],
+  "run_state": "CANCELLED",
+  "result_committed": true,
+  "counts": {
+    "accepted": 0,
+    "rejected": 0,
+    "not_sent": 1000,
+    "unknown": 0,
+    "pending": 0,
+    "total": 1000,
+    "duplicate_attempts": 0
+  },
+  "active_runs": 0,
+  "active_worker": false,
+  "execution_lock_free": true,
+  "browser_port_listening": false
+}

@@ -1,0 +1,170 @@
+{
+  "plan_id": "P06",
+  "pack_version": "1.0.0",
+  "status": "PASS",
+  "project_id": "75254d37-4d73-4381-a770-e906c23fa76c",
+  "tested_at": "2026-10-03T11:44:17.114399+00:00",
+  "tested_head": "7bcb1e83f37ed6a21832c206355b2a37da5e2148",
+  "source_snapshot": {
+    "domain": {
+      "paths": [
+        "app/business/pqc/domain",
+        "app/business/pqc/models.py"
+      ],
+      "sha256": "c3c42a01a37d17afc6605d3592d968be9c6d39795663d6120f643a7f5f366599",
+      "present_files": 4
+    },
+    "business": {
+      "paths": [
+        "app/business/pqc/__init__.py",
+        "app/business/pqc/business",
+        "app/business/pqc/init_data.py",
+        "app/business/pqc/module.py"
+      ],
+      "sha256": "af740e1733e1616d80470e8fb50ffcdb38e1adffb25804b140315cc9c974d942",
+      "present_files": 11
+    },
+    "business_tests": {
+      "paths": [
+        "tests/business/pqc"
+      ],
+      "sha256": "55b3d4efe0d22c0867a398b611bc2392b07a01de93df6c88813e76ee939906bd",
+      "present_files": 6
+    },
+    "_gate_registration": {
+      "paths": [
+        ".plan/gates/P06.json"
+      ],
+      "sha256": "ab39ebc888e135ec03286ebf564027306b5f590449c098ff10cb00eeba063526",
+      "present_files": 1
+    }
+  },
+  "dependency_evidence_sha256": {
+    "P02": "27c0410f52d06502cedc0d037e074d6eaf957eaaf9dff252ef0bdc7a99dbebb5"
+  },
+  "gates": [
+    {
+      "id": "P06-G01",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 27,
+      "command": [
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+        "--justfile",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/business/pqc/Justfile",
+        "gate",
+        "P06-G01"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P06/20261003T114339-2ff153a2b6d9/P06-G01.json",
+      "error": null
+    },
+    {
+      "id": "P06-G02",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 6,
+      "command": [
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+        "--justfile",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/business/pqc/Justfile",
+        "gate",
+        "P06-G02"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P06/20261003T114339-2ff153a2b6d9/P06-G02.json",
+      "error": null
+    },
+    {
+      "id": "P06-G03",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 16,
+      "command": [
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+        "--justfile",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/business/pqc/Justfile",
+        "gate",
+        "P06-G03"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P06/20261003T114339-2ff153a2b6d9/P06-G03.json",
+      "error": null
+    },
+    {
+      "id": "P06-G04",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 8,
+      "command": [
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+        "--justfile",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/business/pqc/Justfile",
+        "gate",
+        "P06-G04"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P06/20261003T114339-2ff153a2b6d9/P06-G04.json",
+      "error": null
+    },
+    {
+      "id": "P06-G05",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 29,
+      "command": [
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+        "--justfile",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/business/pqc/Justfile",
+        "gate",
+        "P06-G05"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P06/20261003T114339-2ff153a2b6d9/P06-G05.json",
+      "error": null
+    },
+    {
+      "id": "P06-G06",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 52,
+      "command": [
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+        "--justfile",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/business/pqc/Justfile",
+        "gate",
+        "P06-G06"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P06/20261003T114339-2ff153a2b6d9/P06-G06.json",
+      "error": null
+    }
+  ],
+  "artifacts": [
+    {
+      "path": ".plan/evidence/raw/P06/20261003T114339-2ff153a2b6d9/P06-G01.json",
+      "sha256": "c99def3a6fc6840bcb1a45f8b5e69554a87665b86421e88f1c0c89f9678c8ff1"
+    },
+    {
+      "path": ".plan/evidence/raw/P06/20261003T114339-2ff153a2b6d9/P06-G02.json",
+      "sha256": "60a3ddd2c28499ce71191a920f4c1b71dd71009a7c225f2eb526b12c8337dd6b"
+    },
+    {
+      "path": ".plan/evidence/raw/P06/20261003T114339-2ff153a2b6d9/P06-G03.json",
+      "sha256": "4368b0e9675cb256e56fa09e278dc99dd45d3cb2ea69c6af96be490de9a6b7a1"
+    },
+    {
+      "path": ".plan/evidence/raw/P06/20261003T114339-2ff153a2b6d9/P06-G04.json",
+      "sha256": "7ee283b6dca182cfb00a68d466dd12ed96a8464267c8c36061adf6f424c47250"
+    },
+    {
+      "path": ".plan/evidence/raw/P06/20261003T114339-2ff153a2b6d9/P06-G05.json",
+      "sha256": "2ff662c1eb9e18c5cddd8a73b7752db8738a7e33ea97ba2aafea0ad6abe574af"
+    },
+    {
+      "path": ".plan/evidence/raw/P06/20261003T114339-2ff153a2b6d9/P06-G06.json",
+      "sha256": "926ee5e98cc80db477fd955ceaec5d04374c2c24fc9dc27007819e5530e9afb9"
+    }
+  ],
+  "known_limits": []
+}

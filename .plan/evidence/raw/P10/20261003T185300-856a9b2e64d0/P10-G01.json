@@ -1,0 +1,33 @@
+{
+  "gate_id": "P10-G01",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/deploy/phase1/Justfile",
+    "gate",
+    "P10-G01"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 1200,
+  "started_at": "2026-10-03T18:53:00.950980+00:00",
+  "finished_at": "2026-10-03T18:56:47.706322+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "error": null,
+  "output_bytes": {
+    "stdout": 171,
+    "stderr": 0
+  },
+  "stdout": "{\"artifacts\":[\".plan/evidence/raw/P10/20261003T185300-856a9b2e64d0/P10-G01-freshness.json\"],\"assertions\":21,\"failures\":[],\"gate_id\":\"P10-G01\",\"skipped\":0,\"status\":\"PASS\"}\n",
+  "stderr": "",
+  "report": {
+    "artifacts": [
+      ".plan/evidence/raw/P10/20261003T185300-856a9b2e64d0/P10-G01-freshness.json"
+    ],
+    "assertions": 21,
+    "failures": [],
+    "gate_id": "P10-G01",
+    "skipped": 0,
+    "status": "PASS"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "status": "STATIC_REVIEW_ONLY",
+  "formal_p10_pass": false,
+  "reviewed_docs": [
+    ".plan/prep/p10-docs/DEMO_SCRIPT.md",
+    ".plan/prep/p10-docs/FAQ.md",
+    ".plan/prep/p10-docs/FIRST_STAGE_ACCEPTANCE.md",
+    ".plan/prep/p10-docs/KNOWN_LIMITS.md",
+    ".plan/prep/p10-docs/OFFLINE_AND_PROVENANCE.md",
+    ".plan/prep/p10-docs/OPERATIONS.md",
+    ".plan/prep/p10-docs/README.md",
+    ".plan/prep/p10-docs/SUPPORT_MATRIX.md"
+  ],
+  "checks": {
+    "command_names_and_confirmation_flag_match_prepared_root_wrapper": true,
+    "bound_wsl_topology_and_offline_runtime_limits_are_disclosed": true,
+    "python_redis_versions_are_listed_and_no_new_machine_portability_is_claimed": true,
+    "runtime_release_path_is_not_installed_in_current_checkout": true
+  },
+  "findings": [
+    {
+      "id": "P10-DOC-RESET-AFTER-STOP",
+      "severity": "BLOCKING",
+      "file": ".plan/prep/p10-docs/OPERATIONS.md",
+      "lines": [12, 13],
+      "evidence": [
+        ".plan/prep/p10-docs/OPERATIONS.md:12-13 lists stop-demo before reset-demo --yes-test-data.",
+        ".plan/prep/p10-manager/manager.py:555-565 handles stop-demo by stopping owned services and closing the manager; .plan/prep/p10-manager/manager.py:566-573 handles reset-demo only inside the active manager and pauses/restores its application services.",
+        ".plan/prep/p10-root-wrapper/cli.py:25-26 routes reset-demo through manager.request; the request needs the active manager marker/socket. After stop-demo exits, that owner endpoint has been removed, so the documented sequence cannot perform reset-demo."
+      ],
+      "user_impact": "Following the Operations command block verbatim makes the final reset-demo command fail because stop-demo has already closed the manager that owns the reset action.",
+      "minimum_fix": "Move reset-demo --yes-test-data before the final stop-demo command, or document an explicit start-demo -> reset-demo --yes-test-data -> stop-demo sequence for a later reset. Keep the explicit confirmation flag."
+    },
+    {
+      "id": "P10-DOC-RELEASE-PATH-PENDING-INTEGRATION",
+      "severity": "RELEASE_BLOCKER_UNTIL_PROMOTION",
+      "file": ".plan/prep/p10-docs/README.md",
+      "lines": [5],
+      "evidence": [
+        "All user-facing command examples point to deploy/phase1/Justfile.",
+        "The current checkout has no deploy/phase1 directory. Operational commands exist in .plan/prep/p10-root-wrapper/Justfile and .plan/prep/p10-root-wrapper/run.sh; .plan/prep/p10-acceptance/Justfile contains only formal verification targets."
+      ],
+      "user_impact": "Until the reviewed operational wrapper is promoted to deploy/phase1 and combined with the formal gate targets, a user cannot run the published command path from this checkout; promoting only the acceptance Justfile would also omit every documented operational recipe.",
+      "minimum_fix": "Before publishing or presenting these docs as runnable, install the operational wrapper and required runtime modules at deploy/phase1, and ensure the final Justfile includes the wrapper operational targets as well as the approved verification targets."
+    }
+  ],
+  "runtime_prerequisite_review": {
+    "wsl": "The docs name the bound Ubuntu-24.04 distro and Windows-workspace-backed repository path.",
+    "python": "Python 3.12.15 is listed in SUPPORT_MATRIX.md; operations and limitations require the pre-prepared, locked private runtime environment.",
+    "redis": "Redis 7.2.16 is listed in SUPPORT_MATRIX.md; OFFLINE_AND_PROVENANCE.md describes the separate authenticated local Redis used by the offline namespace demo.",
+    "offline_scope": "The docs distinguish running offline in the prepared local WSL environment from offline-from-zero builds and arbitrary new-machine portability, which remain unverified. Windows font bytes are not packaged and require a lawful local font on another machine."
+  },
+  "execution": {
+    "tests_run": false,
+    "build_run": false,
+    "services_started": false,
+    "database_accessed": false,
+    "network_accessed": false
+  }
+}

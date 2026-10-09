@@ -1,0 +1,9 @@
+{
+  "status": "EXISTING_PARTIAL_BROWSER_DIRECTORY",
+  "directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/p08-stage/browsers/chromium_headless_shell-1217",
+  "executable": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/p08-stage/browsers/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+  "children": [
+    "chrome-headless-shell-linux64"
+  ],
+  "no_mutation": true
+}

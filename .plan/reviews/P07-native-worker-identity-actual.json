@@ -1,0 +1,36 @@
+{
+  "diagnostic_only": true,
+  "metadata_only": true,
+  "no_mutation": true,
+  "cleanup_marker_exists": true,
+  "active_lease_exists": false,
+  "run": [
+    {
+      "run_id": "973113f6-d21f-4101-86a8-94920c0ea675",
+      "owner_id": "62",
+      "state": "CANCELLED",
+      "created_at": "2026-10-03 14:39:27.031688"
+    }
+  ],
+  "nonterminal_runs": [],
+  "marker": {
+    "schema_version": "1.0.0",
+    "gate_id": "P07-G05",
+    "run_ids": [
+      "1d7b3613-a187-40ce-8d91-a009d211c3f9",
+      "3dd21c10-b3c0-4120-b7ae-432a81d66772",
+      "523855b9-e361-415b-acfe-8f0d9cfc28c1",
+      "973113f6-d21f-4101-86a8-94920c0ea675"
+    ],
+    "actor": {
+      "user_id": 62,
+      "user_name": "p07uf1bc5a672f8c",
+      "token_file": "p07-f1bc5a672f8c.jwt"
+    },
+    "blocked_reasons": [
+      "P07-CLEANUP-BLOCKED owned-worker-cleanup",
+      "P07-CLEANUP-BLOCKED foreign-worker-recovery-record run_id=973113f6-d21f-4101-86a8-94920c0ea675"
+    ]
+  },
+  "lease": null
+}

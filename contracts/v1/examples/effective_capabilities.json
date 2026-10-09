@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "algorithm_id": "ml-dsa",
+  "parameter_set_id": "65",
+  "implementation_id": "liboqs-auto",
+  "declared": true,
+  "built": false,
+  "selftest_passed": false,
+  "runtime_compatible": false,
+  "available": false,
+  "reason_code": "NOT_BUILT",
+  "build_id": null,
+  "binary_sha256": null,
+  "requested_implementation": "auto",
+  "actual_implementation": "unknown",
+  "implementation_evidence": null
+}

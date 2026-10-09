@@ -1,0 +1,98 @@
+{
+  "schema": "P08_BROWSER_OBSERVATION_1",
+  "gate": "P08-G03",
+  "status": "OBSERVED",
+  "formal_pass": false,
+  "assertions": [
+    {
+      "name": "fixed_playwright_1_59_1",
+      "passed": true,
+      "detail": "1.59.1"
+    },
+    {
+      "name": "real_login_form_completed",
+      "passed": true
+    },
+    {
+      "name": "G03_actual_unbuilt_signature_visible",
+      "passed": true
+    },
+    {
+      "name": "G03_actual_unbuilt_signature_refused_by_picker",
+      "passed": true,
+      "detail": "aigis-sig-p08-unbuilt-fixture / mode2-sm3-p08-fixture / pqmagic-ref-p08-unbuilt \u00b7 \u4e0d\u53ef\u7528 \u00b7 \u539f\u56e0\uff1aNATIVE_UNAVAILABLE"
+    },
+    {
+      "name": "G03_kem_not_present_in_signature_picker",
+      "passed": true
+    },
+    {
+      "name": "G03_disabled_unbuilt_option_cannot_be_selected",
+      "passed": true
+    },
+    {
+      "name": "G03_unavailable_capability_cannot_start_run",
+      "passed": true
+    },
+    {
+      "name": "G03_unavailable_selection_did_not_post_create_run",
+      "passed": true
+    },
+    {
+      "name": "same_control_interface_has_at_most_one_uncompleted_request",
+      "passed": true
+    },
+    {
+      "name": "no_console_page_or_control_request_errors",
+      "passed": true,
+      "detail": "0 redacted browser/API error records"
+    }
+  ],
+  "run_ids": [],
+  "dataset_ids": [],
+  "screenshots": [],
+  "request_counts": {
+    "GET /api/v1/business/pqc/v1/capabilities": 1,
+    "GET /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/cf0680fd-bd1d-4c28-80f8-55b1956cbfa4/result": 1
+  },
+  "max_outstanding_by_interface": {
+    "GET /api/v1/business/pqc/v1/capabilities": 1,
+    "GET /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/cf0680fd-bd1d-4c28-80f8-55b1956cbfa4/result": 1
+  },
+  "errors": [],
+  "notes": [
+    "Observed through the normal authenticated browser session.",
+    "No request bodies, credentials, storage state, trace, or video are retained.",
+    "This browser output is evidence input; root owns formal gate evaluation."
+  ],
+  "required_external_evidence": [
+    {
+      "case": "G03_POST_PREFLIGHT_REFUSED_BEFORE_BUSINESS_CREATE",
+      "status": "NOT_EXERCISED_BY_BROWSER",
+      "reason": "The real UI disables an unbuilt option, so this driver does not forge a create POST outside the rendered control path."
+    }
+  ],
+  "playwright_version": "1.59.1",
+  "g03": {
+    "capability": "aigis-sig-p08-unbuilt-fixture",
+    "parameter_set_id": "mode2-sm3-p08-fixture",
+    "implementation_id": "pqmagic-ref-p08-unbuilt",
+    "reason_code": "NATIVE_UNAVAILABLE",
+    "disabled": true,
+    "kem_options_excluded": true,
+    "create_run_posts": 0,
+    "backend_preflight": "root-owned actual fixture assertion required"
+  },
+  "frontend_identity": {
+    "pid": 1158608,
+    "pgid": 1158608,
+    "start_time": "10292034",
+    "uid": 1000,
+    "command_sha256": "0dce94a68f739feca96c71cd4b7518341545607049729d45a6f65032d58b742f"
+  },
+  "driver_exit_code": 0
+}

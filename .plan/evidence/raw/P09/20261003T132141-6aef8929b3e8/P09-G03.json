@@ -1,0 +1,30 @@
+{
+  "gate_id": "P09-G03",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/phase1/Justfile",
+    "gate",
+    "P09-G03"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 1500,
+  "started_at": "2026-10-03T13:22:32.567810+00:00",
+  "finished_at": "2026-10-03T13:24:59.439718+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "error": null,
+  "output_bytes": {
+    "stdout": 80,
+    "stderr": 0
+  },
+  "stdout": "{\"assertions\":91,\"failures\":[],\"gate_id\":\"P09-G03\",\"skipped\":0,\"status\":\"PASS\"}\n",
+  "stderr": "",
+  "report": {
+    "assertions": 91,
+    "failures": [],
+    "gate_id": "P09-G03",
+    "skipped": 0,
+    "status": "PASS"
+  }
+}

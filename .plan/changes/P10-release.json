@@ -1,0 +1,27 @@
+{
+  "plan_id": "P10",
+  "project_id": "75254d37-4d73-4381-a770-e906c23fa76c",
+  "status": "FORMAL_PASS",
+  "started_at": "2026-10-03T15:43:30.274396+00:00",
+  "route_report": ".plan/reviews/P10-S01-current-route.json",
+  "route_sha256": "4c68cad59035b5e22497cee802081f28779bb6885d543ca16d26487a8b85d4ed",
+  "predecessor_evidence_sha256": {
+    "P01": "363112a8e3052ea75b6fc407f5d9fa6df34b25cadcb9770021c868dd7b2177c8",
+    "P02": "27c0410f52d06502cedc0d037e074d6eaf957eaaf9dff252ef0bdc7a99dbebb5",
+    "P03": "f9a4cea8b3ba1906f0050dedcb7ec37292ba00871f8ce9e6ea363379b1c3faae",
+    "P04": "13d7096a11953f3222a9c98698aa332c0a6b810e0091a04973b06502c8b45249",
+    "P05": "c7848d1c7fc6c6848ea30d91417d8e2846957865a5ed8593d657e001252eceb8",
+    "P06": "d50d51bd7900b477e9defa4f04b90841acb8b7edd85ce4ba7e0d8591e3ecfa46",
+    "P07": "50c77d69db2a28d01d0a63b137a3d77cb663aad2d558b392a5fb78c648a8786f",
+    "P08": "c427cfb1d9690bbd74ae02a85cc4b5a7c5af94c553a9146228d403d809f9e9e9",
+    "P09": "8f57a7420218ec209c951217e8e0a18a546391be229dc81fc0585408fe98b730"
+  },
+  "scope": [
+    "deploy/phase1",
+    "docs/phase1"
+  ],
+  "formal_pass": true,
+  "tested_at": "2026-10-03T23:26:33.353438+00:00",
+  "assertions": 791,
+  "evidence": ".plan/evidence/P10.json"
+}

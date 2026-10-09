@@ -1,0 +1,37 @@
+{
+  "gate_id": "P04-G05",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/native/expansion/Justfile",
+    "verify-g05"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 300,
+  "started_at": "2026-10-03T08:08:31.120394+00:00",
+  "finished_at": "2026-10-03T08:08:34.214491+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "error": null,
+  "output_bytes": {
+    "stdout": 216,
+    "stderr": 265
+  },
+  "stdout": "{\"gate_id\":\"P04-G05\",\"status\":\"PASS\",\"assertions\":7,\"skipped\":0,\"failures\":[],\"exit_code\":0,\"details\":{\"avx2\":{\"declared\":false,\"available\":false,\"reason\":\"no Aigis AVX2 implementation or target in frozen source\"}}}\n",
+  "stderr": "cd ../../.. && ./.runtime/tools/uv run --no-project --offline --python /home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12 python -B tests/native/expansion/gates.py --case P04-G05\n",
+  "report": {
+    "gate_id": "P04-G05",
+    "status": "PASS",
+    "assertions": 7,
+    "skipped": 0,
+    "failures": [],
+    "exit_code": 0,
+    "details": {
+      "avx2": {
+        "declared": false,
+        "available": false,
+        "reason": "no Aigis AVX2 implementation or target in frozen source"
+      }
+    }
+  }
+}

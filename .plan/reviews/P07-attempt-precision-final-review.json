@@ -1,0 +1,27 @@
+{
+  "review": "P07 Attempt timestamp precision recovery source review",
+  "reviewed_files": [
+    "app/business/pqc/business/repository.py",
+    "app/business/pqc/orchestration/repository.py",
+    "app/business/pqc/domain/models.py",
+    "worker/pqc/engine.py",
+    "tests/runs/test_attempt_timestamp_recovery.py",
+    "contracts/v1/schema.json",
+    "tools/contracts/schema_validation.py",
+    ".plan/reviews/P07-G05-fourth-recovery-actual-diagnostic.json"
+  ],
+  "findings": [],
+  "assessment": {
+    "diagnostic_fact": "The fixed metadata diagnostic recorded a persisted started_at with 221805 microseconds while its prior public projection had whole-second precision; the other immutable correlation fields matched.",
+    "repair": "_attempt_timestamp is used for both Attempt started_at and ended_at and serializes microseconds. Run timestamp serialization remains on the existing whole-second helper. Database writes normalize aware values to Asia/Shanghai naive datetimes, while Attempt reads and timestamp comparisons interpret naive datetimes in the same timezone and compare UTC instants.",
+    "immutability": "finish_attempt still compares started_at at full datetime precision and still rejects changed immutable identity fields. Terminal idempotency compares both started_at and ended_at through _timestamp_key; no immutable comparison was relaxed.",
+    "contract": "Contract v1.0.0 references the timestamp schema with format=date-time; its validator accepts RFC3339 fractional seconds and timezone offsets, so six fractional digits remain contract-valid.",
+    "recovery_safety": "close_pending finalizes persisted SENT attempts as UNKNOWN and does not invoke transport or resend. It records UNKNOWN only for still-PENDING items covered by a non-TRANSPORT_FAILED attempt, records NOT_SENT for other PENDING items, and record_outcome refuses to overwrite ACCEPTED.",
+    "regression_coverage": "The added recovery test exercises a deterministic nonzero started_at fraction through persistence, snapshot, immutable-change rejection, recovery, and repeated terminal completion; it also checks recovered ended_at against the stored database value and covers null/zero-microsecond serialization."
+  },
+  "verification": {
+    "review_type": "read-only source review",
+    "tests_run_by_reviewer": false,
+    "formal_p07_gate_status": "not established by this review; full real-gate verification remains with the root agent"
+  }
+}

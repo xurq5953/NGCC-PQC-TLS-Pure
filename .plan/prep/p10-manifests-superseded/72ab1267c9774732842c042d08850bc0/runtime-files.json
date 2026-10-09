@@ -1,0 +1,66 @@
+{
+  "files": [
+    {
+      "kind": "native-binary",
+      "license_path": "deploy/pqfin-base/licenses/openssl-LICENSE.txt",
+      "path": "deploy/phase1/public-runtime/crypto/bin/openssl",
+      "sha256": "e492228bf5ad9762064422b31b25102b03792421229e17b588c759807bbfb13c"
+    },
+    {
+      "kind": "native-binary",
+      "license_path": "deploy/pqfin-base/licenses/openssl-LICENSE.txt",
+      "path": "deploy/phase1/public-runtime/crypto/lib/libcrypto.so.3",
+      "sha256": "153ce4d2ba0e0d712148848efd4691a69172689c32e7379a7cbacebf2a9023df"
+    },
+    {
+      "kind": "native-binary",
+      "license_path": "deploy/pqfin-base/licenses/openssl-LICENSE.txt",
+      "path": "deploy/phase1/public-runtime/crypto/lib/libssl.so.3",
+      "sha256": "06016d77b18a399f2cf9957ffe44e76e822605bdb8d925b1fe79387304ee056b"
+    },
+    {
+      "kind": "native-binary",
+      "license_path": "deploy/pqfin-base/licenses/liboqs-LICENSE.txt",
+      "path": "deploy/phase1/public-runtime/crypto/lib/liboqs.so",
+      "sha256": "e9c6a39f21d2203426e727ecdc24355870145a9c4215237b0ce3befc9064e1e8"
+    },
+    {
+      "kind": "native-binary",
+      "license_path": "deploy/pqfin-base/licenses/oqs-provider-LICENSE.txt",
+      "path": "deploy/phase1/public-runtime/crypto/lib/ossl-modules/oqsprovider.so",
+      "sha256": "a2b558cd55847889c1610fc59b46528100eb6f27a12fe75c8dbb1b3321b4ef3d"
+    },
+    {
+      "kind": "native-binary",
+      "license_path": "deploy/pqfin-base/licenses/curl-COPYING",
+      "path": "deploy/phase1/public-runtime/crypto/bin/curl",
+      "sha256": "d7c0d494c14001d3a406a3fe7d7c0c5e67f1b4633b8d07771f7c6eb533a5dcb9"
+    },
+    {
+      "kind": "native-binary",
+      "license_path": "deploy/pqfin-base/licenses/nginx-LICENSE",
+      "path": "deploy/phase1/public-runtime/crypto/sbin/nginx",
+      "sha256": "acae865bebed6fa6caf0883a5a2c2ede70cf65cb8667f9482fa308d7f66ee243"
+    },
+    {
+      "kind": "native-binary",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/public-runtime/native/bin/pqfin-native",
+      "sha256": "a1ac87617329f82a8b0504af031cb7ed0dc622106a47854860366eaf60e2b3b4"
+    },
+    {
+      "kind": "native-binary",
+      "license_path": "deploy/phase1/licenses/pqmagic-LICENSE.txt",
+      "path": "deploy/phase1/public-runtime/native/bin/pqfin-aigis-native",
+      "sha256": "c0edf656f4b745c6f024cedd2a1401239ce61e62ff25c14f447f56096a54a2b1"
+    },
+    {
+      "kind": "native-binary",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/public-runtime/native/bin/pqfin-kem-native",
+      "sha256": "ca80521df09b1624655cce38f8207295f51c7de31523b8dd1ee73aa23d172cfa"
+    }
+  ],
+  "project_id": "75254d37-4d73-4381-a770-e906c23fa76c",
+  "schema_version": "1.0.0"
+}

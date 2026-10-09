@@ -1,0 +1,80 @@
+{
+  "status": "FUNCTIONALLY_VERIFIED_PENDING_PLAN_ACCEPTANCE",
+  "reason_code": "P04_FORMAL_ACCEPTANCE_REQUIRED",
+  "authorization": {
+    "basis": "User explicitly authorized building the new repository from zero and independently downloading required open-source libraries from GitHub.",
+    "selection_owner": "main agent",
+    "specific_candidate_named_by_user": false
+  },
+  "selected_source": {
+    "id": "pqmagic-aigis-sig",
+    "url": "https://github.com/pqcrypto-cn/PQMagic",
+    "commit": "b9ea5ce134966b8f90d637bab97178a92ae130f3",
+    "tag": null,
+    "version_status": "fixed upstream commit; no release tag found during source selection",
+    "source_directory": ".runtime/upstream/pqmagic",
+    "source_archive_sha256": "e9218431e8220a6133a139d38690f0d45bd53d1c168b4867584d4414a197e726",
+    "archive_policy": "git -c core.autocrlf=false -c core.eol=lf archive --format=tar <commit>",
+    "license": "Apache-2.0, as declared by upstream LICENSE",
+    "license_files": [
+      {
+        "path": "LICENSE",
+        "sha256": "8e5ff532fec98583b82c0c6e720dc4c706795f338d4cefffb0c322cce998958c"
+      }
+    ],
+    "algorithm_family": "Aigis-sig",
+    "implementation_directory": "sig/aigis-sig/std",
+    "parameter_macro": "AIGIS_SIG_MODE",
+    "proposed_parameter_value": 2,
+    "parameter_status": "AIGIS_SIG_MODE=2 and upstream SM3 hash backend locked; actual normal and sanitizer adapter tests and NativeRunner keygen/sign/verify passed; formal Plan acceptance pending",
+    "api_header": "sig/aigis-sig/std/api.h",
+    "detached_api": "crypto_sign_signature / crypto_sign_verify with explicit context bytes",
+    "available_implementations": [
+      "std"
+    ],
+    "avx2_status": "unavailable; no Aigis-sig AVX2 implementation found in this checkout",
+    "built": true,
+    "selftest_passed": true,
+    "parameter_value": 2,
+    "parameter_set_id": "mode2-sm3",
+    "hash_backend": "SM3 upstream default",
+    "key_formats": {
+      "public_key": "pqmagic-aigis-sig2-sm3-raw",
+      "private_key": "pqmagic-aigis-sig2-sm3-raw",
+      "signature": "pqmagic-aigis-sig2-sm3-raw"
+    },
+    "lengths": {
+      "public_key": 1312,
+      "private_key": 3376,
+      "signature": 2445
+    },
+    "signature_api": "detached; explicit empty context; upstream domain separator 00 00 || message",
+    "build_flags": [
+      "-O2",
+      "-march=x86-64",
+      "-mtune=generic",
+      "-fno-tree-vectorize",
+      "-fno-tree-slp-vectorize"
+    ],
+    "implementation_id": "pqmagic-ref",
+    "api_source_sha256": {
+      "sig/aigis-sig/std/api.h": "2514376e4f41430738c40094e0a8d19dab1fe32825249f9b4a716e0665160d17",
+      "sig/aigis-sig/std/config.h": "e3096dcdbd2a2465023bce114a56360ebb079b80b1bab336b9712f2434c3a966",
+      "sig/aigis-sig/std/params.h": "2ed52ebc32b36926c7db673743c89560bfa7f951275383e43407fc2f5e806eaf",
+      "sig/aigis-sig/std/sign.c": "889ce54e775a27570541a1cc5e0d2a56841b5cd431821207afe9c46a1bc59240",
+      "hash/sm3/sm3_extended.c": "084430b358ba414e46af551caf07303f808b4460201731be9272b5745a490075",
+      "hash/sm3/x86-64/sm3.c": "b0cc97337ee4f4a8af8bcab2fec226c6579835e0b59675e36eb0aa9cdf0b5960"
+    }
+  },
+  "required_for": "P04",
+  "note": "P01 only prepares a traceable independent-source candidate under delegated library selection. P04 must confirm its algorithm parameters and real keygen/sign/verify before capability availability; this file is not P04 evidence.",
+  "functional_preflight": {
+    "aigis_normal_assertions": 75,
+    "aigis_sanitizer_assertions": 75,
+    "kem_normal_assertions": 803,
+    "kem_sanitizer_assertions": 803,
+    "controlled_ciphertext_assertions": 26,
+    "status": "actual preflight only; not formal P04 PASS",
+    "review_ref": "tests/native/expansion/review.json"
+  }
+}

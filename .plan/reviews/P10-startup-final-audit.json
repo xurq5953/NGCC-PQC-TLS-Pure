@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "status": "STATIC_REVIEW_ONLY",
+  "formal_p10_pass": false,
+  "scope": [
+    "deploy/phase1/runtime.py",
+    "deploy/phase1/config.py",
+    "deploy/phase1/lifecycle.py",
+    "deploy/phase1/manager.py",
+    "deploy/phase1/acceptance.py",
+    "deploy/phase1/worker.py",
+    "deploy/phase1/entrypoint.py",
+    "deploy/pqfin-tls/bank_runtime.py",
+    "worker/pqc/runtime.py",
+    "worker/pqc/entrypoint.py"
+  ],
+  "findings": [
+    {
+      "id": "P10-G02-API-CWD-READINESS-MISMATCH",
+      "severity": "BLOCKING",
+      "files": [
+        "deploy/phase1/manager.py",
+        "deploy/phase1/lifecycle.py",
+        "deploy/phase1/config.py",
+        "deploy/pqfin-tls/bank_runtime.py",
+        "worker/pqc/runtime.py",
+        "worker/pqc/entrypoint.py",
+        "deploy/phase1/entrypoint.py"
+      ],
+      "evidence": [
+        "deploy/phase1/manager.py:340-381 starts Granian with cwd=ROOT, but its readiness loop only probes 127.0.0.1:20999 when the live process cwd still equals config.repo_root; the successful path then calls lifecycle.validate_p07_api_record and self.status().",
+        "deploy/phase1/entrypoint.py:7 invokes P10 configure before importing the P07 ASGI app; deploy/phase1/config.py:350 calls p07_runtime.configure, and worker/pqc/entrypoint.py:5 calls P07 configure again during normal ASGI import.",
+        "worker/pqc/runtime.py:23-24 delegates to bank.configure; deploy/pqfin-tls/bank_runtime.py:95-126 unconditionally changes the importing process cwd to bank.APPLICATION, which P10 binds to the selected profile's application_root.",
+        "deploy/phase1/lifecycle.py:711-740 validates the live P07 API identity and currently requires identity.cwd == config.repo_root, so it also rejects the normal post-import application_root cwd."
+      ],
+      "failure_path": "Once ASGI import reaches bank.configure, Granian's cwd is the profile application_root. manager.Api.start's repo-root-only readiness predicate misses that state and eventually times out; if it catches an earlier socket-open race, validate_p07_api_record/status still reject the changed cwd and Api.start reaps the API. The manager therefore cannot complete start-demo, so G02 health-check cannot reach authenticated API or TLS Run validation.",
+      "minimum_fix": "Keep the API Popen cwd at the bound repo root so the first P10 configure call passes its repo-root precondition. For post-import identity checks, consistently expect config.application_root.resolve() in manager.Api.start's readiness predicate and lifecycle.validate_p07_api_record. Preserve the manager owner marker's repo-root cwd check; it identifies the manager, not the API.",
+      "other_static_observations": {
+        "asgi_route_import": "The production bootstrap imports worker.pqc.entrypoint:app, whose module preserves the existing app and includes the bank, control, and read routers.",
+        "health_response_normalization": "acceptance._data calls tools.contracts.boundary.normalize_control and requires a dict payload; no static snake/camel mismatch was found in this path.",
+        "tls_paths": "config._preflight_tls checks the existing P05 gateway, private certificate/key material, fixed nginx config/log/temp paths, and both exact TLS profiles before P07 app configuration. No separate deterministic G02 TLS-path blocker was found in the inspected entry path."
+      }
+    }
+  ],
+  "execution": {
+    "tests_run": false,
+    "services_started": false,
+    "database_accessed": false,
+    "network_accessed": false,
+    "production_files_modified": false
+  }
+}

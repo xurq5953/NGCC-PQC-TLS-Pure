@@ -1,0 +1,5 @@
+{
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "node:internal/process/promises:394\n    triggerUncaughtException(err, true /* fromPromise */);\n    ^\n\npage.waitForResponse: Target page, context or browser has been closed\n    at createDataset (/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/p08-stage/project/web/.pqc-tooling/browser/driver.mjs:505:32)\n    at async runG01 (/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/p08-stage/project/web/.pqc-tooling/browser/driver.mjs:621:19)\n    at async main (/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/p08-stage/project/web/.pqc-tooling/browser/driver.mjs:917:34)\n    at async entry (/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/p08-stage/project/web/.pqc-tooling/browser/driver.mjs:939:5)\n\nNode.js v24.16.0\n"
+}

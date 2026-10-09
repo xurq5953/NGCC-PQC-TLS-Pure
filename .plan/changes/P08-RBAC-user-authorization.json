@@ -1,0 +1,31 @@
+{
+  "plan_id": "P08",
+  "status": "USER_APPROVED_SOURCE_APPLIED_RUNTIME_RECONCILED",
+  "approved_at_utc": "2026-10-03T09:39:18.9571229Z",
+  "human_answer": "批准应用该菜单与角色补丁",
+  "files": [
+    "app/business/pqc/init_data.py",
+    "app/business/pqc/module.py"
+  ],
+  "proposal": ".plan/prep/p08-init_data.py",
+  "proposal_sha256": "1a81dd95a50213059ce340bc15ef49bbe22d250bce02d397a0e4cba267b3bdfe",
+  "menus": [
+    "pqc",
+    "pqc_payment_workbench",
+    "pqc_dashboard_cockpit"
+  ],
+  "role": "R_PQC_OPERATOR",
+  "data_scope": "self",
+  "existing_control_api_grants": 14,
+  "automatic_user_assignment": false,
+  "source": "AGENTS.md:106 explicit seed approval; asynchronous human answer in current root thread",
+  "applied_at": "2026-10-03T10:00:12.160682+00:00",
+  "actual_source_sha256": {
+    "app/business/pqc/init_data.py": "62d9cf902ebbcd157ddb625150c6eee613ad83ebaebd001f518c85297e4aeb6a",
+    "app/business/pqc/module.py": "c03ef978faa67f6289e8fdf3a10ed9e46865e5803215607b1bb8530a753edb04"
+  },
+  "runtime_reconcile_evidence": ".plan/reviews/P08-seed-reconcile-actual.json",
+  "home_route": "pqc_payment_workbench",
+  "home_route_reason": "Approved operator role has no home grant; choose its existing authorized workbench route so original dynamic login resolves correctly.",
+  "reconciled_at": "2026-10-03T11:44:26.998682+00:00"
+}

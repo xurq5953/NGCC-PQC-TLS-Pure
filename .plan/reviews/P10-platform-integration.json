@@ -1,0 +1,20 @@
+{
+  "plan_id": "P10",
+  "review_kind": "STATIC_INDEPENDENT_REVIEW_AND_ROOT_INTEGRATION",
+  "formal_pass": false,
+  "agents": [
+    {"name": "p07_native_task_boundary_tests", "model": "GPT-6-luna-xhigh", "scope": "G02/G03 startup and response contracts", "findings": []},
+    {"name": "p08_ui_contract_audit", "model": "GPT-6-luna-xhigh", "scope": "Source closure, credential scan and offline claims", "findings": []},
+    {"name": "p07_artifact_final_acceptance", "model": "GPT-6-luna-xhigh", "scope": "Private evidence and published mirrors", "findings_fixed_by_root": ["G04 reopens the strict private G03 original and checks the mirror bytes and identity", "G06 rechecks source fd and pathname uid, nlink, mode, inode and size after streaming"]}
+  ],
+  "root_changes": [
+    "Strict Linux 0700/0600 evidence originals and sanitized SHA-identical drvfs mirrors",
+    "Preserve exact complete stable listener owner sets, allowing ordinary parent/worker socket sharing",
+    "Include deploy/pqfin-tls and require its bank_runtime.py and nginx.conf.template",
+    "Scan typed secret assignments, allow only the known public upstream default fingerprint in app/core/config.py, reject it as a P10 runtime secret",
+    "Retain superseded generated manifest pairs and failed formal evidence",
+    "Document exact evidence storage and offline/runtime boundaries"
+  ],
+  "checks": {"p10_fmt_and_lint": "PASS", "extra_unit_or_upstream_suites": "NOT_RUN", "formal_p10": "PENDING"},
+  "production_scope": ["deploy/phase1", "docs/phase1"]
+}

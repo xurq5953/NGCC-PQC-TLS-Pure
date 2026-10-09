@@ -1,0 +1,36 @@
+{
+  "kind": "readonly_prep",
+  "plan": "P08",
+  "requires_for_formal": "P07 current PASS",
+  "agent": "/root/p08_ui_contract_audit",
+  "model": "gpt-6-luna",
+  "reasoning_effort": "xhigh",
+  "root_review": "Corrected false missing-worker-route and missing-certificate-fingerprint findings before acceptance",
+  "actual_entrypoint": "worker/pqc/entrypoint.py registers bank/control/read routers on P05 original FastAPI; owned port20999",
+  "proxy_target": "20999, not P01 framework19999",
+  "types": "P02 exact generated contracts.ts/boundary.ts mirrored into web/src/service/pqc/generated; local UI composition distinct from schema",
+  "workbench": [
+    "RunSummary distinct from optional committed RunResult",
+    "runItems current page50 distinct from payments page50",
+    "UI displayMode history/realtime distinct from persisted result.mode",
+    "StartSelection algorithm/tls_profile_id/packet_size100/fault_plan",
+    "demoAvailable distinct from local chosen fault",
+    "unavailable visible with reason; KEM excluded"
+  ],
+  "cockpit": [
+    "Summary state/counts with optional Result metrics",
+    "recent summaries distinct from full comparison results",
+    "curve only accepted-event elapsed or persisted acceptance_curve",
+    "per-Run observation correlation; no requested=>actual inference"
+  ],
+  "certificate_facts_source": "app/business/pqc/transport/client.py::_public_certificate_facts; observation.transport.tls.certificate_public_facts plus matching persistent_packet_evidence ref+SHA",
+  "certificate_fields": [
+    "server_name",
+    "server_certificate_der_sha256",
+    "ca_certificate_der_sha256",
+    "certificate public key type",
+    "issuer signature algorithm",
+    "handshake CertificateVerify algorithm and missing reason"
+  ],
+  "invented_field_to_remove": "certificate_identity_source"
+}

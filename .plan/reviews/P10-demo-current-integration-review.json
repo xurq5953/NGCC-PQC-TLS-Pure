@@ -1,0 +1,117 @@
+{
+  "status": "PREPARATION_STATIC_REVIEW_ONLY",
+  "scope": [
+    "Plan/00_COMMON_EXECUTION_SPEC.md",
+    "Plan/00_CONTRACT_BASELINE.md",
+    "Plan/plan_index.json",
+    "Plan/P10_部署固化与最终验收.md",
+    ".plan/prep/p10-demo/offline_demo.py",
+    ".plan/prep/p10-demo/browser_driver.mjs",
+    ".plan/prep/p10-demo/INTEGRATION.md",
+    ".plan/prep/p10-config/config.py",
+    ".plan/prep/p10-config/provision.py",
+    ".plan/prep/p10-manager/manager.py",
+    "native/core/process_control.py"
+  ],
+  "static_validation": {
+    "executed_draft_code": false,
+    "tests_build_service_database_browser_network": "NOT_RUN",
+    "acceptance_or_pass_claim": false
+  },
+  "confirmed_alignment": [
+    {
+      "claim": "The actor login flow is a normal browser form login. The private P10 operator is seeded with must_change_password=false, and the browser waits for navigation away from /login.",
+      "evidence": [
+        {"path": ".plan/prep/p10-config/provision.py", "lines": [178, 194]},
+        {"path": ".plan/prep/p10-demo/browser_driver.mjs", "lines": [237, 246]}
+      ]
+    },
+    {
+      "claim": "The driver observes and validates all five UI state counts. The adapter binds each value to the committed RunResult and Acceptance state partition; the tamper Run is constrained to 99 accepted and one rejected item, and its 100-item length plus the complete five-state partition implies zero in the other states.",
+      "evidence": [
+        {"path": ".plan/prep/p10-demo/offline_demo.py", "lines": [35, 41, 313, 320, 361, 380, 458, 470]},
+        {"path": ".plan/prep/p10-demo/browser_driver.mjs", "lines": [363, 374, 399, 429]}
+      ]
+    },
+    {
+      "claim": "The three browser-created Runs use two actor-owned frozen Datasets. The classical and hybrid 1000-item Runs share Dataset ID/digest but have distinct Run IDs; three persisted RunContexts must have unique key IDs and public-key digests. The adapter checks 2100 Acceptance rows, 21 confirmed Attempts, and exact persisted/browser result bindings.",
+      "evidence": [
+        {"path": ".plan/prep/p10-demo/browser_driver.mjs", "lines": [399, 437]},
+        {"path": ".plan/prep/p10-demo/offline_demo.py", "lines": [328, 386, 449, 485, 560, 575]}
+      ]
+    },
+    {
+      "claim": "The repeat-query phase logs in again, reopens the two exact saved baseline Runs, requires GET-only behavior with no business POST, and compares committed Result, Acceptance, Attempt, and Run inventory fingerprints before and after.",
+      "evidence": [
+        {"path": ".plan/prep/p10-demo/browser_driver.mjs", "lines": [503, 527]},
+        {"path": ".plan/prep/p10-demo/offline_demo.py", "lines": [581, 608]}
+      ]
+    },
+    {
+      "claim": "A timeout inside the demo adapter stops and reaps the browser's directly owned process group. This local cleanup does not cover an outer manager forcibly terminating the acceptance process while the browser runs in its own new session.",
+      "evidence": [
+        {"path": ".plan/prep/p10-demo/offline_demo.py", "lines": [256, 275]},
+        {"path": "native/core/process_control.py", "lines": [66, 110]}
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "P10-DEMO-01",
+      "priority": "P1",
+      "kind": "outer-timeout-can-orphan-browser-session",
+      "evidence": [
+        {"path": ".plan/prep/p10-manager/manager.py", "lines": [61, 78, 279]},
+        {"path": ".plan/prep/p10-demo/offline_demo.py", "lines": [256, 275]},
+        {"path": ".plan/prep/p10-demo/browser_driver.mjs", "lines": [384, 394, 399, 429]}
+      ],
+      "behavior": "The manager gives the demo subprocess 2400 seconds, but the client waits 2500 seconds, the browser driver allows 3900 seconds, and one Run wait can last 2700 seconds. The create phase has three sequential Run waits. If the manager timeout expires first, subprocess.run terminates the acceptance child; the Node driver was started with start_new_session=true, so it is outside the acceptance process group and the adapter's finally cleanup may never run.",
+      "minimal_fix": "Define one bounded end-to-end demo deadline that is at least as long as the explicitly selected per-Run and repeat-query budgets, and make the IPC client deadline longer than the manager action deadline. Replace subprocess.run(timeout=...) with an owned Popen lifecycle that can terminate and wait/reap the acceptance process and every registered browser group on timeout or manager shutdown. Alternatively keep the browser in the action's controlled process group and have the manager stop/reap that group. Do not treat merely increasing the timeout as child cleanup."
+    },
+    {
+      "id": "P10-DEMO-02",
+      "priority": "P1",
+      "kind": "external-origin-is-observed-after-request-not-blocked",
+      "evidence": [
+        {"path": ".plan/prep/p10-demo/browser_driver.mjs", "lines": [102, 117, 130, 151, 530, 534]},
+        {"path": ".plan/prep/p10-demo/INTEGRATION.md", "lines": [7, 13, 35, 37]},
+        {"path": "Plan/P10_部署固化与最终验收.md", "lines": [43, 45, 76, 78]}
+      ],
+      "behavior": "safePath records an off-origin request as an observation error, but the request event handler does not cancel it. The adapter only rejects after the browser phase completes. The integration note requires execution in an offline namespace, while the manager/demo drafts do not themselves prove that the active namespace has no external route. Running outside that precondition could allow an external request before the final error is checked.",
+      "minimal_fix": "Require the release manager to verify the current namespace's fixed loopback-only/no-egress properties before enabling the demo. In the Playwright context, install a request route before navigation that aborts every URL outside the exact local origin and block service workers; retain the existing request observer as evidence. Keep the offline namespace as the primary isolation boundary rather than relying on browser telemetry."
+    },
+    {
+      "id": "P10-DEMO-03",
+      "priority": "P2",
+      "kind": "partial-tooling-preparation-can-leak",
+      "evidence": [
+        {"path": ".plan/prep/p10-demo/offline_demo.py", "lines": [180, 206, 209, 223, 522, 529]}
+      ],
+      "behavior": "The fresh tooling destination is created and files are copied before entering the try/finally that removes the tooling. If validation or copying fails after destination.mkdir(), the cleanup finally is never entered, leaving a partial private tooling directory in the staged WEB tree.",
+      "minimal_fix": "Put tooling preparation inside the cleanup scope, or make _prepare_browser_tooling remove only its exact newly-created destination if any subsequent step raises. Preserve the existing canonical-path, ownership, mode, and no-symlink checks."
+    }
+  ],
+  "existing_integration_gaps": [
+    {
+      "id": "P10-INT-08",
+      "status": "REMAINS_OPEN",
+      "reference": ".plan/reviews/P10-prep-manager-integration-review.json",
+      "note": "Fresh-profile provision is still not reachable through the manager action allowlist, and the provisioned status is not in the manager child's accepted status set. The previous review already records the exact wiring fix; this remains a prerequisite for the normal actor-login/demo path and is not treated as newly resolved here."
+    },
+    {
+      "id": "P10-OBSERVED-TO-PASS",
+      "status": "INTEGRATION_REQUIRED",
+      "evidence": [
+        {"path": ".plan/prep/p10-demo/INTEGRATION.md", "lines": [31, 37]},
+        {"path": ".plan/prep/p10-demo/offline_demo.py", "lines": [637, 646]},
+        {"path": ".plan/prep/p10-manager/manager.py", "lines": [64, 79]}
+      ],
+      "note": "The browser adapter is designed to return OBSERVED with formal_pass=false. The future acceptance wrapper must independently validate that observation and registered evidence before returning PASS to the manager. Do not add OBSERVED to the manager's accepted-success statuses."
+    }
+  ],
+  "not_verified": [
+    "No P10 build, browser, service, API, worker, database, network-isolation, or lifecycle operation was run.",
+    "No real actor login, five-count display, three-Run creation, key separation, repeat-query immutability, timeout cleanup, or offline request-blocking behavior was observed.",
+    "The manager and demo entrypoints remain PREPARATION_ONLY; this static review does not establish P10 gate status or acceptance."
+  ]
+}

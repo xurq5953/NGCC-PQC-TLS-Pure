@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "11111111-1111-4111-8111-111111111111",
+  "dataset_id": "22222222-2222-4222-8222-222222222222",
+  "dataset_digest": "9c8f6d08e4d5d2c4c1f4a7832928dc9d0113be8834e14ade2cefa54918c36370",
+  "payer_id": "enterprise-test",
+  "algorithm_id": "ecdsa",
+  "parameter_set_id": "p256-sha256",
+  "key_id": "test-key-01",
+  "public_key_ref": "p02-fixture-public-key",
+  "public_key_format": "ecdsa-p256-spki-der",
+  "public_key_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "tls_profile_id": "tls-classical-v1",
+  "session_auth_ref": "p02-fixture-session-auth",
+  "allowed_records": [
+    {
+      "payment_id": "pay-0001",
+      "record_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "payment_id": "pay-0002",
+      "record_digest": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+  ]
+}

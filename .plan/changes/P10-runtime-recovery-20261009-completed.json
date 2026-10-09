@@ -1,0 +1,60 @@
+{
+  "schema": "P10_RUNTIME_RECOVERY_1",
+  "verified_at_utc": "2026-10-09T02:12:38.940454+00:00",
+  "status": "RECOVERED",
+  "profile_id": "main",
+  "project_id": "75254d37-4d73-4381-a770-e906c23fa76c",
+  "inspect": ".plan/changes/P10-runtime-recovery-20261009-inspect.json",
+  "archive_report": ".plan/changes/P10-runtime-recovery-20261009-retired.json",
+  "retained_records_verified": 9,
+  "original_lock_inodes_preserved": 7,
+  "framework_start": {
+    "exit_code": 0,
+    "existing_database_initialization_skipped": true
+  },
+  "provision_main": {
+    "exit_code": 0,
+    "status": "already_provisioned",
+    "actor_created": false
+  },
+  "start_demo": {
+    "exit_code": 0,
+    "status": "running"
+  },
+  "manager_state": {
+    "status": "running",
+    "profile_id": "main",
+    "api": "running",
+    "tls": "running",
+    "owner_pid": 4398
+  },
+  "live_owned_services": {
+    "api": 4719,
+    "tls": 4717,
+    "serial-worker": 5171,
+    "static-ui": 5174
+  },
+  "owned_tls_ports": [
+    20443,
+    21443
+  ],
+  "http_checks": [
+    {
+      "port": 20999,
+      "path": "/health",
+      "status": 200,
+      "expected_content": true
+    },
+    {
+      "port": 19528,
+      "path": "/login",
+      "status": 200,
+      "expected_content": true
+    }
+  ],
+  "production_source_modified": false,
+  "business_data_read": false,
+  "new_experiments_created": false,
+  "full_acceptance_suite_rerun": false,
+  "recovery_signalled_processes": false
+}

@@ -1,0 +1,54 @@
+{
+  "status": "PREPARATION_ONLY_NOT_EXECUTED",
+  "purpose": "Reviewed bootstrap/configuration draft for two isolated P10 demos, to be integrated as deploy.phase1 files only after root lifecycle wiring review.",
+  "target_files": {
+    "config.py": "Closed profile mapping, project/runtime binding, owner marker verification, P07 runtime object rebinding, settings validation, and runtime_files.RUNS binding.",
+    "provision.py": "Explicit call to worker.pqc.runtime.initialize(demo_mode=True), original framework/PQC seeds, randomization of the four stock seed passwords, exact role verification, and one private actor credential file.",
+    "entrypoint.py": "Future ASGI target deploy.phase1.entrypoint:app; imports the real worker.pqc.entrypoint application after profile binding.",
+    "worker.py": "Future command python -B -m deploy.phase1.worker; imports and calls the original worker.pqc.engine.main with fixed --serve mode.",
+    "README.json": "This integration and acceptance contract."
+  },
+  "fixed_profiles": {
+    "main": {
+      "application": "${gateway.RUNTIME}/application-p10-main",
+      "database": "${gateway.RUNTIME}/application-p10-main/application.sqlite3",
+      "runs": "${gateway.RUNTIME}/runs-p10-main",
+      "redis_database": 12
+    },
+    "clean": {
+      "application": "${gateway.RUNTIME}/application-p10-clean",
+      "database": "${gateway.RUNTIME}/application-p10-clean/application.sqlite3",
+      "runs": "${gateway.RUNTIME}/runs-p10-clean",
+      "redis_database": 13
+    }
+  },
+  "binding_rules": [
+    "Only PQFIN_DEMO_PROFILE=main or clean is accepted. The profile-to-path/Redis map is code-owned; callers cannot provide paths.",
+    "The module requires the exact frozen P01 project ID and WSL repository/runtime binding, repository cwd before first configuration, owned 0700 directories, 0600 single-link regular files, and a database URL exactly matching the selected SQLite file.",
+    "P10 must not copy or relocate gateway.RUNTIME, TLS base certificates/CA/private credentials, bank_runtime.FRAMEWORK, runtime_files.RUNTIME, native.core.launcher.PRIVATE_ROOT, native build/cache, or the frozen worker virtualenv.",
+    "RUNS stays a direct sibling under gateway.RUNTIME so RUNS.parent remains the fixed gateway.RUNTIME expected by transport workspace creation and cleanup. Transport/calls remains shared and transient; the root manager must serialize both profiles globally.",
+    "Before importing app or engine modules, configure mutates the exact worker.pqc.runtime.bank module object and sets its APPLICATION and fixed Redis selector; after the real app package has loaded, it changes only runtime_files.RUNS and leaves runtime_files.RUNTIME intact.",
+    "The repository owner lifecycle must hold a single runtime-wide lock for the entire deployment and maintain gateway.RUNTIME/p10-active-profile.json as an owned mode-0600 single-link regular file. Exact JSON schema: {schema_version:'1.0.0', project_id:'75254d37-4d73-4381-a770-e906c23fa76c', profile_id:'main'|'clean', owner_identity:{pid,start_time,pgid,command_sha256,executable,cwd,uid}}. The owner identity must be live and unchanged; profile processes must be descendants of it and share its /proc net-namespace inode. The marker schema has no netns_inode field. The manager must stop/reap every profile process before deleting the marker or releasing the lock.",
+    "The gateway must already be running and its existing certificates, private credentials, configuration, logs, and native build provenance must validate before bank.configure is allowed to call the original gateway init verifier. P10 must not initialize or replace TLS material."
+  ],
+  "provisioning_contract": [
+    "Run only under the owner marker and the root-held lifecycle lock, from the exact bound WSL repository. API/worker services must be stopped during provisioning.",
+    "provision.py explicitly calls the existing worker.pqc.runtime.initialize(demo_mode=True), which applies the reviewed P06 migration through the existing migration executor. It does not hand-edit SQL, downgrade, truncate, delete, reset, or invoke a generic system seed-user flow.",
+    "Provisioning imports the real P07 app/router graph, verifies every declared PQC route key/method/path, then runs the original init_menus, refresh_api_list, init_users, PQC init_data, ensure_user, and refresh_all_cache helpers. This preserves the framework's existing roles, R_SUPER reconciliation, and four stock user identities. Immediately after original init_users creates/reconciles those accounts, it replaces each stock 123456 password with a fresh random password through official ensure_user(reset_password=True); those random passwords are discarded and never printed. Later startup keeps them because ensure_user defaults reset_password=False. The only login credential retained for handoff is the private P10 operator actor record.",
+    "Only R_PQC_OPERATOR is provisioned for the demo actor: home route pqc_payment_workbench, DataScopeType.self_, exactly the three PQC menu routes, exactly the declared 14 PQC APIs, and no buttons. Actual persisted relations are checked after official helper calls.",
+    "The first fresh profile creates one random 16-character lowercase/digit username and a random password. The only plaintext copy is actor.json under the selected 0700 application directory, mode 0600, nlink=1. The file is written before account creation to allow safe recovery after interruption. Provisioning never prints or returns credentials/JWTs.",
+    "A missing actor file is accepted only when the isolated DB has no user outside the four official system seed identities. An existing actor file is accepted only when it matches the exact profile and its actor password hash; password reset for this actor is always false. The expected final user set is those four framework seed identities plus the one P10 actor. Any unexpected user, role, credential, or permission shape fails closed. A private p10-provisioned.json completion marker is written last; normal API/worker startup refuses the profile unless that exact marker, migration, demo policy, and actor file are present."
+  ],
+  "future_launch_contract": {
+    "api": "Use the original Granian/runtime manager and target deploy.phase1.entrypoint:app on the existing fixed localhost API listener. Do not duplicate framework routes or API behavior.",
+    "worker": "Run python -B -m deploy.phase1.worker. The shim configures the selected profile before importing worker.pqc.engine, then calls the original engine.main() in --serve mode. It does not reimplement queue claim, lease, recovery, transport, signing, or result logic.",
+    "mutual_exclusion": "main and clean share fixed gateway ports, TLS gateway, transport/calls, and native roots. A single lifecycle lock/owner marker must cover one complete API+worker deployment; never run both profiles concurrently.",
+    "marker_removal": "Only the root lifecycle manager may remove the owner marker after exact owned API/worker shutdown, process reaping, and private identity-record cleanup. The configuration shim never removes or repairs marker state."
+  },
+  "known_limits_and_acceptance": [
+    "These files are drafts in .plan/prep and are not importable deploy.phase1 code until reviewed and copied/integrated into that package.",
+    "No command, database migration, Redis connection, API server, worker, gateway mutation, browser, or formal gate was run by this preparation task.",
+    "The owner marker schema and descendant requirement must be implemented consistently by the root lifecycle manager before integration; absent or mismatched marker must remain a hard failure.",
+    "Formal P10 acceptance remains required for both profiles: independent DB/Run/result ownership, actor login/role/API self-scope, profile switching only after complete stop, normal worker --serve lifecycle/recovery, P01 TLS/certificate evidence preservation, and cleanup under the root manager. This draft is not PASS evidence."
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "status": "INSPECTED_NOT_ACCEPTANCE",
+  "inventory_id": "23c7cf9c941b4eaeb45925e9764f14e9",
+  "task_directory_count": 15,
+  "tasks": [
+    {
+      "task_id": "7202ed8d-789b-4d4b-83e1-6d37ade61649",
+      "operation": "verify_batch",
+      "algorithm_id": "ecdsa",
+      "parameter_set_id": "p256-sha256",
+      "implementation_id": "openssl-auto",
+      "result_status": "PROCESSED",
+      "result_exit_code": 0,
+      "output_ref_count": 0
+    },
+    {
+      "task_id": "1ece333c-5fbe-408d-a576-9d1c7968bc4f",
+      "operation": "keygen",
+      "algorithm_id": "ml-dsa",
+      "parameter_set_id": "65",
+      "implementation_id": "liboqs-auto",
+      "result_status": "PROCESSED",
+      "result_exit_code": 0,
+      "output_ref_count": 2
+    },
+    {
+      "task_id": "80de1968-1a49-48fc-bd22-26ff379bac96",
+      "operation": "keygen",
+      "algorithm_id": "ecdsa",
+      "parameter_set_id": "p256-sha256",
+      "implementation_id": "openssl-auto",
+      "result_status": "PROCESSED",
+      "result_exit_code": 0,
+      "output_ref_count": 2
+    },
+    {
+      "task_id": "66431599-6178-4179-b9b6-0f1fff61cb00",
+      "operation": "verify_batch",
+      "algorithm_id": "ml-dsa",
+      "parameter_set_id": "65",
+      "implementation_id": "liboqs-auto",
+      "result_status": "PROCESSED",
+      "result_exit_code": 0,
+      "output_ref_count": 0
+    },
+    {
+      "task_id": "05a1626b-6ddf-4855-a433-1608ce4115e5",
+      "operation": "keygen",
+      "algorithm_id": "ecdsa",
+      "parameter_set_id": "p256-sha256",
+      "implementation_id": "openssl-auto",
+      "result_status": "PROCESSED",
+      "result_exit_code": 0,
+      "output_ref_count": 2
+    },
+    {
+      "task_id": "7a1f8716-f8ec-48a0-b0bc-1739c2a8e7a0",
+      "operation": "sign_batch",
+      "algorithm_id": "ecdsa",
+      "parameter_set_id": "p256-sha256",
+      "implementation_id": "openssl-auto",
+      "result_status": "PROCESSED",
+      "result_exit_code": 0,
+      "output_ref_count": 1
+    },
+    {
+      "task_id": "66bc3f4d-2d4e-4374-a862-eb60c9c88f93",
+      "operation": "sign_batch",
+      "algorithm_id": "ml-dsa",
+      "parameter_set_id": "65",
+      "implementation_id": "liboqs-auto",
+      "result_status": "PROCESSED",
+      "result_exit_code": 0,
+      "output_ref_count": 1
+    },
+    {
+      "task_id": "2573805f-0505-40b5-b71e-13e0017293c0",
+      "operation": "keygen",
+      "algorithm_id": "ecdsa",
+      "parameter_set_id": "p256-sha256",
+      "implementation_id": "openssl-auto",
+      "result_status": "PROCESSED",
+      "result_exit_code": 0,
+      "output_ref_count": 2
+    },
+    {
+      "task_id": "d0cae2a9-dd45-4ee0-89d4-94148cb1228a",
+      "operation": "keygen",
+      "algorithm_id": "ml-dsa",
+      "parameter_set_id": "65",
+      "implementation_id": "liboqs-auto",
+      "result_status": "PROCESSED",
+      "result_exit_code": 0,
+      "output_ref_count": 2
+    },
+    {
+      "task_id": "29712851-2dae-4b10-ad51-2191b6130a05",
+      "operation": "verify_batch",
+      "algorithm_id": "ecdsa",
+      "parameter_set_id": "p256-sha256",
+      "implementation_id": "openssl-auto",
+      "result_status": "PROCESSED",
+      "result_exit_code": 0,
+      "output_ref_count": 0
+    },
+    {
+      "task_id": "79a418f9-28c8-43ed-a806-ccc74a2d471e",
+      "operation": "sign_batch",
+      "algorithm_id": "ecdsa",
+      "parameter_set_id": "p256-sha256",
+      "implementation_id": "openssl-auto",
+      "result_status": "PROCESSED",
+      "result_exit_code": 0,
+      "output_ref_count": 1
+    },
+    {
+      "task_id": "a584e13d-dfae-4929-b2d5-765147ef02e8",
+      "operation": "keygen",
+      "algorithm_id": "ecdsa",
+      "parameter_set_id": "p256-sha256",
+      "implementation_id": "openssl-auto",
+      "result_status": "PROCESSED",
+      "result_exit_code": 0,
+      "output_ref_count": 2
+    },
+    {
+      "task_id": "b8ed9312-b1c1-4cd0-b0fa-3e3e59549556",
+      "operation": "keygen",
+      "algorithm_id": "ml-dsa",
+      "parameter_set_id": "65",
+      "implementation_id": "liboqs-auto",
+      "result_status": "PROCESSED",
+      "result_exit_code": 0,
+      "output_ref_count": 2
+    },
+    {
+      "task_id": "ce56203c-5d99-475c-a7ee-71d400a52367",
+      "operation": "keygen",
+      "algorithm_id": "ml-dsa",
+      "parameter_set_id": "65",
+      "implementation_id": "liboqs-auto",
+      "result_status": "PROCESSED",
+      "result_exit_code": 0,
+      "output_ref_count": 2
+    },
+    {
+      "task_id": "8ef9b0fe-ea4d-4fd5-92ba-7c32108fdfa0",
+      "operation": "keygen",
+      "algorithm_id": "ecdsa",
+      "parameter_set_id": "p256-sha256",
+      "implementation_id": "openssl-auto",
+      "result_status": "PROCESSED",
+      "result_exit_code": 0,
+      "output_ref_count": 2
+    }
+  ],
+  "inventory_sha256": "b321bf497d9f83f47525992daa66a876b97b9d6c0427ee2c80e9c5137b04f414",
+  "private_values_emitted": false
+}

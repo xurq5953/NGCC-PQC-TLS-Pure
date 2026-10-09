@@ -1,0 +1,12 @@
+{
+  "plan_id": "P01",
+  "pack_version": "1.0.0",
+  "gates": [
+    {"id": "P01-G01", "command": ["{python}", "-B", "{repo}/scripts/bootstrap/p01_gates.py", "P01-G01"], "cwd": ".", "timeout_seconds": 120},
+    {"id": "P01-G02", "command": ["{python}", "-B", "{repo}/scripts/bootstrap/p01_gates.py", "P01-G02"], "cwd": ".", "timeout_seconds": 240},
+    {"id": "P01-G03", "command": ["{python}", "-B", "{repo}/scripts/bootstrap/p01_gates.py", "P01-G03"], "cwd": ".", "timeout_seconds": 120},
+    {"id": "P01-G04", "command": ["{python}", "-B", "{repo}/scripts/bootstrap/p01_gates.py", "P01-G04"], "cwd": ".", "timeout_seconds": 180},
+    {"id": "P01-G05", "command": ["{python}", "-B", "{repo}/scripts/bootstrap/test_planctl.py"], "cwd": ".", "timeout_seconds": 180},
+    {"id": "P01-G06", "command": ["{python}", "-B", "{repo}/scripts/bootstrap/p01_gates.py", "P01-G06"], "cwd": ".", "timeout_seconds": 600}
+  ]
+}

@@ -1,0 +1,271 @@
+{
+  "report_id": "P08-api-boundary-readonly-contract",
+  "reviewed_date": "2026-10-03",
+  "status": "READ_ONLY_PREPARATION; NO_IMPLEMENTATION_OR_ACCEPTANCE",
+  "scope": [
+    "web/src/service/request",
+    "web/packages/axios/src",
+    "contracts/v1/generated/boundary.ts",
+    "contracts/v1/generated/contracts.ts",
+    "contracts/v1/control-api-map.json",
+    "app/business/pqc/business/control.py",
+    "app/business/pqc/business/repository.py",
+    "app/business/pqc/domain/service.py",
+    "app/business/pqc/orchestration/control.py",
+    "app/business/pqc/orchestration/service.py",
+    "app/business/pqc/orchestration/read_routes.py",
+    "app/business/pqc/orchestration/artifacts.py",
+    "app/business/pqc/bank_transport/router.py",
+    "app/business/pqc/bank_transport/service.py",
+    "app/business/pqc/orchestration/bank_routes.py",
+    "worker/pqc/entrypoint.py"
+  ],
+  "execution": {
+    "source_only": true,
+    "network_browser_tests_build_services_database_claims_or_evidence_touched": false,
+    "types_or_source_copied": false
+  },
+  "request_and_boundary": {
+    "flat_request_result": "createFlatRequest returns a flat object. JSON success is {data: opts.transform(response), error: null, response: AxiosResponse}; failure is {data: null, error, response: AxiosError.response}. The response property keeps the raw Axios response, including HTTP status and body. (web/packages/axios/src/index.ts:142-165; web/packages/axios/src/type.ts:106-129)",
+    "current_transform": "web/src/service/request/index.ts:13-23 sets transform to response.data.data. Thus result.data is already one-level-unwrapped and remains camelCase for PQC control DTOs; do not pass result.data to normalizeControl or unwrap it again.",
+    "correct_control_input": "For a response-bearing result, call normalizeControl(result.response.status, result.response.data) exactly once. Guard a missing response for network failures. Ignore result.data for DTO parsing. normalizeControl requires HTTP 200-299 and the raw exact {code,msg,data} wrapper with code string 0000, then recursively canonicalizes keys to snake_case. It returns unknown and checks wrapper/member naming, not full DTO schema validity. (contracts/v1/generated/boundary.ts:27-75)",
+    "framework_wrapper": "The P06/P07 control functions return Success(data=control_keys(...)); control_keys recursively converts backend snake_case keys to camelCase. Fail uses code 4400 with HTTP status 200. The shared wrapper is {code,msg,data}. (app/business/pqc/business/control.py:32-45; app/core/base_schema.py:32-61)",
+    "auth_and_http_errors": "Use the existing request export so getAuthorization still sets Bearer token and the configured expired-token-code branch can share refreshTokenPromise, refresh, and retry with a new Authorization header. That branch is onBackendFail for an HTTP-success response whose wrapper code is not VITE_SERVICE_SUCCESS_CODE. Axios validateStatus accepts 2xx and 304; an actual HTTP 401 takes the rejected interceptor path, which calls onError and does not call onBackendFail/handleExpiredRequest. Do not describe the existing branch as an HTTP-401 status refresher. (web/src/service/request/index.ts:25-27,31-96; web/packages/axios/src/index.ts:53-82; web/packages/axios/src/shared.ts:15-17)",
+    "business_failures": "For a HTTP-200 wrapper code 4400, isBackendSuccess rejects it before transform; createFlatRequest returns data:null and preserves error plus response. normalizeControl must use response.status/response.data, never the null data field. request.onError also schedules a toast for custom backend codes >=4000; if the new store presents its own error, the runtime error may expose cancelErrorMsg to suppress the duplicate. (web/src/service/request/index.ts:31-96,98-126; web/packages/axios/src/index.ts:63-78,148-165)",
+    "case_contract": "SchemaBase accepts snake field names and aliases; the P06 control response explicitly camelizes DTO keys. Generated contracts.ts is snake_case, and normalizeControl converts raw control response keys back to snake_case. Read DTO fields only after normalization. For requests, use the generated canonical snake_case names; current P06/P07 request models validate field names and aliases. (app/core/base_schema.py:13-21; app/business/pqc/business/control.py:32-45; app/business/pqc/orchestration/control.py:22-35; contracts/v1/generated/contracts.ts:181-209,276-343)",
+    "single_adapter_rule": "Keep one Pqc API boundary over request. Feed it the raw response/status from the flat result, normalize once, then narrow/cast the unknown data to generated domain types or explicitly UI-owned composition types. Do not add a second Axios/fetch client or re-unwrap the built-in result.data."
+  },
+  "mapped_routes_actual_shapes": [
+    {
+      "id": "M01",
+      "method": "GET",
+      "path": "/api/v1/business/pqc/v1/capabilities",
+      "map_claim": "effective_capabilities",
+      "actual_control_data": "Object with algorithms: array of {manifest, capability}, tls_profiles: array, and demo_mode: boolean. Each nested capability is the generated EffectiveCapabilities contract; it is not the whole response.",
+      "integration_note": "Keep unavailable capabilities visible but unselectable; filter manifest.kind != signature from payment signature choices because preflight rejects KEM/non-signature registrations. demo_mode is server availability, not a user-selected fault_plan.",
+      "source": [
+        "contracts/v1/control-api-map.json:25",
+        "app/business/pqc/orchestration/control.py:38-45",
+        "app/business/pqc/orchestration/service.py:29-36,39-50",
+        "contracts/v1/generated/contracts.ts:193-209"
+      ]
+    },
+    {
+      "id": "M02",
+      "method": "POST",
+      "path": "/api/v1/business/pqc/v1/datasets/generate",
+      "map_claim": "dataset",
+      "actual_control_data": "Dataset DTO (generated Dataset); initial state is DRAFT.",
+      "source": [
+        "contracts/v1/control-api-map.json:26",
+        "app/business/pqc/business/control.py:47-49",
+        "app/business/pqc/domain/service.py:73-84,108-151"
+      ]
+    },
+    {
+      "id": "M03",
+      "method": "POST",
+      "path": "/api/v1/business/pqc/v1/datasets/{dataset_id}/freeze",
+      "map_claim": "dataset",
+      "actual_control_data": "Dataset DTO after freeze, including the persisted dataset digest.",
+      "source": [
+        "contracts/v1/control-api-map.json:27",
+        "app/business/pqc/business/control.py:52-54",
+        "app/business/pqc/domain/service.py:174-199"
+      ]
+    },
+    {
+      "id": "M04",
+      "method": "GET",
+      "path": "/api/v1/business/pqc/v1/datasets/{dataset_id}",
+      "map_claim": "dataset",
+      "actual_control_data": "Dataset DTO; its items are part of this response.",
+      "source": [
+        "contracts/v1/control-api-map.json:28",
+        "app/business/pqc/business/control.py:57-59",
+        "app/business/pqc/domain/service.py:252-264"
+      ]
+    },
+    {
+      "id": "M05",
+      "method": "GET",
+      "path": "/api/v1/business/pqc/v1/datasets/{dataset_id}/items?page=1&page_size=50",
+      "map_claim": "payment[]",
+      "actual_control_data": "Paginated object {page,page_size,total,items: Payment[]}; not a bare array. page defaults to 1 and page_size defaults to 50, allowed range 1..100.",
+      "integration_note": "Explicitly send page_size=50 and type the object wrapper. The frozen and draft branches both return the same page wrapper.",
+      "source": [
+        "contracts/v1/control-api-map.json:29",
+        "app/business/pqc/business/control.py:62-64",
+        "app/business/pqc/domain/service.py:266-286"
+      ]
+    },
+    {
+      "id": "M06",
+      "method": "POST",
+      "path": "/api/v1/business/pqc/v1/runs",
+      "map_claim": "run_config",
+      "actual_control_data": "RunSummary, not RunConfig. service.create builds the frozen config, but business.create_run returns get_run; get_run returns _run_summary.",
+      "request_contract": "Use dataset_id, algorithm triple, tls_profile_id, packet_size (StrictInt, default 100, range 1..100), and optional fault_plan literal first-amount-plus-one. Only send fault_plan when the user explicitly selects the demo and server demo_mode is available.",
+      "source": [
+        "contracts/v1/control-api-map.json:30",
+        "app/business/pqc/orchestration/control.py:22-35,47-50",
+        "app/business/pqc/orchestration/service.py:53-99",
+        "app/business/pqc/business/repository.py:221-273,415-426"
+      ]
+    },
+    {
+      "id": "M07",
+      "method": "GET",
+      "path": "/api/v1/business/pqc/v1/runs/{run_id}",
+      "map_claim": "run_result",
+      "actual_control_data": "RunSummary, not RunResult. The backend summary is the run metadata/config plus current counts; it has no RunResult timing/throughput/acceptance-curve fields.",
+      "source": [
+        "contracts/v1/control-api-map.json:31",
+        "app/business/pqc/business/control.py:77-79",
+        "app/business/pqc/business/repository.py:169-178,415-426",
+        "contracts/v1/generated/contracts.ts:326-343"
+      ]
+    },
+    {
+      "id": "M08",
+      "method": "GET",
+      "path": "/api/v1/business/pqc/v1/runs/{run_id}/items?page=1&page_size=50",
+      "map_claim": "item_result[]",
+      "actual_control_data": "Paginated object {run_id,page,page_size,total,items: ItemResult[]}; not a bare array. page defaults to 1, page_size defaults to 50, allowed range 1..100.",
+      "integration_note": "Use this route for 50-row detail pages. Do not confuse this page with RunResult.items, which is the complete persisted result partition when a RunResult is available.",
+      "source": [
+        "contracts/v1/control-api-map.json:32",
+        "app/business/pqc/business/control.py:67-69",
+        "app/business/pqc/business/repository.py:455-464",
+        "contracts/v1/generated/contracts.ts:231-238,326-343"
+      ]
+    },
+    {
+      "id": "M09",
+      "method": "GET",
+      "path": "/api/v1/business/pqc/v1/runs/{run_id}/events?after_seq=0&limit=200",
+      "map_claim": "run_event[]",
+      "actual_control_data": "RunEvent[] directly. This route filters seq > after_seq, orders by seq, and caps limit at 200; it does not return a page/event wrapper.",
+      "integration_note": "Poll with the last observed seq as after_seq. Although a separate repository helper can form a paged events object, the mounted control route does not call it.",
+      "source": [
+        "contracts/v1/control-api-map.json:33",
+        "app/business/pqc/business/control.py:87-96",
+        "app/business/pqc/business/repository.py:467-476",
+        "contracts/v1/generated/contracts.ts:312-324"
+      ]
+    },
+    {
+      "id": "M10",
+      "method": "GET",
+      "path": "/api/v1/business/pqc/v1/runs/{run_id}/result",
+      "map_claim": "run_result",
+      "actual_control_data": "RunResult | null inside the control wrapper. Null means no committed result is available yet; it must not be replaced with RunSummary or synthesized zero-valued metrics.",
+      "source": [
+        "contracts/v1/control-api-map.json:34",
+        "app/business/pqc/business/control.py:82-84",
+        "app/business/pqc/business/repository.py:438-452",
+        "contracts/v1/generated/contracts.ts:326-343"
+      ]
+    },
+    {
+      "id": "M11",
+      "method": "POST",
+      "path": "/api/v1/business/pqc/v1/runs/{run_id}/cancel",
+      "map_claim": "run_result",
+      "actual_control_data": "RunSummary after the cancellation request, not RunResult. It returns current run metadata/counts even if the cancellation projection reports unavailable.",
+      "source": [
+        "contracts/v1/control-api-map.json:35",
+        "app/business/pqc/orchestration/control.py:54-65",
+        "app/business/pqc/business/repository.py:415-426"
+      ]
+    },
+    {
+      "id": "M12",
+      "method": "GET",
+      "path": "/api/v1/business/pqc/v1/runs?limit=20",
+      "map_claim": "run_result[]",
+      "actual_control_data": "RunSummary[] newest first, capped at 20; no page envelope or RunResult metrics.",
+      "source": [
+        "contracts/v1/control-api-map.json:36",
+        "app/business/pqc/business/control.py:72-74",
+        "app/business/pqc/business/repository.py:429-435"
+      ]
+    },
+    {
+      "id": "M13",
+      "method": "POST",
+      "path": "/api/pqc/v1/bank/verify-packet",
+      "plane": "bank; internal TLS boundary, not browser control API",
+      "map_claim": "verification_result",
+      "actual_control_data": "Raw VerificationResult JSON on HTTP 200, with raw error JSON and bank HTTP statuses on failure; no FastSoy wrapper. Use normalizeBank only for an authorized bank-side client.",
+      "source": [
+        "contracts/v1/control-api-map.json:37",
+        "app/business/pqc/bank_transport/router.py:45-64",
+        "app/business/pqc/bank_transport/service.py:103-124",
+        "contracts/v1/generated/boundary.ts:76-112"
+      ]
+    },
+    {
+      "id": "M14",
+      "method": "POST",
+      "path": "/api/pqc/v1/bank/packets",
+      "plane": "bank; internal TLS boundary, not browser control API",
+      "map_claim": "packet_result",
+      "actual_control_data": "Raw PacketResult JSON on HTTP 200; raw error JSON and bank HTTP statuses on failure; no FastSoy wrapper. Do not send this from the browser.",
+      "source": [
+        "contracts/v1/control-api-map.json:38",
+        "app/business/pqc/orchestration/bank_routes.py:26-65",
+        "contracts/v1/generated/contracts.ts:249-258",
+        "contracts/v1/generated/boundary.ts:76-112"
+      ]
+    }
+  ],
+  "live_control_routes_missing_from_map": [
+    {
+      "method": "GET",
+      "path": "/api/v1/business/pqc/v1/runs/{run_id}/artifacts",
+      "actual_control_data": "{run_id, artifacts:[{artifact_id,name,size_bytes,sha256}]}; artifacts are allowlisted and only currently available resources are listed; result is omitted until committed.",
+      "source": [
+        "app/business/pqc/orchestration/read_routes.py:36-47",
+        "app/business/pqc/orchestration/artifacts.py:13-22,156-173"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/business/pqc/v1/runs/{run_id}/artifacts/{artifact_id}",
+      "actual_control_data": "{run_id,artifact_id,name,encoding:'base64',content_b64,size_bytes,sha256}; JSON wrapped with Success, not a binary body. The ID is one of the fixed allowlisted artifact IDs. result.json is compared byte-for-byte with the committed DB RunResult.",
+      "source": [
+        "app/business/pqc/orchestration/read_routes.py:49-68",
+        "app/business/pqc/orchestration/artifacts.py:13-22,176-200"
+      ]
+    }
+  ],
+  "map_and_generated_type_drift": [
+    "control-api-map.json lists 12 control entries plus 2 bank entries, labels them status=future, and omits the two live artifact routes; worker/pqc/entrypoint.py includes control_router, read_router, and bank_router at lines 9-15.",
+    "Map response names are inaccurate for capabilities (outer response is a composite), both paged items routes (return page objects), Run create (returns RunSummary), run detail/list/cancel (return RunSummary, not RunResult), and result nullability.",
+    "Generated contracts.ts provides domain types such as Dataset, EffectiveCapabilities, RunConfig, RunEvent, and RunResult. It does not define the backend RunSummary or the API pagination/composite wrapper types; those belong to the new P08 service/UI composition layer, not copied schema definitions."
+  ],
+  "integration_risks": [
+    {
+      "id": "DOUBLE_UNWRAP",
+      "risk": "Passing flat result.data to normalizeControl is wrong: result.data has already been unwrapped to response.data.data and is camelCase. normalizeControl requires the outer raw wrapper. Passing result.response.data.data is also wrong for the same reason."
+    },
+    {
+      "id": "CAMELCASE_READS",
+      "risk": "Reading summary.run_id/config.dataset_digest directly from request result.data can silently yield undefined because the current transform leaves the nested camelCase DTO. Normalize the raw wrapper first, then read generated snake_case fields."
+    },
+    {
+      "id": "SUMMARY_RESULT_CONFUSION",
+      "risk": "The current map would encourage typing create/detail/list/cancel responses as RunConfig or RunResult. Actual metadata routes return RunSummary; only /result returns a nullable committed RunResult."
+    },
+    {
+      "id": "PAGE_ARRAY_CONFUSION",
+      "risk": "The map would encourage treating Dataset items and Run items as arrays. Both item endpoints return page metadata plus items; the configured page_size default is 50 and upper bound is 100."
+    },
+    {
+      "id": "AUTH_REFRESH_SCOPE",
+      "risk": "Using request preserves its Authorization and configured expired-code retry path. It does not convert an actual HTTP 401 into that path. If live auth emits actual 401 and P08 requires refresh there, that needs an explicit shared request-layer decision; a new local fetch/Axios client would bypass the current behavior."
+    }
+  ],
+  "handoff_boundary": "Read-only interface facts for root's single P08 API/store integration. No source, shared contracts, Plan status, claim, or evidence file was changed; no runtime behavior was verified."
+}

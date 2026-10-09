@@ -1,0 +1,54 @@
+{
+  "diagnosis": "All 6667 liboqs file content differences are CRLF to LF conversions; no algorithm/source edits.",
+  "non_lineending_differences": [],
+  "updates": [
+    {
+      "id": "framework",
+      "old_archive_sha256": "1930bb8e7eb079553d554bcbc84e5a63fb20ce9cf57159c3ada9972b384f999d",
+      "lf_archive_sha256": "1930bb8e7eb079553d554bcbc84e5a63fb20ce9cf57159c3ada9972b384f999d",
+      "changed": false
+    },
+    {
+      "id": "oqs-demos",
+      "old_archive_sha256": "48f8912e95ebd25cee50d28fb03981222a75a45c735de6bb05ad5d18d1c5f8b7",
+      "lf_archive_sha256": "48f8912e95ebd25cee50d28fb03981222a75a45c735de6bb05ad5d18d1c5f8b7",
+      "changed": false
+    },
+    {
+      "id": "openssl",
+      "old_archive_sha256": "715ce226f829b0273995034ae0f7f3ab5811d04b80d3568c03f84ff97a008482",
+      "lf_archive_sha256": "715ce226f829b0273995034ae0f7f3ab5811d04b80d3568c03f84ff97a008482",
+      "changed": false
+    },
+    {
+      "id": "liboqs",
+      "old_archive_sha256": "9fd31a1195858bd22e9503596434255052b4a14815121cac5fa0b8504dd341ea",
+      "lf_archive_sha256": "2a469ff48e73c9cd78c2f7752465ca7a066582fbaa9185f52b4725783218d39d",
+      "changed": true
+    },
+    {
+      "id": "oqs-provider",
+      "old_archive_sha256": "72a92b5d060175a7a7109f848bb7dba3aa63da4f7b559877801f5311bc5b493f",
+      "lf_archive_sha256": "72a92b5d060175a7a7109f848bb7dba3aa63da4f7b559877801f5311bc5b493f",
+      "changed": false
+    },
+    {
+      "id": "curl",
+      "old_archive_sha256": "170dcd711f993506b78555e9926c267d0ea78c82e568b875c7b10f4252d939a5",
+      "lf_archive_sha256": "170dcd711f993506b78555e9926c267d0ea78c82e568b875c7b10f4252d939a5",
+      "changed": false
+    },
+    {
+      "id": "nginx",
+      "old_archive_sha256": "41902069509ad47f53d4f2e32e1e2b458b5d16bf98dae4ba90abefcb1752ba99",
+      "lf_archive_sha256": "41902069509ad47f53d4f2e32e1e2b458b5d16bf98dae4ba90abefcb1752ba99",
+      "changed": false
+    },
+    {
+      "id": "redis",
+      "old_archive_sha256": "212dd8a5dbd5b64f3def766fae95a116dba01c19f9549340619dbc14ad760e3a",
+      "lf_archive_sha256": "212dd8a5dbd5b64f3def766fae95a116dba01c19f9549340619dbc14ad760e3a",
+      "changed": false
+    }
+  ]
+}

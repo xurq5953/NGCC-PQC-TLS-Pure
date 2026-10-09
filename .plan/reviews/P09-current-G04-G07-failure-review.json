@@ -1,0 +1,69 @@
+{
+  "review_type": "independent_static_failure_review",
+  "plan": "P09",
+  "reviewed_at_utc": "2026-10-03T13:05:56Z",
+  "snapshot": {
+    "raw_run_id": "20261003T125407-be55ed38cb54",
+    "P09-G04": {
+      "status": "FAIL",
+      "assertions": 125,
+      "failure": "native operation error publishes a complete result atom",
+      "started_at": "2026-10-03T12:55:13.913125+00:00",
+      "finished_at": "2026-10-03T12:58:09.704263+00:00",
+      "sha256": "e8a0649143344c2c58c9ac3568f420d65139556df6cf0fcc29b39bfe0a91a6bd"
+    },
+    "P09-G07": {
+      "status": "FAIL",
+      "assertions": 69,
+      "failure": "public artifact config.json contains no Run private key, JWT, or gateway credential",
+      "started_at": "2026-10-03T12:59:08.627328+00:00",
+      "finished_at": "2026-10-03T12:59:47.128159+00:00",
+      "sha256": "6af6cfbf81d0a1d099928fdc8c431ef2fcc445ee23af411d30bd72bbe54c4446"
+    },
+    "reviewed_files_current_worktree_sha256": {
+      "tests/phase1/cases_b.py": "9d39c7e0b21f6d6b426df1a713acf5f3d2f1fd6c2fc57f5bb2f5700f3271e2b1",
+      "tests/phase1/cases_a.py": "1935124c52bc6c4e780cd3be0cfbde2f1abc884d8d73d3faabbbfe01684df56c",
+      "tests/phase1/gates.py": "7f351cff6221d66b12caa61890a87dce3fc20335ad2cab2dd57f073e95ac4906",
+      "tests/native/core/gates.py": "49d0540d5c552d10e027d31ba5a0c1fb3dc93592ffa32527b249fde5452b0355",
+      "tests/runs/fixtures.py": "d7280c2d0f567551f95c6062d0951afaed9340f1df4f8d0ca99855ab6b70c652",
+      ".plan/prep/P09-exact-gate-implementation-blueprint.json": "cdbb63d93d3771f178f553148c5d5e94102fca7cdd95729cec43264c1bb9efe7",
+      ".plan/reviews/P09-case-matrix-preparation.json": "c67d5fe31b9b6ea24af6b2cea391e36c43abc426c1e65f3796b3dca6f6d514cf",
+      ".plan/reviews/P08-P09-S01-baseline.json": "b3e755c6e6d9242516c467a61d359cab93f6bc0830c73ae54b0670cd83fb768d"
+    },
+    "hash_limit": "Raw report hashes identify the saved run records. Source hashes are from the current working tree during this review; the raw gate JSON does not record source hashes, so equality with the exact execution-time source snapshot is not independently established."
+  },
+  "baseline": {
+    "P09_S01": "S01 frozen / S02 implementation authorized; G04 requires fresh real C path/size/RNG/timeout/crash cases plus protocol-only malformed-output fixture coverage.",
+    "P09_G07": "Must inspect actual authenticated public artifacts and ensure nonempty secret candidates are absent; reports may record booleans only and must never print candidate values.",
+    "original_P03_parser_contract": "tests/native/core/gates.py run_g04 uses syntax_rejected for an escaped path reference and requires exit code 2 with no result.json; run_raw_in_workspace(expected_error=None) is the helper branch for this parser-level rejection."
+  },
+  "findings": [
+    {
+      "id": "P09-G04-TRAVERSAL-EXPECTATION",
+      "status": "STATIC_CAUSE_SUPPORTED_UNRETESTED",
+      "gate": "P09-G04",
+      "failed_assertion": "native operation error publishes a complete result atom",
+      "location": "tests/phase1/cases_b.py:_raw_boundary",
+      "cause": "The first raw case changes a valid sign task's message_refs to ['../outside'] and calls run_raw_in_workspace(expected_code=2, expected_error='NATIVE_INPUT_INVALID'). The shared helper treats every non-None expected_error as an operation failure that must publish and validate result.json. Escaped task refs are rejected by the C task/parser boundary before an operation starts, so the no-result outcome enters the helper's failure branch. The frozen P03 G04 fixture classifies an escaped path reference as syntax_rejected and asserts no result atom, matching the native task boundary.",
+      "minimal_fix": "Pass expected_error=None for this one traversal/task-grammar case. Keep expected_code=2 and expected_absent_refs=['signature']; retain the helper's no-result assertion. Do not alter run_raw_in_workspace or production parser behavior.",
+      "preserve": "Do not relax result-atom assertions for actual operation errors. LIMIT_EXCEEDED and the injected RNG NATIVE_FAILURE remain operation-level cases and must still produce a complete validated error result with no partial signature outputs.",
+      "retest_note": "After the one-line expectation correction, root should rerun P09-G04 once and confirm the gate still checks the real registered C crash, unchanged 120-second NativeRunner timeout, boundary cases, and the fixture-only protocol branches. This review is not a gate result."
+    },
+    {
+      "id": "P09-G07-EMPTY-SECRET-CANDIDATE",
+      "status": "STATIC_CAUSE_SUPPORTED_UNRETESTED",
+      "gate": "P09-G07",
+      "failed_assertion": "public artifact config.json contains no Run private key, JWT, or gateway credential",
+      "location": "tests/phase1/cases_a.py:token_material",
+      "cause": "tests/phase1/gates.py creates the actor with create_live_actor(runs.API_NAMES), whose include_denied default is false. In tests/runs/fixtures.py, denied_token starts as an empty string and is assigned only inside if include_denied. cases_a.py encodes actor.denied_token and includes b'' in token_material; Python considers the empty byte string contained in every artifact, so all(secret not in raw ...) is false even when no secret leaked.",
+      "minimal_fix": "Build a named byte-candidate collection, filter optional candidates to nonempty bytes before scanning, and keep actor.denied_token optional. Before scanning, explicitly require nonempty actual private_key, actor JWT, foreign JWT, client credential bytes/bearer token, and gateway credential bytes. Then scan every artifact against only those nonempty candidates and report booleans/artifact names without printing any candidate.",
+      "preserve": "Do not enable or fabricate a denied-token actor just to satisfy the scan. Keep exact public artifact list/SHA/size checks, authorization-header checks, private-key resource rejection, and the real zero-acceptance signature-negative case.",
+      "retest_note": "After the candidate validation/filter correction, root should rerun P09-G07 once and verify all public artifact files are checked, required real credential candidates were nonempty, and no candidate values enter assertion text/output. This review is not a gate result."
+    }
+  ],
+  "limitations": {
+    "executed": [],
+    "not_executed": ["tests", "build", "browser", "service", "database", "network"],
+    "conclusion": "Both failures have narrow source-level explanations and minimal test-only corrections. No source, gate result, or P09 status was changed by this review; P09-G04 and P09-G07 remain FAIL until a subsequent authorized run passes."
+  }
+}

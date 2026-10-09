@@ -1,0 +1,36 @@
+{
+  "kind": "readonly_prep",
+  "plan": "P09",
+  "requires_for_execution": "P07 current PASS",
+  "agent": "/root/p09_matrix_audit",
+  "model": "gpt-6-luna",
+  "reasoning_effort": "xhigh",
+  "files": [
+    "tests/phase1/fixtures.py",
+    "tests/phase1/gates.py",
+    "tests/phase1/run.sh",
+    "tests/phase1/Justfile",
+    ".plan/gates/P09.json"
+  ],
+  "matrix": {
+    "G01": "real NativeRunner sign/verify plus OQS curl/ORM; wrongkey/context/crossRun/Profile and unchanged original acceptance",
+    "G02": "real OQS curl wrongCA/host/group + forgedheader/missingclient/directsocket refusal; actual event correlations and no DB writes",
+    "G03": "two concurrent real curl samepacket via test-wrapper arrival barrier before original ASGI; one unique acceptance; separate commit+lostresponse+query with no secondPOST",
+    "G04": "small real native badpath/size/timeout/crash cases plus fixed halfstdout/resultmissing fixture boundary; real curl halfJSON/oversize body rejected beforeacceptance",
+    "G05": "real active-worker identity retained/live while fixture voluntarily releasesflock; new productionlease RECOVERY_REQUIRED withoutclaim/leaseclear/countmutation; exact childcleanup",
+    "G06": "real Aigis smallRun; isolatedregistry-copy unbuiltfixture unavailable; no frontend source assumptions",
+    "G07": "sameRun exact publicartifact bytes/SHA/secret canary absence + AST no testfactory/no mint bypass + real invalidsignature zeroacceptance"
+  },
+  "reuse": "Only individual setup/packet/process/helper functions, never full nested P07 runner or historical PASS recount",
+  "mock_boundary": "P06 sealed test_factory only narrow ORM CAS; stdout malformed child only protocol boundary, never real crypto claim",
+  "immutable_checks": [
+    "VerifiedInstruction authority",
+    "per-item transaction/CAS",
+    "full context/frozen dataset integrity",
+    "TLS peer/hostname and fixedURL",
+    "noUNKNOWN resend",
+    "livepreviousworker reject",
+    "strictJSON/size/ref",
+    "capabilityavailability all facts"
+  ]
+}

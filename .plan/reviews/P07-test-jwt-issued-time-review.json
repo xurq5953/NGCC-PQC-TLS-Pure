@@ -1,0 +1,43 @@
+{
+  "kind": "readonly_test_fixture_jwt_iat_review",
+  "plan_id": "P07",
+  "status": "STATIC_REVIEW_ONLY",
+  "formal_p07_status": "NOT_CHANGED_BY_THIS_REVIEW",
+  "proposed_change": "In tests/runs/fixtures.py::_token_for only, set iat=datetime.now(timezone.utc)-timedelta(seconds=5), while keeping exp=datetime.now(timezone.utc)+LIVE_ACTOR_TOKEN_LIFETIME. Leave app/core/dependency.py, JWT configuration, production token issuance, and token verification unchanged.",
+  "evidence_reviewed": {
+    "private_log_export": "Only the existing redacted exception-class summary was read; it records ImmatureSignatureError at 2026-10-03 20:08:09 and exports no private log text.",
+    "diagnostic_path": ".plan/reviews/P07-current-auth-exception-diagnostic.json",
+    "auth_path": "app/core/dependency.py::check_token calls jwt.decode with signature/expiry verification and no verify_iat override; PyJWT's default issued-at verification therefore remains enabled. AuthControl.is_authed rejects the decode failure before user lookup.",
+    "fixture_call_sites": [
+      "tests/runs/fixtures.py::_token_for is used for the normal owned actor, the denied actor, and the foreign actor.",
+      "tests/runs/test_fixture_tokens.py asserts the test token's claims and currently requires exp-iat to equal LIVE_ACTOR_TOKEN_LIFETIME exactly."
+    ]
+  },
+  "assessment": {
+    "scope": "A five-second past-issued-at margin is confined to P07 test actor JWTs. It does not change the verifier or weaken JWT signature, expiry, authorization, or production issuance rules.",
+    "future_token_rejection": "The production check_token path is unchanged, and PyJWT issued-at verification remains active. No existing explicit future-iat regression test was found in tests/ or app/ during this static review, so preservation is clear from source but not independently covered by a dedicated test.",
+    "expiry_semantics": "Because exp remains based on the current time plus 60 minutes while iat moves five seconds earlier, encoded exp-iat becomes 60 minutes 5 seconds. Remaining lifetime at mint stays about 60 minutes; this is a harmless five-second extension for test identities, but the exact-lifetime unit assertion must be updated or split into checks for iat margin and exp deadline.",
+    "clock_skew_limit": "The redacted diagnostic establishes an ImmatureSignatureError but contains no measured WSL-versus-runtime clock delta. A five-second margin is a narrow mitigation, not proof that the observed clock offset is under five seconds. The next authorized live G04 run must confirm it; if it repeats, measure the timestamp discrepancy without logging token material and revisit only the fixture margin. Do not add production leeway or disable verify_iat."
+  },
+  "minimal_targeted_validation_after_root_applies_fixture_change": [
+    {
+      "step": "Update the pure token fixture assertion so it verifies iat is approximately five seconds before mint time, exp remains approximately mint time plus LIVE_ACTOR_TOKEN_LIFETIME, and all identity claims are unchanged.",
+      "expected": "No test expects the old exact 60-minute exp-iat difference; token values and secrets are never printed."
+    },
+    {
+      "step": "Run the finite fixture-token unit and then the root-owned P07 G04 authentication/freeze gate under the existing serial queue.",
+      "expected": "Normal owned JWT succeeds, denied/missing auth cases retain their existing refusal, the strict verifier remains unchanged, and G04 completes without ImmatureSignatureError. This review does not claim the run has occurred."
+    },
+    {
+      "step": "For explicit future-issued-token coverage if root considers it necessary, sign one test-only valid token with iat in the future and pass it through the real check_token function using isolated test settings.",
+      "expected": "The token remains refused as INVALID_TOKEN through the unchanged real verifier; do not route this through the now-past-only actor helper."
+    }
+  ],
+  "actions_performed": {
+    "read_only_source_review": true,
+    "source_or_test_files_modified": false,
+    "test_or_gate_executed": false,
+    "service_or_database_access": false,
+    "token_material_logged": false
+  }
+}

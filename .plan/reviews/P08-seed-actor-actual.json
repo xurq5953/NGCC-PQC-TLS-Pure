@@ -1,0 +1,15 @@
+{
+  "status": "OWNED_UI_ACTOR_PREPARED",
+  "user_id": 120,
+  "role": "R_PQC_OPERATOR",
+  "data_scope": "self",
+  "menus": [
+    "pqc",
+    "pqc_dashboard_cockpit",
+    "pqc_payment_workbench"
+  ],
+  "api_grants": 14,
+  "login": "original form via real 20999 auth API",
+  "credentials_public": false,
+  "existing_users_assigned": false
+}

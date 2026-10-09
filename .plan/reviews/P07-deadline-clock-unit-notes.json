@@ -1,0 +1,23 @@
+{
+  "scope": "P07 deadline clock focused unit coverage",
+  "test_file": "tests/runs/test_deadline_clock.py",
+  "authored_case_count": 10,
+  "coverage": [
+    "wait_process defaults to time.monotonic when deadline_clock is omitted",
+    "an injected clock exclusively drives wait_process deadline checks",
+    "timeout invokes owned-group cleanup before propagating TimeoutExpired",
+    "deadline clock exceptions invoke owned-group cleanup before propagation",
+    "normal child exit reaps without invoking cleanup",
+    "stop_group keeps its own monotonic cleanup deadlines",
+    "the curl clock helper reads CLOCK_MONOTONIC_RAW and returns its value",
+    "the curl clock helper maps missing RAW clock API or constant to RuntimeError",
+    "the curl clock helper propagates RAW clock OSError without falling back",
+    "AST checks bind RAW clock injection only to curl, preserve native default, and retain 120/125-second bounds"
+  ],
+  "execution_status": "not_run_as_instructed",
+  "acceptance_status": "not_claimed",
+  "limitations": [
+    "No tests, builds, child processes, services, database operations, or network operations were run by this subtask.",
+    "Process-boundary cases use deterministic fakes for owned-process observation and cleanup; existing Linux child lifecycle tests remain responsible for real signaling and reaping behavior."
+  ]
+}

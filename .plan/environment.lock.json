@@ -1,0 +1,547 @@
+{
+  "project_id": "75254d37-4d73-4381-a770-e906c23fa76c",
+  "pack_version": "1.0.0",
+  "status": "FROZEN",
+  "runtime_kind": "wsl",
+  "host_repo_root": "C:\\Users\\59531\\Documents\\ClionProjects\\NGCC-PQC-TLS",
+  "runtime_repo_root": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "runtime_data_root": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c",
+  "wsl_distro": "Ubuntu-24.04",
+  "container_path_mapping": null,
+  "dependencies": [
+    {
+      "id": "framework",
+      "url": "https://github.com/sleep1223/fast-soy-admin",
+      "tag": "release/v1.0.0-beta.4",
+      "commit": "db7a5f560e571d60d83d152cdf8abbc3cb5866f8",
+      "license": "MIT",
+      "version_status": "prerelease; no stable release tag present",
+      "source_archive_sha256": "1930bb8e7eb079553d554bcbc84e5a63fb20ce9cf57159c3ada9972b384f999d",
+      "license_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "75486ea0af9309140ca6e2c401d7e67bea8f4892344e5707f6394dc5e83dfc44"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "75486ea0af9309140ca6e2c401d7e67bea8f4892344e5707f6394dc5e83dfc44",
+          "location": "project-deliverable"
+        }
+      ],
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_directory": ".runtime/upstream/fast-soy-admin"
+    },
+    {
+      "id": "oqs-demos",
+      "url": "https://github.com/open-quantum-safe/oqs-demos",
+      "commit": "5c693d8cb39e078d6cf775c4c392365d619d3191",
+      "note": "Native project-local adaptation of reviewed curl/nginx build recipes; no Docker is installed",
+      "source_archive_sha256": "48f8912e95ebd25cee50d28fb03981222a75a45c735de6bb05ad5d18d1c5f8b7",
+      "license_files": [],
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "license": "NOASSERTION",
+      "usage": "Reference-only checkout, excluded from deliverables. No Dockerfile/serverstart/source is copied into project recipes.",
+      "source_directory": ".runtime/upstream/oqs-demos"
+    },
+    {
+      "id": "openssl",
+      "url": "https://github.com/openssl/openssl",
+      "tag": "openssl-3.5.9",
+      "commit": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+      "source_archive_sha256": "715ce226f829b0273995034ae0f7f3ab5811d04b80d3568c03f84ff97a008482",
+      "license_files": [
+        {
+          "path": "LICENSE.txt",
+          "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+        },
+        {
+          "path": "deploy/pqfin-base/licenses/openssl-LICENSE.txt",
+          "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+          "location": "project-deliverable"
+        }
+      ],
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "license": "Apache-2.0",
+      "source_directory": ".runtime/upstream/openssl"
+    },
+    {
+      "id": "liboqs",
+      "url": "https://github.com/open-quantum-safe/liboqs",
+      "tag": "0.16.0",
+      "commit": "5a1a854b0dc9f2141bdc771c555ee60c37950183",
+      "source_archive_sha256": "2a469ff48e73c9cd78c2f7752465ca7a066582fbaa9185f52b4725783218d39d",
+      "license_files": [
+        {
+          "path": "LICENSE.txt",
+          "sha256": "dc8b08cba0e7165454d0154c736e9901d8a85166554af92b470a1ee8dc8f3e60"
+        },
+        {
+          "path": "deploy/pqfin-base/licenses/liboqs-LICENSE.txt",
+          "sha256": "dc8b08cba0e7165454d0154c736e9901d8a85166554af92b470a1ee8dc8f3e60",
+          "location": "project-deliverable"
+        }
+      ],
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "license": "MIT with upstream subcomponent notices",
+      "source_directory": ".runtime/upstream/liboqs"
+    },
+    {
+      "id": "oqs-provider",
+      "url": "https://github.com/open-quantum-safe/oqs-provider",
+      "tag": "0.11.0",
+      "commit": "a635e341d6a4624d9bba36d158804762f316fe5e",
+      "source_archive_sha256": "72a92b5d060175a7a7109f848bb7dba3aa63da4f7b559877801f5311bc5b493f",
+      "license_files": [
+        {
+          "path": "LICENSE.txt",
+          "sha256": "9cd8dfb313b96f069a4aee7d292b57038678eeee80b2eab03b977857bbb66826"
+        },
+        {
+          "path": "deploy/pqfin-base/licenses/oqs-provider-LICENSE.txt",
+          "sha256": "9cd8dfb313b96f069a4aee7d292b57038678eeee80b2eab03b977857bbb66826",
+          "location": "project-deliverable"
+        }
+      ],
+      "patch_sha256": "c0097fe2825eaa3073e767b4a197d916399bd93b9f3d586bc4bed7b32f508a52",
+      "license": "MIT",
+      "patch_path": ".plan/evidence/raw/P01/provider-registry.patch",
+      "patch_kind": "Official generator integration registry selection; no mathematical algorithm implementation modified",
+      "generator": {
+        "path": "oqs-template/generate.py",
+        "python_version": "3.12.15",
+        "python_packages": {
+          "Jinja2": "3.1.5",
+          "MarkupSafe": "2.1.3",
+          "PyYAML": "6.0.2",
+          "tabulate": "0.9.0"
+        },
+        "input_sha256": "6b2ed87c3fb8be71b14b6d8cd7f984bc66b4b718d1b7671583d99a88e4cb9b70",
+        "selected_input_sha256": "a1a00bd4febf6cd5f4824d8bcafc0d24f39fdda9400cb783a5700213f46b3d9a",
+        "selected_registry": {
+          "kems": [
+            "OQS_KEM_alg_ml_kem_768"
+          ],
+          "signatures": [
+            "OQS_SIG_alg_ml_dsa_65"
+          ]
+        },
+        "changed_files": [
+          "ALGORITHMS.md",
+          "README.md",
+          "oqs-template/generate.yml",
+          "oqs-template/oqs-kem-info.md",
+          "oqs-template/oqs-sig-info.md",
+          "oqsprov/oqs_decode_der2key.c",
+          "oqsprov/oqs_encode_key2any.c",
+          "oqsprov/oqs_kmgmt.c",
+          "oqsprov/oqs_prov.h",
+          "oqsprov/oqsdecoders.inc",
+          "oqsprov/oqsencoders.inc",
+          "oqsprov/oqsprov.c",
+          "oqsprov/oqsprov_capabilities.c",
+          "oqsprov/oqsprov_keys.c",
+          "scripts/common.py",
+          "test/test_common.c"
+        ],
+        "generated_file_sha256": {
+          "ALGORITHMS.md": "76bc2df7ba86721188e37e60f7390cd57f8a1e7e887e57f32ad1e2c52b31446b",
+          "README.md": "bbfd9e62ec3d81d2d9db1acd1cc5bdb7e48e67471b0f144fc4229ad1b584ed0c",
+          "oqs-template/generate.yml": "a1a00bd4febf6cd5f4824d8bcafc0d24f39fdda9400cb783a5700213f46b3d9a",
+          "oqs-template/oqs-kem-info.md": "c5ad37070f96a3661f0e5ada0f422f7de00b1e11e64e21e9b6da0f724201d6bd",
+          "oqs-template/oqs-sig-info.md": "0e2dbc869c4ecb7164b1cdf72a0046ff7ac3c267ed3cec7db3c0d9c39f65d81f",
+          "oqsprov/oqs_decode_der2key.c": "ff1019b65b48353eeefc57b34c00045a82ddddc52a7f152969fc03210deb5885",
+          "oqsprov/oqs_encode_key2any.c": "f1a194896bdaefc846b2305bb33ec88d12e69a53f5529c33ed84eaaa9bddfc83",
+          "oqsprov/oqs_kmgmt.c": "b4e9507f5f1f91f469ef77026ba69df6ffec24f59d9c3bd58d42374af9dbe5b0",
+          "oqsprov/oqs_prov.h": "3860467b0330849b70b5d0c01e5bd7efddf8a9e50d55d69ac9907ceaad2e6e9a",
+          "oqsprov/oqsdecoders.inc": "39d21121d9e078c7bcb287d812df358d8050fe22ae7de24b2606a9e5d1913df8",
+          "oqsprov/oqsencoders.inc": "5b7692c33d8046a148e6a0535a3ffc20099a75370962fe48e8b87125e306ff90",
+          "oqsprov/oqsprov.c": "53797082229fa35cb5fcf068836415d16b29a8933f6a18b477dc23219719b7fb",
+          "oqsprov/oqsprov_capabilities.c": "c893afb7bfec0bcfc6602cdf8ae56600c7e7ddaf13b5aeac77d47e09bb40d0d4",
+          "oqsprov/oqsprov_keys.c": "eee1a3b3405ec5e19aa56555bf40b1e63fc82ddec59b382a9f37f398ed6ae4c1",
+          "scripts/common.py": "f98a7523f980c21830fb6d1267a198e126e89729538783aed9d5da7fa2fd0704",
+          "test/test_common.c": "47079ef80642ca0265662f3154edb65e3c7b52fa46fce816923d845c8162de6e"
+        }
+      },
+      "source_directory": ".runtime/upstream/oqs-provider"
+    },
+    {
+      "id": "curl",
+      "url": "https://github.com/curl/curl",
+      "tag": "curl-8_14_0",
+      "commit": "4dacb79fcdd9364c1083e06f6a011d797a344f47",
+      "tag_object": "06a5de9e15031c7690194373aab983d29879cc81",
+      "source_archive_sha256": "170dcd711f993506b78555e9926c267d0ea78c82e568b875c7b10f4252d939a5",
+      "license_files": [
+        {
+          "path": "COPYING",
+          "sha256": "e18f1989333b70044b2adfb7dc2f905d0119dbdcac3bc9f4bc9d540e3a29de5b"
+        },
+        {
+          "path": "deploy/pqfin-base/licenses/curl-COPYING",
+          "sha256": "e18f1989333b70044b2adfb7dc2f905d0119dbdcac3bc9f4bc9d540e3a29de5b",
+          "location": "project-deliverable"
+        }
+      ],
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "license": "curl",
+      "source_directory": ".runtime/upstream/curl"
+    },
+    {
+      "id": "nginx",
+      "url": "https://github.com/nginx/nginx",
+      "tag": "release-1.28.3",
+      "commit": "9b958b000776c88036cd800c66e7e4ad39e6fd41",
+      "source_archive_sha256": "41902069509ad47f53d4f2e32e1e2b458b5d16bf98dae4ba90abefcb1752ba99",
+      "license_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "77c01620abf36ed747b7eca4bd271e49023fe3a8e2b3525bcf4b09c8e3aa28e4"
+        },
+        {
+          "path": "deploy/pqfin-base/licenses/nginx-LICENSE",
+          "sha256": "77c01620abf36ed747b7eca4bd271e49023fe3a8e2b3525bcf4b09c8e3aa28e4",
+          "location": "project-deliverable"
+        }
+      ],
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "license": "BSD-2-Clause",
+      "source_directory": ".runtime/upstream/nginx"
+    },
+    {
+      "id": "redis",
+      "url": "https://github.com/redis/redis",
+      "tag": "7.2.16",
+      "commit": "335554f18caf7bbf6b0ac2b3548133d750f00a1b",
+      "source_archive_sha256": "212dd8a5dbd5b64f3def766fae95a116dba01c19f9549340619dbc14ad760e3a",
+      "license_files": [
+        {
+          "path": "COPYING",
+          "sha256": "97f0a15b7bbae580d2609dad2e11f1956ae167be296ab60f4691ab9c30ee9828"
+        },
+        {
+          "path": "deploy/pqfin-base/licenses/redis-COPYING",
+          "sha256": "97f0a15b7bbae580d2609dad2e11f1956ae167be296ab60f4691ab9c30ee9828",
+          "location": "project-deliverable"
+        }
+      ],
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_directory": ".runtime/upstream/redis-7.2",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "id": "uv",
+      "url": "https://github.com/astral-sh/uv",
+      "tag": "0.12.22",
+      "asset": "uv-x86_64-unknown-linux-gnu.tar.gz",
+      "asset_sha256": "b9980552309f09c15172b8be828555e375097f16deb459795ce7bfd200380f0b",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        {
+          "path": "deploy/pqfin-base/licenses/uv-LICENSE-APACHE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "location": "project-deliverable"
+        },
+        {
+          "path": "deploy/pqfin-base/licenses/uv-LICENSE-MIT",
+          "sha256": "860e3d7a86b84e6a7012c7a635fc64df475cebc6cce34dfeb73a5982ec58176c",
+          "location": "project-deliverable"
+        }
+      ]
+    },
+    {
+      "id": "just",
+      "url": "https://github.com/casey/just",
+      "tag": "1.58.0",
+      "asset": "just-1.58.0-x86_64-unknown-linux-musl.tar.gz",
+      "asset_sha256": "4a5cc2f53e6f0f8c59092a6cc38291eb729d46a7dd95d3ae582008881b84931d",
+      "license": "CC0-1.0",
+      "license_files": [
+        {
+          "path": "deploy/pqfin-base/licenses/just-LICENSE",
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+          "location": "project-deliverable"
+        }
+      ]
+    },
+    {
+      "id": "node",
+      "url": "https://github.com/nodejs/node",
+      "tag": "v24.16.0",
+      "commit": "75143a8d75629c5d429dd0becb0d725e955f48fb",
+      "license": "MIT with bundled third-party notices",
+      "asset": "node-v24.16.0-linux-x64.tar.xz",
+      "asset_url": "https://nodejs.org/dist/v24.16.0/node-v24.16.0-linux-x64.tar.xz",
+      "asset_sha256": "d804845d34eddc21dc1092b519d643ef40b1f58ec5dec5c22b1f4bd8fabde6c9",
+      "license_files": [
+        {
+          "path": "deploy/pqfin-base/licenses/node-LICENSE",
+          "sha256": "4573185d56580da2b890ba34a85a409257640f1c5632eade4300137266194d18",
+          "location": "project-deliverable"
+        }
+      ]
+    },
+    {
+      "id": "python",
+      "version": "3.12.15",
+      "implementation": "cpython",
+      "distribution": "uv-managed python-build-standalone",
+      "url": "https://github.com/astral-sh/python-build-standalone",
+      "selection_status": "installed executable byte-for-byte matches fixed distribution archive",
+      "asset_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261001/cpython-3.12.15%2B20261001-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "asset_sha256": "7bb1659e3235077b7f63d5b6eb6ce653c6fcd6c5041e9d5f73b42ce10421464d",
+      "build": "20261001",
+      "executable_sha256": "9b6fd06e487935c92477cb47cabbda8d814cda44823a5159eddf791178afe7d0",
+      "license_sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+      "installed_executable_matches_archive": true,
+      "license": "PSF-2.0 with included notices",
+      "license_files": [
+        {
+          "path": "deploy/pqfin-base/licenses/python-LICENSE.txt",
+          "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+          "location": "project-deliverable"
+        }
+      ]
+    },
+    {
+      "id": "pnpm",
+      "url": "https://github.com/pnpm/pnpm",
+      "version": "12.8.0",
+      "license": "MIT",
+      "asset_url": "https://registry.npmjs.org/pnpm/-/pnpm-12.8.0.tgz",
+      "asset_integrity": "sha512-ORbpVZzfvd99ySHomZB2WEQlFh3nc/bKv39HRn8NlFK/qJponsJFdTrT1Vq8s89wbmZ6wSBi28nGJfvXK8og3A==",
+      "registry_metadata_url": "https://registry.npmjs.org/pnpm/12.8.0",
+      "commit": "9ce8c2e734765e20dc188b9c73b6c256162fe641",
+      "tag": "v12.8.0",
+      "license_files": [
+        {
+          "path": "deploy/pqfin-base/licenses/pnpm-LICENSE",
+          "sha256": "4b8e2a57502758b2d034ece9cabf19dd098c5609003ed8dbdafd085274f25bd9",
+          "location": "project-deliverable"
+        }
+      ]
+    }
+  ],
+  "tls_baseline": {
+    "groups": [
+      "X25519",
+      "X25519MLKEM768"
+    ],
+    "cipher": "TLS_AES_128_GCM_SHA256",
+    "certificate": "ECDSA P-256",
+    "verify_peer": true,
+    "verify_hostname": true,
+    "http_version": "1.1",
+    "tls_version": "1.3"
+  },
+  "container_digest": null,
+  "known_limits": [
+    "P01 proves framework/native/TLS base only; payment path is reserved for P05/P06.",
+    "oqs-demos has no root license at the locked commit; reference-only, excluded from distributed/build/runtime source.",
+    "The curl upstream Git tag builds as 8.14.0-DEV; exact commit/archive and actual executable version are recorded.",
+    "WSL-native deployment; no Docker image is used and container_digest is null.",
+    "TLS certificate issuer/public-key algorithms measured; TLS CertificateVerify handshake algorithm not measured.",
+    "Independent PQMagic candidate is pinned but P04 ABI, functional and source-independence verification remains pending."
+  ],
+  "framework_lockfiles": {
+    "uv.lock": "d685ef7b2a060cc4b32d413458319fcb98572e7fc41db5958b3c680a35d2c1e4",
+    "web/pnpm-lock.yaml": "e1bb2a6b89fb41d6b687a0af5a828993c47eb5e636d135ec45d11347ed1b5298"
+  },
+  "build_policy": {
+    "install_prefix": ".runtime/crypto/install",
+    "no_system_openssl_replacement": true,
+    "native_sources": "Git archive of locked commits (LF endings)",
+    "jobs_per_build": 4,
+    "liboqs_minimal": [
+      "SIG_ml_dsa_65",
+      "KEM_ml_kem_768"
+    ],
+    "oqs_dist_build": true,
+    "source_patches": "oqs-provider official generated registry selection only; patch digest recorded in dependency. Mathematical algorithm sources unchanged."
+  },
+  "candidate_selection_notes": [
+    "Redis7.4.11 was inspected but not built/used. Redis7.2.16 selected before S04 Redis build for its upstream BSD-3-Clause license.",
+    "Project /tmp scratch disappeared between WSL calls; no agent removed it. Build scratch moved to persistent Linux user cache before provider regeneration; install prefix and source versions unchanged."
+  ],
+  "runtime_build_root": "/home/xurq/.cache/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c",
+  "source_archive_policy": {
+    "format": "tar",
+    "ref": "exact peeled commit",
+    "git_config": {
+      "core.autocrlf": "false",
+      "core.eol": "lf"
+    },
+    "reason": "liboqs attributes text=auto make git archive depend on host core.autocrlf; explicit config freezes LF without altering upstream objects."
+  },
+  "installed_tool_sha256": {
+    ".runtime/tools/uv": "96e1603cb62aebb1a804fe9866a5708ee8bba4c39d07202ad29cf256a67366c3",
+    ".runtime/tools/just": "3ad66571feae522db2cad31b9613bf21035b8a06d2738d6fc8fe6089856f2042",
+    ".runtime/tools/node-v24.16.0-linux-x64/bin/node": "b2959781cc5a74c357ffa02367efa8a0330cbb1c9cb347732fdfaaaca381cbcd",
+    ".runtime/tools/pnpm": "e729c8abd11b49bcd707ac9349147fc5095e9458801cb71bdc9cd340505766e2",
+    ".runtime/tools/pnpm-12.8.0/node_modules/pnpm/bin/pnpm.mjs": "b6e13402c88a275f5b1ec4fb420df8763179bbe9f2b87a10911be44a3622d68d",
+    "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12": "9b6fd06e487935c92477cb47cabbda8d814cda44823a5159eddf791178afe7d0",
+    "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/redis-7.2.16/bin/redis-server": "3e8714d5e04a7ac020626a6fbe063e485e110ee637286fe7ce5278a7b1386248"
+  },
+  "actual_versions": {
+    "crypto": {
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+      "liboqs": "0.16.0",
+      "oqs_provider": "0.11.0",
+      "curl": "curl 8.14.0-DEV (Linux) libcurl/8.14.0-DEV OpenSSL/3.5.9 zlib/1.3",
+      "nginx": "nginx version: nginx/1.28.3"
+    },
+    "framework": {
+      "uv": "uv 0.12.22 (x86_64-unknown-linux-gnu)",
+      "just": "just 1.58.0",
+      "node": "v24.16.0",
+      "pnpm": "12.8.0",
+      "python": "Python 3.12.15",
+      "redis": "Redis server v=7.2.16 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=b7f8786fe972ea36"
+    }
+  },
+  "native_build": {
+    "install_prefix": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install",
+    "openssl": {
+      "version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+      "install_action": "verified-existing-install-reused",
+      "config": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/ssl/oqs-provider.cnf",
+      "modules_dir": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/ossl-modules"
+    },
+    "liboqs": {
+      "version": "0.16.0",
+      "path": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/liboqs.so",
+      "minimal_build": [
+        "SIG_ml_dsa_65",
+        "KEM_ml_kem_768"
+      ],
+      "dist_build": true,
+      "cmake_config": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/liboqs-build-config.txt",
+      "cmake_config_sha256": "154b78d0c76594a8ef462fe9057b4cfeef5705fb62a42c9631cb02017083c366",
+      "rng": "liboqs OQS_USE_OPENSSL with project-local OpenSSL RAND_bytes; no fixed seed"
+    },
+    "oqs_provider": {
+      "version": "0.11.0",
+      "path": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/ossl-modules/oqsprovider.so",
+      "load_verified": true,
+      "generated_registry": {
+        "generator_inputs_sha256": "d75ce6dfefd318a978266a868e46ec9c294dd4d458472350a274f44c05247930",
+        "generation": {
+          "algorithm_implementation_sources_modified": false,
+          "changed_files": [
+            "ALGORITHMS.md",
+            "README.md",
+            "oqs-template/generate.yml",
+            "oqs-template/oqs-kem-info.md",
+            "oqs-template/oqs-sig-info.md",
+            "oqsprov/oqs_decode_der2key.c",
+            "oqsprov/oqs_encode_key2any.c",
+            "oqsprov/oqs_kmgmt.c",
+            "oqsprov/oqs_prov.h",
+            "oqsprov/oqsdecoders.inc",
+            "oqsprov/oqsencoders.inc",
+            "oqsprov/oqsprov.c",
+            "oqsprov/oqsprov_capabilities.c",
+            "oqsprov/oqsprov_keys.c",
+            "scripts/common.py",
+            "test/test_common.c"
+          ],
+          "contains_removed_sphincs_api_references": false,
+          "generate_yml_after_sha256": "a1a00bd4febf6cd5f4824d8bcafc0d24f39fdda9400cb783a5700213f46b3d9a",
+          "generate_yml_before_sha256": "6b2ed87c3fb8be71b14b6d8cd7f984bc66b4b718d1b7671583d99a88e4cb9b70",
+          "generated_file_sha256": {
+            "ALGORITHMS.md": "76bc2df7ba86721188e37e60f7390cd57f8a1e7e887e57f32ad1e2c52b31446b",
+            "README.md": "bbfd9e62ec3d81d2d9db1acd1cc5bdb7e48e67471b0f144fc4229ad1b584ed0c",
+            "oqs-template/generate.yml": "a1a00bd4febf6cd5f4824d8bcafc0d24f39fdda9400cb783a5700213f46b3d9a",
+            "oqs-template/oqs-kem-info.md": "c5ad37070f96a3661f0e5ada0f422f7de00b1e11e64e21e9b6da0f724201d6bd",
+            "oqs-template/oqs-sig-info.md": "0e2dbc869c4ecb7164b1cdf72a0046ff7ac3c267ed3cec7db3c0d9c39f65d81f",
+            "oqsprov/oqs_decode_der2key.c": "ff1019b65b48353eeefc57b34c00045a82ddddc52a7f152969fc03210deb5885",
+            "oqsprov/oqs_encode_key2any.c": "f1a194896bdaefc846b2305bb33ec88d12e69a53f5529c33ed84eaaa9bddfc83",
+            "oqsprov/oqs_kmgmt.c": "b4e9507f5f1f91f469ef77026ba69df6ffec24f59d9c3bd58d42374af9dbe5b0",
+            "oqsprov/oqs_prov.h": "3860467b0330849b70b5d0c01e5bd7efddf8a9e50d55d69ac9907ceaad2e6e9a",
+            "oqsprov/oqsdecoders.inc": "39d21121d9e078c7bcb287d812df358d8050fe22ae7de24b2606a9e5d1913df8",
+            "oqsprov/oqsencoders.inc": "5b7692c33d8046a148e6a0535a3ffc20099a75370962fe48e8b87125e306ff90",
+            "oqsprov/oqsprov.c": "53797082229fa35cb5fcf068836415d16b29a8933f6a18b477dc23219719b7fb",
+            "oqsprov/oqsprov_capabilities.c": "c893afb7bfec0bcfc6602cdf8ae56600c7e7ddaf13b5aeac77d47e09bb40d0d4",
+            "oqsprov/oqsprov_keys.c": "eee1a3b3405ec5e19aa56555bf40b1e63fc82ddec59b382a9f37f398ed6ae4c1",
+            "scripts/common.py": "f98a7523f980c21830fb6d1267a198e126e89729538783aed9d5da7fa2fd0704",
+            "test/test_common.c": "47079ef80642ca0265662f3154edb65e3c7b52fa46fce816923d845c8162de6e"
+          },
+          "generator": "official oqs-provider 0.11.0 oqs-template/generate.py",
+          "generator_python": "3.12.15",
+          "git_diff_check": "PASS",
+          "git_diff_path": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/provider-registry/provider-registry.patch",
+          "git_diff_sha256": "c0097fe2825eaa3073e767b4a197d916399bd93b9f3d586bc4bed7b32f508a52",
+          "git_diff_stat": " ALGORITHMS.md                  |  294 ------\n README.md                      |   14 +-\n oqs-template/generate.yml      | 1936 +---------------------------------------\n oqs-template/oqs-kem-info.md   |  109 +--\n oqs-template/oqs-sig-info.md   |  217 +----\n oqsprov/oqs_decode_der2key.c   |  270 +-----\n oqsprov/oqs_encode_key2any.c   |  933 +------------------\n oqsprov/oqs_kmgmt.c            |  676 +-------------\n oqsprov/oqs_prov.h             | 1777 ++----------------------------------\n oqsprov/oqsdecoders.inc        |  201 -----\n oqsprov/oqsencoders.inc        |  665 --------------\n oqsprov/oqsprov.c              |  764 +---------------\n oqsprov/oqsprov_capabilities.c |  623 +------------\n oqsprov/oqsprov_keys.c         |  151 +---\n scripts/common.py              |    8 +-\n test/test_common.c             |   50 +-\n 16 files changed, 254 insertions(+), 8434 deletions(-)\n",
+          "provider_baseline_git_commit": "a635e341d6a4624d9bba36d158804762f316fe5e",
+          "python_packages": {
+            "Jinja2": "3.1.5",
+            "MarkupSafe": "2.1.3",
+            "PyYAML": "6.0.2",
+            "tabulate": "0.9.0"
+          },
+          "python_version_lock": "3.12.15",
+          "schema_version": 1,
+          "selected_registry": {
+            "kems": [
+              "OQS_KEM_alg_ml_kem_768"
+            ],
+            "signatures": [
+              "OQS_SIG_alg_ml_dsa_65"
+            ]
+          },
+          "unexpected_files": []
+        },
+        "patch_sha256": "c0097fe2825eaa3073e767b4a197d916399bd93b9f3d586bc4bed7b32f508a52",
+        "locked_patch_sha256": "c0097fe2825eaa3073e767b4a197d916399bd93b9f3d586bc4bed7b32f508a52"
+      }
+    },
+    "curl": {
+      "version": "curl 8.14.0-DEV (Linux) libcurl/8.14.0-DEV OpenSSL/3.5.9 zlib/1.3",
+      "path": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/bin/curl",
+      "openssl_backend": "project-local OpenSSL 3.5.9 via shared libraries",
+      "cmake_build": true
+    },
+    "nginx": {
+      "version": "nginx version: nginx/1.28.3",
+      "path": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/nginx/sbin/nginx",
+      "openssl_backend": "project-local OpenSSL 3.5.9 via shared libraries"
+    },
+    "signature_example": {
+      "path": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/examples/oqs-signature-example",
+      "result": {
+        "liboqs_version": "0.16.0",
+        "algorithm": "ML-DSA-65",
+        "provider_load": "PASS",
+        "keygen": "PASS",
+        "sign": "PASS",
+        "verify": "PASS",
+        "negative_verify": "PASS",
+        "signature_length": 3309,
+        "signature_capacity": 3309,
+        "assertions": 9,
+        "rng": "liboqs-default-openssl-rand-bytes"
+      },
+      "algorithm": "ML-DSA-65"
+    },
+    "openssl_tls_groups": [
+      "secp256r1:secp384r1:secp521r1:x25519:x448:brainpoolP256r1tls13:brainpoolP384r1tls13:brainpoolP512r1tls13:ffdhe2048:ffdhe3072:ffdhe4096:ffdhe6144:ffdhe8192:MLKEM512:MLKEM768:MLKEM1024:SecP256r1MLKEM768:X25519MLKEM768:SecP384r1MLKEM1024:p384_mlkem768:x448_mlkem768:bp384_mlkem768"
+    ]
+  },
+  "native_artifact_sha256": {
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/bin/openssl": "e492228bf5ad9762064422b31b25102b03792421229e17b588c759807bbfb13c",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcrypto.so.3": "153ce4d2ba0e0d712148848efd4691a69172689c32e7379a7cbacebf2a9023df",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libssl.so.3": "06016d77b18a399f2cf9957ffe44e76e822605bdb8d925b1fe79387304ee056b",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/liboqs.so": "e9c6a39f21d2203426e727ecdc24355870145a9c4215237b0ce3befc9064e1e8",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/ossl-modules/oqsprovider.so": "a2b558cd55847889c1610fc59b46528100eb6f27a12fe75c8dbb1b3321b4ef3d",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/bin/curl": "d7c0d494c14001d3a406a3fe7d7c0c5e67f1b4633b8d07771f7c6eb533a5dcb9",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/nginx/sbin/nginx": "acae865bebed6fa6caf0883a5a2c2ede70cf65cb8667f9482fa308d7f66ee243",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/examples/oqs-signature-example": "fcb6980a2b9608581080f04771c23c6cf361be2705ca4927d72d94913b37e5fc",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/ssl/oqs-provider.cnf": "ea3bc52eef57bb85fb8b829a4f912c90f27a94207356e83b927daf2831bd65b7"
+  },
+  "toolchain": {
+    "cmake": "cmake version 3.28.3",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "uv": "uv 0.12.22 (x86_64-unknown-linux-gnu)",
+    "python": "3.12.15",
+    "jobs": 4
+  }
+}

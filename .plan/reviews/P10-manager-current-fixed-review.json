@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0.0",
+  "status": "STATIC_REVIEW_ONLY_NOT_FORMAL_ACCEPTANCE",
+  "scope": [
+    ".plan/prep/p10-manager/manager.py",
+    ".plan/prep/p10-scripts/lifecycle.py",
+    ".plan/prep/p10-config/config.py",
+    ".plan/prep/p10-config/provision.py"
+  ],
+  "execution_limits": "Read-only source inspection only. No tests, syntax checks, services, database, or network actions were run. These findings are source-based and require the planned runtime lifecycle gates for behavioral confirmation.",
+  "findings": [
+    {
+      "id": "P10-MGR-01",
+      "severity": "high",
+      "classification": "source-confirmed startup cleanup gap; runtime occurrence unverified",
+      "behavior": "The start client imposes a 120-second deadline and calls stop_group on the manager when it expires. The manager installs SIGTERM/SIGINT handlers only after TLS, API, worker, UI startup and socket listen. If startup exceeds the client deadline before that point, SIGTERM uses the default action; manager finally-cleanup is skipped while API/worker/UI each run in separate sessions. This can leave service processes and the active marker behind after the manager is killed.",
+      "evidence": [
+        {"file": ".plan/prep/p10-manager/manager.py", "lines": "285-298", "detail": "Services are started before signal handlers are registered."},
+        {"file": ".plan/prep/p10-manager/manager.py", "lines": "432-446", "detail": "The parent deadline is 120 seconds and timeout invokes stop_group on the manager."},
+        {"file": ".plan/prep/p10-scripts/lifecycle.py", "lines": "533-542", "detail": "Lifecycle children use start_new_session=True, so killing the manager's session does not itself signal those service groups."}
+      ],
+      "minimal_fix": "Install the manager shutdown handler before creating owned resources; make startup stages observe a shutdown request and unwind through the same owner-verified cleanup. Ensure the parent timeout requests graceful shutdown and waits for marker/socket release before escalating. Keep process groups independently identity-checked; do not broaden signaling."
+    },
+    {
+      "id": "P10-MGR-02",
+      "severity": "high",
+      "classification": "source-confirmed ownership mismatch",
+      "behavior": "serve rejects any pre-existing marker or socket at startup, but its finally block unlinks any socket path that passes only type/uid/mode checks. On the rejection path server is still None and this invocation did not bind the socket, yet it can remove the pre-existing socket. The failure path therefore mutates a socket it did not create or identify.",
+      "evidence": [
+        {"file": ".plan/prep/p10-manager/manager.py", "lines": "269-270", "detail": "Any pre-existing marker/socket is rejected as requiring owner verification."},
+        {"file": ".plan/prep/p10-manager/manager.py", "lines": "358-360", "detail": "The finally block unlinks SOCKET whenever it exists and passes _socket_owned()."},
+        {"file": ".plan/prep/p10-manager/manager.py", "lines": "35-38", "detail": "_socket_owned checks socket type, uid, and mode, but not an inode captured by this manager or association with its marker."}
+      ],
+      "minimal_fix": "Record whether this manager successfully bound the socket and capture its device/inode. In finally, unlink only that exact socket after rechecking the captured identity; leave a pre-existing socket untouched for explicit stale-owner recovery."
+    },
+    {
+      "id": "P10-LIFE-01",
+      "severity": "high",
+      "classification": "source-confirmed partial registration rollback gap",
+      "behavior": "_start_process registers the live Popen in _PROCESSES and establishes its identity, then writes the owner record without a cleanup guard. If _write_new_private fails, the child remains alive and tracked only in memory. start_release_services adds a role to local_started only after _start_process returns, so its rollback cannot see this failed registration. The manager's API-running cleanup path stops only roles with owner files and can miss this child.",
+      "evidence": [
+        {"file": ".plan/prep/p10-scripts/lifecycle.py", "lines": "546-548", "detail": "The child is entered in _PROCESSES before identity/owner-record publication completes."},
+        {"file": ".plan/prep/p10-scripts/lifecycle.py", "lines": "580-591", "detail": "Owner-record creation is unguarded after identity success."},
+        {"file": ".plan/prep/p10-scripts/lifecycle.py", "lines": "861-867", "detail": "start_release_services records a newly started worker/UI only after the start call returns."},
+        {"file": ".plan/prep/p10-manager/manager.py", "lines": "341-357", "detail": "When API is running, manager cleanup delegates to stop_release_services; the alternate in-memory sweep runs only when API is stopped."}
+      ],
+      "minimal_fix": "Wrap owner-record publication in rollback: on any write/flush failure, stop and reap only the exact Popen group, remove the _PROCESSES entry, and remove a partially published owner record only if its contents still match this start attempt. Preserve foreign or changed records and report cleanup failure."
+    },
+    {
+      "id": "P10-MGR-03",
+      "severity": "medium",
+      "classification": "source-confirmed partial pause behavior",
+      "behavior": "Both reset pause and normal stop stop the static UI before asking the API whether every Run is at a safe stop boundary. In reset, the try/finally that restores serving begins only after _pause_application returns. If prepare_stop rejects or raises, or a later pause step fails, the request returns BLOCKED with the UI (and possibly worker) left stopped while the manager remains active. stop_release_services has the same UI-before-safety-check ordering.",
+      "evidence": [
+        {"file": ".plan/prep/p10-manager/manager.py", "lines": "218-231", "detail": "_pause_application stops UI before prepare_stop and has no compensation for partial failure."},
+        {"file": ".plan/prep/p10-manager/manager.py", "lines": "325-332", "detail": "Reset restoration finally encloses only _run_action, not _pause_application."},
+        {"file": ".plan/prep/p10-scripts/lifecycle.py", "lines": "794-808", "detail": "stop_release_services also stops UI before checking safe_to_stop."}
+      ],
+      "minimal_fix": "Perform the API safe-boundary check before stopping UI, then make the whole pause/reset sequence exception-safe. If any pause step fails, restore only the services this manager stopped and verify their owner records before returning BLOCKED. Apply the same ordering to stop_release_services."
+    },
+    {
+      "id": "P10-MGR-04",
+      "severity": "low",
+      "classification": "source-confirmed stream framing limitation; single-action impact limited",
+      "behavior": "The server returns as soon as one newline is present and validates trailing bytes only if they arrived in the same recv result. A stream may deliver bytes after the newline in a later recv segment, so the current parser does not guarantee rejection of all trailing data. It still processes at most one decoded action per connection, so this is a strict-framing issue rather than evidence of multi-action execution.",
+      "evidence": [
+        {"file": ".plan/prep/p10-manager/manager.py", "lines": "235-248", "detail": "_receive_request returns on the first read containing a newline."},
+        {"file": ".plan/prep/p10-manager/manager.py", "lines": "309-337", "detail": "The server parses and dispatches one request before closing the accepted connection."},
+        {"file": ".plan/prep/p10-manager/manager.py", "lines": "374-380", "detail": "The client sends a newline frame but does not half-close its write side."}
+      ],
+      "minimal_fix": "If the protocol intends to reject trailing data independently of stream segmentation, have the client shutdown(SHUT_WR) after its single frame and have the server read to EOF within the existing fixed byte limit before validating exactly one terminal newline."
+    }
+  ],
+  "confirmed_static_alignment": [
+    {
+      "topic": "Global lock and owner marker",
+      "detail": "The persistent manager takes a mode-0600 single-link deployment lock before writing the marker; marker writes use the exact schema_version/project_id/profile_id/owner_identity envelope and project-owned identity projection. Lifecycle/config validate the seven owner fields, manager cwd, live identity, descendant relation where applicable, and matching network namespace. This is a coherent static contract; live owner/namespace behavior remains untested.",
+      "evidence": [
+        {"file": ".plan/prep/p10-manager/manager.py", "lines": "255-271"},
+        {"file": ".plan/prep/p10-manager/manager.py", "lines": "210-215"},
+        {"file": ".plan/prep/p10-scripts/lifecycle.py", "lines": "319-378"},
+        {"file": ".plan/prep/p10-config/config.py", "lines": "112-172"}
+      ]
+    },
+    {
+      "topic": "API process.json and cwd split",
+      "detail": "The API launcher starts Granian from the repository root and validates the recorded API master identity with repo cwd; it writes the same seven-field identity to api.owner.json and application process.json, and stop cross-checks both before removal. The worker launch is also from repo root, while lifecycle registration expects its stable cwd to become the selected application root after configuration. These paths agree statically with config.configure's initial-repo-cwd requirement and same-profile repo/application cwd allowance. Actual Granian/configure cwd behavior still requires P10 runtime validation.",
+      "evidence": [
+        {"file": ".plan/prep/p10-manager/manager.py", "lines": "111-148"},
+        {"file": ".plan/prep/p10-manager/manager.py", "lines": "160-182"},
+        {"file": ".plan/prep/p10-scripts/lifecycle.py", "lines": "502-518"},
+        {"file": ".plan/prep/p10-scripts/lifecycle.py", "lines": "731-751"},
+        {"file": ".plan/prep/p10-config/config.py", "lines": "334-360"}
+      ]
+    },
+    {
+      "topic": "Provision-only and profile binding",
+      "detail": "The provision-only manager branch runs the explicit provisioning child without starting API/worker/UI, stops TLS only when this invocation created it, then releases its marker. Provisioning first requires the app process to be stopped and explicitly calls initialize(demo_mode=True). configure retains the original Redis selector for its second same-process call, so the second configure computes the same fixed database selector instead of deriving from the already replaced lambda. These are source-level consistency checks only.",
+      "evidence": [
+        {"file": ".plan/prep/p10-manager/manager.py", "lines": "273-282"},
+        {"file": ".plan/prep/p10-config/provision.py", "lines": "201-225"},
+        {"file": ".plan/prep/p10-config/config.py", "lines": "327-360"}
+      ]
+    }
+  ],
+  "acceptance_boundary": "The P10 files remain preparation drafts. No finding or static alignment here establishes P10 runtime behavior, successful browser/API lifecycle, or phase acceptance."
+}

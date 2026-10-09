@@ -1,0 +1,39 @@
+{
+  "gate_id": "P08-G02",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/ui/pqc/Justfile",
+    "gate",
+    "P08-G02"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 1200,
+  "started_at": "2026-10-03T13:35:32.335007+00:00",
+  "finished_at": "2026-10-03T13:35:37.732896+00:00",
+  "exit_code": 1,
+  "status": "FAIL",
+  "error": "gate failed, has zero assertions, skipped requirements, or an invalid report identity",
+  "output_bytes": {
+    "stdout": 723,
+    "stderr": 55
+  },
+  "stdout": "{\"artifacts\":[],\"assertions\":7,\"failures\":[\"fixed CLI worker process returned the expected real exit code\",\"P07-CLEANUP-BLOCKED P08-owned-cleanup-GateStop at tests/runs/gates.py:445,tests/runs/gates.py:107,tests/runs/gates.py:104 at tests/ui/pqc/gates.py:234,tests/ui/pqc/gates.py:224\",\"P08 stopped safely: OSError at tests/ui/pqc/gates.py:252,tests/ui/pqc/gates.py:168,tests/ui/pqc/browser_runtime.py:35,tests/ui/pqc/frontend.py:27\"],\"gate_id\":\"P08-G02\",\"known_limits\":[\"Dataset generate/freeze/restore returns one bounded full DTO; high-frequency item rendering is paginated at 50.\",\"Browser controls experiments; actual payment TLS is performed by fixed OQS curl, with ECDSA certificates.\"],\"skipped\":0,\"status\":\"FAIL\"}\n",
+  "stderr": "error: recipe `gate` failed on line 5 with exit code 1\n",
+  "report": {
+    "artifacts": [],
+    "assertions": 7,
+    "failures": [
+      "fixed CLI worker process returned the expected real exit code",
+      "P07-CLEANUP-BLOCKED P08-owned-cleanup-GateStop at tests/runs/gates.py:445,tests/runs/gates.py:107,tests/runs/gates.py:104 at tests/ui/pqc/gates.py:234,tests/ui/pqc/gates.py:224",
+      "P08 stopped safely: OSError at tests/ui/pqc/gates.py:252,tests/ui/pqc/gates.py:168,tests/ui/pqc/browser_runtime.py:35,tests/ui/pqc/frontend.py:27"
+    ],
+    "gate_id": "P08-G02",
+    "known_limits": [
+      "Dataset generate/freeze/restore returns one bounded full DTO; high-frequency item rendering is paginated at 50.",
+      "Browser controls experiments; actual payment TLS is performed by fixed OQS curl, with ECDSA certificates."
+    ],
+    "skipped": 0,
+    "status": "FAIL"
+  }
+}

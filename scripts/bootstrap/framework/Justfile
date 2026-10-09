@@ -1,0 +1,33 @@
+set shell := ["bash", "-cu"]
+
+framework_dir := justfile_directory()
+
+default:
+    @{{framework_dir}}/manage.sh status
+
+install:
+    @{{framework_dir}}/install.sh
+
+db-init:
+    @{{framework_dir}}/manage.sh db-init
+
+install-runtime-frontend:
+    @{{framework_dir}}/manage.sh install-runtime-frontend
+
+start:
+    @{{framework_dir}}/manage.sh start
+
+redis-start:
+    @{{framework_dir}}/manage.sh redis-start
+
+stop:
+    @{{framework_dir}}/manage.sh stop
+
+selftest:
+    @{{framework_dir}}/manage.sh selftest
+
+status:
+    @{{framework_dir}}/manage.sh status
+
+doctor:
+    @{{framework_dir}}/manage.sh doctor

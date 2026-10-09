@@ -1,0 +1,160 @@
+{
+  "kind": "readonly_p08_stage_runtime_fixture_blueprint",
+  "status": "PREPARATION_ONLY_P07_FORMAL_IN_PROGRESS",
+  "repository": "C:/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "reviewed_sources": [
+    ".plan/prep/P08-gate-case-contract.json",
+    ".plan/prep/P08-private-frontend-build-integration.json",
+    ".plan/prep/p08-init_data.py",
+    ".plan/prep/p08-module-init.patch",
+    "scripts/bootstrap/framework/common.sh",
+    "scripts/bootstrap/framework/manage.sh",
+    "scripts/bootstrap/framework/Justfile",
+    "justfile",
+    "web/package.json",
+    "web/pnpm-lock.yaml",
+    "web/playwright.config.ts",
+    "tests/runs/run.sh",
+    "tests/runs/fixtures.py",
+    "tests/runs/gates.py",
+    "worker/pqc/cli.py",
+    "worker/pqc/engine.py",
+    "worker/pqc/run.sh",
+    "worker/pqc/Justfile"
+  ],
+  "scope_and_limits": {
+    "actions_taken": {
+      "source_edits": false,
+      "tests_or_builds": false,
+      "package_or_browser_install_checks": false,
+      "services_or_processes": false,
+      "database_or_browser_access": false,
+      "network": false,
+      "only_written_file": ".plan/prep/P08-stage-runtime-fixture-blueprint.json"
+    },
+    "formal_status": "P08-G01..G06 were read as unexecuted contract cases; this static blueprint is neither runtime verification nor a Plan PASS.",
+    "authorization_note": "The P08 PQC menu and R_PQC_OPERATOR self-scope/14-API seed are already explicitly approved by the user; this blueprint does not request that approval again. The prep seed and module patch are not yet actual application source."
+  },
+  "frontend_stage": {
+    "locked_reusable_toolchain": {
+      "runtime": "WSL Ubuntu-24.04, repository root /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "node": {
+        "version": "24.16.0",
+        "path": ".runtime/tools/node-v24.16.0-linux-x64/bin/node",
+        "source": ".plan/environment.lock.json and .plan/prep/P08-private-frontend-build-integration.json"
+      },
+      "pnpm": {
+        "version": "12.8.0",
+        "launcher": ".runtime/tools/pnpm",
+        "package_entrypoint": ".runtime/tools/pnpm-12.8.0/node_modules/pnpm/bin/pnpm.mjs",
+        "content_store": "$RUNTIME_DATA_ROOT/framework/pnpm-store",
+        "source": "scripts/bootstrap/framework/common.sh and scripts/bootstrap/framework/manage.sh"
+      },
+      "just": ".runtime/tools/just"
+    },
+    "private_project_shape": {
+      "root": "$RUNTIME_DATA_ROOT/framework/p08-stage/project",
+      "minimum_contents": ["justfile", "web/package.json", "web/pnpm-lock.yaml", "web/pnpm-workspace.yaml", "web/build", "web/src", "web/packages", "web/node_modules"],
+      "reason": "Root Just recipes `typecheck frontend` and `build frontend` run `cd web && pnpm ...`; P01's RUNTIME_FRONTEND is only a web root. A copy containing root justfile plus web/ preserves the expected Just project shape and confines build output to the private stage.",
+      "do_not_reuse": "Do not point root Just at `$RUNTIME_DATA_ROOT/framework/frontend` as if it were the repository root. Do not build in the shared checkout or borrow the actual shared web/node_modules directory."
+    },
+    "p01_reuse_boundary": {
+      "existing_private_frontend": "$RUNTIME_DATA_ROOT/framework/frontend",
+      "existing_store": "$RUNTIME_DATA_ROOT/framework/pnpm-store",
+      "existing_installer": "scripts/bootstrap/framework/manage.sh:install_runtime_frontend copies web excluding node_modules and installs into a private node_modules directory using the shared pnpm store.",
+      "offline_caveat": "The P01 installer uses `--frozen-lockfile` but does not pass `--offline`; its existence is not proof that all package data is cached or that an offline install succeeded. P08 staging must use the frozen private store with `pnpm install --offline --frozen-lockfile`; if the cache is incomplete, fail without falling back to network."
+    },
+    "deferred_formal_commands": {
+      "stage_dependencies_from_wsl_repo_root": "REPO_ROOT=\"$PWD\"; STAGE_PROJECT=\"$RUNTIME_DATA_ROOT/framework/p08-stage/project\"; export PATH=\"$REPO_ROOT/.runtime/tools:$REPO_ROOT/.runtime/tools/node-v24.16.0-linux-x64/bin:$PATH\"; export npm_config_store_dir=\"$RUNTIME_DATA_ROOT/framework/pnpm-store\" NPM_CONFIG_USERCONFIG=/dev/null PNPM_HOME=\"$REPO_ROOT/.runtime/tools/pnpm-home\" SKIP_INSTALL_SIMPLE_GIT_HOOKS=1; cd \"$STAGE_PROJECT/web\"; \"$REPO_ROOT/.runtime/tools/pnpm\" install --offline --frozen-lockfile",
+      "note_on_command": "The commands are static recipe sketches, not executed. A formal runner must first resolve and validate the frozen binding's runtime_data_root, retain the absolute repository tool path before `cd`, set private directory modes, and verify the copied lockfile SHA is unchanged.",
+      "typecheck_from_private_project_root": "REPO_ROOT=\"$PWD\"; STAGE_PROJECT=\"$RUNTIME_DATA_ROOT/framework/p08-stage/project\"; export PATH=\"$REPO_ROOT/.runtime/tools:$REPO_ROOT/.runtime/tools/node-v24.16.0-linux-x64/bin:$PATH\"; cd \"$STAGE_PROJECT\"; \"$REPO_ROOT/.runtime/tools/just\" typecheck frontend",
+      "production_build_from_private_project_root": "REPO_ROOT=\"$PWD\"; STAGE_PROJECT=\"$RUNTIME_DATA_ROOT/framework/p08-stage/project\"; export PATH=\"$REPO_ROOT/.runtime/tools:$REPO_ROOT/.runtime/tools/node-v24.16.0-linux-x64/bin:$PATH\"; cd \"$STAGE_PROJECT\"; \"$REPO_ROOT/.runtime/tools/just\" build frontend",
+      "root_recipe_expansion": {
+        "typecheck": "just typecheck frontend -> just _typecheck-frontend -> cd web && pnpm typecheck -> vue-tsc --noEmit --skipLibCheck",
+        "build": "just build frontend -> just _build-frontend -> cd web && pnpm build -> vite build --mode prod"
+      }
+    },
+    "p08_vite_environment": {
+      "VITE_SERVICE_BASE_URL": "http://127.0.0.1:20999/api/v1",
+      "VITE_HTTP_PROXY": "Y",
+      "VITE_PROXY_LOG": "N",
+      "VITE_STORAGE_PREFIX": "SOY_P08_<fresh-stage-nonce>_",
+      "VITE_AUTH_ROUTE_MODE": "dynamic",
+      "purpose": "Use one shared auth/menu/control request origin for the isolated P07 app. P01's 19999 app lacks P07 orchestration routes and its frontend override must not be inherited. Use a stage-unique browser storage prefix."
+    }
+  },
+  "playwright": {
+    "package_status": {
+      "declared": "web/package.json devDependency @playwright/test ^1.59.1",
+      "pnpm_resolution": "web/pnpm-lock.yaml pins @playwright/test and playwright-core to 1.59.1",
+      "browser_binary_status": "NOT FROZEN IN THE INSPECTED ENVIRONMENT LOCK OR P08 PREP. No executable path, browser revision, or binary digest was found in those records; this review did not inspect host installation state.",
+      "required_before_formal": "The runtime owner must identify an already provisioned offline Chromium matching the locked Playwright revision, record its absolute private/frozen path and binary/revision provenance, and set PLAYWRIGHT_BROWSERS_PATH explicitly. Do not run `pnpm e2e:install` / `playwright install`, download a browser, or use an unrecorded host default during acceptance."
+    },
+    "existing_config_boundary": {
+      "file": "web/playwright.config.ts",
+      "unsafe_for_p08_reasons": ["starts `scripts/e2e_init_db.py` which initializes/resets a test DB", "sets backend `GUARD_ENABLED=false`", "launches generic app at 9999 and frontend at 9527", "auto-started servers are not bound to P08's exact-owned 20999 runtime"],
+      "rule": "Do not use this config for P08. Add a stage-local `web/playwright.p08.config.ts` in the private copy, `workers: 1`, `retries: 0`, fixed 1440x900 and 1280x720 projects/contexts, a stage-owned testDir, `baseURL` to the exact-owned Vite server, and no `webServer`, DB reset, Guard override, route interception, or mocked P08-G01/G02/G05 API. G04-only synthetic display/error fixtures remain explicitly labelled."
+    },
+    "test_paths": {
+      "stage_config": "$RUNTIME_DATA_ROOT/framework/p08-stage/project/web/playwright.p08.config.ts",
+      "stage_tests": "$RUNTIME_DATA_ROOT/framework/p08-stage/project/web/e2e/p08/",
+      "source_status": "No P08-specific Playwright tests/config were found in the inspected tracked-source file list; these are proposed stage-owned destinations to be added/copied by the eventual formal P08 owner."
+    },
+    "secret_safe_evidence": "Do not save Playwright storageState, HAR, video, or trace containing a session. Keep the browser context ephemeral; disable default trace/video capture for authenticated cases, avoid logging filled form values, and retain only redacted assertion summaries and sanitized viewport evidence under the mode-0700 private stage."
+  },
+  "worker_and_process_ownership": {
+    "api_origin": "http://127.0.0.1:20999/api/v1",
+    "worker_source": "worker/pqc/cli.py:worker_argv(serve=True) returns `[sys.executable, -B, -m, worker.pqc.engine, --serve]`; `worker/pqc/run.sh worker-serve` executes the same engine in the frozen offline P01 venv. P08 should reuse the tests/runs fixed argv + process-owner helpers rather than a caller-controlled shell command.",
+    "startup_protocol": [
+      "Use only the bound WSL runtime and offline P07 interpreter/environment. Before launch, fail closed if an active worker lease or any nonterminal foreign Run exists; never recover/stop a worker not registered to this gate.",
+      "Launch the exact `worker_argv(serve=True)` with `create_subprocess_exec`, repository cwd, `start_new_session=True`, stdin DEVNULL, and stdout/stderr DEVNULL (or a private 0600 sink only if a separately reviewed redactor is added). Do not put tokens/passwords in argv or environment.",
+      "Register before submitting or stimulating Runs using the existing `_register_launched_worker` -> `_register_fixed_worker`: expected NUL-separated argv SHA-256; two identical full identity samples; PID=PGID, current UID, stable start time and command digest. If registration fails, close input, record only pid + expected digest as unregistered, bounded-wait and BLOCK cleanup if still live; never signal an unverified process.",
+      "Keep the worker serial and owned for the actual P08 Runs. Observe state/events/results through authenticated 20999 routes; do not fabricate a worker outcome or call bank/native code directly from browser tests.",
+      "On finish, reuse exact-owned worker cleanup: revalidate complete identity before TERM, bounded wait, revalidate before KILL escalation, reap, and inspect the worker lease's exact registered native/curl child records through the existing safe cleanup path. If foreign/unregistered ownership appears, fail closed and retain the private marker; do not kill by process name or free a shared port."
+    ],
+    "process_logs": "Worker stdout/stderr should be DEVNULL by default; the P08 contract observes public authenticated events and result artifacts. Never write auth headers, cookies, JWTs, passwords, raw argv, packet bodies, or response payloads into a log. Keep only redacted exception classes, owned identity hashes, exit/status and assertion results in private mode-0600 diagnostics.",
+    "frontend_server": "Start the Vite test-mode server separately from the private `web/` copy on a stage-owned loopback port, with the P08 environment above. Do not delegate backend/frontend lifecycle to Playwright `webServer`. Register/stop the frontend through an exact process-group owner record (PID/PGID/UID/start-time/command hash/cwd), verify the group contains only owned members, TERM then bounded KILL/reap, and keep any output sink private/redacted. The current P01 `manage.sh` frontend launcher is fixed to 19527 and 19999; adapt its identity/cleanup pattern, not its ports/config defaults."
+  },
+  "authentication_fixture": {
+    "existing_fixture": {
+      "path": "tests/runs/fixtures.py:create_live_actor",
+      "behavior": "Collision-checks a nonce, creates a temporary P07 role/menu and users with ensure_* helpers, mints JWTs directly, refreshes/verifies role/user Redis caches, and writes private P07 JWT files. `LiveActor` contains user_name and token but no login password; gate requests bypass the real login form.",
+      "not_suitable_as_ui_login_as_is": "It neither returns nor privately retains the generated user password, and its role/menu/API grants are the P07 gate role rather than `R_PQC_OPERATOR` with the P08 pages. Do not inject its JWT into browser localStorage to simulate login."
+    },
+    "minimum_p08_extension": [
+      "Add a separate P08-only UI actor fixture rather than reusing/mutating a seeded/shared user. Generate a collision-resistant username and password; create-only semantics must fail on a uniqueness race (the current ensure_user upsert can attach roles to a concurrently appearing name). Store the password in a repr=False field or an O_NOFOLLOW, exclusive-created, mode-0600, single-link credential file under a mode-0700 private gate root; never print it, put it in argv, or include it in evidence.",
+      "Require the already-approved, module-owned P08 seed to have run on the actual 20999 application: the `pqc` catalog and two page routes, plus `R_PQC_OPERATOR` with `home_route=home`, self scope, the two page menus, and the exact 14 P06/P07 API route keys. The current prep proposal `.plan/prep/p08-init_data.py` plus `.plan/prep/p08-module-init.patch` is not imported application source yet. Check the mounted route key/method/path map against all 14 before actor creation; only the exact nine P06 route/method/path partial may defer preserving `apis=None`, while other mismatch must be a visible warning/failure, never a partial role grant.",
+      "Assign only the newly created user to `R_PQC_OPERATOR`; do not change the seeded role's user assignments, existing users' passwords, or shared/home users. Verify the exact DB role link and self-scope/menu/API associations for this actor.",
+      "Follow `create_live_actor`'s cache lesson: init_helper upserts do not refresh Redis authorization caches. Load/verify role permissions and refresh only this actor's user roles/home cache; ensure role cache contents match DB before browser login. Role home remains `home`; do not rewrite the role home or global role menus for test navigation.",
+      "Open the real login page, submit username/password through the normal login UI against the same 20999 origin, and allow the real login/menu/dynamic-router flow. Use a fresh stage storage prefix and ephemeral context. Do not mint an auth token directly for UI cases.",
+      "Cleanup only the exact created user by returned primary key + unique username, its user-role/home/token-version cache keys, and the exact credential file after browser/context and owned processes are closed. Preserve the shared role, role cache, module menus, and experiment Runs/results/evidence."
+    ],
+    "existing_authorization_basis": "P08-gate-case-contract.json requires real login with Guard enabled, a unique owned actor/password, and no shared seeded-account password changes. Approved role/menu seed and cache routines are prerequisites, not grounds to alter unrelated users."
+  },
+  "static_gaps_for_root": [
+    {
+      "priority": "blocker_before_browser_gate",
+      "gap": "The exact Playwright browser executable/revision/digest is not recorded by the inspected environment lock or P08 prep. Package resolution is frozen at 1.59.1, but the browser itself is not evidenced as preprovisioned.",
+      "minimal_next_step": "Have the runtime owner identify and record the already-installed offline Chromium matching the lock, with path and revision/digest, then set PLAYWRIGHT_BROWSERS_PATH. If absent, stop and plan a separately authorized provision step instead of downloading during P08."
+    },
+    {
+      "priority": "integration_todo",
+      "gap": "The proposed PQC menu/role seed lives under .plan/prep and its module patch is unapplied; current create_live_actor cannot perform actual browser login.",
+      "minimal_next_step": "After the P07 PASS barrier, root applies the approved seed to the P06 module startup path, verifies the actual 20999 mounted routes and role/cache, and adds a create-only P08 UI actor/password fixture with exact ownership cleanup."
+    },
+    {
+      "priority": "integration_todo",
+      "gap": "No stage-local P08 Playwright config/spec path exists in the reviewed source; the only existing Playwright config is the prohibited generic reset/Guard-disabled setup.",
+      "minimal_next_step": "Add the P08-only stage config/specs in the P08 owner scope; configure no webServer and no test DB reset; G01/G02/G05 use real API/worker; synthetic deferred/error inputs are confined to explicitly labelled G04 display cases."
+    },
+    {
+      "priority": "formal_barrier",
+      "gap": "P08-gate-case-contract.json has `executed:false` and `plan_pass:false`; the parent task reports P07 formal is still running.",
+      "minimal_next_step": "Do not start P08 formal staging/measurement until the serialized root records a complete P07 PASS and releases the formal-run boundary."
+    }
+  ],
+  "evidence_limitations": [
+    "All paths, commands, and ownership behavior in this file are derived from source/config review only; Node, pnpm store, Playwright browser files, private WSL paths, API login, caches, processes, and database state were not inspected or exercised.",
+    "No typecheck, build, browser viewport, login, worker execution, or UI gate was performed."
+  ]
+}

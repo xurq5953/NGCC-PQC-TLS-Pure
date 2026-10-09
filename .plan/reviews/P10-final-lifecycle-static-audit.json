@@ -1,0 +1,191 @@
+{
+  "schema": "P10_LIFECYCLE_STATIC_AUDIT_1",
+  "status": "STATIC_REVIEW_ONLY",
+  "formal_pass": false,
+  "reviewed_at": "2026-10-03",
+  "review_scope": [
+    "Plan/P10_部署固化与最终验收.md S02/S03/S06",
+    ".plan/prep/p10-manager/manager.py",
+    ".plan/prep/p10-config/config.py",
+    ".plan/prep/p10-config/provision.py",
+    ".plan/prep/p10-scripts/lifecycle.py",
+    ".plan/prep/p10-root-wrapper/run.sh",
+    ".plan/prep/p10-root-wrapper/cli.py",
+    ".plan/prep/p10-acceptance/acceptance.py",
+    ".plan/prep/p10-reset/reset.py"
+  ],
+  "findings": [
+    {
+      "id": "P10-LIFE-01",
+      "severity": "BLOCKER",
+      "topic": "Persistent manager cannot start while the preparation guard remains",
+      "evidence": [
+        {
+          "file": ".plan/prep/p10-manager/manager.py",
+          "lines": "850-895",
+          "detail": "start() spawns the manager as `python -B -m deploy.phase1.manager __serve --profile ...`."
+        },
+        {
+          "file": ".plan/prep/p10-manager/manager.py",
+          "lines": "903-920",
+          "detail": "The module main guard unconditionally raises SystemExit('PREPARATION_ONLY...') instead of dispatching main(), so the spawned persistent manager exits before serve() can acquire the lock or start services."
+        },
+        {
+          "file": ".plan/prep/p10-root-wrapper/cli.py",
+          "lines": "21-26",
+          "detail": "start-demo delegates to manager.start('main'), so the normal root-wrapper start path reaches the guarded module child."
+        }
+      ],
+      "impact": "Provision can be invoked through the imported manager API, but start-demo cannot establish the persistent manager and therefore cannot complete S02/S06.",
+      "minimal_fix": "On promotion, replace only the unconditional PREPARATION_ONLY main-guard exit with normal `raise SystemExit(main())` dispatch; keep the fixed argparse action/profile boundary.",
+      "verification_needed": "Run the fixed start-demo command and prove the exact manager child identity, marker, socket, and held profile lock before accepting status."
+    },
+    {
+      "id": "P10-LIFE-02",
+      "severity": "BLOCKER",
+      "topic": "Closed child environments omit the explicit demo mode required by config",
+      "evidence": [
+        {
+          "file": ".plan/prep/p10-manager/manager.py",
+          "lines": "208-219",
+          "detail": "_child_environment() supplies a fixed environment and PQFIN_DEMO_PROFILE, but does not supply DEMO_MODE. Provision, health/action children, and Api.start use this environment."
+        },
+        {
+          "file": ".plan/prep/p10-scripts/lifecycle.py",
+          "lines": "438-459",
+          "detail": "_worker_environment() also supplies PQFIN_DEMO_PROFILE without DEMO_MODE."
+        },
+        {
+          "file": ".plan/prep/p10-config/config.py",
+          "lines": "252-265",
+          "detail": "_check_provisioned() requires os.environ['DEMO_MODE'] == 'true' for the selected profile."
+        },
+        {
+          "file": ".plan/prep/p10-config/config.py",
+          "lines": "399-410",
+          "detail": "configure(allow_unprovisioned=True) rejects a missing or non-boolean DEMO_MODE; normal API/worker configure() reaches _check_provisioned()."
+        }
+      ],
+      "impact": "The first provision action fails before initialization under the manager's child environment. Even if the profile were provisioned separately, API and worker children would not satisfy the same fixed-profile mode check.",
+      "minimal_fix": "Add the reviewed literal DEMO_MODE value to each closed provisioning/API/worker child environment. Do not inherit an arbitrary caller value; keep it consistent with the provisioned `p07-policy.json` demo_mode value.",
+      "verification_needed": "Exercise first provision and a real API/worker start from the root wrapper, then assert each child has the fixed selected profile and demo mode without logging the environment."
+    },
+    {
+      "id": "P10-LIFE-03",
+      "severity": "BLOCKER",
+      "topic": "The original P07 API listener is not explicitly stopped before reusing port 20999",
+      "evidence": [
+        {
+          "file": ".plan/prep/p10-root-wrapper/cli.py",
+          "lines": "21-26",
+          "detail": "Provision/start/stop dispatch contains no call to the original P07 API owner's bank.stop operation."
+        },
+        {
+          "file": ".plan/prep/p10-manager/manager.py",
+          "lines": "305-317",
+          "detail": "Api.status() reports stopped solely when the P10 api.owner.json sidecar is absent; Api.start() later requires port 20999 to be free."
+        },
+        {
+          "file": ".plan/prep/p10-config/provision.py",
+          "lines": "201-218",
+          "detail": "provision() checks the profile-rebound runtime module's bank.status(), which describes the P10 application root and is not proof that the old P07 API listener on 20999 stopped."
+        },
+        {
+          "file": ".plan/prep/p10-manager/manager.py",
+          "lines": "316-317",
+          "detail": "If the old API still owns 20999, P10 Api.start() fails at _assert_port_free(20999); the manager status sidecar check can meanwhile say stopped."
+        }
+      ],
+      "impact": "A first provision may appear successful while the original API remains live, but the subsequent P10 start fails on 20999. The current status check can misstate that listener as stopped.",
+      "minimal_fix": "Before profile rebinding/provision/start, use the original P07 API owner's supported bank.stop path, then verify its exact owner identity is gone and 20999 is free. Never terminate an arbitrary process by port or PID alone.",
+      "preservation_constraints": [
+        "Keep the unrelated baseline listeners on 16379, 19999, 19527, 18443, and 19443 unchanged.",
+        "Only transition the known project-owned P07 API on 20999 and the explicitly owned P10/P05 services."
+      ],
+      "verification_needed": "Capture exact process identities for the five unrelated baseline listeners before and after, and prove only the original P07 owner on 20999 was stopped before P10 binds it."
+    },
+    {
+      "id": "P10-LIFE-04",
+      "severity": "BLOCKER",
+      "topic": "Health-check state is not reconciled after interruption or reset",
+      "evidence": [
+        {
+          "file": ".plan/prep/p10-acceptance/acceptance.py",
+          "lines": "381-410",
+          "detail": "_health_check() creates a one-time PREPARING record before Dataset/Run creation."
+        },
+        {
+          "file": ".plan/prep/p10-acceptance/acceptance.py",
+          "lines": "451-468",
+          "detail": "Only successful completion replaces PREPARING with READY; any interrupted first pass leaves PREPARING, while a later pass requires READY and has no reconciliation path."
+        },
+        {
+          "file": ".plan/prep/p10-acceptance/acceptance.py",
+          "lines": "646-690",
+          "detail": "_reset_demo() validates stopped services and invokes reset.reset(), but does not reconcile or invalidate the health record."
+        },
+        {
+          "file": ".plan/prep/p10-reset/reset.py",
+          "lines": "539-562, 611-623",
+          "detail": "reset() removes actor-owned generated Dataset/Run data and Run directories; it does not remove the separate p10-health-check.json under the application root."
+        }
+      ],
+      "impact": "After a partial first health run, PREPARING permanently blocks retry. After reset-demo, the READY record points at rows just removed, so the next health-check fails fetching its saved Dataset/Runs. This prevents repeatable start/health/stop/restart and reset/health cycles.",
+      "minimal_fix": "Add a bounded reconciliation flow that inspects the exact profile's persisted health rows and safely resumes or reports a recoverable state. After reset succeeds, atomically clear or mark stale only the exact private health record whose project/profile identity was validated; do not broadly delete runtime files.",
+      "verification_needed": "Exercise an interrupted health attempt and a successful health-check→reset-demo→health-check sequence; assert no foreign profile or non-demo rows are changed."
+    },
+    {
+      "id": "P10-LIFE-05",
+      "severity": "RECOVERY_CONSTRAINT",
+      "topic": "A service owner-record write failure bypasses the lifecycle-local rollback list",
+      "evidence": [
+        {
+          "file": ".plan/prep/p10-scripts/lifecycle.py",
+          "lines": "548-591",
+          "detail": "_start_process() records the direct child in _PROCESSES, establishes identity, then writes the role owner file. A failure during _write_new_private(owner_path, record) escapes without local stop/reap."
+        },
+        {
+          "file": ".plan/prep/p10-scripts/lifecycle.py",
+          "lines": "831-881",
+          "detail": "start_release_services() appends serial-worker/static-ui to local_started only after their start helper returns; its local exception rollback therefore omits a child whose owner-file write failed."
+        },
+        {
+          "file": ".plan/prep/p10-manager/manager.py",
+          "lines": "117-135, 140-183",
+          "detail": "The persistent manager does collect _PROCESSES direct-child handles and has a broader stop/reap recovery path, gated by P07 prepare-stop when application children exist."
+        }
+      ],
+      "impact": "The manager-level wrapper appears to retain a bounded recovery path, but direct use of start_release_services can leave a tracked child until outer cleanup; a partially written owner record can force BLOCKED recovery. This must not be treated as a successful rollback.",
+      "minimal_fix": "Keep manager recovery fail-closed and add local best-effort exact-handle cleanup around owner registration failure, preserving malformed or changed owner files for review. Ensure the outer manager remains alive with its lock/marker whenever safety cannot be proven.",
+      "verification_needed": "Inject owner-record creation failure for worker and UI separately; prove the exact spawned child is either reaped or retained under an explicit BLOCKED recovery marker, with no signal sent to a process not created and identity-checked by this manager."
+    },
+    {
+      "id": "P10-LIFE-06",
+      "severity": "VERIFICATION_GAP",
+      "topic": "The root wrapper does not itself snapshot unrelated service identities",
+      "evidence": [
+        {
+          "file": ".plan/prep/p10-root-wrapper/run.sh",
+          "lines": "1-58",
+          "detail": "The wrapper checks repo/data/tool bindings and dispatches fixed operations, but does not record process identities for the unrelated baseline ports."
+        },
+        {
+          "file": ".plan/prep/p10-scripts/lifecycle.py",
+          "lines": "476-477, 831-876",
+          "detail": "Lifecycle port checks/actions cover the P10 UI/API and P05 TLS ports; they do not modify 16379/19999/19527/18443/19443."
+        },
+        {
+          "file": "Plan/P10_部署固化与最终验收.md",
+          "lines": "35-42, 76-79",
+          "detail": "S02 requires only project resources to start/stop and G02 requires non-project services to remain unaffected; S03 restricts reset scope."
+        }
+      ],
+      "impact": "The current lifecycle code avoids managing the five unrelated baseline ports, but wrapper-level evidence cannot prove their exact identities remained unchanged through the acceptance cycle.",
+      "minimal_fix": "Have the formal acceptance gate record full process identity for listeners on 16379/19999/19527/18443/19443 before and after lifecycle/reset; fail if any identity changes. This is an evidence check, not a command to stop them."
+    }
+  ],
+  "limitations": [
+    "Static source review only; no tests, builds, services, browser, network, or database were run.",
+    "This report is not a P10 gate result and makes no claim that any lifecycle path passed."
+  ]
+}

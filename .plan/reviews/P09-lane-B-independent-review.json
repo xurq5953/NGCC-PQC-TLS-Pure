@@ -1,0 +1,145 @@
+{
+  "kind": "static_independent_lane_review",
+  "plan": "P09",
+  "lane": "B",
+  "status": "NOT_EXECUTED_NOT_FORMAL_ACCEPTANCE",
+  "observed_at_utc": "2026-10-03T10:56:24.8747622Z",
+  "git_head": "7bcb1e83f37ed6a21832c206355b2a37da5e2148",
+  "frozen_matrix": {
+    "path": ".plan/prep/P09-exact-gate-implementation-blueprint.json",
+    "sha256": "cdbb63d93d3771f178f553148c5d5e94102fca7cdd95729cec43264c1bb9efe7"
+  },
+  "writer_snapshot": {
+    "state": "PARALLEL_WRITER_NOT_FROZEN",
+    "git_status": "The six tests/phase1 lane/runner files listed below were untracked at observation time; cases_b.py changed during this review before the final hash snapshot.",
+    "reviewed_file_sha256": {
+      "tests/phase1/cases_b.py": "e1daa104bf4036f54f0abbf715eaefae0035fe624e964cfd0687b9cd2460f218",
+      "tests/phase1/fixtures_b.py": "9c4c5d1ac80c91ed76259d70fb7390a8b2da3b12fe578cd00a169318978859f3",
+      "tests/phase1/test_cases_b.py": "0c59328e5174278d0b4acce055369e42e78785d92f73ae0306a56cc6d399da6a",
+      "tests/phase1/gates.py": "b98f88db6541239856b7978587e1039199df1b4e1fcf1a345c4a2881a43a526d",
+      "tests/phase1/run.sh": "61f4285f91ba925c279948983cad59cb0b9e4028fe03a9b5a2cdd8445d1b9736",
+      "tests/phase1/Justfile": "5f9b4d4eea0452a8b64ca9ae81ec42bef1c3971d62431fb1678220cac3edca37",
+      "tests/runs/sign_crash_worker.py": "413af22173edcb59142b4e86179a7adc123eec539a8db4e062c7b5909ffa778c",
+      "tests/runs/gates.py": "3dbf4363a0de6b0f520f35c636e81bb1298de08748a37a9ea9b9d157d5f6ddb9",
+      "native/core/launcher.py": "cb6908f177667bef75df4bf00450a38a611534ff936b0e9e5b74fd260008152e",
+      "native/core/process_control.py": "bf660d3534e462e0e8e67511fd912769f8658b0335ed509d94fb3d685217f2b6",
+      "worker/pqc/lease.py": "a74bd5adc0ad24fe11dcbb11c4678f808b4833c61ad5199fa54dd5b0d471ebd3",
+      "deploy/pqfin-tls/bank_runtime.py": "826db4ecb37325f1a68d1eb5d7c5c457eca993b4fb9f5fc74c04f4f39186e3c3"
+    },
+    "refresh_required_if_changed": true
+  },
+  "findings": [
+    {
+      "id": "P09-LB-01",
+      "severity": "BLOCKING",
+      "area": "G05_live_worker_after_flock_release_gate_wiring",
+      "status_at_snapshot": "SENTINEL_EXISTS_BUT_IS_NOT_CALLED_BY_G05",
+      "evidence": [
+        {
+          "file": "tests/phase1/test_cases_b.py",
+          "lines": "14-52",
+          "detail": "The test creates a live lease owner, voluntarily releases its own flock, and asserts RECOVERY_REQUIRED without invoking recovery/termination helpers."
+        },
+        {
+          "file": "tests/phase1/gates.py",
+          "lines": "18-31",
+          "detail": "dispatch imports cases_b and invokes only gate_g05 for P09-G05; it does not call pytest or this sentinel."
+        },
+        {
+          "file": "tests/phase1/run.sh",
+          "lines": "77-88",
+          "detail": "P09-G05 selects tests.phase1.gates; pytest is a separate 'unit' action, not part of the gate action."
+        },
+        {
+          "file": "tests/phase1/Justfile",
+          "detail": "The gate target calls run.sh once with the supplied gate; the unit target is separate."
+        }
+      ],
+      "reproducible_reason": "The frozen G05 case P09-G05-live-worker-after-owned-flock-release is present only as a pytest function. The current P09-G05 dispatcher path never imports or executes it, so a formal gate invocation cannot count that required sentinel merely because the test file exists.",
+      "minimal_resolution": "Wire this finite sentinel into the official P09-G05 command/dispatcher and report its assertion result as part of that gate, or refactor its body into a gate-invocable helper with the same tmp_path/private-runtime isolation. Keep the separate unit test if useful; do not use a global FIFO or signal any process."
+    },
+    {
+      "id": "P09-LB-02",
+      "severity": "BLOCKING",
+      "area": "G03_G05_fixed_ASGI_wrapper_runtime_selection",
+      "status_at_snapshot": "REQUIRED_WRAPPER_NOT_SELECTED_BY_VISIBLE_RUNTIME_ENTRYPOINT",
+      "evidence": [
+        {
+          "file": "tests/phase1/cases_b.py",
+          "lines": "37-47",
+          "detail": "_require_lane_b_bank requires the owned process cmdline to contain tests.phase1.fixtures_b:app."
+        },
+        {
+          "file": "tests/phase1/gates.py",
+          "lines": "21-22",
+          "detail": "The dispatcher obtains bank_runtime from tests.runs.fixtures.configure_live_runtime()."
+        },
+        {
+          "file": "tests/runs/fixtures.py",
+          "lines": "177-185",
+          "detail": "configure_live_runtime loads deploy/pqfin-tls/bank_runtime.py."
+        },
+        {
+          "file": "deploy/pqfin-tls/bank_runtime.py",
+          "lines": "184-200",
+          "detail": "The current start() command hardcodes app.business.pqc.entrypoint:app."
+        },
+        {
+          "file": "tests/phase1/Justfile",
+          "detail": "The observed file has no lane-B wrapper selection action or environment switch."
+        }
+      ],
+      "reproducible_reason": "With the runtime source and Justfile at this snapshot, G03/G05 will fail closed at _require_lane_b_bank unless another parent-owned switch changes the Granian argv to tests.phase1.fixtures_b:app. The B wrapper is required for the bounded arrival and response-truncation markers while ordinary traffic delegates to the real P07 bank app.",
+      "minimal_resolution": "Complete the parent-owned fixed test-runtime switch, then refresh and verify the owned process identity and exact Granian cmdline before invoking G03/G05. Do not monkeypatch a running 20999 app or count direct ASGI calls as TLS traffic."
+    },
+    {
+      "id": "P09-LB-03",
+      "severity": "MEDIUM",
+      "area": "G05_fresh_case_scope_and_cost",
+      "status_at_snapshot": "REAL_CASE_WORKLOAD_EXCEEDS_FROZEN_ONE_ITEM_MATRIX",
+      "evidence": [
+        {
+          "file": "tests/phase1/cases_b.py",
+          "lines": "676-699, 721-733",
+          "detail": "The first and queued second Runs each use 100-item Datasets and packet_size=100; final assertions expect accepted=100 and not_sent=100."
+        },
+        {
+          "file": ".plan/prep/P09-exact-gate-implementation-blueprint.json",
+          "detail": "P09-G05-no-global-claim-and-serial-partition specifies two one-item Runs and accepted=1 for the real integration."
+        }
+      ],
+      "reproducible_reason": "G05's worker lease, live contender refusal, queued cancellation and partition assertions need one real held request and one queued item; the 100-item C signing batches add work beyond the frozen focused case. This review found no source-level dependency on 100 items for those assertions.",
+      "minimal_resolution": "Use one-item Datasets and packet_size=1 as frozen; update accepted/not_sent expectations to 1 while retaining the real first response hold and exact single-worker lease checks."
+    }
+  ],
+  "verified_static_details": {
+    "G03": [
+      "The concurrent Run is a fresh one-item real worker packet. A second request uses the same persisted packet bytes through _run_fixed_packet; the wrapper gates both before the production worker.pqc.entrypoint app and records both real responses. Expected status is 200 for both, duplicate_count values are [0,1], and the single Acceptance tuple is preserved.",
+      "The separate changed-content probe uses RegistryRunner sign_batch over changed canonical bytes with the Run's private key; for an already accepted payment it expects HTTP 409 CONTENT_CONFLICT and compares the full Acceptance tuple before/after.",
+      "The response-loss wrapper calls the real bank ASGI app to completion, confirms the actual Acceptance is ACCEPTED, then sends only a prefix of the original status/headers/body. The gate expects one request marker, UNKNOWN Attempt/observation, queryable acceptance and no resubmission. _failure_outcome classifies any observed HTTP header bytes as UNKNOWN."
+    ],
+    "G04": [
+      "The fresh registered C crash remains a fixed 1000-message sign_batch, reads the UUID task using tests.runs.sign_crash_worker._read_child_task, revalidates full process identity/task immediately before SIGKILL, and expects FAILED with 1000 NOT_SENT, no Attempt and no packet file.",
+      "The launcher fixture is explicitly protocol-only and expects RESULT_INCOMPLETE for half-line stdout and missing result; it does not claim C/crypto coverage.",
+      "The real NativeRunner timeout uses timeout=120, exactly the current NativeRunner default, plus a prepared/started observer. It verifies PID/PGID/start_time/UID/command digest, registered binary, private workspace and strict task UUID/content; it SIGSTOPs only after repeat identity checks, then expects production TERM/KILL/reap and NATIVE_TIMEOUT."
+    ],
+    "G05": [
+      "The integration creates the queued second Run only after the first response marker is visibly held, which makes ordering deterministic; cancellation is through the real control route and checks zero second packet files, attempts and PACKET_SENT events.",
+      "The checked-in G05 path also starts a real contender worker while the serving worker remains live and requires the lease refusal to leave both Run states unchanged."
+    ],
+    "fixtures": [
+      "fixtures_b.py constrains the packet route, requires bounded strict JSON with exactly the packet keys and canonical UUIDs, scopes fixed markers to the Run private directory, and delegates all unmarked or nonpacket traffic to the original P07 fixture.",
+      "The checks reviewed were static only; no gate or unit was invoked, so none of these expected outcomes is an observed result."
+    ]
+  },
+  "execution_record": {
+    "commands_run": [
+      "Read-only PowerShell file reads, rg searches, git rev-parse/status, and Get-FileHash for the snapshot above.",
+      "PowerShell JSON parsing was not run on lane code; no test, build, service, database, browser, or network operation was run."
+    ],
+    "remaining": [
+      "Root must complete/freeze the lane-B entrypoint switch and G05 sentinel gate wiring.",
+      "A refresh review is required after the parallel writer finishes and after the root-owned switch/wiring lands; this report's file hashes bind only the snapshot timestamp above."
+    ]
+  }
+}

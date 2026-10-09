@@ -1,0 +1,41 @@
+{
+  "scope": "P07",
+  "status": "NOT_RUN",
+  "gates": [
+    {
+      "gate_id": "P07-G01",
+      "status": "NOT_RUN",
+      "command": ".runtime/tools/just --justfile tests/runs/Justfile gate P07-G01"
+    },
+    {
+      "gate_id": "P07-G02",
+      "status": "NOT_RUN",
+      "command": ".runtime/tools/just --justfile tests/runs/Justfile gate P07-G02"
+    },
+    {
+      "gate_id": "P07-G03",
+      "status": "NOT_RUN",
+      "command": ".runtime/tools/just --justfile tests/runs/Justfile gate P07-G03"
+    },
+    {
+      "gate_id": "P07-G04",
+      "status": "NOT_RUN",
+      "command": ".runtime/tools/just --justfile tests/runs/Justfile gate P07-G04"
+    },
+    {
+      "gate_id": "P07-G05",
+      "status": "NOT_RUN",
+      "command": ".runtime/tools/just --justfile tests/runs/Justfile gate P07-G05"
+    },
+    {
+      "gate_id": "P07-G06",
+      "status": "NOT_RUN",
+      "command": ".runtime/tools/just --justfile tests/runs/Justfile gate P07-G06"
+    },
+    {
+      "gate_id": "P07-G07",
+      "status": "NOT_RUN",
+      "command": ".runtime/tools/just --justfile tests/runs/Justfile gate P07-G07"
+    }
+  ]
+}

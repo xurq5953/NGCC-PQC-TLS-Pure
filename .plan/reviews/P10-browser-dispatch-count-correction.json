@@ -1,0 +1,37 @@
+{
+  "schema": "P10_BROWSER_DISPATCH_COUNT_CORRECTION_1",
+  "status": "STATIC_REVIEWED_FORMAL_PASS_PENDING",
+  "failed_run": "20261003T222548-29a108ab0a39",
+  "failed_observation_sha256": "ab27168f41637a050b5a254df79aab0a4ab52f3a697fcc6d0b31ee7bc526fc31",
+  "observed_failure": "28 assertions; only bounded_serial_control_requests failed; GET events maximum 2 counted before route dispatch",
+  "diagnosis_limit": "The old observation cannot distinguish queued overlap from actual HTTP overlap",
+  "changed_file": "deploy/phase1/browser_driver.mjs",
+  "changed_file_sha256": "10635b52e9ec3f4b809120aad7db6fd8adb89a454cc2d5a0d2aecb5613127243",
+  "repairs": [
+    "Keep all queued and dispatched PQC requests in active for bounded idle waits",
+    "Count interface outstanding only after pacing immediately before actual route.continue",
+    "Independently and idempotently clear dispatched counts on requestfinished or requestfailed",
+    "Do not dispatch an already finished queued request; retain request failure and response checks",
+    "Retain the <=1 actual outstanding limit and the 900ms dispatch interval"
+  ],
+  "independent_agent": "/root/p08_ui_contract_audit",
+  "independent_model": "GPT-6-luna xhigh",
+  "independent_review": "Applied patch and final finished-request guard both reviewed: normal requests counted before continue, queued ended requests skipped, completion idempotent, true overlapping dispatch still records maximum 2",
+  "static_validation": [
+    {
+      "command": "p10-diagnostic browser-syntax",
+      "exit_code": 0
+    },
+    {
+      "command": "p10 fmt",
+      "exit_code": 0,
+      "python_files_unchanged": 18
+    }
+  ],
+  "formal_evidence": ".plan/evidence/P10.json",
+  "previous_failed_reset": "P10-G05 PASS12; owned demo cleaned and main restored before root stop",
+  "tests_added": "none",
+  "predecessor_suites_repeated": false,
+  "services_stopped": "main exact owned deployment stopped; original baseline preserved",
+  "requirements_relaxed": false
+}

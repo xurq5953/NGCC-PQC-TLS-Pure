@@ -1,0 +1,55 @@
+{
+  "schema": "P10_ROOT_REVIEW_1",
+  "formal_status": "PENDING_FULL_P10",
+  "superseded_attempt": "20261003T204914-ce2f9eb9190d",
+  "observed_failure": {
+    "component": "global FastAPI Guard",
+    "fixed_limit": "100 requests per 60 seconds per IP",
+    "actual_response": "HTTP 200, business code 2500 during historical detail hydration",
+    "real_work_before_failure": "three terminal Runs, two Datasets, 2100 item result rows",
+    "cleanup": "the same attempt's G05 passed, removing three owned Runs and two owned Datasets"
+  },
+  "production_files": [
+    "deploy/phase1/browser_driver.mjs"
+  ],
+  "repairs": [
+    "Serialize real same-origin /api/ dispatches at monotonic 900ms intervals; continue every request unchanged",
+    "Initialize outcome.demo before historical inspector appends the observed technical details",
+    "Wait for bounded real control-request quiescence before historical transitions and repeat-query refresh DOM assertions",
+    "Observe the exact terminal UI refresh GET /runs/{id}/result rather than an inactive summary endpoint; preserve actual read counts, exact technical DOM and ORM fingerprints"
+  ],
+  "preserved_conditions": [
+    "No Guard limit, exemption, key reset or security configuration change",
+    "No HTTP mock or synthesized response",
+    "All actual PQC response, console and page error assertions remain enforced",
+    "Both historical Runs retain exact Run/packet/request DOM bindings",
+    "Both terminal history refreshes still require actual GET /runs/{id}/result, identical technical details and zero business POSTs",
+    "Existing hard phase and whole-demo deadlines remain enforced"
+  ],
+  "independent_reviews": [
+    {
+      "agent": "/root/p08_ui_contract_audit",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "xhigh",
+      "result": "No definite request-accounting omission or weakened assertion found; all same-origin API requests are paced, at approximately 67 per minute. External API readiness probes are outside this browser queue and retain their real checks."
+    },
+    {
+      "agent": "/root/p07_artifact_final_acceptance",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "xhigh",
+      "result": "Confirmed result-object initialization ordering defect and pending history hydration requests; recommended bounded quiet waits while preserving exact repeated DOM observations."
+    },
+    {
+      "agent": "/root/p07_artifact_final_acceptance",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "xhigh",
+      "result": "Final narrow re-review found no new definite defect. Exact result GET response waits and before/after request counts match readRunResultOnce and terminal refresh; bounded quiet waits retain history mode, exact DOM equality and zero business POST conditions. No tests or services run."
+    }
+  ],
+  "targeted_checks": {
+    "locked_node_syntax": "exit 0",
+    "p10_fmt": "18 files unchanged; all static checks passed",
+    "predecessor_reruns": "none; predecessor production scopes unchanged",
+    "formal_gate_substitution": false
+  }
+}

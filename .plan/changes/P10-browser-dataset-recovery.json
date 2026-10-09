@@ -1,0 +1,19 @@
+{
+  "status": "GUARDED_CLEAN_PROFILE_RECOVERED_NOT_ACCEPTANCE",
+  "reset": {
+    "assertions": 18,
+    "health_record_retirement": "ABSENT",
+    "manager_marker_preserved": true,
+    "profile_id": "clean",
+    "removed_counts": {
+      "datasets": 1,
+      "run_directories": 0,
+      "runs": 0
+    },
+    "reset_status": "reset",
+    "status": "RESET",
+    "tls_gateway_preserved": true
+  },
+  "original_listener_identities_preserved": true,
+  "assertions": 3
+}

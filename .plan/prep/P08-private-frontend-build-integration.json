@@ -1,0 +1,162 @@
+{
+  "kind": "readonly_p08_private_frontend_build_integration",
+  "status": "PREP_ONLY_P07_BLOCKED_NOT_IMPLEMENTATION_OR_ACCEPTANCE",
+  "repository": "C:/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "runtime": {
+    "kind": "wsl",
+    "distro": "Ubuntu-24.04",
+    "repo_root": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+    "node": {
+      "version": "24.16.0",
+      "path": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/node-v24.16.0-linux-x64/bin/node",
+      "environment_lock_sha256": "d804845d34eddc21dc1092b519d643ef40b1f58ec5dec5c22b1f4bd8fabde6c9"
+    },
+    "pnpm": {
+      "version": "12.8.0",
+      "launcher": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/pnpm",
+      "package_entrypoint": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/pnpm-12.8.0/node_modules/pnpm/bin/pnpm.mjs",
+      "launcher_sha256": "e729c8abd11b49bcd707ac9349147fc5095e9458801cb71bdc9cd340505766e2",
+      "package_entrypoint_sha256": "b6e13402c88a275f5b1ec4fb420df8763179bbe9f2b87a10911be44a3622d68d"
+    },
+    "just": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "execution_note": "These are Linux executables; invoke from the bound WSL distro, not directly from Windows. The paths/versions come from the locked environment and recorded tool provenance; this review did not execute them."
+  },
+  "approved_frontend_entrypoints": {
+    "typecheck": {
+      "command_from_wsl_repo_root": "export PATH=\"$PWD/.runtime/tools:$PWD/.runtime/tools/node-v24.16.0-linux-x64/bin:$PATH\"; .runtime/tools/just typecheck frontend",
+      "just_recipe": "cd web && pnpm typecheck",
+      "package_script": "vue-tsc --noEmit --skipLibCheck"
+    },
+    "production_build": {
+      "command_from_wsl_repo_root": "export PATH=\"$PWD/.runtime/tools:$PWD/.runtime/tools/node-v24.16.0-linux-x64/bin:$PATH\"; .runtime/tools/just build frontend",
+      "just_recipe": "cd web && pnpm build",
+      "package_script": "vite build --mode prod"
+    },
+    "dev_server_context": {
+      "package_script": "vite --mode test",
+      "required_p08_override": "VITE_SERVICE_BASE_URL=http://127.0.0.1:20999/api/v1 and VITE_HTTP_PROXY=Y",
+      "note": "Do not inherit the P01 bootstrap launch override of 19999 for an authenticated P08 session. Formal G06 must use the authorized P08 UI gate's private project-shaped frontend copy; the root Justfile recipes assume a project root containing web/. The P01 RUNTIME_FRONTEND directory alone is a web root, so it is not directly compatible with those root recipes unless the gate stages the expected layout."
+    },
+    "route_generation_note": "@elegant-router/vue/vite is configured by web/build/plugins/router.ts and loaded from Vite setup; generated imports/routes/transform/router typings follow active files under web/src/views. The package script gen-route is the Soybean page scaffold command, not a substitute for those generated route outputs. Avoid manual route duplication; record generated-file stability in P08-G06.",
+    "not_a_p08_gate": "Root just e2e depends on e2e-initdb and the generic Playwright app disables Guard; do not reuse it as a real P07-authenticated UI acceptance path."
+  },
+  "minimum_page_and_route_wiring": {
+    "active_page_paths": [
+      "web/src/views/pqc/payment/workbench.vue",
+      "web/src/views/pqc/dashboard/cockpit.vue"
+    ],
+    "present_state": "Both active files and the matching .plan/prep/p08 drafts are presentational components. The workbench emits generate/freeze/start/cancel/page actions but has no parent at its current route path to handle them. The cockpit requires runView/currentRun, recentRuns, events and other props; dynamic route navigation does not supply these props. A store-backed route container is required before exposing either component directly as an operational page.",
+    "minimal_change": "At each active route path, make the page own the existing Pinia P08 Run store (or host a presentational child), load capabilities and the relevant dataset/recent Run, pass current data as props and bind emitted actions back to that single store. Read run_id from the route/query and use the store's GET-only reopen path; release polling/controllers on unmount. Keep both pages on the same Run state source. Do not import code from .plan/prep at runtime; promote approved drafts into web/src/views and web/src/service/pqc.",
+    "elegant_router_mapping": [
+      {
+        "view_file": "web/src/views/pqc/payment/workbench.vue",
+        "route_name": "pqc_payment_workbench",
+        "path": "/pqc/payment/workbench",
+        "menu_component": "view.pqc_payment_workbench"
+      },
+      {
+        "view_file": "web/src/views/pqc/dashboard/cockpit.vue",
+        "route_name": "pqc_dashboard_cockpit",
+        "path": "/pqc/dashboard/cockpit",
+        "menu_component": "view.pqc_dashboard_cockpit"
+      }
+    ],
+    "generated_contracts": "Before promoting prep imports, create web/src/service/pqc/generated/contracts.ts and boundary.ts as byte-identical mirrors of contracts/v1/generated/contracts.ts and boundary.ts. Current web/src/service/pqc does not exist; prep drafts import these aliases and web/src/service/pqc/types, so they cannot be treated as already integrated.",
+    "generated_route_and_locale_files": [
+      "web/src/router/elegant/imports.ts",
+      "web/src/router/elegant/routes.ts",
+      "web/src/router/elegant/transform.ts",
+      "web/src/typings/elegant-router.d.ts",
+      "web/src/locales/langs/zh-cn.ts",
+      "web/src/locales/langs/en-us.ts"
+    ],
+    "route_seed_boundary": "The P06 Pqc module currently owns the existing P06 routes; the P07 worker entrypoint adds control/read routes on 20999. If dynamic menus/permissions are needed, root must coordinate the smallest module-owned seed and explicit role assignment with the existing authorization rules. Preserve the P06 router, confirm generated parent/leaf route keys against the live map, and never expose internal bank routes as browser choices."
+  },
+  "shared_write_ledger_for_root": [
+    {
+      "paths": [
+        "web/src/router/elegant/imports.ts",
+        "web/src/router/elegant/routes.ts",
+        "web/src/router/elegant/transform.ts",
+        "web/src/typings/elegant-router.d.ts"
+      ],
+      "owner": "P01 bootstrap shared files; root freezes/regenerates",
+      "rule": "Generated from active page paths through the existing Elegant Router plugin; do not hand-edit first. Include actual changed paths in the shared source ledger and preserve P01 scope."
+    },
+    {
+      "paths": [
+        "web/src/locales/langs/zh-cn.ts",
+        "web/src/locales/langs/en-us.ts"
+      ],
+      "owner": "P01 bootstrap shared files; root integration",
+      "rule": "Add matching route labels for route.pqc, route.pqc_payment_workbench, and route.pqc_dashboard_cockpit; keep locale schemas paired."
+    },
+    {
+      "paths": [
+        "web/build/config/proxy.ts",
+        "web/.env.test",
+        "scripts/bootstrap/framework/manage.sh"
+      ],
+      "owner": "P01 bootstrap shared files; conditional only",
+      "rule": "Current Vite proxy is environment-driven and needs no code change for a P08-specific VITE_SERVICE_BASE_URL override. Prefer a P08 launch override; edit shared defaults only if root explicitly chooses a persistent change and records/revalidates it."
+    },
+    {
+      "paths": [
+        "web/src/router/routes/index.ts",
+        "web/src/router/routes/builtin.ts",
+        "web/src/store/index.ts"
+      ],
+      "owner": "P01 bootstrap shared files; no change currently indicated",
+      "rule": "index.ts already consumes generatedRoutes, builtin.ts only defines root/not-found, and global Pinia is already installed. Avoid manual route lists or needless store registration unless integration evidence shows the existing plugin/store cannot express the pages."
+    },
+    {
+      "paths": [
+        "app/business/pqc/module.py",
+        "app/business/pqc/init_data.py"
+      ],
+      "owner": "P06 business scope and root coordination",
+      "rule": "Only touch if authorized dynamic menu/permission seeding requires it; preserve the existing manifest router, add any new path to repo-map ownership, and do not silently assign a role to a user."
+    },
+    {
+      "paths": [
+        "web/src/service/pqc/generated/contracts.ts",
+        "web/src/service/pqc/generated/boundary.ts",
+        "web/src/service/pqc/types.ts",
+        "web/src/service/pqc/api.ts",
+        "web/src/service/pqc/store.ts",
+        "web/src/service/pqc/observations.ts"
+      ],
+      "owner": "P08 frontend_pqc_api scope",
+      "rule": "Keep generated mirrors and one control API/store boundary here; the P08 views consume it. These files do not change the source P02 contract."
+    }
+  ],
+  "proxy_and_session_requirement": {
+    "p01_app": "http://127.0.0.1:19999; existing isolated framework frontend default; it does not mount P07 orchestration control/read routes.",
+    "p07_app": "http://127.0.0.1:20999; worker.pqc.entrypoint includes P06 plus P07 bank/control/read routers before app startup.",
+    "test_env_current": "web/.env.test points to http://127.0.0.1:9999/api/v1; scripts/bootstrap/framework/manage.sh writes its isolated P01 frontend copy with http://127.0.0.1:19999/api/v1.",
+    "required_p08_rule": "The P08 frontend default authenticated request base must point as one unit to http://127.0.0.1:20999/api/v1: login/token issue, system menu/route inventory, P06 dataset/run reads, P07 capabilities/control/events/artifacts. The shared request instance adds the Authorization header and owns refresh/error normalization; do not split authentication/menu traffic onto 19999 while sending P07 requests to 20999, and do not add a second request client just to choose a host.",
+    "dev_proxy": "VITE_HTTP_PROXY=Y sends the shared /proxy-default request prefix through the existing env-derived Vite proxy, which rewrites to the configured base. vite.config.ts static and __radar targets derive from the same origin. Keep test storage prefix/session isolated if separate dev frontends coexist.",
+    "production_boundary": "web/.env.prod uses relative /api/v1. The reviewed deploy/pqfin-tls/nginx.conf.template only establishes gateway paths to 20999, not the browser's complete auth/menu/control reverse proxy. Do not infer production routing from the dev proxy; leave that decision to authorized P10 deployment integration."
+  },
+  "barrier_and_review_limits": {
+    "observed_p07_evidence": {
+      "status": "BLOCKED",
+      "failed_gates": ["P07-G05", "P07-G06", "P07-G07"],
+      "claim_present": true
+    },
+    "formal_p08_allowed": false,
+    "actions_by_this_review": {
+      "source_changes": false,
+      "tests": false,
+      "build": false,
+      "services": false,
+      "browser": false,
+      "network": false,
+      "only_written_file": ".plan/prep/P08-private-frontend-build-integration.json"
+    },
+    "limitations": [
+      "P08 remains preparation only. The current P07 evidence/claim must be resolved by its owner and the current read-only route must show P07 PASS before formal P08 starts.",
+      "The reviewer did not execute Node, pnpm, Just, typecheck, build, router generation, services, or browser checks; all runtime status is file-based preparation, not acceptance evidence."
+    ]
+  }
+}

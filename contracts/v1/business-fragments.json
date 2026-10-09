@@ -1,0 +1,800 @@
+{
+  "schemas": {
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "$ref": "#/$defs/schema_version"
+        },
+        "dataset_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "state": {
+          "$ref": "#/$defs/dataset_state"
+        },
+        "generator_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "currency": {
+          "type": "string",
+          "const": "CNY"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/payment"
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        },
+        "dataset_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "schema_version",
+        "dataset_id",
+        "state",
+        "generator_version",
+        "seed",
+        "currency",
+        "items",
+        "dataset_digest",
+        "created_at"
+      ]
+    },
+    "run_config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "$ref": "#/$defs/schema_version"
+        },
+        "run_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "dataset_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "dataset_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "generator_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "algorithm": {
+          "$ref": "#/$defs/algorithm_selection"
+        },
+        "tls_profile_id": {
+          "$ref": "#/$defs/algorithm_id"
+        },
+        "tls_profile": {
+          "$ref": "#/$defs/tls_profile"
+        },
+        "packet_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "concurrency": {
+          "type": "integer",
+          "const": 1
+        },
+        "threads": {
+          "type": "integer",
+          "const": 1
+        },
+        "connection_policy": {
+          "type": "string",
+          "const": "fresh_per_packet"
+        },
+        "connect_timeout_s": {
+          "type": "integer",
+          "const": 10
+        },
+        "packet_timeout_s": {
+          "type": "integer",
+          "const": 120
+        },
+        "run_timeout_s": {
+          "type": "integer",
+          "const": 600
+        },
+        "timing_policy": {
+          "type": "string",
+          "const": "batch-monotonic-v1"
+        }
+      },
+      "required": [
+        "schema_version",
+        "run_id",
+        "dataset_id",
+        "dataset_digest",
+        "generator_version",
+        "algorithm",
+        "tls_profile_id",
+        "tls_profile",
+        "packet_size",
+        "concurrency",
+        "threads",
+        "connection_policy",
+        "connect_timeout_s",
+        "packet_timeout_s",
+        "run_timeout_s",
+        "timing_policy"
+      ]
+    },
+    "run_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "$ref": "#/$defs/schema_version"
+        },
+        "run_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "event_type": {
+          "$ref": "#/$defs/event_type"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/run_state"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "elapsed_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "occurred_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "payment_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/entity_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "packet_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "item_result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/item_result"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason_code": {
+          "$ref": "#/$defs/reason_code"
+        }
+      },
+      "required": [
+        "schema_version",
+        "run_id",
+        "seq",
+        "event_type",
+        "state",
+        "elapsed_ms",
+        "occurred_at",
+        "payment_id",
+        "packet_id",
+        "item_result",
+        "reason_code"
+      ]
+    },
+    "run_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "$ref": "#/$defs/schema_version"
+        },
+        "run_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "state": {
+          "$ref": "#/$defs/run_state"
+        },
+        "mode": {
+          "$ref": "#/$defs/display_mode"
+        },
+        "config": {
+          "$ref": "#/$defs/run_config"
+        },
+        "counts": {
+          "$ref": "#/$defs/counts"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item_result"
+          },
+          "maxItems": 1000
+        },
+        "attempts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attempt"
+          }
+        },
+        "timings": {
+          "$ref": "#/$defs/timings"
+        },
+        "accepted_throughput": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "throughput_reason_code": {
+          "$ref": "#/$defs/reason_code"
+        },
+        "acceptance_curve": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "elapsed_ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unique_accepted": {
+                "$ref": "#/$defs/count"
+              }
+            },
+            "required": [
+              "elapsed_ms",
+              "unique_accepted"
+            ]
+          }
+        },
+        "environment_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "build_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/controlled_ref"
+          }
+        },
+        "combined_change": {
+          "type": "boolean"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/error"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "run_id",
+        "state",
+        "mode",
+        "config",
+        "counts",
+        "items",
+        "attempts",
+        "timings",
+        "accepted_throughput",
+        "throughput_reason_code",
+        "acceptance_curve",
+        "environment_digest",
+        "build_ids",
+        "combined_change",
+        "error"
+      ],
+      "description": "Illustrative unexecuted fixture. No signature success or performance result is claimed; digest-like fixture metadata is schema-shaped only."
+    },
+  "payment_packet": {
+      "type": "object",
+      "additionalProperties": false,
+    "properties": {
+      "run_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "packet_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "request_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "payment_id": {
+                "$ref": "#/$defs/entity_id"
+              },
+              "payload_b64": {
+                "$ref": "#/$defs/payload_b64"
+              },
+              "signature_b64": {
+                "$ref": "#/$defs/signature_b64"
+              }
+            },
+            "required": [
+              "payment_id",
+              "payload_b64",
+              "signature_b64"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "run_id",
+        "packet_id",
+        "request_id",
+        "records"
+      ],
+      "description": "The sample signature is syntactically valid padded base64 only; signature verification is not claimed."
+    },
+    "acceptance_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "$ref": "#/$defs/schema_version"
+        },
+        "run_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "item": {
+          "$ref": "#/$defs/item_result"
+        }
+      },
+      "required": [
+        "schema_version",
+        "run_id",
+        "item"
+      ],
+      "description": "Single-instruction return from accept_verified; the example is a synthetic content-conflict rejection."
+    },
+    "packet_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": { "$ref": "#/$defs/schema_version" },
+        "run_id": { "$ref": "#/$defs/uuid" },
+        "packet_id": { "$ref": "#/$defs/uuid" },
+        "request_id": { "$ref": "#/$defs/uuid" },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/item_result" },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "accepted_count": { "$ref": "#/$defs/count" },
+        "rejected_count": { "$ref": "#/$defs/count" },
+        "duplicate_count": { "$ref": "#/$defs/count" }
+      },
+      "required": ["schema_version", "run_id", "packet_id", "request_id", "items", "accepted_count", "rejected_count", "duplicate_count"],
+      "description": "Internal aggregate response for the bank HTTP adapter; per-item decisions do not make a syntactically valid packet an HTTP error."
+    },
+    "run_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "$ref": "#/$defs/schema_version"
+        },
+        "run_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "dataset_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "dataset_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "payer_id": {
+          "$ref": "#/$defs/entity_id"
+        },
+        "algorithm_id": {
+          "$ref": "#/$defs/algorithm_id"
+        },
+        "parameter_set_id": {
+          "$ref": "#/$defs/algorithm_id"
+        },
+        "key_id": {
+          "$ref": "#/$defs/entity_id"
+        },
+        "public_key_ref": {
+          "$ref": "#/$defs/controlled_ref"
+        },
+        "public_key_format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "public_key_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "tls_profile_id": {
+          "$ref": "#/$defs/algorithm_id"
+        },
+        "session_auth_ref": {
+          "$ref": "#/$defs/controlled_ref"
+        },
+        "allowed_records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "payment_id": {
+                "$ref": "#/$defs/entity_id"
+              },
+              "record_digest": {
+                "$ref": "#/$defs/sha256"
+              }
+            },
+            "required": [
+              "payment_id",
+              "record_digest"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "schema_version",
+        "run_id",
+        "dataset_id",
+        "dataset_digest",
+        "payer_id",
+        "algorithm_id",
+        "parameter_set_id",
+        "key_id",
+        "public_key_ref",
+        "public_key_format",
+        "public_key_digest",
+        "tls_profile_id",
+        "session_auth_ref",
+        "allowed_records"
+      ],
+      "description": "The sample is an internal reference-only fixture; it contains no key material or credential value."
+    }
+  },
+  "examples": {
+    "dataset": {
+      "schema_version": "1.0.0",
+      "dataset_id": "22222222-2222-4222-8222-222222222222",
+      "state": "FROZEN",
+      "generator_version": "fixture-v1",
+      "seed": 7,
+      "currency": "CNY",
+      "items": [
+        {
+          "payment_id": "pay-0001",
+          "payer_id": "enterprise-test",
+          "payee_id": "recipient-1",
+          "amount_fen": 10001,
+          "currency": "CNY",
+          "purpose": "测试付款用途"
+        },
+        {
+          "payment_id": "pay-0002",
+          "payer_id": "enterprise-test",
+          "payee_id": "recipient-2",
+          "amount_fen": 200,
+          "currency": "CNY",
+          "purpose": "第二笔测试"
+        }
+      ],
+      "dataset_digest": "9c8f6d08e4d5d2c4c1f4a7832928dc9d0113be8834e14ade2cefa54918c36370",
+      "created_at": "2026-10-02T12:00:00Z"
+    },
+    "run_config": {
+      "schema_version": "1.0.0",
+      "run_id": "11111111-1111-4111-8111-111111111111",
+      "dataset_id": "22222222-2222-4222-8222-222222222222",
+      "dataset_digest": "9c8f6d08e4d5d2c4c1f4a7832928dc9d0113be8834e14ade2cefa54918c36370",
+      "generator_version": "fixture-v1",
+      "algorithm": {
+        "algorithm_id": "ecdsa",
+        "parameter_set_id": "p256-sha256",
+        "implementation_id": "openssl-auto"
+      },
+      "tls_profile_id": "tls-classical-v1",
+      "tls_profile": {
+        "schema_version": "1.0.0",
+        "id": "tls-classical-v1",
+        "tls_version": "1.3",
+        "http_version": "1.1",
+        "expected_group": "X25519",
+        "cipher_policy": "TLS_AES_128_GCM_SHA256",
+        "ca_ref": "p01-test-ca",
+        "server_name": "localhost",
+        "endpoint_ref": "tls-classical-v1-test-endpoint",
+        "expected_cert_public_key_type": "ECDSA P-256",
+        "verify_peer": true,
+        "verify_hostname": true,
+        "early_data": false,
+        "session_resumption": false,
+        "connection_policy": "fresh_per_packet",
+        "source_build_evidence": {
+          "source_commits": {
+            "openssl": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+            "liboqs": "5a1a854b0dc9f2141bdc771c555ee60c37950183",
+            "oqs_provider": "a635e341d6a4624d9bba36d158804762f316fe5e",
+            "curl": "4dacb79fcdd9364c1083e06f6a011d797a344f47",
+            "nginx": "9b958b000776c88036cd800c66e7e4ad39e6fd41"
+          },
+          "build_id": "p01-crypto-build-report",
+          "artifact_sha256": {
+            "openssl": "e492228bf5ad9762064422b31b25102b03792421229e17b588c759807bbfb13c",
+            "curl": "d7c0d494c14001d3a406a3fe7d7c0c5e67f1b4633b8d07771f7c6eb533a5dcb9",
+            "nginx": "acae865bebed6fa6caf0883a5a2c2ede70cf65cb8667f9482fa308d7f66ee243"
+          },
+          "evidence_ref": "p01-g04-tls",
+          "evidence_sha256": "0b1007c897687f7c9d70ab79c8130662583ec524fc4c085ed51ffba6be31aeb1"
+        }
+      },
+      "packet_size": 1,
+      "concurrency": 1,
+      "threads": 1,
+      "connection_policy": "fresh_per_packet",
+      "connect_timeout_s": 10,
+      "packet_timeout_s": 120,
+      "run_timeout_s": 600,
+      "timing_policy": "batch-monotonic-v1"
+    },
+    "run_event": {
+      "schema_version": "1.0.0",
+      "run_id": "11111111-1111-4111-8111-111111111111",
+      "seq": 0,
+      "event_type": "STATE_CHANGED",
+      "state": "QUEUED",
+      "elapsed_ms": null,
+      "occurred_at": "2026-10-02T12:00:00Z",
+      "payment_id": null,
+      "packet_id": null,
+      "item_result": null,
+      "reason_code": null
+    },
+    "run_result": {
+      "schema_version": "1.0.0",
+      "run_id": "11111111-1111-4111-8111-111111111111",
+      "state": "QUEUED",
+      "mode": "realtime",
+      "config": {
+        "schema_version": "1.0.0",
+        "run_id": "11111111-1111-4111-8111-111111111111",
+        "dataset_id": "22222222-2222-4222-8222-222222222222",
+        "dataset_digest": "9c8f6d08e4d5d2c4c1f4a7832928dc9d0113be8834e14ade2cefa54918c36370",
+        "generator_version": "fixture-v1",
+        "algorithm": {
+          "algorithm_id": "ecdsa",
+          "parameter_set_id": "p256-sha256",
+          "implementation_id": "openssl-auto"
+        },
+        "tls_profile_id": "tls-classical-v1",
+        "tls_profile": {
+          "schema_version": "1.0.0",
+          "id": "tls-classical-v1",
+          "tls_version": "1.3",
+          "http_version": "1.1",
+          "expected_group": "X25519",
+          "cipher_policy": "TLS_AES_128_GCM_SHA256",
+          "ca_ref": "p01-test-ca",
+          "server_name": "localhost",
+          "endpoint_ref": "tls-classical-v1-test-endpoint",
+          "expected_cert_public_key_type": "ECDSA P-256",
+          "verify_peer": true,
+          "verify_hostname": true,
+          "early_data": false,
+          "session_resumption": false,
+          "connection_policy": "fresh_per_packet",
+          "source_build_evidence": {
+            "source_commits": {
+              "openssl": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+              "liboqs": "5a1a854b0dc9f2141bdc771c555ee60c37950183",
+              "oqs_provider": "a635e341d6a4624d9bba36d158804762f316fe5e",
+              "curl": "4dacb79fcdd9364c1083e06f6a011d797a344f47",
+              "nginx": "9b958b000776c88036cd800c66e7e4ad39e6fd41"
+            },
+            "build_id": "p01-crypto-build-report",
+            "artifact_sha256": {
+              "openssl": "e492228bf5ad9762064422b31b25102b03792421229e17b588c759807bbfb13c",
+              "curl": "d7c0d494c14001d3a406a3fe7d7c0c5e67f1b4633b8d07771f7c6eb533a5dcb9",
+              "nginx": "acae865bebed6fa6caf0883a5a2c2ede70cf65cb8667f9482fa308d7f66ee243"
+            },
+            "evidence_ref": "p01-g04-tls",
+            "evidence_sha256": "0b1007c897687f7c9d70ab79c8130662583ec524fc4c085ed51ffba6be31aeb1"
+          }
+        },
+        "packet_size": 1,
+        "concurrency": 1,
+        "threads": 1,
+        "connection_policy": "fresh_per_packet",
+        "connect_timeout_s": 10,
+        "packet_timeout_s": 120,
+        "run_timeout_s": 600,
+        "timing_policy": "batch-monotonic-v1"
+      },
+      "counts": {
+        "total": 2,
+        "accepted": 0,
+        "rejected": 0,
+        "not_sent": 0,
+        "unknown": 0,
+        "pending": 2,
+        "duplicate_attempts": 0
+      },
+      "items": [
+        {
+          "payment_id": "pay-0001",
+          "state": "PENDING",
+          "valid": null,
+          "duplicate": false,
+          "reason_code": null,
+          "payload_digest": null
+        },
+        {
+          "payment_id": "pay-0002",
+          "state": "PENDING",
+          "valid": null,
+          "duplicate": false,
+          "reason_code": null,
+          "payload_digest": null
+        }
+      ],
+      "attempts": [],
+      "timings": {
+        "sign_compute_ns": null,
+        "verify_compute_ns": null,
+        "native_wall_ms": null,
+        "batch_elapsed_ms": null,
+        "tls_phase_observed_ms": null,
+        "reason_codes": {
+          "sign_compute_ns": "NOT_MEASURED",
+          "verify_compute_ns": "NOT_MEASURED",
+          "native_wall_ms": "NOT_MEASURED",
+          "batch_elapsed_ms": "NOT_MEASURED",
+          "tls_phase_observed_ms": "NOT_MEASURED"
+        }
+      },
+      "accepted_throughput": null,
+      "throughput_reason_code": "NOT_MEASURED",
+      "acceptance_curve": [],
+      "environment_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "build_ids": [],
+      "combined_change": false,
+      "error": null
+    },
+    "payment_packet": {
+      "run_id": "11111111-1111-4111-8111-111111111111",
+      "packet_id": "33333333-3333-4333-8333-333333333333",
+      "request_id": "44444444-4444-4444-8444-444444444444",
+      "records": [
+        {
+          "payment_id": "pay-0001",
+          "payload_b64": "UFFGSU4tUEFZLVYxAAAAACQxMTExMTExMS0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTEAAAAkMjIyMjIyMjItMjIyMi00MjIyLTgyMjItMjIyMjIyMjIyMjIyAAAAQDljOGY2ZDA4ZTRkNWQyYzRjMWY0YTc4MzI5MjhkYzlkMDExM2JlODgzNGUxNGFkZTJjZWZhNTQ5MThjMzYzNzAAAAAFZWNkc2EAAAALcDI1Ni1zaGEyNTYAAAALdGVzdC1rZXktMDEAAAAQdGxzLWNsYXNzaWNhbC12MQAAAAhwYXktMDAwMQAAAA9lbnRlcnByaXNlLXRlc3QAAAALcmVjaXBpZW50LTEAAAAAAAAnEQAAAANDTlkAAAAS5rWL6K+V5LuY5qy+55So6YCU",
+          "signature_b64": "AQ=="
+        }
+      ]
+    },
+    "acceptance_result": {
+      "schema_version": "1.0.0",
+      "run_id": "11111111-1111-4111-8111-111111111111",
+      "item": {
+        "payment_id": "pay-0001",
+        "state": "REJECTED",
+        "valid": null,
+        "duplicate": false,
+        "reason_code": "CONTENT_CONFLICT",
+        "payload_digest": "76f028e4238dbffdb95c87e0576b8e14bc6940014b3c8f415bd30a29475b905f"
+      }
+    },
+    "packet_result": {
+      "schema_version": "1.0.0",
+      "run_id": "11111111-1111-4111-8111-111111111111",
+      "packet_id": "33333333-3333-4333-8333-333333333333",
+      "request_id": "44444444-4444-4444-8444-444444444444",
+      "items": [
+        {
+          "payment_id": "pay-0001",
+          "state": "REJECTED",
+          "valid": false,
+          "duplicate": false,
+          "reason_code": "SIGNATURE_INVALID",
+          "payload_digest": "76f028e4238dbffdb95c87e0576b8e14bc6940014b3c8f415bd30a29475b905f"
+        }
+      ],
+      "accepted_count": 0,
+      "rejected_count": 1,
+      "duplicate_count": 0
+    },
+    "run_context": {
+      "schema_version": "1.0.0",
+      "run_id": "11111111-1111-4111-8111-111111111111",
+      "dataset_id": "22222222-2222-4222-8222-222222222222",
+      "dataset_digest": "9c8f6d08e4d5d2c4c1f4a7832928dc9d0113be8834e14ade2cefa54918c36370",
+      "payer_id": "enterprise-test",
+      "algorithm_id": "ecdsa",
+      "parameter_set_id": "p256-sha256",
+      "key_id": "test-key-01",
+      "public_key_ref": "p02-fixture-public-key",
+      "public_key_format": "ecdsa-p256-spki-der",
+      "public_key_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "tls_profile_id": "tls-classical-v1",
+      "session_auth_ref": "p02-fixture-session-auth",
+      "allowed_records": [
+        {
+          "payment_id": "pay-0001",
+          "record_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "payment_id": "pay-0002",
+          "record_digest": "0000000000000000000000000000000000000000000000000000000000000001"
+        }
+      ]
+    }
+  }
+}

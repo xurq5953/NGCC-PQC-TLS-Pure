@@ -1,0 +1,61 @@
+{
+  "plan_id": "P07",
+  "kind": "internal control-read extension",
+  "reason": "Real G06 config.json download URL triggered enabled Guard URL-path sensitive-file detection",
+  "diagnostic": ".plan/reviews/P07-G06-guard-diagnostic.json",
+  "resource_ids": {
+    "config": "config.json",
+    "result": "result.json",
+    "experiment": "experiment.json",
+    "context": "context.json",
+    "keygen": "keygen.json",
+    "sign": "sign.json",
+    "observations": "observations.json"
+  },
+  "listing_fields": [
+    "artifact_id",
+    "name",
+    "size_bytes",
+    "sha256"
+  ],
+  "route": "GET /api/v1/business/pqc/v1/runs/{run_id}/artifacts/{artifact_id}",
+  "response_fields": [
+    "run_id",
+    "artifact_id",
+    "name",
+    "encoding",
+    "content_b64",
+    "size_bytes",
+    "sha256"
+  ],
+  "preserved": [
+    "Guard policy enabled/unchanged",
+    "DependPermission + DependAuth + exact owner first",
+    "fixed mapping then original basename allowlist",
+    "DB-authoritative result exact bytes",
+    "no private-key resource",
+    "P02 frozen objects/types/schema unchanged"
+  ],
+  "scope_keys": [
+    "orchestration",
+    "run_tests"
+  ],
+  "required_revalidation": [
+    "P07"
+  ],
+  "status": "CURRENT_FULL_P07_REVALIDATION_PASS",
+  "unit_validation": {
+    "command": "python .plan/wsl-run.py runs unit",
+    "passed": 263,
+    "skipped": 0,
+    "exit_code": 0
+  },
+  "independent_review": ".plan/reviews/P07-artifact-final-acceptance.json",
+  "result_bytes": "One read; the identical DB-verified bytes are returned, preventing a second-read replacement race",
+  "p07_closure": {
+    "tested_at": "2026-10-03T09:44:50.556045+00:00",
+    "evidence": ".plan/evidence/P07.json",
+    "assertions": 539,
+    "skipped": 0
+  }
+}

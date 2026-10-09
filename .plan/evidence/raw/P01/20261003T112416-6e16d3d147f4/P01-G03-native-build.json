@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "project_id": "75254d37-4d73-4381-a770-e906c23fa76c",
+  "generated_at_utc": "2026-10-02T11:50:57Z",
+  "runtime": {
+    "kind": "wsl",
+    "architecture": "x86_64",
+    "repo_root": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+    "build_root": "/home/xurq/.cache/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/build-crypto"
+  },
+  "toolchain": {
+    "cmake": "cmake version 3.28.3",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "uv": "uv 0.12.22 (x86_64-unknown-linux-gnu)",
+    "python": "3.12.15",
+    "jobs": 4
+  },
+  "source_selection": [
+    {
+      "id": "oqs-demos",
+      "url": "https://github.com/open-quantum-safe/oqs-demos",
+      "tag": null,
+      "commit": "5c693d8cb39e078d6cf775c4c392365d619d3191",
+      "source_archive_sha256": "48f8912e95ebd25cee50d28fb03981222a75a45c735de6bb05ad5d18d1c5f8b7",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "license_files": []
+    },
+    {
+      "id": "openssl",
+      "url": "https://github.com/openssl/openssl",
+      "tag": "openssl-3.5.9",
+      "commit": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+      "source_archive_sha256": "715ce226f829b0273995034ae0f7f3ab5811d04b80d3568c03f84ff97a008482",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "license_files": [
+        {
+          "path": "LICENSE.txt",
+          "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+        }
+      ]
+    },
+    {
+      "id": "liboqs",
+      "url": "https://github.com/open-quantum-safe/liboqs",
+      "tag": "0.16.0",
+      "commit": "5a1a854b0dc9f2141bdc771c555ee60c37950183",
+      "source_archive_sha256": "2a469ff48e73c9cd78c2f7752465ca7a066582fbaa9185f52b4725783218d39d",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "license_files": [
+        {
+          "path": "LICENSE.txt",
+          "sha256": "dc8b08cba0e7165454d0154c736e9901d8a85166554af92b470a1ee8dc8f3e60"
+        }
+      ]
+    },
+    {
+      "id": "oqs-provider",
+      "url": "https://github.com/open-quantum-safe/oqs-provider",
+      "tag": "0.11.0",
+      "commit": "a635e341d6a4624d9bba36d158804762f316fe5e",
+      "source_archive_sha256": "72a92b5d060175a7a7109f848bb7dba3aa63da4f7b559877801f5311bc5b493f",
+      "patch_sha256": "c0097fe2825eaa3073e767b4a197d916399bd93b9f3d586bc4bed7b32f508a52",
+      "license_files": [
+        {
+          "path": "LICENSE.txt",
+          "sha256": "9cd8dfb313b96f069a4aee7d292b57038678eeee80b2eab03b977857bbb66826"
+        }
+      ]
+    },
+    {
+      "id": "curl",
+      "url": "https://github.com/curl/curl",
+      "tag": "curl-8_14_0",
+      "commit": "4dacb79fcdd9364c1083e06f6a011d797a344f47",
+      "source_archive_sha256": "170dcd711f993506b78555e9926c267d0ea78c82e568b875c7b10f4252d939a5",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "license_files": [
+        {
+          "path": "COPYING",
+          "sha256": "e18f1989333b70044b2adfb7dc2f905d0119dbdcac3bc9f4bc9d540e3a29de5b"
+        }
+      ]
+    },
+    {
+      "id": "nginx",
+      "url": "https://github.com/nginx/nginx",
+      "tag": "release-1.28.3",
+      "commit": "9b958b000776c88036cd800c66e7e4ad39e6fd41",
+      "source_archive_sha256": "41902069509ad47f53d4f2e32e1e2b458b5d16bf98dae4ba90abefcb1752ba99",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "license_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "77c01620abf36ed747b7eca4bd271e49023fe3a8e2b3525bcf4b09c8e3aa28e4"
+        }
+      ]
+    }
+  ],
+  "build": {
+    "install_prefix": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install",
+    "openssl": {
+      "version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+      "install_action": "verified-existing-install-reused",
+      "config": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/ssl/oqs-provider.cnf",
+      "modules_dir": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/ossl-modules"
+    },
+    "liboqs": {
+      "version": "0.16.0",
+      "path": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/liboqs.so",
+      "minimal_build": [
+        "SIG_ml_dsa_65",
+        "KEM_ml_kem_768"
+      ],
+      "dist_build": true,
+      "cmake_config": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/liboqs-build-config.txt",
+      "cmake_config_sha256": "154b78d0c76594a8ef462fe9057b4cfeef5705fb62a42c9631cb02017083c366",
+      "rng": "liboqs OQS_USE_OPENSSL with project-local OpenSSL RAND_bytes; no fixed seed"
+    },
+    "oqs_provider": {
+      "version": "0.11.0",
+      "path": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/ossl-modules/oqsprovider.so",
+      "load_verified": true,
+      "generated_registry": {
+        "generator_inputs_sha256": "d75ce6dfefd318a978266a868e46ec9c294dd4d458472350a274f44c05247930",
+        "generation": {
+          "algorithm_implementation_sources_modified": false,
+          "changed_files": [
+            "ALGORITHMS.md",
+            "README.md",
+            "oqs-template/generate.yml",
+            "oqs-template/oqs-kem-info.md",
+            "oqs-template/oqs-sig-info.md",
+            "oqsprov/oqs_decode_der2key.c",
+            "oqsprov/oqs_encode_key2any.c",
+            "oqsprov/oqs_kmgmt.c",
+            "oqsprov/oqs_prov.h",
+            "oqsprov/oqsdecoders.inc",
+            "oqsprov/oqsencoders.inc",
+            "oqsprov/oqsprov.c",
+            "oqsprov/oqsprov_capabilities.c",
+            "oqsprov/oqsprov_keys.c",
+            "scripts/common.py",
+            "test/test_common.c"
+          ],
+          "contains_removed_sphincs_api_references": false,
+          "generate_yml_after_sha256": "a1a00bd4febf6cd5f4824d8bcafc0d24f39fdda9400cb783a5700213f46b3d9a",
+          "generate_yml_before_sha256": "6b2ed87c3fb8be71b14b6d8cd7f984bc66b4b718d1b7671583d99a88e4cb9b70",
+          "generated_file_sha256": {
+            "ALGORITHMS.md": "76bc2df7ba86721188e37e60f7390cd57f8a1e7e887e57f32ad1e2c52b31446b",
+            "README.md": "bbfd9e62ec3d81d2d9db1acd1cc5bdb7e48e67471b0f144fc4229ad1b584ed0c",
+            "oqs-template/generate.yml": "a1a00bd4febf6cd5f4824d8bcafc0d24f39fdda9400cb783a5700213f46b3d9a",
+            "oqs-template/oqs-kem-info.md": "c5ad37070f96a3661f0e5ada0f422f7de00b1e11e64e21e9b6da0f724201d6bd",
+            "oqs-template/oqs-sig-info.md": "0e2dbc869c4ecb7164b1cdf72a0046ff7ac3c267ed3cec7db3c0d9c39f65d81f",
+            "oqsprov/oqs_decode_der2key.c": "ff1019b65b48353eeefc57b34c00045a82ddddc52a7f152969fc03210deb5885",
+            "oqsprov/oqs_encode_key2any.c": "f1a194896bdaefc846b2305bb33ec88d12e69a53f5529c33ed84eaaa9bddfc83",
+            "oqsprov/oqs_kmgmt.c": "b4e9507f5f1f91f469ef77026ba69df6ffec24f59d9c3bd58d42374af9dbe5b0",
+            "oqsprov/oqs_prov.h": "3860467b0330849b70b5d0c01e5bd7efddf8a9e50d55d69ac9907ceaad2e6e9a",
+            "oqsprov/oqsdecoders.inc": "39d21121d9e078c7bcb287d812df358d8050fe22ae7de24b2606a9e5d1913df8",
+            "oqsprov/oqsencoders.inc": "5b7692c33d8046a148e6a0535a3ffc20099a75370962fe48e8b87125e306ff90",
+            "oqsprov/oqsprov.c": "53797082229fa35cb5fcf068836415d16b29a8933f6a18b477dc23219719b7fb",
+            "oqsprov/oqsprov_capabilities.c": "c893afb7bfec0bcfc6602cdf8ae56600c7e7ddaf13b5aeac77d47e09bb40d0d4",
+            "oqsprov/oqsprov_keys.c": "eee1a3b3405ec5e19aa56555bf40b1e63fc82ddec59b382a9f37f398ed6ae4c1",
+            "scripts/common.py": "f98a7523f980c21830fb6d1267a198e126e89729538783aed9d5da7fa2fd0704",
+            "test/test_common.c": "47079ef80642ca0265662f3154edb65e3c7b52fa46fce816923d845c8162de6e"
+          },
+          "generator": "official oqs-provider 0.11.0 oqs-template/generate.py",
+          "generator_python": "3.12.15",
+          "git_diff_check": "PASS",
+          "git_diff_path": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/provider-registry/provider-registry.patch",
+          "git_diff_sha256": "c0097fe2825eaa3073e767b4a197d916399bd93b9f3d586bc4bed7b32f508a52",
+          "git_diff_stat": " ALGORITHMS.md                  |  294 ------\n README.md                      |   14 +-\n oqs-template/generate.yml      | 1936 +---------------------------------------\n oqs-template/oqs-kem-info.md   |  109 +--\n oqs-template/oqs-sig-info.md   |  217 +----\n oqsprov/oqs_decode_der2key.c   |  270 +-----\n oqsprov/oqs_encode_key2any.c   |  933 +------------------\n oqsprov/oqs_kmgmt.c            |  676 +-------------\n oqsprov/oqs_prov.h             | 1777 ++----------------------------------\n oqsprov/oqsdecoders.inc        |  201 -----\n oqsprov/oqsencoders.inc        |  665 --------------\n oqsprov/oqsprov.c              |  764 +---------------\n oqsprov/oqsprov_capabilities.c |  623 +------------\n oqsprov/oqsprov_keys.c         |  151 +---\n scripts/common.py              |    8 +-\n test/test_common.c             |   50 +-\n 16 files changed, 254 insertions(+), 8434 deletions(-)\n",
+          "provider_baseline_git_commit": "a635e341d6a4624d9bba36d158804762f316fe5e",
+          "python_packages": {
+            "Jinja2": "3.1.5",
+            "MarkupSafe": "2.1.3",
+            "PyYAML": "6.0.2",
+            "tabulate": "0.9.0"
+          },
+          "python_version_lock": "3.12.15",
+          "schema_version": 1,
+          "selected_registry": {
+            "kems": [
+              "OQS_KEM_alg_ml_kem_768"
+            ],
+            "signatures": [
+              "OQS_SIG_alg_ml_dsa_65"
+            ]
+          },
+          "unexpected_files": []
+        },
+        "patch_sha256": "c0097fe2825eaa3073e767b4a197d916399bd93b9f3d586bc4bed7b32f508a52",
+        "locked_patch_sha256": "c0097fe2825eaa3073e767b4a197d916399bd93b9f3d586bc4bed7b32f508a52"
+      }
+    },
+    "curl": {
+      "version": "curl 8.14.0-DEV (Linux) libcurl/8.14.0-DEV OpenSSL/3.5.9 zlib/1.3",
+      "path": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/bin/curl",
+      "openssl_backend": "project-local OpenSSL 3.5.9 via shared libraries",
+      "cmake_build": true
+    },
+    "nginx": {
+      "version": "nginx version: nginx/1.28.3",
+      "path": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/nginx/sbin/nginx",
+      "openssl_backend": "project-local OpenSSL 3.5.9 via shared libraries"
+    },
+    "signature_example": {
+      "path": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/examples/oqs-signature-example",
+      "result": {
+        "liboqs_version": "0.16.0",
+        "algorithm": "ML-DSA-65",
+        "provider_load": "PASS",
+        "keygen": "PASS",
+        "sign": "PASS",
+        "verify": "PASS",
+        "negative_verify": "PASS",
+        "signature_length": 3309,
+        "signature_capacity": 3309,
+        "assertions": 9,
+        "rng": "liboqs-default-openssl-rand-bytes"
+      },
+      "algorithm": "ML-DSA-65"
+    },
+    "openssl_tls_groups": [
+      "secp256r1:secp384r1:secp521r1:x25519:x448:brainpoolP256r1tls13:brainpoolP384r1tls13:brainpoolP512r1tls13:ffdhe2048:ffdhe3072:ffdhe4096:ffdhe6144:ffdhe8192:MLKEM512:MLKEM768:MLKEM1024:SecP256r1MLKEM768:X25519MLKEM768:SecP384r1MLKEM1024:p384_mlkem768:x448_mlkem768:bp384_mlkem768"
+    ]
+  },
+  "artifact_sha256": {
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/bin/openssl": "e492228bf5ad9762064422b31b25102b03792421229e17b588c759807bbfb13c",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcrypto.so.3": "153ce4d2ba0e0d712148848efd4691a69172689c32e7379a7cbacebf2a9023df",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libssl.so.3": "06016d77b18a399f2cf9957ffe44e76e822605bdb8d925b1fe79387304ee056b",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/liboqs.so": "e9c6a39f21d2203426e727ecdc24355870145a9c4215237b0ce3befc9064e1e8",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/ossl-modules/oqsprovider.so": "a2b558cd55847889c1610fc59b46528100eb6f27a12fe75c8dbb1b3321b4ef3d",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/bin/curl": "d7c0d494c14001d3a406a3fe7d7c0c5e67f1b4633b8d07771f7c6eb533a5dcb9",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/nginx/sbin/nginx": "acae865bebed6fa6caf0883a5a2c2ede70cf65cb8667f9482fa308d7f66ee243",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/examples/oqs-signature-example": "fcb6980a2b9608581080f04771c23c6cf361be2705ca4927d72d94913b37e5fc",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/ssl/oqs-provider.cnf": "ea3bc52eef57bb85fb8b829a4f912c90f27a94207356e83b927daf2831bd65b7"
+  },
+  "linkage_report_sha256": {
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/linkage/curl.ldd.txt": "a8523c64f749083acf674967f6a40f4b84876dccd802b95bf5297caab1b6d007",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/linkage/liboqs.ldd.txt": "4538d8ac48ebe5257a0ad080e84ea97134fdf11b2e65dc4454aeda42e813d436",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/linkage/nginx.ldd.txt": "377c864c78bbf388ae4dc7d3c2c68de6461e79cb45d46633b826c7c68f407dd1",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/linkage/openssl.ldd.txt": "900929875673d7cae196f42bf6988135cbbe0ce98b2b46f865bde78eba3b3c98",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/linkage/oqs-signature-example.ldd.txt": "5a8a3ea5ad6824be3385b4d5cff49dca9a934327dcd5164eb7b90ec76c7cf1ed",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/linkage/oqsprovider.ldd.txt": "877f577dc822afad88b3b2ed491688d2155427f88972b87423f24d664fab7282"
+  },
+  "linkage_reports": {
+    "openssl": "\tlinux-vdso.so.1 (0x00007ffdd857d000)\n\tlibssl.so.3 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libssl.so.3 (0x00007f1534232000)\n\tlibcrypto.so.3 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcrypto.so.3 (0x00007f1533c08000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f15339ec000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f1534461000)\n",
+    "liboqs": "\tlinux-vdso.so.1 (0x00007fff9c467000)\n\tlibcrypto.so.3 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcrypto.so.3 (0x00007fb9e45e3000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fb9e43c7000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007fb9e4c91000)\n",
+    "oqs_provider": "\tlinux-vdso.so.1 (0x00007ffddc181000)\n\tliboqs.so.9 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/liboqs.so.9 (0x00007fe525f3d000)\n\tlibcrypto.so.3 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcrypto.so.3 (0x00007fe525913000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fe5256f7000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007fe525fe1000)\n",
+    "curl": "\tlinux-vdso.so.1 (0x00007ffd71788000)\n\tlibcurl.so.4 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcurl.so.4 (0x00007f7aa232b000)\n\tlibz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007f7aa2306000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f7aa20f3000)\n\tlibssl.so.3 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libssl.so.3 (0x00007f7aa1fe2000)\n\tlibcrypto.so.3 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcrypto.so.3 (0x00007f7aa19b8000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f7aa2427000)\n",
+    "nginx": "\tlinux-vdso.so.1 (0x00007ffc279e7000)\n\tlibcrypt.so.1 => /lib/x86_64-linux-gnu/libcrypt.so.1 (0x00007f5898095000)\n\tlibssl.so.3 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libssl.so.3 (0x00007f5897f84000)\n\tlibcrypto.so.3 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcrypto.so.3 (0x00007f589795a000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f5897747000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f58981e0000)\n",
+    "signature_example": "\tlinux-vdso.so.1 (0x00007ffcd0af4000)\n\tliboqs.so.9 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/liboqs.so.9 (0x00007f3013735000)\n\tlibcrypto.so.3 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcrypto.so.3 (0x00007f301310b000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f3012eef000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f30137be000)\n"
+  },
+  "linkage_report_paths": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/linkage/openssl.ldd.txt",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/linkage/liboqs.ldd.txt",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/linkage/oqsprovider.ldd.txt",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/linkage/curl.ldd.txt",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/linkage/nginx.ldd.txt",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/linkage/oqs-signature-example.ldd.txt"
+  ],
+  "tls_service_started": false,
+  "secrets_generated_or_logged": false
+}

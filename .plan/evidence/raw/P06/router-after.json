@@ -1,0 +1,100 @@
+{
+  "read_only": true,
+  "repo": "C:\\Users\\59531\\Documents\\ClionProjects\\NGCC-PQC-TLS",
+  "pack_version": "1.0.0",
+  "plans": [
+    {
+      "id": "P01",
+      "file": "P01_工程基线与依赖冻结.md",
+      "status": "PASS",
+      "reasons": [
+        "evidence, snapshots and artifact hashes match"
+      ]
+    },
+    {
+      "id": "P02",
+      "file": "P02_统一契约与能力模型.md",
+      "status": "PASS",
+      "reasons": [
+        "evidence, snapshots and artifact hashes match"
+      ]
+    },
+    {
+      "id": "P03",
+      "file": "P03_原生密码执行层.md",
+      "status": "STALE",
+      "reasons": [
+        "current source/registration snapshot differs"
+      ]
+    },
+    {
+      "id": "P04",
+      "file": "P04_异构算法与KEM扩展.md",
+      "status": "IN_PROGRESS",
+      "reasons": [
+        "claim exists; never auto-delete/take over",
+        "requires PASS: P03"
+      ]
+    },
+    {
+      "id": "P05",
+      "file": "P05_TLS与单笔真实链路.md",
+      "status": "IN_PROGRESS",
+      "reasons": [
+        "claim exists; never auto-delete/take over",
+        "requires PASS: P03"
+      ]
+    },
+    {
+      "id": "P06",
+      "file": "P06_付款批次与受理业务.md",
+      "status": "PASS",
+      "reasons": [
+        "evidence, snapshots and artifact hashes match"
+      ]
+    },
+    {
+      "id": "P07",
+      "file": "P07_批量执行与实验保存.md",
+      "status": "WAITING_DEPENDENCIES",
+      "reasons": [
+        "requires PASS: P04, P05"
+      ]
+    },
+    {
+      "id": "P08",
+      "file": "P08_网页驾驶舱与联调.md",
+      "status": "WAITING_DEPENDENCIES",
+      "reasons": [
+        "requires PASS: P07"
+      ]
+    },
+    {
+      "id": "P09",
+      "file": "P09_跨层异常与扩展回归.md",
+      "status": "WAITING_DEPENDENCIES",
+      "reasons": [
+        "requires PASS: P07"
+      ]
+    },
+    {
+      "id": "P10",
+      "file": "P10_部署固化与最终验收.md",
+      "status": "WAITING_DEPENDENCIES",
+      "reasons": [
+        "requires PASS: P08, P09"
+      ]
+    }
+  ],
+  "ready_plans": [
+    "P03"
+  ],
+  "blocked_plans": [],
+  "prep_only": [
+    "P08"
+  ],
+  "next_plan": "P03",
+  "recommended_action": "REVALIDATE_BEFORE_EDIT",
+  "all_pass": false,
+  "warning": "No tests/runtime commands were executed. Matching evidence is not a proof of correctness."
+}

@@ -1,0 +1,44 @@
+{
+  "gate_id": "P01-G05",
+  "command": [
+    "/usr/bin/python3",
+    "-B",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/scripts/bootstrap/test_planctl.py"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 180,
+  "started_at": "2026-10-02T12:35:24.905061+00:00",
+  "finished_at": "2026-10-02T12:35:37.204797+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "error": null,
+  "output_bytes": {
+    "stdout": 311,
+    "stderr": 0
+  },
+  "stdout": "{\"gate_id\": \"P01-G05\", \"status\": \"PASS\", \"assertions\": 93, \"skipped\": 0, \"scenarios\": [\"failure\", \"zero\", \"missing\", \"skip\", \"missing-program\", \"no-report\", \"wrong-identity\", \"boolean-count\", \"escape-artifact\", \"source-change\", \"timeout\", \"secret\", \"output-limit\", \"success\"], \"fixture_evidence_removed\": true}\n",
+  "stderr": "",
+  "report": {
+    "gate_id": "P01-G05",
+    "status": "PASS",
+    "assertions": 93,
+    "skipped": 0,
+    "scenarios": [
+      "failure",
+      "zero",
+      "missing",
+      "skip",
+      "missing-program",
+      "no-report",
+      "wrong-identity",
+      "boolean-count",
+      "escape-artifact",
+      "source-change",
+      "timeout",
+      "secret",
+      "output-limit",
+      "success"
+    ],
+    "fixture_evidence_removed": true
+  }
+}

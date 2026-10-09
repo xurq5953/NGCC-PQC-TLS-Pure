@@ -1,0 +1,23 @@
+{
+  "plan_id": "P10",
+  "formal_pass": false,
+  "independent_agents": ["GPT-6-luna-xhigh:p07_native_task_boundary_tests", "GPT-6-luna-xhigh:p08_ui_contract_audit"],
+  "fixed_by_root": [
+    "Real gateway TLS profiles use id, not profile_id; require the exact expected profile IDs",
+    "Persisted health record profiles are derived from runs[].tls_profile_id, not a nonexistent tls_profiles_observed property",
+    "Single-item health results require total=1 and duplicate_attempts=0",
+    "Failed child summaries retain only safe exception classes and bounded code frames, with no messages or local values"
+  ],
+  "actual_targeted_health": {
+    "exit_code": 0,
+    "status": "SAFE",
+    "assertions_before_final_count_check": 39,
+    "profile_id": "main",
+    "terminal_states": ["COMPLETED", "COMPLETED"],
+    "tls_profiles_observed": ["tls-classical-v1", "tls-hybrid-v1"],
+    "new_run_count": 2,
+    "future_formal_health_reuses_saved_results": true
+  },
+  "static_contracts_checked": ["GenerateRequest n/seed", "freeze and Dataset DTO", "CreateRequest accepts field names and aliases", "Single normalize_control at response boundary", "RunResult Counts/items/attempts", "Authenticated cancel nonterminal selection"],
+  "extra_unit_suites": "NOT_RUN"
+}

@@ -1,0 +1,119 @@
+{
+  "schema": "P08_BROWSER_OBSERVATION_1",
+  "gate": "P08-G01",
+  "status": "OBSERVED",
+  "formal_pass": false,
+  "assertions": [
+    {
+      "name": "fixed_playwright_1_59_1",
+      "passed": true,
+      "detail": "1.59.1"
+    },
+    {
+      "name": "real_login_form_completed",
+      "passed": true
+    },
+    {
+      "name": "one_real_create_run_post_per_start",
+      "passed": true
+    },
+    {
+      "name": "G01_real_run_terminal_success",
+      "passed": true
+    },
+    {
+      "name": "G01_ui_counts_observed",
+      "passed": true
+    },
+    {
+      "name": "G01_ui_table_at_most_50_rows",
+      "passed": true,
+      "detail": "50"
+    },
+    {
+      "name": "same_control_interface_has_at_most_one_uncompleted_request",
+      "passed": true
+    },
+    {
+      "name": "no_console_page_or_control_request_errors",
+      "passed": true,
+      "detail": "0 redacted browser/API error records"
+    }
+  ],
+  "run_ids": [
+    "04215eeb-8bb0-47c8-83bd-154f47515514"
+  ],
+  "dataset_ids": [
+    "dbc89a4b-3a38-46e3-bab0-91d7f7b3581c"
+  ],
+  "screenshots": [],
+  "request_counts": {
+    "GET /api/v1/business/pqc/v1/capabilities": 1,
+    "GET /api/v1/business/pqc/v1/runs": 3,
+    "GET /api/v1/business/pqc/v1/runs/03a7bef2-a161-4b28-8c98-5a797d3c7dee/result": 2,
+    "GET /api/v1/business/pqc/v1/runs/7e025d4e-d7c9-4ac6-9b1d-2e50e34fd606/result": 2,
+    "POST /api/v1/business/pqc/v1/datasets/generate": 1,
+    "GET /api/v1/business/pqc/v1/datasets/dbc89a4b-3a38-46e3-bab0-91d7f7b3581c/items": 1,
+    "POST /api/v1/business/pqc/v1/datasets/dbc89a4b-3a38-46e3-bab0-91d7f7b3581c/freeze": 1,
+    "POST /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/04215eeb-8bb0-47c8-83bd-154f47515514/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/04215eeb-8bb0-47c8-83bd-154f47515514/events": 5,
+    "GET /api/v1/business/pqc/v1/runs/04215eeb-8bb0-47c8-83bd-154f47515514/result": 2,
+    "GET /api/v1/business/pqc/v1/runs/04215eeb-8bb0-47c8-83bd-154f47515514": 12,
+    "GET /api/v1/business/pqc/v1/runs/04215eeb-8bb0-47c8-83bd-154f47515514/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/04215eeb-8bb0-47c8-83bd-154f47515514/artifacts/observations": 1
+  },
+  "max_outstanding_by_interface": {
+    "GET /api/v1/business/pqc/v1/capabilities": 1,
+    "GET /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/03a7bef2-a161-4b28-8c98-5a797d3c7dee/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/7e025d4e-d7c9-4ac6-9b1d-2e50e34fd606/result": 1,
+    "POST /api/v1/business/pqc/v1/datasets/generate": 1,
+    "GET /api/v1/business/pqc/v1/datasets/dbc89a4b-3a38-46e3-bab0-91d7f7b3581c/items": 1,
+    "POST /api/v1/business/pqc/v1/datasets/dbc89a4b-3a38-46e3-bab0-91d7f7b3581c/freeze": 1,
+    "POST /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/04215eeb-8bb0-47c8-83bd-154f47515514/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/04215eeb-8bb0-47c8-83bd-154f47515514/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/04215eeb-8bb0-47c8-83bd-154f47515514/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/04215eeb-8bb0-47c8-83bd-154f47515514": 1,
+    "GET /api/v1/business/pqc/v1/runs/04215eeb-8bb0-47c8-83bd-154f47515514/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/04215eeb-8bb0-47c8-83bd-154f47515514/artifacts/observations": 1
+  },
+  "errors": [],
+  "notes": [
+    "Observed through the normal authenticated browser session.",
+    "No request bodies, credentials, storage state, trace, or video are retained.",
+    "This browser output is evidence input; root owns formal gate evaluation.",
+    "G01 workbench route /pqc/payment/workbench; exact Run 04215eeb-8bb0-47c8-83bd-154f47515514; Dataset dbc89a4b-3a38-46e3-bab0-91d7f7b3581c"
+  ],
+  "required_external_evidence": [],
+  "playwright_version": "1.59.1",
+  "g01": {
+    "run_id": "04215eeb-8bb0-47c8-83bd-154f47515514",
+    "dataset_id": "dbc89a4b-3a38-46e3-bab0-91d7f7b3581c",
+    "algorithm": {
+      "algorithm_id": "ecdsa",
+      "parameter_set_id": "p256-sha256",
+      "implementation_id": "openssl-auto"
+    },
+    "dataset_digest": "d90753a68799d7cd8a46729b432c7d7ba5949bf4307fa761231c1f8872678f9f",
+    "tls_profile_id": "tls-classical-v1",
+    "state": "COMPLETED",
+    "ui_counts": {
+      "\u6307\u4ee4\u5df2\u53d7\u7406": "100",
+      "\u9a8c\u7b7e\u62d2\u7edd": "0",
+      "\u672a\u53d1\u9001": "0",
+      "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+      "\u5c1a\u5f85\u5904\u7406": "0"
+    },
+    "visible_rows": 50
+  },
+  "frontend_identity": {
+    "pid": 1042897,
+    "pgid": 1042897,
+    "start_time": "10068405",
+    "uid": 1000,
+    "command_sha256": "0dce94a68f739feca96c71cd4b7518341545607049729d45a6f65032d58b742f"
+  },
+  "driver_exit_code": 0
+}

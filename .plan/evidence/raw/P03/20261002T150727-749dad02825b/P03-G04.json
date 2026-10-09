@@ -1,0 +1,41 @@
+{
+  "gate_id": "P03-G04",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/native/core/Justfile",
+    "verify",
+    "--case",
+    "P03-G04"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 120,
+  "started_at": "2026-10-02T15:07:40.437222+00:00",
+  "finished_at": "2026-10-02T15:07:42.499804+00:00",
+  "exit_code": 1,
+  "status": "FAIL",
+  "error": "gate failed, has zero assertions, skipped requirements, or an invalid report identity",
+  "output_bytes": {
+    "stdout": 220,
+    "stderr": 117
+  },
+  "stdout": "{\"gate_id\":\"P03-G04\",\"status\":\"FAIL\",\"assertions\":74,\"counts\":{\"P03-G01\":0,\"P03-G02\":0,\"P03-G03\":0,\"P03-G04\":74,\"P03-G05\":0,\"P03-G06\":0},\"skipped\":0,\"failures\":[\"P03-G04: error result exactly maps to LIMIT_EXCEEDED/2\"]}\n",
+  "stderr": "FAIL P03-G04: error result exactly maps to LIMIT_EXCEEDED/2\nerror: recipe `verify` failed on line 4 with exit code 1\n",
+  "report": {
+    "gate_id": "P03-G04",
+    "status": "FAIL",
+    "assertions": 74,
+    "counts": {
+      "P03-G01": 0,
+      "P03-G02": 0,
+      "P03-G03": 0,
+      "P03-G04": 74,
+      "P03-G05": 0,
+      "P03-G06": 0
+    },
+    "skipped": 0,
+    "failures": [
+      "P03-G04: error result exactly maps to LIMIT_EXCEEDED/2"
+    ]
+  }
+}

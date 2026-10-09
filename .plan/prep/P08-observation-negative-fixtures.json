@@ -1,0 +1,304 @@
+{
+  "kind": "p08_observation_binding_negative_fixture_material",
+  "plan_id": "P08",
+  "status": "PREP_FIXTURE_MATERIAL_ONLY_NOT_EXECUTED",
+  "purpose": "Deterministic synthetic input material for wiring and later UI tests of observation projection, RunPacketRequest binding, artifact integrity, and late-result rejection.",
+  "synthetic_only": true,
+  "claims": {
+    "real_tls": false,
+    "real_c_execution": false,
+    "real_bank_acceptance": false,
+    "p08_gate_pass": false,
+    "tests_executed": false
+  },
+  "identities": {
+    "run_id": "11111111-1111-4111-8111-111111111111",
+    "packet_id": "22222222-2222-4222-8222-222222222222",
+    "request_id_one": "33333333-3333-4333-8333-333333333333",
+    "request_id_two": "33333333-3333-4333-8333-444444444444",
+    "nginx_request_id_one": "44444444444444444444444444444441",
+    "nginx_request_id_two": "44444444444444444444444444444442",
+    "run_id_after_switch": "55555555-5555-4555-8555-555555555555",
+    "packet_id_after_switch": "66666666-6666-4666-8666-666666666666",
+    "request_id_after_switch": "77777777-7777-4777-8777-777777777777"
+  },
+  "base_observations": [
+    {
+      "run_id": "11111111-1111-4111-8111-111111111111",
+      "packet_id": "22222222-2222-4222-8222-222222222222",
+      "request_id": "33333333-3333-4333-8333-333333333333",
+      "outcome": "CONFIRMED",
+      "http_status": 200,
+      "verify_compute_ns": null,
+      "verify_native_wall_ms": null,
+      "tls_phase_observed_ms": 12.5,
+      "evidence_refs": [
+        {
+          "kind": "persistent_packet_evidence",
+          "controlled_ref": "p05-33333333-3333-4333-8333-333333333333.json",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "kind": "native_bank_journal",
+          "controlled_ref": "bank-verify-44444444444444444444444444444441",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ],
+      "gateway_context": {
+        "actual_group": "X25519",
+        "cipher": "TLS_AES_128_GCM_SHA256",
+        "connection_id": "fixture-connection-one",
+        "connection_requests": 1,
+        "early_data": false,
+        "gateway_auth_ref": "fixture-auth-reference-not-a-credential",
+        "nginx_request_id": "44444444444444444444444444444441",
+        "request_id": "33333333-3333-4333-8333-333333333333",
+        "session_reused": false,
+        "tls_profile_id": "tls-classical-v1",
+        "tls_version": "TLSv1.3"
+      },
+      "actual_implementation": null,
+      "certificate_public_key_type": "ECDSA P-256",
+      "certificate_verify_algorithm": null,
+      "reason_codes": {
+        "verify_compute_ns": "NOT_MEASURED",
+        "verify_native_wall_ms": "NOT_MEASURED",
+        "tls_phase_observed_ms": null,
+        "gateway_context": null,
+        "actual_implementation": "NOT_MEASURED",
+        "certificate_public_key_type": null,
+        "certificate_verify_algorithm": "NOT_MEASURED"
+      },
+      "transport": {
+        "operation": "packets",
+        "profile_id": "tls-classical-v1",
+        "outcome": "CONFIRMED",
+        "curl_exit_code": 0,
+        "http_status": 200,
+        "request_bytes": 1024,
+        "response_bytes": 512,
+        "request_body_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "response_body_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "tls": {
+          "certificate_public_facts": {
+            "server_name": "localhost",
+            "public_key_type": "ECDSA P-256",
+            "issuer_signature_algorithm": "ecdsa-with-SHA256",
+            "handshake_certificate_verify_algorithm": null,
+            "handshake_certificate_verify_reason": "fixture: not measured",
+            "server_certificate_der_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "ca_certificate_der_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "same_chain_for_both_profiles": true
+          }
+        },
+        "curl_write_out": {
+          "sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "parse_status": "valid"
+        }
+      }
+    },
+    {
+      "run_id": "11111111-1111-4111-8111-111111111111",
+      "packet_id": "22222222-2222-4222-8222-222222222222",
+      "request_id": "33333333-3333-4333-8333-444444444444",
+      "outcome": "CONFIRMED",
+      "http_status": 200,
+      "verify_compute_ns": null,
+      "verify_native_wall_ms": null,
+      "tls_phase_observed_ms": 12.5,
+      "evidence_refs": [
+        {
+          "kind": "persistent_packet_evidence",
+          "controlled_ref": "p05-33333333-3333-4333-8333-444444444444.json",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "kind": "native_bank_journal",
+          "controlled_ref": "bank-verify-44444444444444444444444444444442",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ],
+      "gateway_context": {
+        "actual_group": "X25519MLKEM768",
+        "cipher": "TLS_AES_128_GCM_SHA256",
+        "connection_id": "fixture-connection-two",
+        "connection_requests": 1,
+        "early_data": false,
+        "gateway_auth_ref": "fixture-auth-reference-not-a-credential",
+        "nginx_request_id": "44444444444444444444444444444442",
+        "request_id": "33333333-3333-4333-8333-444444444444",
+        "session_reused": false,
+        "tls_profile_id": "tls-hybrid-v1",
+        "tls_version": "TLSv1.3"
+      },
+      "actual_implementation": null,
+      "certificate_public_key_type": "ECDSA P-256",
+      "certificate_verify_algorithm": null,
+      "reason_codes": {
+        "verify_compute_ns": "NOT_MEASURED",
+        "verify_native_wall_ms": "NOT_MEASURED",
+        "tls_phase_observed_ms": null,
+        "gateway_context": null,
+        "actual_implementation": "NOT_MEASURED",
+        "certificate_public_key_type": null,
+        "certificate_verify_algorithm": "NOT_MEASURED"
+      },
+      "transport": {
+        "operation": "packets",
+        "profile_id": "tls-hybrid-v1",
+        "outcome": "CONFIRMED",
+        "curl_exit_code": 0,
+        "http_status": 200,
+        "request_bytes": 1024,
+        "response_bytes": 512,
+        "request_body_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "response_body_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "tls": {
+          "certificate_public_facts": {
+            "server_name": "localhost",
+            "public_key_type": "ECDSA P-256",
+            "issuer_signature_algorithm": "ecdsa-with-SHA256",
+            "handshake_certificate_verify_algorithm": null,
+            "handshake_certificate_verify_reason": "fixture: not measured",
+            "server_certificate_der_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "ca_certificate_der_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "same_chain_for_both_profiles": true
+          }
+        },
+        "curl_write_out": {
+          "sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "parse_status": "valid"
+        }
+      }
+    }
+  ],
+  "artifact_envelope_materialization": {
+    "manifest_entry": {
+      "artifact_id": "observations",
+      "name": "observations.json",
+      "size_bytes": "UTF-8 byte length of compact JSON array in base_observations",
+      "sha256": "lowercase SHA-256 of those exact UTF-8 bytes"
+    },
+    "content": {
+      "run_id": "11111111-1111-4111-8111-111111111111",
+      "artifact_id": "observations",
+      "name": "observations.json",
+      "encoding": "base64",
+      "content_b64": "standard base64 of the exact UTF-8 bytes",
+      "size_bytes": "same UTF-8 byte length as manifest_entry.size_bytes",
+      "sha256": "same lowercase SHA-256 as manifest_entry.sha256"
+    },
+    "serialization_rule": "Test harness serializes base_observations as compact UTF-8 JSON with array order and object property order preserved as declared; it computes size_bytes, standard base64, and SHA-256 from exactly those bytes. No repository, database, TLS, C, or service action is needed."
+  },
+  "selected_binding": {
+    "run_id": "11111111-1111-4111-8111-111111111111",
+    "packet_id": "22222222-2222-4222-8222-222222222222",
+    "request_id": "33333333-3333-4333-8333-444444444444"
+  },
+  "cases": [
+    {
+      "id": "valid_exact_run_packet_request",
+      "fixture": "base_observations + selected_binding + materialized valid artifact envelope",
+      "expected": "Select exactly base_observations[1]; result run_id, packet_id, and request_id equal all three selected_binding fields; gateway_context.connection_id is fixture-connection-two; no fact is described as observed TLS/C evidence."
+    },
+    {
+      "id": "same_packet_different_request_select_exact_request",
+      "fixture": "base_observations contains two records with the same run_id and packet_id but distinct request_id values; selected_binding requests request_id_two",
+      "expected": "Return only the request_id_two observation; never select the first packet_id match."
+    },
+    {
+      "id": "duplicate_exact_identity_rejected",
+      "fixture": "Append a copy of base_observations[1] with the same run_id/packet_id/request_id but change gateway_context.connection_id to fixture-duplicate-conflict; rematerialize a valid envelope and SHA",
+      "expected": "Reject the observation artifact as an ambiguous duplicate exact identity; do not choose either copy."
+    },
+    {
+      "id": "late_digest_after_run_switch_discarded",
+      "fixture": {
+        "binding_at_digest_start": {
+          "run_id": "11111111-1111-4111-8111-111111111111",
+          "packet_id": "22222222-2222-4222-8222-222222222222",
+          "request_id": "33333333-3333-4333-8333-444444444444",
+          "generation": 7
+        },
+        "current_binding_at_digest_completion": {
+          "run_id": "55555555-5555-4555-8555-555555555555",
+          "packet_id": "66666666-6666-4666-8666-666666666666",
+          "request_id": "77777777-7777-4777-8777-777777777777",
+          "generation": 8
+        }
+      },
+      "expected": "Discard the completed projection and leave the new Run's details unchanged."
+    },
+    {
+      "id": "late_digest_after_packet_switch_discarded",
+      "fixture": {
+        "binding_at_digest_start": {
+          "run_id": "11111111-1111-4111-8111-111111111111",
+          "packet_id": "22222222-2222-4222-8222-222222222222",
+          "request_id": "33333333-3333-4333-8333-444444444444",
+          "generation": 7
+        },
+        "current_binding_at_digest_completion": {
+          "run_id": "11111111-1111-4111-8111-111111111111",
+          "packet_id": "66666666-6666-4666-8666-666666666666",
+          "request_id": "77777777-7777-4777-8777-777777777777",
+          "generation": 8
+        }
+      },
+      "expected": "Discard the completed projection and leave the newly selected packet's details unchanged."
+    },
+    {
+      "id": "unknown_reason_rejected",
+      "mutation": "base_observations[1].reason_codes.actual_implementation = UNKNOWN_REASON_FIXTURE",
+      "rematerialize_valid_envelope": true,
+      "expected": "Reject as an invalid ReasonCode instead of casting the arbitrary string into the generated union."
+    },
+    {
+      "id": "unknown_implementation_rejected",
+      "mutation": "base_observations[1].actual_implementation = gpu-fixture-only",
+      "rematerialize_valid_envelope": true,
+      "expected": "Reject as an invalid Implementation; only ref, avx2, auto, unknown, or null is accepted."
+    },
+    {
+      "id": "gateway_extra_field_rejected",
+      "mutation": "Add gateway_context.unexpected_fixture_field = fixture-only to base_observations[1]",
+      "rematerialize_valid_envelope": true,
+      "expected": "Reject the GatewayContext because the frozen object shape is exact and forbids additional properties."
+    },
+    {
+      "id": "gateway_invalid_group_rejected",
+      "mutation": "Set base_observations[1].gateway_context.actual_group = X25519MLKEM999",
+      "rematerialize_valid_envelope": true,
+      "expected": "Reject an actual_group value outside the frozen ActualGroup union."
+    },
+    {
+      "id": "artifact_size_mismatch_rejected",
+      "mutation": "Increment content.size_bytes by 1 while leaving manifest.size_bytes, content_b64, and both SHA values unchanged",
+      "rematerialize_valid_envelope": false,
+      "expected": "Reject before parsing because the content length no longer matches the manifest and decoded byte count."
+    },
+    {
+      "id": "artifact_oversize_rejected",
+      "mutation": "Set content.size_bytes and manifest.size_bytes to 16777217 while retaining the small fixture content_b64",
+      "rematerialize_valid_envelope": false,
+      "expected": "Reject at the 16 MiB bound before decoding or hashing."
+    },
+    {
+      "id": "artifact_invalid_base64_rejected",
+      "mutation": "Set content.content_b64 = %%%not-base64%%%",
+      "rematerialize_valid_envelope": false,
+      "expected": "Reject during strict base64 decode/canonical re-encode; no observation may be returned."
+    },
+    {
+      "id": "artifact_wrong_sha_rejected",
+      "mutation": "Set both content.sha256 and manifest.sha256 to 0000000000000000000000000000000000000000000000000000000000000000 while retaining the original content bytes and sizes",
+      "rematerialize_valid_envelope": false,
+      "expected": "Reject when SHA-256 of exact decoded bytes differs from the matching but false envelope digest."
+    }
+  ],
+  "execution_limitations": [
+    "These are static synthetic fixture definitions only; no test runner, build, UI, browser, server, database, or network was started.",
+    "The observation records contain placeholder identifiers, hashes, and timings and are not evidence of a TLS handshake, native C operation, or bank decision.",
+    "Envelope base64/size/SHA are intentionally derived by the future isolated UI-test harness from base_observations; this material does not include computed artifact digests or claim a test result."
+  ]
+}

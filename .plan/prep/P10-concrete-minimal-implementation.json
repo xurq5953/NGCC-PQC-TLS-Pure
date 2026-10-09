@@ -1,0 +1,174 @@
+{
+  "kind": "readonly_minimal_implementation_plan",
+  "plan_id": "P10",
+  "pack_version": "1.0.0",
+  "prepared_on": "2026-10-03",
+  "status": "PREPARATION_ONLY_NOT_READINESS_OR_ACCEPTANCE",
+  "allowed_write": ".plan/prep/P10-concrete-minimal-implementation.json",
+  "summary": "Implement the smallest fixed WSL release wrapper that reuses the real P07 worker, P05 gateway and locked project assets; add only the missing static origin, owned continuous-worker lifecycle, exact synthetic reset, manifests/docs and independent P10 gates. A genuinely separate runtime root is not currently supported by configuration alone: decide and fund the shared-path/proof closure at S01, or leave G02/G06 blocked rather than silently using the current DB or weakening pins.",
+  "readiness_boundary": {
+    "hard_dependencies": ["P08 current PASS", "P09 current PASS"],
+    "before_implementation": "After P03/shared measurement and source freezes, root must check the current read-only route, P01-P09 evidence/snapshots, claims and measured runtime topology. This report did not inspect current gate readiness and grants no P10 claim.",
+    "scope": "Plan index assigns P10 only release scope (deploy/phase1 and docs/phase1). Any edits to gateway/transport, worker/orchestration, native roots, environment/bootstrap or frontend sources expand ownership and require root to recalculate and serially revalidate the true upstream closure.",
+    "measurement": "Do not start lifecycle, browser, C/TLS, offline-egress or acceptance work while P03 measurement or another shared measurement is active."
+  },
+  "bound_runtime_facts": {
+    "host_repo_root": "C:/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+    "runtime_repo_root": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+    "runtime_kind": "wsl",
+    "wsl_distro": "Ubuntu-24.04",
+    "runtime_data_root": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c",
+    "runtime_build_root": "/home/xurq/.cache/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c",
+    "qualification": "These are the frozen binding values, not a live availability or permission check. Repo is on the WSL /mnt/c mount; private application/native runtime and build state are under Linux home. Do not relocate one side and assume the absolute-path checks still pass."
+  },
+  "fixed_local_topology_proposal": {
+    "bind_address": "127.0.0.1 only",
+    "ports": {
+      "control_api": {"port": 20999, "owner": "P07 worker.pqc.entrypoint:app", "status": "source-bound"},
+      "tls_classical": {"port": 20443, "profile": "tls-classical-v1", "status": "source-bound"},
+      "tls_hybrid": {"port": 21443, "profile": "tls-hybrid-v1", "status": "source-bound"},
+      "redis": {"port": 16379, "database": 14, "status": "P07 reads this private Redis URL; existing P01 manager also owns 16379"},
+      "static_ui": {"port": 19528, "status": "P10 proposed fixed candidate, not observed free or reserved; freeze in release contract and fail closed on any non-owned listener"},
+      "legacy_conflicts": [19999, 19527]
+    },
+    "port_policy": "Probe each fixed listener before startup. Never select a fallback port. Reject a P01/P05 entrypoint or a listener whose full identity is not registered to this exact release instance. Do not use TLS payment ports as the UI/API proxy.",
+    "private_paths": {
+      "application_and_sqlite": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/application",
+      "tls_runtime": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments",
+      "tls_base": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-base",
+      "native_private": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native",
+      "native_build": "/home/xurq/.cache/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native",
+      "release_instance_state_proposal": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/release/<fixed-instance-id>"
+    },
+    "permissions": "Private roots and per-instance directories 0700; identity, registry, journal and sanitized log files 0600. No DB, settings.json, .env, tokens, TLS private keys, native private keys, browser storage or full runtime tree in source, docs, evidence, logs or the offline package."
+  },
+  "source_discovered_gaps": [
+    {
+      "id": "wrong-combined-entrypoint",
+      "fact": "deploy/pqfin-tls/run.sh start invokes the P05 bank_runtime, whose ASGI argv is app.business.pqc.entrypoint:app. P07 start is worker.pqc.runtime and launches worker.pqc.entrypoint:app on 20999.",
+      "minimal_action": "P10 must call the P07 Justfile bank-start/bank-stop/bank-status targets and the P05 gateway lifecycle separately. Never use deploy/pqfin-tls Justfile start as P10 startup."
+    },
+    {
+      "id": "continuous-worker-owner-missing",
+      "fact": "worker-serve starts the existing engine --serve loop; SingleWorkerLease owns a Run slot and children but not the persistent engine daemon PID. P07 bank runtime process.json describes the API process only.",
+      "minimal_action": "Release lifecycle must register the exact worker session identity (PID, start time, UID, PGID, executable, cwd, argv digest and children) and verify it before signal/cleanup. Reuse engine --serve and its lease; add no alternate queue, executor, retry or payment path."
+    },
+    {
+      "id": "redis-only-start-entrypoint-missing",
+      "fact": "The P01 framework manager's start starts Redis plus legacy API :19999 and Vite :19527; its Justfile has no Redis-only target. P07 settings use the same private Redis listener on :16379/database 14.",
+      "minimal_action": "Do not call the P01 whole-stack start. P10 must either verify and borrow the exact already-running project Redis without claiming/stopping it, or own a fixed Redis-only start of the locked binary/config with its own checked identity. On stop, stop Redis only if this release invocation started it and its identity still matches."
+    },
+    {
+      "id": "offline-static-origin-missing",
+      "fact": "web/.env.prod uses relative /api/v1, but there is no release static server/config; deploy/web.conf sends API traffic to app:9999. The P01 Vite :19527 dev server and :19999 API are not the P07 release topology.",
+      "minimal_action": "Build the existing web project once during authorized preparation from frozen dependencies; serve its hashed static output with a separate project-local Nginx config on the frozen loopback UI port and same-origin /api/ proxy to 20999. Offline gate serves that artifact; no Vite dev server or pnpm install."
+    },
+    {
+      "id": "fresh-root-is-not-a-copy-operation",
+      "fact": "gateway.py fixes TLS_BASE/RUNTIME and P01 TLS/certificate hashes; launcher.py fixes native private/build roots; build.py fixes CACHE; bank_runtime derives application DB/settings under gateway RUNTIME; transport validates locked runtime/build artifacts. A new root changes these checks and fresh cert hashes.",
+      "minimal_action": "At S01 decide if S06 means a genuinely new bound instance. If yes, make one reviewed C08 path/proof change proposal with exact source owners and preserve the current default/pins; produce a new instance-local public TLS proof and matching native provenance at the final root. Recompute scope closure and reverify impacted P01/P03/P04/P05/P07/P08/P09 in dependency order before P10. If that closure is not approved/current, do not claim clean-root portability or G06 PASS. Never copy old private keys, import the current DB, edit an expected digest, or bypass compile_sources/provenance checks."
+    },
+    {
+      "id": "migration-is-explicit-provisioning",
+      "fact": "worker.pqc.runtime.initialize stages the reviewed P06 migration and calls Tortoise MigrationExecutor. P07 start requires that migration file; the old P05 bank_runtime start has different auto-migration behavior.",
+      "minimal_action": "Run init only as a separately authorized first-provision step against the exact new demo instance. Record migration source/hash and resulting schema readiness. start-demo must reject missing/mismatched migrations and must never migrate, reset or create default demo rows implicitly."
+    },
+    {
+      "id": "offline-isolation-unproved",
+      "fact": "Locked WSL packages/tools and P07 --no-sync/--offline invocations exist, but the static file review did not verify local resource availability or a project-only egress-isolation capability.",
+      "minimal_action": "Before G03, prove the browser and all demo services are inside an isolated test network whose external egress is denied while loopback services work; preflight and restore only that project boundary. If unavailable, keep G03 blocked. UV_OFFLINE, local archive presence, or host-wide firewall changes are not substitutes."
+    }
+  ],
+  "shortest_file_ownership_and_order": [
+    {
+      "step": "S01 readiness and freeze — root only",
+      "files": [".plan/claims/P10.lock", ".plan/repo-map.json", ".plan/gates/P10.json"],
+      "actions": ["After P08/P09 current PASS and no active measurement, snapshot current route, source and dependency evidence.", "Freeze fixed instance identity, roots, process argv, ports, source/runtime allowlists, static bundle digest and reset registry schema before any writers start.", "Resolve the fresh-root decision explicitly; if it implies source changes outside release scope, pause for C08 closure and upstream revalidation planning."],
+      "barrier": "No runtime startup or acceptance before root approves the exact S01 contract."
+    },
+    {
+      "step": "S02-S03 lifecycle and reset — release runtime owner A",
+      "files": ["deploy/phase1/Justfile", "deploy/phase1/run.sh", "deploy/phase1/release_contract.json", "deploy/phase1/lifecycle.py", "deploy/phase1/reset.py", "deploy/phase1/web.conf"],
+      "reuses": ["worker/pqc/Justfile init/bank-start/bank-stop/bank-status/worker-serve", "profiles.tls.gateway init/start/stop/status via frozen local uv", "worker.pqc.engine --serve and SingleWorkerLease"],
+      "actions": ["A fixed argv dispatcher validates the binding/ports/roots, starts only owned resources in order, records full process identities, and unwinds only resources it launched.", "The lifecycle record supplements—not replaces—the P07 API process.json and SingleWorkerLease. Active Runs are authenticated-cancelled and reconciled before worker signal; ambiguous state blocks stop/reset.", "The reset preview/confirmation is exact project+instance+DB+registered synthetic Dataset/Run IDs. Use ORM and FK-safe dependency order in a disposable instance, journal cross-file/path changes, retain non-demo rows and sentinel files."],
+      "barrier": "No acceptance commands are registered until owner A's source review and independent reset/lifecycle safety review complete."
+    },
+    {
+      "step": "S04 offline package — release inventory owner A with root-owned manifest freeze",
+      "files": ["deploy/phase1/source-files.json", "deploy/phase1/runtime-files.json", "deploy/phase1/offline_inventory.py", "deploy/phase1/network-isolation.sh"],
+      "actions": ["Separate source bundle from prepared runtime bundle. Enumerate exact versions, relative targets, SHA-256, licenses and required modes; include compile_sources inputs/provenance, OQS curl/OpenSSL/provider/Nginx libraries, Redis/Python runtime and frontend static assets.", "Exclude .git, entire .runtime/.plan, databases, private app settings, secrets, logs and browser state. No latest tags, package manager install, download, apt or full runtime copy in formal gates.", "Network helper is a fixed project/test namespace wrapper with pre/post restoration checks; failure to prove isolation is a mandatory gate failure."],
+      "barrier": "Only after S01 frozen, no source edits during the offline verification queue."
+    },
+    {
+      "step": "S05-S07 demo and operator documents — docs owner B, after API/layout stability",
+      "files": ["deploy/phase1/demo-run.sh", "deploy/phase1/demo.py", "docs/phase1/README.md", "docs/phase1/OPERATIONS.md", "docs/phase1/DEMO_SCRIPT.md", "docs/phase1/SUPPORT_MATRIX.md", "docs/phase1/OFFLINE_AND_PROVENANCE.md", "docs/phase1/FAQ.md", "docs/phase1/KNOWN_LIMITS.md", "docs/phase1/FIRST_STAGE_ACCEPTANCE.md"],
+      "actions": ["Document fixed commands/cwd, first-time explicit init, service ownership, health semantics, offline preparation vs offline-from-zero rebuild, reset confirmation and recovery limits.", "Drive the actual P08 workbench/cockpit and production control API; 100/1000 data, classical/PQ-hybrid distinct Runs and keys on the same digest, details/history comparison, signed-byte tamper rejection and valid duplicate/query semantics. Do not synthesize metrics or call business internals.", "Support matrix derives only from current live capabilities/provenance; say local simulation and not real money settlement. Record unmeasured portability/AVX2/P99/hardware limits."],
+      "barrier": "Docs may be drafted earlier but commands and screenshots are frozen only after real A/B implementation and actual acceptance."
+    },
+    {
+      "step": "Independent acceptance harness owner C; root owns registration and serialized execution",
+      "files": ["deploy/phase1/acceptance/Justfile", "deploy/phase1/acceptance/run.sh", "deploy/phase1/acceptance/gates.py", "deploy/phase1/acceptance/fixtures.py", "deploy/phase1/acceptance/playwright.config.ts", "deploy/phase1/acceptance/lifecycle.spec.ts", "deploy/phase1/acceptance/offline-demo.spec.ts", "deploy/phase1/acceptance/reset-cases.json"],
+      "actions": ["Use six fresh, fixed P10 gates with assertions>0/skipped=0; real browser/API/worker/C/TLS/ORM, not old P07/P08/P09 gate wrappers or fake success fixtures.", "G01 checks current full predecessor reports/snapshots once after final freeze. G02 proves start/health/stop/restart/history and active-run recovery. G03 proves isolated no-egress real demo and a named missing-resource failure. G04 real 100/1000 workflow; G05 destructive-boundary negatives in isolated synthetic DB/path; G06 actual bundle bytes/provenance rejection/licenses/secret absence/fresh provisioning.", "Root alone registers gates, runs one non-overlapping queue, captures actual evidence/handoff and final route. A source repair pauses all measurements, freezes the smallest patch, recalculates closure and reruns affected evidence."],
+      "barrier": "Independent harness source is reviewed before root's only formal P10 run."
+    }
+  ],
+  "fixed_lifecycle_contract": {
+    "one_time_provision": "Run `just --justfile worker/pqc/Justfile init` only against the frozen new demo instance. The target stages P06 migration and initializes schema; capture migration hash and instance DB identity. Do not run a framework-wide init, global db-init, P01 start, compose up/down, or install target as a P10 shortcut.",
+    "start_order": ["verify release binding, private modes, migration identity, exact tool/binary hashes, and every fixed port is free or owned by this instance", "start or prove borrowed only the project Redis; require authenticated Redis health for the configured P07 database", "start P05 TLS gateway using its locked lifecycle and verify both listeners/process identity", "start P07 worker API with `just --justfile worker/pqc/Justfile bank-start` and verify `/health`, process.json identity, and authenticated capabilities", "serve the previously built web/dist with the frozen static Nginx config on 127.0.0.1:19528 and proxy `/api/` same-origin to 127.0.0.1:20999", "start the original `worker-serve` engine in a registered session; verify its identity and complete one fresh synthetic Run to prove actual C/TLS/acceptance readiness"],
+    "health_is": ["all expected owner records match /proc PID, start time, UID, PGID/session, executable, cwd and command digest", "backend `/health` and authenticated capability check succeed", "each TLS profile negotiates its actual expected TLS 1.3 group/cipher through registered OQS curl -> Nginx -> P07 route -> C verification", "a genuine UI-created synthetic Run completes through the single worker and persisted result/event history agrees; port-open alone is insufficient"],
+    "stop_order": ["stop static admission for the exact instance", "cancel or await only registered active Run and read the committed recovery/result partition", "TERM the exact registered worker group after a fresh identity check; wait for curl/native children to be reaped and lease to close; do not unlink worker.lock/active-worker.json", "stop P07 API, P05 gateway and only a Redis process owned by this invocation; preserve logs/history/private keys and borrowed project services"],
+    "restart_assertions": ["all old completed history is still queryable", "no prior packet is resent", "interrupted synthetic Run reports actual UNKNOWN/NOT_SENT/RECOVERY_REQUIRED state", "an unowned or stale process record blocks replacement/signals/reset until explicit recovery"],
+    "explicit_migration": "P07 start must not silently migrate. Missing or changed staged migration makes start fail with a clear message and requires an explicit reviewed provisioning operation. Re-running start must never reset DB, create another sample Dataset, or rewrite TLS proof."
+  },
+  "fresh_root_portability_decision": {
+    "minimum_honest_plan": "Support the exact frozen WSL root for the first prepared offline demo. For the separately required clean provisioning, create a fresh release instance with new local DB, secrets and certificate/proof; this currently requires more than release-only wrappers because gateway/native/transport/app settings encode existing absolute roots and pinned P01 certificate evidence.",
+    "required_shared_closure_if_new_root_is_real": [
+      {"owner": "P01 environment/bootstrap", "files": [".plan/environment.lock.json", "scripts/bootstrap/tls_base.py", "scripts/bootstrap/framework/common.sh"], "need": "Define and verify a second local instance binding without changing the original default; do not claim arbitrary path support from a copied lock."},
+      {"owner": "P03/P04 native", "files": ["native/core/launcher.py", "native/core/build.py", "native/CMakeLists.txt", "native/external/registry.py"], "need": "Resolve task/build roots from the validated instance and produce final-root compile_sources/binary/library provenance; no binary-only copy or weaken-on-missing path."},
+      {"owner": "P05 TLS/application transport", "files": ["profiles/tls/gateway.py", "deploy/pqfin-tls/bank_runtime.py", "app/business/pqc/transport/client.py"], "need": "Bind fresh TLS/application paths and install an instance-bound public certificate evidence chain. Preserve original P01 hash verification for the original instance; do not substitute a fresh CA hash into frozen P01 evidence."},
+      {"owner": "P07 worker", "files": ["worker/pqc/runtime.py", "worker/pqc/lease.py", "app/business/pqc/orchestration/runtime_files.py"], "need": "Ensure DB/run/lease/curl workspaces follow the validated instance and remain disjoint from the current runtime."}
+    ],
+    "decision_rule": "Root must select the shared change path and add actual touched files to their original scopes, then run route-derived topological regression before final P10 freeze. If no such upstream closure is in scope, S06 clean-root portability is explicitly blocked; do not call the same original root with a changed label 'fresh'."
+  },
+  "gate_minimums": [
+    {"gate": "P10-G01", "minimum": "One post-freeze current route/full predecessor verification plus locked tool/dependency/provenance and docs completeness; never recursively run planctl inside G01."},
+    {"gate": "P10-G02", "minimum": "Exact-process start/health/stop/restart, both TLS profiles and real C signature/verify, history persistence and active-run recovery."},
+    {"gate": "P10-G03", "minimum": "Actual static UI/control/worker/C/OQS TLS demo with external egress denied for the project test boundary; prove a required absent local resource fails clearly; restore test isolation."},
+    {"gate": "P10-G04", "minimum": "Generate/freeze 100 and 1000 payments; run classical and PQ/hybrid production workloads; same dataset digest with distinct run IDs/keys; inspect actual details/history/combined change; signed-byte amount+1 tamper rejects; valid duplicate/query preserves the original acceptance."},
+    {"gate": "P10-G05", "minimum": "Preview/confirm only registry-owned demo IDs in an isolated synthetic DB/path sandbox; exercise empty/root/ancestor/symlink/hardlink/foreign DB/project/unregistered Run/active worker/missing confirmation failures; preserve non-demo rows and sentinels."},
+    {"gate": "P10-G06", "minimum": "Inspect actual expanded allowlisted source/runtime bytes, hashes, licenses, compiled-source closure, native provenance mismatch rejection, no secret/private-key/current DB inclusion, and a clean locally provisioned instance with newly generated private material."}
+  ],
+  "verification_and_limits": {
+    "unverified": ["No live port/process inspection, WSL filesystem permission probe, dependency availability check, network namespace probe, DB read, build, test, browser, or service operation was performed.", "No current P08/P09/P01-P09 PASS/current route was asserted by this preparation.", "The proposed static UI port 19528 is a fixed candidate only; formal startup must check it is available and owned, never fall back.", "No offline bundle, real offline egress restriction, restart, reset, fresh instance, C/TLS demo or secret scan has run."],
+    "constraints": ["Do not install/fetch/update at formal gates; offline-prepared runtime is distinct from offline-from-zero compilation.", "No real funds, broad DB cleanup, host network/firewall/DNS edits, remote push, P01 manager whole-stack startup, insecure TLS, disabled auth, copied secrets, synthetic result/curve counters or manual PASS evidence.", "P10 gate runner alone writes PASS evidence; all gates need actual exit 0, assertions>0 and skipped=0."]
+  },
+  "source_refs": [
+    "Plan/P10_部署固化与最终验收.md:19-27,31-61,73-92",
+    "Plan/00_COMMON_EXECUTION_SPEC.md:C02-C06,C08-C10",
+    "Plan/00_CONTRACT_BASELINE.md:B01,B09-B13",
+    "Plan/plan_index.json:P10 entry and release scope_defaults",
+    ".plan/environment.lock.json:runtime_kind/runtime_repo_root/runtime_data_root/runtime_build_root",
+    ".plan/repo_binding.local.json:runtime_repo_root/runtime_data_root/runtime_build_root",
+    "worker/pqc/Justfile:8-23",
+    "worker/pqc/run.sh:27-47,51-70",
+    "worker/pqc/runtime.py:23-36,57-117",
+    "worker/pqc/engine.py:330-366",
+    "worker/pqc/lease.py:182-259",
+    "deploy/pqfin-tls/bank_runtime.py:95-151,184-230",
+    "deploy/pqfin-tls/run.sh:24-34",
+    "profiles/tls/gateway.py:34-42,87-100,171-198,534-624",
+    "native/core/launcher.py:21-22,105-110",
+    "native/core/build.py:11-12,14-42",
+    "app/business/pqc/transport/client.py:245-264,424-428",
+    "scripts/bootstrap/framework/manage.sh:407-449,452-478,522-526",
+    "web/.env.prod",
+    "deploy/web.conf",
+    ".plan/prep/P10-current-execution-blueprint.json"
+  ],
+  "actual_actions": {
+    "only_written_file": ".plan/prep/P10-concrete-minimal-implementation.json",
+    "product_source_changes": false,
+    "tests_build_services_browser_database_network": false,
+    "formal_gate_or_readiness_claim": false
+  }
+}

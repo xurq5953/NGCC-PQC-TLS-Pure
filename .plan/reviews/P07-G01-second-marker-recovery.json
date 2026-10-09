@@ -1,0 +1,36 @@
+{
+  "run_id": "0e78089a-2e6c-4912-b507-0355de73c5c3",
+  "retained_state": "FAILED",
+  "result_counts": {
+    "accepted": 0,
+    "rejected": 0,
+    "not_sent": 0,
+    "unknown": 100,
+    "pending": 0,
+    "total": 100,
+    "duplicate_attempts": 0
+  },
+  "actor_retained": true,
+  "dataset_and_run_retained": true,
+  "no_resend": true,
+  "no_nonterminal_runs": true,
+  "worker_lock_free": true,
+  "no_response_hold_markers": true,
+  "marker": {
+    "schema_version": "1.0.0",
+    "gate_id": "P07-G01",
+    "run_ids": [
+      "0e78089a-2e6c-4912-b507-0355de73c5c3"
+    ],
+    "actor": {
+      "user_id": 7,
+      "user_name": "p07u8e09a8eb466c",
+      "token_file": "p07-8e09a8eb466c.jwt"
+    },
+    "blocked_reasons": [
+      "P07-CLEANUP-BLOCKED response-release-GateSetupError run_id=0e78089a-2e6c-4912-b507-0355de73c5c3",
+      "P07-CLEANUP-BLOCKED owned-run-recovery-AttributeError run_id=0e78089a-2e6c-4912-b507-0355de73c5c3"
+    ]
+  },
+  "action": "archive and remove only obsolete fixture-cleanup-block marker after exact read-only audit"
+}

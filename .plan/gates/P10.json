@@ -1,0 +1,78 @@
+{
+  "plan_id": "P10",
+  "pack_version": "1.0.0",
+  "gates": [
+    {
+      "id": "P10-G01",
+      "command": [
+        "{repo}/.runtime/tools/just",
+        "--justfile",
+        "{repo}/deploy/phase1/Justfile",
+        "gate",
+        "P10-G01"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 1200
+    },
+    {
+      "id": "P10-G02",
+      "command": [
+        "{repo}/.runtime/tools/just",
+        "--justfile",
+        "{repo}/deploy/phase1/Justfile",
+        "gate",
+        "P10-G02"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 1800
+    },
+    {
+      "id": "P10-G03",
+      "command": [
+        "{repo}/.runtime/tools/just",
+        "--justfile",
+        "{repo}/deploy/phase1/Justfile",
+        "gate",
+        "P10-G03"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 3600
+    },
+    {
+      "id": "P10-G04",
+      "command": [
+        "{repo}/.runtime/tools/just",
+        "--justfile",
+        "{repo}/deploy/phase1/Justfile",
+        "gate",
+        "P10-G04"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 1200
+    },
+    {
+      "id": "P10-G05",
+      "command": [
+        "{repo}/.runtime/tools/just",
+        "--justfile",
+        "{repo}/deploy/phase1/Justfile",
+        "gate",
+        "P10-G05"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 1800
+    },
+    {
+      "id": "P10-G06",
+      "command": [
+        "{repo}/.runtime/tools/just",
+        "--justfile",
+        "{repo}/deploy/phase1/Justfile",
+        "gate",
+        "P10-G06"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 1200
+    }
+  ]
+}

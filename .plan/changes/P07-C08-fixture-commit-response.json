@@ -1,0 +1,61 @@
+{
+  "plan_id": "P07",
+  "scope_keys": [
+    "run_tests"
+  ],
+  "status": "CURRENT_FULL_P07_REVALIDATION_PASS",
+  "reason": "Independent acceptance review found an owned queued Run can be committed before its create response is lost, leaving its ID absent from the gate cleanup registry.",
+  "sources": [
+    "tests/runs/gates.py",
+    "tests/runs/fixtures.py"
+  ],
+  "proposed_fix": "Before cancellation cleanup, enumerate only the exact unique gate actor's nonterminal Runs using owner_id, fixed projected columns and a MAX_TRACKED_GATE_RUNS+1 limit. Validate ownership, states and canonical Run IDs before atomically adding them to the existing registry. Refuse actor cleanup on any discovery failure or bound breach.",
+  "preserved": [
+    "original authenticated cancellation API",
+    "exact owned-Run cancellation claim under the real worker lease",
+    "no global queue draining",
+    "no automatic POST retry",
+    "all Dataset, Run, Acceptance, Attempt, event and result evidence"
+  ],
+  "validation": "Pending bounded-discovery negative unit checks, independent review and full P07 live gates",
+  "upstream_source_changed": false,
+  "implemented": "Exact actor/User identity checked; max17 projected nonterminal rows validated before atomic max16 registry union. Create request/parse/identity ambiguity records cleanup block even when current discovery is empty; both concurrent create requests are awaited before cleanup. Preserves actor/marker against late server commits.",
+  "shared_modified_files": [
+    "tests/runs/gates.py"
+  ],
+  "unit": {
+    "passed": 96,
+    "skipped": 0,
+    "seconds": 8.51,
+    "exit_code": 0,
+    "command": [
+      "python",
+      ".plan/wsl-run.py",
+      "runs",
+      "unit"
+    ]
+  },
+  "initial_unit": {
+    "passed": 94,
+    "failed": 2,
+    "cause": "Two new test response fixtures omitted mandatory wrapper msg; corrected the fixtures without relaxing normalize_control"
+  },
+  "independent_review": {
+    "agent": "/root/p07_final_result_review",
+    "model": "gpt-6-luna",
+    "reasoning_effort": "xhigh",
+    "result": "Exact bounded discovery, late-commit and BaseException actor preservation reviewed"
+  },
+  "test_author": {
+    "agent": "/root/p07_owned_discovery_tests",
+    "model": "gpt-6-luna",
+    "reasoning_effort": "xhigh",
+    "file": "tests/runs/test_owned_run_discovery.py"
+  },
+  "p07_closure": {
+    "tested_at": "2026-10-03T09:44:50.556045+00:00",
+    "evidence": ".plan/evidence/P07.json",
+    "assertions": 539,
+    "skipped": 0
+  }
+}

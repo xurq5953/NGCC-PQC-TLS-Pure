@@ -1,0 +1,55 @@
+{
+  "plan_id": "P07",
+  "review_type": "read-only recovery Attempt immutable-timestamp source review",
+  "reviewed_at": "2026-10-03",
+  "scope": [
+    ".plan/evidence/raw/P07/20261003T081726-d9cdf8e07e66/P07-G05.json",
+    "app/business/pqc/business/repository.py: _timestamp, _timestamp_key, _database_timestamp, _attempt_dto, finish_attempt",
+    "app/business/pqc/orchestration/repository.py: snapshot Attempt projection",
+    "app/business/pqc/domain/models.py: AttemptRecord timestamp fields",
+    "worker/pqc/engine.py: now and close_pending recovery path"
+  ],
+  "method": "Read-only source/evidence review. No database or business-table access, tests, processes, services, or source edits were performed.",
+  "findings": [
+    {
+      "id": "P07-RECOVERY-ATTEMPT-01",
+      "severity": "P1",
+      "location": [
+        {
+          "file": "app/business/pqc/business/repository.py",
+          "lines": [67, 71]
+        },
+        {
+          "file": "app/business/pqc/business/repository.py",
+          "lines": [191, 201]
+        },
+        {
+          "file": "app/business/pqc/business/repository.py",
+          "lines": [570, 573]
+        },
+        {
+          "file": "worker/pqc/engine.py",
+          "lines": [58, 65]
+        }
+      ],
+      "source_finding": "The recovery snapshot drops fractional seconds from the immutable Attempt.started_at value. engine.now() uses datetime.isoformat() and therefore emits microseconds; record_attempt parses that value and stores its fractional precision in the DatetimeField. _attempt_dto calls _timestamp(), which uses isoformat(timespec=\"seconds\"), truncating microseconds. orchestration.repository.snapshot builds every Attempt through _attempt_dto, and close_pending copies that snapshot DTO into the final Attempt. finish_attempt then compares the truncated timestamp key to the full record.started_at timestamp key and raises CONTENT_CONFLICT at line 573. The other immutable fields in the recovery path are copied from the same DTO without a source-visible transformation.",
+      "actual_evidence": "The raw G05 report records the recovery failure at business/repository.py:573 and the root-provided diagnostic says the curl-timeout and native-SIGKILL assertions had already passed. No per-Attempt timestamp values were inspected here, so the microsecond mismatch is a strong source-based explanation, not a claim that a particular stored value was observed.",
+      "minimal_fix": "Preserve the persisted Attempt timestamp precision in _attempt_dto (prefer a dedicated Attempt timestamp serializer using isoformat() or isoformat(timespec=\"microseconds\") while retaining the correct Asia/Shanghai offset). Keep _timestamp_key's exact instant comparison and the immutable-field guard strict. Avoid truncating or rounding the database value to make the comparison pass.",
+      "focused_test_advice": [
+        "Create an AttemptRecord timestamp with a non-zero microsecond fraction, project it through _attempt_dto and snapshot, then finalize from that projected Attempt as close_pending does; assert the strict immutable comparison accepts the unchanged timestamp.",
+        "Change only started_at by one microsecond and assert finish_attempt still rejects the immutable correlation change.",
+        "Cover UTC input converted to the naive Asia/Shanghai database representation and serialized back to an offset-aware timestamp, ensuring _timestamp_key compares the same instant exactly."
+      ]
+    }
+  ],
+  "path_assessment": {
+    "snapshot_field_mapping": "The inspected mapping preserves attempt_id, run_id, packet_id, request_id, and payment_ids by name; no field-order or positional shift is visible. started_at is the only identified lossy correlation field in this recovery path.",
+    "close_pending": "close_pending changes state, reason_code, and ended_at on a copy of the snapshot Attempt, then calls finish_attempt. It does not alter started_at intentionally; the timestamp loss occurs earlier in the DTO projection.",
+    "immutable_check": "The exact timestamp comparison is appropriate for an immutable request correlation field. The repair should preserve its source precision rather than weaken the comparison."
+  },
+  "verification_status": {
+    "reviewer_read_business_tables": false,
+    "reviewer_ran_tests_or_services": false,
+    "formal_p07": "Not verified by this review. The raw G05 gate remains FAIL; the source analysis does not establish recovery success."
+  }
+}

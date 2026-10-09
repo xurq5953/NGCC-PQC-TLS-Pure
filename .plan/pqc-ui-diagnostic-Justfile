@@ -1,0 +1,7 @@
+set shell := ["bash", "-eu", "-c"]
+repo := justfile_directory() / ".."
+
+inspect:
+    @bash "{{repo}}/.plan/p10-startup-diagnostic.sh" ui-error-inspect
+main-readcheck:
+    @bash "{{repo}}/.plan/p10-startup-diagnostic.sh" ui-main-readcheck

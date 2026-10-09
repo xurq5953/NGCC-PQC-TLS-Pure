@@ -1,0 +1,42 @@
+{
+  "plan_id": "P07",
+  "reviewed_at": "2026-10-03T04:30:17Z",
+  "review_type": "independent read-only source and regression review",
+  "scope": [
+    "app/business/pqc/orchestration/artifacts.py",
+    "app/business/pqc/orchestration/read_routes.py",
+    "tests/runs/fixtures.py",
+    "tests/runs/gates.py",
+    "tests/runs/test_artifact_resources.py",
+    ".plan/gates/P07.json",
+    ".plan/changes/P07-C08-artifact-resource-ids.json"
+  ],
+  "status": "REVIEWED_SOURCE_AND_TEST_PENDING_EXECUTION",
+  "checks": {
+    "resource_ids": "Seven immutable exact IDs map to the original JSON basenames; unsupported IDs are rejected before file access.",
+    "path_closure": "HTTP IDs resolve through the fixed mapping and basename allowlist; runtime file reads enforce the private Run boundary, no-follow, regular file, owner, mode, and size checks.",
+    "authorization_order": "Both listing and download check Run ownership before artifact ID parsing or lookup; routes retain DependPermission and DependAuth.",
+    "secret_exclusion": "No private-key ID or secret path is in the public mapping; G06 checks every listed artifact against the Run private key, JWTs, and gateway credentials.",
+    "result_download_authority": "Result downloads reuse the exact bytes matched against the committed DB result; a changing-file regression asserts the response uses those bytes after one read.",
+    "result_listing_authority": "Listing derives result size and digest from the bytes already matched against the DB. With no committed result it skips result.json without opening the file.",
+    "real_negative_probes": "The fixture permits only the exact public IDs plus fixed private-key and encoded traversal probes; G06 sends both through the authenticated HTTP client.",
+    "acceptance_criteria": "All seven registered P07 gates and their commands remain present. G06 retains real-run, metadata, digest, exact DB-result bytes, secret, owner-isolation, and negative HTTP-probe checks; no acceptance gate was lowered.",
+    "guard_policy": "The resource-ID change does not edit or weaken Guard policy in the reviewed files."
+  },
+  "resolved_findings": [
+    {
+      "id": "P07-ARTIFACT-LISTING-RESULT-CONSISTENCY",
+      "status": "RESOLVED_IN_SOURCE_AND_REGRESSION_ADDED",
+      "resolution": "list_public_artifacts receives committed_result bytes, computes result metadata from those bytes, and skips result.json when the result is not committed. The revised tests exercise the production listing helper with fake files, assert an uncommitted result is never read, and simulate file content changing after the authority check."
+    }
+  ],
+  "findings": [],
+  "execution": {
+    "unit_tests": "PENDING_ROOT_EXECUTION; not run by reviewer.",
+    "P07_live_gates": "PENDING_ROOT_EXECUTION; not run by reviewer.",
+    "formal_status": "NOT_ASSERTED; the previously inspected P07 evidence was BLOCKED before these fixes and does not evidence the current source."
+  },
+  "limitations": [
+    "This is source and regression-test review only. No tests, build, services, browser, or performance runs were performed by the reviewer."
+  ]
+}

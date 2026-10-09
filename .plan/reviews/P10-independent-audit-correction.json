@@ -1,0 +1,54 @@
+{
+  "schema": "P10_ROOT_REVIEW_1",
+  "formal_status": "PENDING_FULL_P10",
+  "failed_attempt": "20261003T215421-cfe5617b03c7",
+  "actual_gates": {
+    "G01": "PASS 21",
+    "G02": "PASS 22",
+    "G03": "PASS 11",
+    "G04": "FAIL 16",
+    "G05": "PASS 12",
+    "G06": "PASS 700"
+  },
+  "observed_failure": "G04 demo_audit loaded every retained browser attempt, including old failed create-only attempts with no repeat-query file; safe frames identify FileNotFoundError before exact current attempt selection",
+  "production_files": [
+    "deploy/phase1/acceptance_actions.py",
+    "deploy/phase1/manager.py"
+  ],
+  "repairs": [
+    "Validate all bounded retained attempt directory metadata, then load observations only from the exact request.browser_attempt_id",
+    "Require the exact ordered classical/hybrid repeat Run IDs while retaining all three original Runs for the ORM audit",
+    "Pass one absolute RAW deadline to the existing persisted-run reader",
+    "Bound this independent read-only audit child to 120 seconds, with a 110-second internal deadline and cleanup reserve; leave the 1200-second G04 gate and all native Run/TLS budgets unchanged"
+  ],
+  "preserved_checks": [
+    "Private mode, ownership, UUID, symlink and inventory limits",
+    "Exact G03 namespace/browser attempt, projection digest and three original Run IDs",
+    "All 2100 persisted item outcomes, 21 Attempts, three signing keys and two frozen Datasets",
+    "Same result/Acceptance/Attempt fingerprints and no business POST",
+    "Exact technical DOM, five screenshot bytes, P08 source/evidence and release source digests",
+    "Identity-bound request consumption and original listener preservation"
+  ],
+  "independent_reviews": [
+    {
+      "agent": "/root/p07_native_task_boundary_tests",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "xhigh",
+      "result": "Confirmed old-attempt reads, missing deadline and three-versus-two repeat ID defects; exact request cleanup already exists. Audit timeout was a potential risk, not the observed cause."
+    },
+    {
+      "agent": "/root/p07_artifact_final_acceptance",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "xhigh",
+      "result": "No definite mismatch found in later ORM projection, Dataset deduplication, screenshot/source hashes, technical details or gate consumption."
+    },
+    {
+      "agent": "/root/p07_native_task_boundary_tests",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "xhigh",
+      "result": "Final applied-patch recheck confirms retained directory safety checks, exact requested attempt selection, both exact ordered repeated IDs, three original ORM Runs, required absolute deadline and 120s/800s/1200s timeout nesting; no remaining mismatch found in reviewed paths. No tests or services run."
+    }
+  ],
+  "extra_test_suites": "none",
+  "formal_acceptance_substitution": false
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "algorithm_id": "ecdsa",
+    "parameter_set_id": "p256-sha256",
+    "implementation_id": "openssl-auto",
+    "registration_id": "ecdsa:p256-sha256:openssl-auto",
+    "kind": "signature",
+    "upstream": "OpenSSL 3.5.9",
+    "source_commit": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+    "license": "Apache-2.0",
+    "backend": "openssl",
+    "operations": [
+      "keygen",
+      "sign_batch",
+      "verify_batch",
+      "benchmark"
+    ],
+    "key_format": {
+      "public_key": "ecdsa-p256-spki-der",
+      "private_key": "ecdsa-p256-pkcs8-der",
+      "signature": "ecdsa-p256-sha256-der",
+      "ciphertext": null
+    },
+    "length_bounds": {
+      "public_key_max_bytes": 128,
+      "private_key_max_bytes": 256,
+      "signature_max_bytes": 72,
+      "ciphertext_max_bytes": null
+    },
+    "signature_length_mode": "variable",
+    "length_reason_code": null,
+    "required_cpu_features": [],
+    "entrypoint_id": "p03-native-crypto-runner",
+    "security_claim": null
+  },
+  {
+    "schema_version": "1.0.0",
+    "algorithm_id": "ml-dsa",
+    "parameter_set_id": "65",
+    "implementation_id": "liboqs-auto",
+    "registration_id": "ml-dsa:65:liboqs-auto",
+    "kind": "signature",
+    "upstream": "liboqs 0.16.0",
+    "source_commit": "5a1a854b0dc9f2141bdc771c555ee60c37950183",
+    "license": "MIT with upstream subcomponent notices",
+    "backend": "liboqs",
+    "operations": [
+      "keygen",
+      "sign_batch",
+      "verify_batch",
+      "benchmark"
+    ],
+    "key_format": {
+      "public_key": "liboqs-raw",
+      "private_key": "liboqs-raw",
+      "signature": "liboqs-raw",
+      "ciphertext": null
+    },
+    "length_bounds": {
+      "public_key_max_bytes": 1952,
+      "private_key_max_bytes": 4032,
+      "signature_max_bytes": 3309,
+      "ciphertext_max_bytes": null
+    },
+    "signature_length_mode": "fixed",
+    "length_reason_code": null,
+    "required_cpu_features": [],
+    "entrypoint_id": "p03-native-crypto-runner",
+    "security_claim": null
+  }
+]

@@ -1,0 +1,64 @@
+{
+  "plan_id": "P07",
+  "responsible_upstream": [
+    "P06"
+  ],
+  "affected_plans": [
+    "P06",
+    "P07"
+  ],
+  "recorded_at": "2026-10-03T08:40:06.781989+00:00",
+  "status": "CURRENT_FULL_P07_REVALIDATION_PASS",
+  "files": [
+    "app/business/pqc/business/repository.py",
+    "tests/runs/test_attempt_timestamp_recovery.py"
+  ],
+  "actual_diagnostic": ".plan/reviews/P07-G05-fourth-recovery-actual-diagnostic.json",
+  "source_review": ".plan/reviews/P07-recovery-attempt-source-review.json",
+  "change": "Serialize only persisted Attempt timestamps with full microsecond precision, preserving the exact immutable time comparison and bank outcome authority.",
+  "schema_version": "1.0.0",
+  "schema_changes": [],
+  "migration_changes": [],
+  "unchanged": [
+    "all immutable correlation checks",
+    "no retries/resend",
+    "network timeout120/run600/native30",
+    "bank acceptance CAS"
+  ],
+  "upstream_revalidation": {
+    "P06": {
+      "status": "PASS",
+      "evidence_sha256": "bda3c066dd0989d71b172a59fc7aff7ebb31c13d934622737546dce266749ac1",
+      "tested_at": "2026-10-03T08:50:30.823332+00:00",
+      "assertions": 138,
+      "skipped": 0,
+      "raw_logs": [
+        ".plan/evidence/raw/P06/20261003T084952-a863ad92c5f0/P06-G01.json",
+        ".plan/evidence/raw/P06/20261003T084952-a863ad92c5f0/P06-G02.json",
+        ".plan/evidence/raw/P06/20261003T084952-a863ad92c5f0/P06-G03.json",
+        ".plan/evidence/raw/P06/20261003T084952-a863ad92c5f0/P06-G04.json",
+        ".plan/evidence/raw/P06/20261003T084952-a863ad92c5f0/P06-G05.json",
+        ".plan/evidence/raw/P06/20261003T084952-a863ad92c5f0/P06-G06.json"
+      ]
+    }
+  },
+  "independent_review": ".plan/reviews/P07-attempt-precision-final-review.json",
+  "unit_validation": {
+    "command": "python .plan/wsl-run.py runs unit",
+    "exit_code": 0,
+    "passed": 265,
+    "skipped": 0,
+    "duration_seconds": 64.13,
+    "recorded_at": "2026-10-03T08:45:10.398108+00:00"
+  },
+  "unit_source_files_sha256": {
+    "app/business/pqc/business/repository.py": "211f988bc934b0a61cd34b2ba1ee9f8afddec857f027a96929bce6a42daa9365",
+    "tests/runs/test_attempt_timestamp_recovery.py": "068ed2ab372a6a64817a5e80e99ff3df2a5bda3ee7fcfc562c013eb001a353d4"
+  },
+  "p07_closure": {
+    "tested_at": "2026-10-03T09:44:50.556045+00:00",
+    "evidence": ".plan/evidence/P07.json",
+    "assertions": 539,
+    "skipped": 0
+  }
+}

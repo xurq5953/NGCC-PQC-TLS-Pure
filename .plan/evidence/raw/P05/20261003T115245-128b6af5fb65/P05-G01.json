@@ -1,0 +1,32 @@
+{
+  "gate_id": "P05-G01",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/tls/Justfile",
+    "gate",
+    "P05-G01"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 300,
+  "started_at": "2026-10-03T11:52:45.577627+00:00",
+  "finished_at": "2026-10-03T11:52:51.474062+00:00",
+  "exit_code": 1,
+  "status": "FAIL",
+  "error": "gate failed, has zero assertions, skipped requirements, or an invalid report identity",
+  "output_bytes": {
+    "stdout": 230,
+    "stderr": 300
+  },
+  "stdout": "{\"assertions\": 1, \"failures\": [\"tls-classical-v1 must return a complete confirmed HTTP 200 verification result (outcome=CONFIRMED, http_status=403, error_code=UNAUTHORIZED)\"], \"gate_id\": \"P05-G01\", \"skipped\": 0, \"status\": \"FAIL\"}\n",
+  "stderr": "bash \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/tls/run.sh\" \"P05-G01\"\nFAIL P05-G01: tls-classical-v1 must return a complete confirmed HTTP 200 verification result (outcome=CONFIRMED, http_status=403, error_code=UNAUTHORIZED)\nerror: recipe `gate` failed on line 7 with exit code 1\n",
+  "report": {
+    "assertions": 1,
+    "failures": [
+      "tls-classical-v1 must return a complete confirmed HTTP 200 verification result (outcome=CONFIRMED, http_status=403, error_code=UNAUTHORIZED)"
+    ],
+    "gate_id": "P05-G01",
+    "skipped": 0,
+    "status": "FAIL"
+  }
+}

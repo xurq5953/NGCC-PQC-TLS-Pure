@@ -1,0 +1,108 @@
+{
+  "status": "STATIC_FIXED_FORMAL_PENDING",
+  "scope": {
+    "raw_evidence_directory": ".plan/evidence/raw/P09/20261003T125407-be55ed38cb54",
+    "gates": ["P09-G01", "P09-G03"],
+    "source_reviewed": [
+      "tests/phase1/cases_a.py",
+      "tests/phase1/cases_b.py",
+      "tests/phase1/fixtures_b.py",
+      "app/business/pqc/bank_transport/router.py",
+      "tools/contracts/business_validation.py",
+      "profiles/tls/interface.md",
+      "profiles/tls/gateway.py"
+    ],
+    "execution": "READ_ONLY; no tests, services, database access, or source edits"
+  },
+  "raw_evidence": [
+    {
+      "gate_id": "P09-G01",
+      "status": "FAIL",
+      "assertions": 80,
+      "failure": "trusted event run identity comes from the parsed packet",
+      "raw_report_detail": "The raw report records only the named failed assertion; it does not include the Nginx event's correlation field values."
+    },
+    {
+      "gate_id": "P09-G03",
+      "status": "FAIL",
+      "assertions": 44,
+      "failure": "a distinct real TLS request with a valid changed C signature returns HTTP 409",
+      "raw_report_detail": "The raw report does not retain the conflict curl status, response, or fixture marker state."
+    }
+  ],
+  "repair_review": {
+    "change_record": ".plan/changes/P09-first-formal-fixture-repairs.json",
+    "actual_diagnostic": ".plan/reviews/P09-current-failure-metadata-diagnostic.json",
+    "change_record_status": "TEST_FIXTURE_REPAIR_FORMAL_PENDING",
+    "production_source_contract_auth_tls_changed": false,
+    "formal_gate_result": "NOT_CHANGED; no post-fix P09 gate was run as part of this review",
+    "diagnostic_confirmation": {
+      "G01": "The metadata diagnostic contains HTTP 409/upstream 409 records with run_id, packet_id, and client_request_id all empty, consistent with the pre-parse refusal contract. It does not label each event by gate, so this is corroborating runtime metadata, not a new G01 result.",
+      "G03": "The diagnostic records a completed two-request marker and a concurrent-overflow marker with attempts_seen=3. The overflow request has distinct packet_id/request_id values under the same Run, confirming that the old fixture consumed the later conflict probe."
+    },
+    "static_fixes": [
+      {
+        "gate_id": "P09-G01",
+        "status": "SOURCE_FIX_PRESENT",
+        "evidence": [
+          {"path": "tests/phase1/cases_a.py", "lines": [198, 210, 355, 398, 402]},
+          {"path": "app/business/pqc/bank_transport/router.py", "lines": [47, 55]}
+        ],
+        "review": "The cross-run outer-ID variant now opts out of parsed-packet correlation checks and requires all three trusted correlation values to be empty or '-' while still checking negotiated profile/group. The route remains unchanged and does not echo untrusted IDs. The change matches both the parser order and the diagnostic's empty-correlation 409 rows."
+      },
+      {
+        "gate_id": "P09-G03",
+        "status": "SOURCE_FIX_PRESENT",
+        "evidence": [
+          {"path": "tests/phase1/cases_b.py", "lines": [137, 163, 170, 192, 202]},
+          {"path": "tests/phase1/fixtures_b.py", "lines": [386, 395]}
+        ],
+        "review": "After the completed two-response marker is checked, the test reads and compares the exact owned gate-p09-concurrent.json marker, then unlinks that dispatch marker before creating/sending the distinct conflict packet. The wrapper only selects the two-request stimulus while that exact marker exists, so the later probe now follows the normal P07 production app path in the static control flow. Completed race evidence remains available."
+      }
+    ],
+    "remaining_acceptance": "Re-run the authorized full P09 formal suite after the parent-controlled current suite is available; verify the conflict receives real HTTP 409/CONTENT_CONFLICT and trusted correlation, plus gate cleanup/evidence. Static review alone does not establish either gate PASS."
+  },
+  "findings": [
+    {
+      "id": "P09-G01-READ-01",
+      "classification": "SOURCE_CONFIRMED_TEST_EXPECTATION_MISMATCH_STATICALLY_FIXED",
+      "evidence": [
+        {"path": "tests/phase1/cases_a.py", "lines": [29, 46, 395, 396]},
+        {"path": "tools/contracts/business_validation.py", "lines": [274, 294, 295]},
+        {"path": "app/business/pqc/bank_transport/router.py", "lines": [26, 38, 47, 55]},
+        {"path": "tests/phase1/cases_a.py", "lines": [198, 206]},
+        {"path": "profiles/tls/interface.md", "lines": [11]},
+        {"path": "profiles/tls/gateway.py", "lines": [667, 678]}
+      ],
+      "analysis": "packet_variant changes only the outer packet.run_id; its existing signed payload is unchanged. read_packet runs validate(payment_packet), whose semantic binding requires the signed context run_id to equal the outer packet run_id. For this variant, that validation raises before read_packet returns, so verify_route's assignment to packet never completes and packet remains None. The ContractError branch therefore returns without identity_headers. The TLS interface specifies that pre-parse errors may log empty correlation IDs and that those IDs come from safe upstream response headers, not client evidence headers. _check_trusted_event then demands equality with the invented outer UUID. Its run_id equality is the first failing assertion and raises immediately, matching the raw report's sole named failure; later packet/request checks are not reached.",
+      "minimal_correction": "Keep production validation and response-header behavior unchanged. For this malformed cross-run variant, assert the expected HTTP/error result and unchanged Acceptance, validate the negotiated profile/group and error status, and assert the trusted run/packet/client-request correlation fields are empty or '-' rather than equal to untrusted outer IDs. If the test instead needs an event populated from a successfully parsed packet, construct a separate semantically valid packet whose signed context agrees with its outer run_id and whose failure occurs after parsing.",
+      "runtime_limit": "The raw G01 report does not contain the actual event JSON, so the exact blank-vs-dash representation is not observed here. The validation order and route behavior are established by source; this review does not convert the gate to PASS."
+    },
+    {
+      "id": "P09-G03-READ-01",
+      "classification": "SOURCE_CONFIRMED_FIXTURE_INTERCEPTS_CONFLICT_PROBE_STATICALLY_FIXED",
+      "evidence": [
+        {"path": "tests/phase1/cases_b.py", "lines": [98, 103, 117, 137, 163, 193, 201, 213, 229]},
+        {"path": "tests/phase1/fixtures_b.py", "lines": [146, 176, 207, 219, 241, 245, 254, 267, 371, 395]},
+        {"path": "app/business/pqc/bank_transport/router.py", "lines": [26, 38, 45, 59]},
+        {"path": "app/business/pqc/bank_transport/service.py", "lines": [34, 55, 78, 80]}
+      ],
+      "analysis": "gate_g03 writes gate-p09-concurrent.json before starting its Run and waits for gate-p09-concurrent-complete.json after the two identical requests. It then creates a different packet_id/request_id and valid C signature but retains the same run_id, and sends that conflict request without closing the dispatch marker. fixtures_b.app dispatches every POST for that run to _concurrent_request while the marker equals the fixed policy. Once the shared state has arrivals == 2, a third request takes the overflow branch and raises ConnectionAbortedError before _capture_production invokes the real bank handler. Thus the failing assertion is not currently an isolated production HTTP 409 probe. The test removes the active marker only in its finally cleanup when checks.failures is empty; the reported failed require leaves the stimulus marker in the Run evidence.",
+      "minimal_correction": "Implemented in the current draft: after validating the completed marker, the test verifies gate-p09-concurrent.json equals the expected marker and unlinks only that dispatch marker before sending the distinct conflict request. The normal request should then reach the production route; formal execution must establish the actual CONTENT_CONFLICT/409 response.",
+      "runtime_limit": "The raw G03 report records only the failed status assertion, not the curl status or fixture overflow marker. The interception path follows directly from the active marker and bounded two-request fixture source, but the actual response code/body was not captured in the supplied raw report. This source diagnosis is not a production 409 PASS."
+    }
+  ],
+  "safe_conclusion": "The G01 and G03 test-side repairs are present by static inspection and align with the source contracts and subsequent metadata diagnostic. Production source/auth/TLS behavior is unchanged. This report is STATIC_FIXED_FORMAL_PENDING; no post-fix formal gate was run or accepted here.",
+  "post_followup_static_review": {
+    "status": "STATIC_FIX_PRESENT_FORMAL_PENDING",
+    "scope": "P09-G03 response-loss observation deadline ordering only",
+    "evidence": [
+      {"path": "tests/phase1/cases_b.py", "lines": [275, 288]},
+      {"path": "tests/runs/gates.py", "lines": [422, 445, 1933, 1942]}
+    ],
+    "source_review": "The response-loss scenario retains an exact packet_timeout_s == 120 assertion. It now awaits _wait_worker(..., timeout_seconds=175) before _wait_terminal(..., timeout_seconds=20), matching the established P07 timeout path. _wait_worker waits for the owned process to complete/communicate and reaps its timeout path before terminal-state polling. This avoids making the final-result poll compete with an equal 120-second transport deadline while preserving the frozen production timeout and no-retry/result assertions.",
+    "runtime_context_from_parent": "The preceding formal G03 run reached the response-loss case and failed while resolving its terminal result near the 120-second boundary; the parent has started a fresh full seven-gate rerun with this wait-order adjustment. Those runtime facts and the rerun result are not independently revalidated by this read-only review.",
+    "conclusion": "No further source change is indicated by static inspection. The new ordering is a test-observation wait adjustment only; it does not shorten or alter curl/gateway packet_timeout_s. P09-G03 and P09 as a whole remain formally pending until the current complete run records its actual result.",
+    "execution": "READ_ONLY; no tests, services, database access, or source edits"
+  }
+}

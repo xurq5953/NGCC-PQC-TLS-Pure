@@ -1,0 +1,8 @@
+{
+  "status": "ARCHIVED_CONTENT_PRESERVED_NOT_ACCEPTANCE",
+  "attempt_id": "17c6c74eb64341cf831f258294369347",
+  "marker_sha256": "7d040ed4186bfcf57ebef509ac7ed7e84d282de48a76ddbcf225c159eda53f3e",
+  "child_log_sha256": "4076e8b4fdfc202135a65f595e9337f3627597854550030610478a46e114a437",
+  "child_log_bytes": 76,
+  "private_values_emitted": false
+}

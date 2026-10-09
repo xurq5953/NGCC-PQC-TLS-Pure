@@ -1,0 +1,44 @@
+{
+  "plan_id": "P07",
+  "review_type": "read-only prepared native task root source review",
+  "status": "SOURCE_ROOT_MISMATCH_CONFIRMED_MINIMAL_FIX_AVAILABLE_FULL_P07_PENDING",
+  "repository": "C:/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "reviewed_files": [
+    ".plan/evidence/raw/P07/20261003T085347-10f5c1eb1421/P07-G05.json",
+    ".plan/environment.lock.json",
+    "tests/runs/gates.py",
+    "tests/runs/fixtures.py",
+    "tests/runs/sign_crash_worker.py",
+    "native/core/launcher.py",
+    "profiles/tls/gateway.py",
+    "worker/pqc/lease.py"
+  ],
+  "actual_failure": {
+    "gate": "P07-G05",
+    "status": "FAIL",
+    "assertions": 135,
+    "failure": "GateSetupError:PRIVATE_FILE_PATH at tests/runs/gates.py:2519,2480,2065 and tests/runs/fixtures.py:144",
+    "failing_operation": "The prepared-window case reads the actual native keygen task file using fixtures._private_file(task_files[0], _private_runtime_root(), ...)."
+  },
+  "source_facts": {
+    "workspace_validation": "gates._workspace_path validates that a lease workspace is absolute, resolved/no-symlink, kind native or curl, beneath the frozen runtime_data_root, and—when present—a user-owned mode-0700 directory. The prepared record is already resolved through this helper before task-file lookup.",
+    "native_private_root": "native.core.launcher.PRIVATE_ROOT is the frozen runtime data root plus /native. NativeRunner creates task-* workspaces directly below this root and enforces owned mode 0700.",
+    "tls_private_root": "gates._private_runtime_root returns profiles.tls.gateway.RUNTIME, which is the sibling tls-payments directory, not the native PRIVATE_ROOT.",
+    "private_file_check": "fixtures._private_file rejects when the resolved file path is not relative to its supplied boundary before opening. A valid native task under runtime_data_root/native is not relative to runtime_data_root/tls-payments, so the currently supplied boundary predictably raises PRIVATE_FILE_PATH. This is a test-fixture root mismatch, not evidence that the task file is unsafe or corrupt.",
+    "existing_native_reader": "sign_crash_worker._read_child_task validates a native workspace descriptor, requires kind=native and workspace.parent == native.core.launcher.PRIVATE_ROOT, validates the private directory, requires one task file, reads it through fixtures._private_file with PRIVATE_ROOT, then checks strict JSON, exact task keys, canonical task_id and matching filename. It accepts a prepared record because it consumes its workspace field and does not require a started-child identity."
+  },
+  "minimal_fix": {
+    "preferred": "At the prepared-window call site, reuse sign_crash_worker._read_child_task(prepared) instead of manually reading the task with the TLS payment boundary. Keep the surrounding workspace/task cardinality assertions and subsequent keygen/algorithm checks.",
+    "equivalent_if_reading_here": "Use native.core.launcher.PRIVATE_ROOT as the file boundary only after checking the frozen runtime_data_root/native relationship and requiring workspace.parent == PRIVATE_ROOT; retain _workspace_path, mode, symlink, unique-file, _private_file, strict JSON and task identity checks.",
+    "safety_boundary": "Do not widen the boundary to runtime_data_root or tls-payments, and do not bypass _private_file or task validation. The native root is intentionally separate from TLS and run-artifact storage."
+  },
+  "acceptance_boundary": {
+    "this_review_changed_source": false,
+    "tests_or_services_run_by_reviewer": false,
+    "formal_p07": "NOT_PASS; the sampled G05 is FAIL and the current P07 evidence remains subject to root's full seven-gate rerun after the minimal test-only correction.",
+    "limitations": [
+      "This source review confirms the boundary mismatch from source paths and the captured G05 exception; it does not claim a rerun or prove the correction in the live gate.",
+      "The gate reached the prepared-window native-task read after earlier sequential checks, but this report does not independently certify the full P07 result."
+    ]
+  }
+}

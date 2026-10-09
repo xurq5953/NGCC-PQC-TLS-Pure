@@ -1,0 +1,24 @@
+{
+  "schema": "P10_ROOT_REVIEW_1",
+  "status": "INDEPENDENT_STATIC_FINDINGS_RESOLVED_BY_ROOT",
+  "formal_pass": false,
+  "agent": "/root/p07_native_task_boundary_tests",
+  "model": "gpt-6-luna",
+  "reasoning_effort": "xhigh",
+  "files": [
+    ".plan/p10-finalize-reviews.py",
+    ".plan/p10-deliver.py",
+    ".plan/p10-claims.py",
+    ".plan/p10-final-route.py"
+  ],
+  "resolved_findings": [
+    "Review and handoff now require exactly six gates as well as the complete G01-G06 ID set",
+    "Claim release requires exactly six unique complete gate IDs, PASS, exit 0 and positive assertions",
+    "All nine predecessor evidence statuses must be PASS before any claim is released"
+  ],
+  "final_route_review": "The final read-only router requires all ten current PASS, no next Plan and no ready Plan",
+  "required_execution_order": ["completed formal runner", "final integration review", "handoff", "own claims release", "final read-only route"],
+  "extra_tests_or_services": false,
+  "production_files_changed": false,
+  "formal_acceptance_substitution": false
+}

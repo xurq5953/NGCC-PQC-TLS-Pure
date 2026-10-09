@@ -1,0 +1,60 @@
+{
+  "gate_id": "P04-G04",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/native/expansion/Justfile",
+    "verify-g04"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 300,
+  "started_at": "2026-10-03T08:08:19.587713+00:00",
+  "finished_at": "2026-10-03T08:08:31.071197+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "error": null,
+  "output_bytes": {
+    "stdout": 540,
+    "stderr": 265
+  },
+  "stdout": "{\"gate_id\":\"P04-G04\",\"status\":\"PASS\",\"assertions\":53,\"skipped\":0,\"failures\":[],\"exit_code\":0,\"details\":{\"signature_result_fields\":[\"algorithm_id\",\"error\",\"exit_code\",\"implementation_id\",\"items\",\"key_refs\",\"native_wall_ms\",\"native_wall_reason_code\",\"operation\",\"parameter_set_id\",\"schema_version\",\"shared_secret_length\",\"shared_secret_match\",\"status\",\"task_id\"],\"signature_item_fields\":[\"buffer_capacity\",\"message_ref\",\"reason_code\",\"sign_compute_ns\",\"signature_actual_length\",\"signature_ref\",\"timing_reasons\",\"valid\",\"verify_compute_ns\"]}}\n",
+  "stderr": "cd ../../.. && ./.runtime/tools/uv run --no-project --offline --python /home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12 python -B tests/native/expansion/gates.py --case P04-G04\n",
+  "report": {
+    "gate_id": "P04-G04",
+    "status": "PASS",
+    "assertions": 53,
+    "skipped": 0,
+    "failures": [],
+    "exit_code": 0,
+    "details": {
+      "signature_result_fields": [
+        "algorithm_id",
+        "error",
+        "exit_code",
+        "implementation_id",
+        "items",
+        "key_refs",
+        "native_wall_ms",
+        "native_wall_reason_code",
+        "operation",
+        "parameter_set_id",
+        "schema_version",
+        "shared_secret_length",
+        "shared_secret_match",
+        "status",
+        "task_id"
+      ],
+      "signature_item_fields": [
+        "buffer_capacity",
+        "message_ref",
+        "reason_code",
+        "sign_compute_ns",
+        "signature_actual_length",
+        "signature_ref",
+        "timing_reasons",
+        "valid",
+        "verify_compute_ns"
+      ]
+    }
+  }
+}

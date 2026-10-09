@@ -1,0 +1,188 @@
+{
+  "bank_camel_case": {
+    "body": {
+      "paymentId": "fixture-1"
+    },
+    "expected_error": "SCHEMA_INVALID",
+    "http_status": 200
+  },
+  "bank_framework_error": {
+    "body": {
+      "code": "4400",
+      "data": {
+        "accepted": true
+      },
+      "msg": "fixture failure"
+    },
+    "expected_error": "CONTROL_API_ERROR",
+    "http_status": 200
+  },
+  "bank_http_errors": [
+    {
+      "body": {
+        "error_code": "UNAUTHORIZED"
+      },
+      "expected_error": "UNAUTHORIZED",
+      "expected_http_status": 403,
+      "http_status": 403
+    },
+    {
+      "body": {
+        "error_code": "UNRECOGNIZED"
+      },
+      "expected_error": "HTTP_ERROR",
+      "expected_http_status": 409,
+      "http_status": 409
+    },
+    {
+      "body": {
+        "error_code": "LIMIT_EXCEEDED"
+      },
+      "expected_error": "LIMIT_EXCEEDED",
+      "expected_http_status": 413,
+      "http_status": 413
+    },
+    {
+      "body": {
+        "error_code": "PACKET_SYNTAX_INVALID"
+      },
+      "expected_error": "PACKET_SYNTAX_INVALID",
+      "expected_http_status": 422,
+      "http_status": 422
+    }
+  ],
+  "bank_invalid_member": {
+    "body": {
+      "payment__id": "fixture-1"
+    },
+    "expected_error": "SCHEMA_INVALID",
+    "http_status": 200
+  },
+  "bank_known_error_status_mismatch": {
+    "body": {
+      "error_code": "UNAUTHORIZED"
+    },
+    "expected_error": "HTTP_ERROR",
+    "expected_http_status": 409,
+    "http_status": 409
+  },
+  "bank_success": {
+    "body": {
+      "details": {
+        "code": "ITEM_REJECTED"
+      },
+      "payment_id": "fixture-1",
+      "reason_code": "SIGNATURE_INVALID",
+      "valid": false
+    },
+    "expected": {
+      "details": {
+        "code": "ITEM_REJECTED"
+      },
+      "payment_id": "fixture-1",
+      "reason_code": "SIGNATURE_INVALID",
+      "valid": false
+    },
+    "http_status": 200
+  },
+  "control_collision": {
+    "body": {
+      "code": "0000",
+      "data": {
+        "runId": "camel",
+        "run_id": "snake"
+      },
+      "msg": "OK"
+    },
+    "expected_error": "SCHEMA_INVALID",
+    "http_status": 200
+  },
+  "control_http_error": {
+    "body": {
+      "code": "0000",
+      "data": {},
+      "msg": "OK"
+    },
+    "expected_error": "CONTROL_API_ERROR",
+    "http_status": 503
+  },
+  "control_invalid_member": {
+    "body": {
+      "code": "0000",
+      "data": {
+        "bad__name": "x"
+      },
+      "msg": "OK"
+    },
+    "expected_error": "SCHEMA_INVALID",
+    "http_status": 200
+  },
+  "control_success": {
+    "body": {
+      "code": "0000",
+      "data": {
+        "nestedItems": [
+          {
+            "payloadDigest": "abc"
+          }
+        ],
+        "runId": "fixture-1"
+      },
+      "msg": "OK"
+    },
+    "expected": {
+      "nested_items": [
+        {
+          "payload_digest": "abc"
+        }
+      ],
+      "run_id": "fixture-1"
+    },
+    "http_status": 200
+  },
+  "control_wrapper_error": {
+    "body": {
+      "code": "4400",
+      "data": null,
+      "msg": "fixture failure"
+    },
+    "expected_error": "CONTROL_API_ERROR",
+    "http_status": 200
+  },
+  "errors_source_sha256": "e7766f5542f02ee2dcd6dd6874f1090548db31797c8c1dce18b9fc1bdd5e8f7b",
+  "regex_pattern_checks": {
+    "algorithm_id": {
+      "invalid_suffixes": [
+        "\n",
+        "\r\n"
+      ],
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$(?![\\s\\S])",
+      "valid": "ml-dsa"
+    },
+    "controlled_ref": {
+      "invalid_suffixes": [
+        "\n",
+        "\r\n"
+      ],
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$(?![\\s\\S])",
+      "valid": "p01-build-report"
+    },
+    "sha256": {
+      "invalid_suffixes": [
+        "\n",
+        "\r\n"
+      ],
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])",
+      "valid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "uuid": {
+      "invalid_suffixes": [
+        "\n",
+        "\r\n"
+      ],
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$(?![\\s\\S])",
+      "valid": "11111111-1111-4111-8111-111111111111"
+    }
+  },
+  "schema_source_sha256": "6d46909302fa66d259aa51f8ae944f9e8752bdec4e7232a2f9bf263edc37258e"
+}

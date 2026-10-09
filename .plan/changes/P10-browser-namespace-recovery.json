@@ -1,0 +1,128 @@
+{
+  "status": "OWNED_REDIS_STOPPED_AND_FAILED_ATTEMPT_ARCHIVED_NOT_ACCEPTANCE",
+  "attempt_id": "5dee87d0ddb247b492c010637ee76a9d",
+  "redis_identity": {
+    "pid": 1329738,
+    "start_time": "12094036",
+    "uid": 1000,
+    "pgid": 1329738,
+    "session": 1329738,
+    "executable": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/redis-7.2.16/bin/redis-server",
+    "cwd": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/p10-control/namespace-5dee87d0ddb247b492c010637ee76a9d/redis-data",
+    "command_sha256": "1e37fb571121bf109f0404ad77db18d2cfd8d62ee4a9f1e25dbc85707705f3c1",
+    "netns_inode": 4026532381
+  },
+  "marker_sha256": "a2655166164c5716f6daa3e59008255871ed41d367f58327ab76112927d615ce",
+  "original_five_listener_identities_preserved": true,
+  "files_before": [
+    {
+      "path": ".",
+      "device": 2080,
+      "inode": 453856,
+      "uid": 1000,
+      "mode": 448
+    },
+    {
+      "path": "redis-data",
+      "device": 2080,
+      "inode": 453773,
+      "uid": 1000,
+      "mode": 448
+    },
+    {
+      "path": "child.log",
+      "device": 2080,
+      "inode": 453720,
+      "uid": 1000,
+      "mode": 384,
+      "nlink": 1,
+      "size": 0,
+      "mtime_ns": 1791057347061388822,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "redis.log",
+      "device": 2080,
+      "inode": 453775,
+      "uid": 1000,
+      "mode": 384,
+      "nlink": 1,
+      "size": 987,
+      "mtime_ns": 1791057347510014514,
+      "sha256": "febf3a0f15efb0de1472ccd681feb9d5552e82bc0936e78b699d93753a9a792d"
+    },
+    {
+      "path": "redis.pid",
+      "device": 2080,
+      "inode": 453776,
+      "uid": 1000,
+      "mode": 384,
+      "nlink": 1,
+      "size": 8,
+      "mtime_ns": 1791057347510014514,
+      "sha256": "e7842d833b89ff76d3c0677329c3df0f917d7fd060867056599ffc79700af7b6"
+    },
+    {
+      "path": "result.json",
+      "device": 2080,
+      "inode": 453774,
+      "uid": 1000,
+      "mode": 384,
+      "nlink": 1,
+      "size": 763,
+      "mtime_ns": 1791057420941154410,
+      "sha256": "cf837c21fee910c0a880f7f70d7ad7ddd52ff0e71065062e1ebc84a4e80aabb7"
+    }
+  ],
+  "files_after": [
+    {
+      "path": ".",
+      "device": 2080,
+      "inode": 453856,
+      "uid": 1000,
+      "mode": 448
+    },
+    {
+      "path": "redis-data",
+      "device": 2080,
+      "inode": 453773,
+      "uid": 1000,
+      "mode": 448
+    },
+    {
+      "path": "child.log",
+      "device": 2080,
+      "inode": 453720,
+      "uid": 1000,
+      "mode": 384,
+      "nlink": 1,
+      "size": 0,
+      "mtime_ns": 1791057347061388822,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "redis.log",
+      "device": 2080,
+      "inode": 453775,
+      "uid": 1000,
+      "mode": 384,
+      "nlink": 1,
+      "size": 1263,
+      "mtime_ns": 1791058754532780103,
+      "sha256": "45b0f60bf1163f009e58e0b0e53ad034d5b4cd804753e71b218b425b0d7816a6"
+    },
+    {
+      "path": "result.json",
+      "device": 2080,
+      "inode": 453774,
+      "uid": 1000,
+      "mode": 384,
+      "nlink": 1,
+      "size": 763,
+      "mtime_ns": 1791057420941154410,
+      "sha256": "cf837c21fee910c0a880f7f70d7ad7ddd52ff0e71065062e1ebc84a4e80aabb7"
+    }
+  ],
+  "pre_stop_log_and_pid_bytes_retained": true,
+  "private_values_emitted": false
+}

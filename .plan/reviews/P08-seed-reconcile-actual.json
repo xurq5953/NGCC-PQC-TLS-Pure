@@ -1,0 +1,8 @@
+{
+  "status": "APPROVED_SEED_RECONCILED",
+  "user_id": 120,
+  "role": "R_PQC_OPERATOR",
+  "home_route": "pqc_payment_workbench",
+  "permission_scope_unchanged": true,
+  "user_assignments_changed": false
+}

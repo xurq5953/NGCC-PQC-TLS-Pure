@@ -1,0 +1,138 @@
+{
+  "review_id": "P04-independent-native-review",
+  "scope": [
+    "native/external/pqmagic-aigis-sig",
+    "native/external/registry.py",
+    "native/kem",
+    "native/core/launcher.py",
+    "native/core/build.py",
+    "native/CMakeLists.txt",
+    "native/external/extension-diff.md",
+    "tests/native/expansion"
+  ],
+  "review_status": "three_gate_harness_fixes_pending_formal_rerun",
+  "source_provenance": {
+    "aigis": {
+      "source_id": "pqmagic-aigis-sig",
+      "source_commit": "b9ea5ce134966b8f90d637bab97178a92ae130f3",
+      "parameter_set": "mode2-sm3",
+      "selection_file": ".plan/source-selection.json"
+    },
+    "kem": {
+      "algorithm": "ml-kem-768",
+      "backend": "liboqs",
+      "source_commit": "5a1a854b0dc9f2141bdc771c555ee60c37950183"
+    },
+    "binary_binding": "Both normal and ASan/UBSan prebuilt native binaries were checked against current compile-source snapshots and build-provenance.json."
+  },
+  "findings": [
+    {
+      "id": "P04-R01",
+      "severity": "medium",
+      "status": "fixed_by_root",
+      "file": "native/external/pqmagic-aigis-sig/registrations.json",
+      "issue": "The Aigis registration initially used backend=pqmagic, which is outside the frozen B07 backend enum and caused RegistryRunner initialization to fail with SCHEMA_INVALID at $.backend.",
+      "resolution": "Root changed the registration backend to external_executable while preserving the separate Aigis executable and pinned PQMagic provenance. RegistryRunner then passed its real smoke."
+    },
+    {
+      "id": "P04-R02",
+      "severity": "medium",
+      "status": "fixed_by_root",
+      "file": "native/core/launcher.py",
+      "issue": "The original RegistryRunner constructed every NativeRunner in one list expression, so a missing optional P04 binary aborted registry construction and unrelated valid registrations could not remain discoverable.",
+      "resolution": "Root added native/external/registry.py, a P04-owned composition registry. Missing binaries now produce schema-valid unavailable capability records while other built groups remain available. G04 copies current provenance and the real ML-KEM binary into an isolated build root that omits only Aigis."
+    },
+    {
+      "id": "P04-R03",
+      "severity": "medium",
+      "status": "implemented_pending_G04",
+      "file": "native/external/registry.py",
+      "issue": "The composition registry handles an absent binary, but a valid binary whose NativeRunner initialization selftest fails still raises out of the group loop and aborts the complete registry. P04-S06 requires declarations with failed selftests to remain unavailable while unrelated capabilities remain discoverable.",
+      "resolution": "Root now classifies only SELFTEST_FAILED, NATIVE_FAILURE, NATIVE_TIMEOUT and RESULT_INCOMPLETE after NativeRunner provenance checks as a built-but-unavailable capability with the concrete reason. G04 includes a boundary-injection test for the classified error while baseline/KEM still run real selftests, plus source/schema fail-closed tests. Formal G04 evidence is pending."
+    },
+    {
+      "id": "P04-R04",
+      "severity": "medium",
+      "status": "fixed_in_gates_pending_rerun",
+      "file": "tests/native/expansion/gates.py",
+      "issue": "G04 referenced an `aigis` local that exists only in other gate functions when selecting the Aigis declaration for the unavailable execution checks.",
+      "resolution": "G04 now resolves the Aigis runner and manifest from its own production registry instance before reuse in both isolated availability scenarios."
+    },
+    {
+      "id": "P04-R05",
+      "severity": "low",
+      "status": "fixed_in_gates_pending_rerun",
+      "file": "tests/native/expansion/gates.py",
+      "issue": "The Aigis upstream test executable reports `status`, `assertions`, `skipped`, `real_keypairs`, and `real_signatures`; it has no `failures` count. G02 asserted a nonexistent field.",
+      "resolution": "The harness now requires the actual `status` to equal PASS, while independently requiring process exit 0, positive assertions, and zero skips."
+    },
+    {
+      "id": "P04-R06",
+      "severity": "low",
+      "status": "fixed_in_gates_pending_rerun",
+      "file": "tests/native/expansion/gates.py",
+      "issue": "The 2446-byte trailing-signature negative exceeds the frozen 2445-byte signature bound and correctly returns LIMIT_EXCEEDED before the verifier; it was incorrectly treated as a processed invalid signature.",
+      "resolution": "Changed-message, wrong-key, and truncated signatures still require a real processed `valid=false` decision. The one-byte-oversized signature is now a separate case that must raise exactly LIMIT_EXCEEDED; every other error remains a gate failure."
+    }
+  ],
+  "review_conclusions": [
+    "Aigis adapter enforces MODE2 raw lengths, fixed-size detached signatures, message bound, and rejects longer signature encodings before the upstream verifier can ignore a trailing suffix.",
+    "KEM adapter uses the frozen liboqs ML-KEM-768 entrypoints and OpenSSL-backed RNG callback; malformed lengths fail before decapsulation while fixed-length corrupt ciphertext uses real implicit rejection.",
+    "KEM sidecar remains controlled private metadata, is bound to the source triple, public key, ciphertext and encapsulation secret commitment, and is not added to the B07 task/result/event schema.",
+    "P04 adapter source review found no additional cryptographic integration issue. The P04-owned composition registry handles missing builds and classified selftest failures while keeping source and schema errors fail-closed. Three harness defects from the last formal run have been corrected statically and await a serial rerun."
+  ],
+  "last_formal_run": {
+    "status": "BLOCKED",
+    "raw_evidence_directory": ".plan/evidence/raw/P04/20261002T164323-1e27b7404bc0/",
+    "reported_gates": {
+      "P04-G01": {"status": "PASS", "assertions": 22},
+      "P04-G02": {"status": "FAIL", "assertions": 175},
+      "P04-G03": {"status": "PASS", "assertions": 1654},
+      "P04-G04": {"status": "FAIL", "assertions": 36},
+      "P04-G05": {"status": "PASS", "assertions": 7},
+      "P04-G06": {"status": "PASS", "assertions": 21222}
+    },
+    "p03_regression_assertions": 21186,
+    "post_run_fixes": ["P04-R04", "P04-R05", "P04-R06"],
+    "rerun_status": "pending"
+  },
+  "preflight_results": {
+    "kem_adapter_normal": {
+      "status": "PASS",
+      "assertions": 803,
+      "roundtrips": 64,
+      "keygen_calls": 66,
+      "encaps_calls": 65,
+      "decaps_calls": 66,
+      "skipped": 0
+    },
+    "kem_adapter_asan_ubsan": {
+      "status": "PASS",
+      "assertions": 803,
+      "roundtrips": 64,
+      "keygen_calls": 66,
+      "encaps_calls": 65,
+      "decaps_calls": 66,
+      "skipped": 0
+    },
+    "registry_and_external_ciphertext": {
+      "status": "PASS",
+      "assertions": 26,
+      "skipped": 0,
+      "runner": "native.core.launcher.RegistryRunner before the P04 production composition registry was added; the same scenarios are included in P04-G03 for the production registry",
+      "scenarios": [
+        "real internal encapsulation followed by external decapsulation using ciphertext and sidecar read from the prior Execution",
+        "fixed-length ciphertext bitflip follows real implicit rejection and reports mismatch",
+        "wrong registered key follows real decapsulation and reports mismatch",
+        "missing sidecar rejected as invalid input",
+        "sidecar triple mismatch rejected as invalid input",
+        "negative ciphertext re-export retains its original commitment and remains mismatched",
+        "only B07 shared_secret_match/shared_secret_length decision fields are emitted"
+      ]
+    }
+  },
+  "not_run": [
+    "P04-G05 benchmark or performance comparison",
+    "P04-G06 full P03 regression"
+  ]
+}

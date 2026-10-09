@@ -1,0 +1,32 @@
+{
+  "gate_id": "P07-G06",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/runs/Justfile",
+    "gate",
+    "P07-G06"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 900,
+  "started_at": "2026-10-03T03:25:38.840780+00:00",
+  "finished_at": "2026-10-03T03:26:23.700230+00:00",
+  "exit_code": 1,
+  "status": "FAIL",
+  "error": "gate failed, has zero assertions, skipped requirements, or an invalid report identity",
+  "output_bytes": {
+    "stdout": 291,
+    "stderr": 55
+  },
+  "stdout": "{\"assertions\":47,\"failures\":[\"gate stopped safely after GateSetupError:CONTROL_API_REJECTED_HTTP_200_CODE_2502 at tests/runs/gates.py:2393,tests/runs/gates.py:2354,tests/runs/gates.py:2098,tests/runs/gates.py:128,tests/runs/fixtures.py:317\"],\"gate_id\":\"P07-G06\",\"skipped\":0,\"status\":\"FAIL\"}\n",
+  "stderr": "error: recipe `gate` failed on line 8 with exit code 1\n",
+  "report": {
+    "assertions": 47,
+    "failures": [
+      "gate stopped safely after GateSetupError:CONTROL_API_REJECTED_HTTP_200_CODE_2502 at tests/runs/gates.py:2393,tests/runs/gates.py:2354,tests/runs/gates.py:2098,tests/runs/gates.py:128,tests/runs/fixtures.py:317"
+    ],
+    "gate_id": "P07-G06",
+    "skipped": 0,
+    "status": "FAIL"
+  }
+}

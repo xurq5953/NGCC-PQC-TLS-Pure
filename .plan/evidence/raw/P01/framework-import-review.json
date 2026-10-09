@@ -1,0 +1,10 @@
+{
+  "status": "READONLY_IMPORT_CHECK",
+  "source_commit": "db7a5f560e571d60d83d152cdf8abbc3cb5866f8",
+  "compared_files": 643,
+  "excluded": [
+    ".gitignore: project runtime ignore rules combined with upstream exclusions"
+  ],
+  "missing": [],
+  "changed": []
+}

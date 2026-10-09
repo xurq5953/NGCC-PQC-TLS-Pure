@@ -1,0 +1,25 @@
+{
+  "plan_id": "P10",
+  "formal_pass": false,
+  "supersedes_incorrect_assumption": "P10-root-startup-budget-review.json: Granian master cwd equals ASGI worker cwd",
+  "independent_agent": {"name": "p07_native_task_boundary_tests", "model": "GPT-6-luna-xhigh"},
+  "actual_diagnostics": [
+    "Private manager traceback identified API readiness timeout; master remains ROOT while multiprocessing ASGI worker changes its own cwd",
+    "Locked Nginx -t rejected return; bootstrap explicitly disables http rewrite module",
+    "After template repair, locked Nginx -t exited 0",
+    "Fixed original AF_UNIX socket pathname was 109 bytes; ipc.sock is 105 bytes",
+    "Normal start-demo exited 0 with running/main/api running/tls running"
+  ],
+  "root_repairs": [
+    "Validate exact direct Granian master in ROOT and wait for real GET /health 200 with exact status ok",
+    "P10-only static template uses core try_files, deny prefixes and nine fixed exact Iconify aliases; no rewrite or regex",
+    "Renderer rejects linked/hidden/restricted dist files and config metacharacters while retaining manifest SHA checks",
+    "Exact two stopped generated nginx.conf files were retained with verified content/inode/private identity; other runtime contents preserved",
+    "Private control socket renamed ipc.sock; directory, mode, peer and full manager identity checks retained"
+  ],
+  "nginx_prep_agent": {"name": "p07_artifact_final_acceptance", "model": "GPT-6-luna-xhigh"},
+  "config_retirement_review_agent": {"name": "p08_ui_contract_audit", "model": "GPT-6-luna-xhigh"},
+  "reference": "https://nginx.org/en/docs/http/ngx_http_core_module.html#try_files",
+  "extra_unit_suites": "NOT_RUN",
+  "formal_p10": "PENDING"
+}

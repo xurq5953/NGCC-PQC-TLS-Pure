@@ -1,0 +1,32 @@
+{
+  "gate_id": "P07-G02",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/runs/Justfile",
+    "gate",
+    "P07-G02"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 900,
+  "started_at": "2026-10-03T01:54:42.320623+00:00",
+  "finished_at": "2026-10-03T01:54:45.553706+00:00",
+  "exit_code": 1,
+  "status": "FAIL",
+  "error": "gate failed, has zero assertions, skipped requirements, or an invalid report identity",
+  "output_bytes": {
+    "stdout": 136,
+    "stderr": 55
+  },
+  "stdout": "{\"assertions\":5,\"failures\":[\"no prior P07 cleanup block awaits exact manual recovery\"],\"gate_id\":\"P07-G02\",\"skipped\":0,\"status\":\"FAIL\"}\n",
+  "stderr": "error: recipe `gate` failed on line 8 with exit code 1\n",
+  "report": {
+    "assertions": 5,
+    "failures": [
+      "no prior P07 cleanup block awaits exact manual recovery"
+    ],
+    "gate_id": "P07-G02",
+    "skipped": 0,
+    "status": "FAIL"
+  }
+}

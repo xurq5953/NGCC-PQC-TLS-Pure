@@ -1,0 +1,97 @@
+{
+  "plan_id": "P08",
+  "artifact": "read-only shared Run store design",
+  "reviewed_at": "2026-10-03",
+  "status": "PREP_ONLY_DESIGN_NOT_IMPLEMENTED_OR_ACCEPTED",
+  "constraints": {
+    "source_changes": false,
+    "tests_build_browser_database_service_network": "NOT_RUN",
+    "P08_claim_or_pass_created": false,
+    "P07_state": "Full seven-gate measurement is running; this review does not interrupt or modify it."
+  },
+  "existing_view_boundary": {
+    "types": ".plan/prep/p08-view-types.ts:18-95",
+    "contract": "Keep generated API DTOs imported from the generated-contract boundary and local UI composition in the P08 UI types. RunSummary, RunResult|null, UI displayMode, current-page items, events, and ComparedRun are different values with different availability.",
+    "workbench": ".plan/prep/p08/payment/workbench.vue:11-38,125-150,316-319",
+    "workbench_behavior": "The workbench joins props.payments with runView.items by payment_id only when the displayed Run matches the currently frozen Dataset; page size is fixed at 50 and page changes emit page. A response page therefore has to correspond to the same selected page and Run/Dataset identity.",
+    "cockpit": ".plan/prep/p08/dashboard/cockpit.vue:11-25,50-64,87-104",
+    "cockpit_behavior": "The cockpit accepts one runView, recent RunSummary values, and complete ComparedRun values. State/count partitions are read from summary; timing, throughput, and saved curve values are read from a nullable RunResult. Cancel requires an explicit realtime display context and an active summary state.",
+    "mode_rule": "Assign RunView.displayMode explicitly from the user flow; never derive it from RunResult.mode. A newly started Run enters realtime display. A run restored/opened by run_id enters realtime monitor display when its summary is active and history display when terminal, so P08-G02 can reopen and cancel the same active Run. The saved Result.mode remains untouched."
+  },
+  "proposed_store_interface": {
+    "owned_state": [
+      "Current RunView or null, including current items page, seq-deduped events, nullable committed result, explicit displayMode and live-or-saved acceptanceCurve projection.",
+      "Current Dataset Payment page, page number, and total; keep this page independent from a Run's complete Result.items.",
+      "Recent RunSummary list and comparisons made only from committed RunResult objects.",
+      "Current request/loading/error state and an internal monotonically increasing view generation/request identity."
+    ],
+    "actions": [
+      "start(selection): submit exactly the workbench StartSelection once; accept the returned RunSummary as the new current Run, set displayMode=realtime, write its run_id to the URL, load page 1 and events from seq 0, then start polling. Never synthesize a RunResult from the creation summary.",
+      "restoreFromUrl(run_id): validate the identifier, GET that Run's summary, then load the URL-selected page and initial events. If its summary is active, restore the realtime monitor context; if terminal, restore history context. This is read/monitor only and must not POST a new Run.",
+      "openRun(run_id): perform the same summary-first restoration and update the URL. Use summary.run_id/state to bind later calls; do not use a recent summary as a comparison result.",
+      "setPage(page): fixed page_size=50; load Dataset items for the chosen page and, only when Dataset ID/digest matches the current Run, load that Run's same page. Page requests are identity-keyed and are not driven by summary/event timers.",
+      "refresh(): perform one explicit summary/recent-list refresh and catch up events for the current Run; refresh comparison results only after the recent summary list changes or on explicit refresh.",
+      "cancel(run_id): issue cancellation only for the currently selected realtime Run with an active summary state; stale/terminal/history contexts are no-ops at the view boundary.",
+      "releaseView(): clear store-owned timers, invalidate the request generation and detach the current polling target when the route/page scope is disposed."
+    ]
+  },
+  "request_and_lifecycle_rules": {
+    "summary_poll": "While summary.state is QUEUED, PREFLIGHT, PREPARING, RUNNING, or FINALIZING, poll GET /runs/{run_id} at 1-second cadence with a single-flight guard. Schedule the next tick after completion or skip a tick while in flight; never queue overlapping summary calls. Treat the response as RunSummary only and replace its counts/state/config/updated_at for this same run_id.",
+    "event_poll": "While the selected Run is active, poll GET /runs/{run_id}/events?after_seq={cursor}&limit=200 every 4 seconds, single-flight. The actual route returns an ordered RunEvent array with seq > after_seq. Deduplicate by (run_id, seq), sort/apply by seq, and advance the cursor only after accepting events for the current generation. A failed or stale response does not advance the cursor. If a response fills the 200-event limit, continue bounded catch-up requests using the last accepted seq until caught up; do not discard the remaining suffix.",
+    "page_requests": "Both Dataset items and Run items endpoints support page_size up to 100; the UI is fixed at 50. Fetch pages on Dataset/Run/page identity changes and initial view load, not on every summary/event tick. Do not let unrelated summary count refreshes fan out into repeated page fetches. The current visible page can be patched from matching real ITEM_RESULT events keyed by payment_id; on a terminal recovery path with no committed result, one page reconciliation is needed because close_pending writes outcomes without ITEM_RESULT events.",
+    "late_responses": "Capture current run_id plus a generation token for every asynchronous action. Before committing any summary, event, items-page, result, artifact-list, comparison, or start response, verify both still match the selected view and that it has not been released. On URL switch/unmount, increment generation and clear timer IDs; abort transport if supported, but the identity/generation check remains authoritative. A late successful start response is discarded from the old view and must not trigger another start or an automatic cancel.",
+    "url_recovery": "The URL's run_id restores identity only; it never replays create/start. After the initial summary load, active restored Runs use explicit realtime-monitor presentation and continue read polling; terminal Runs use history presentation. A later Run selection or page scope change invalidates all prior in-flight replies.",
+    "terminal_transition": "On the first terminal summary (COMPLETED, COMPLETED_WITH_REJECTIONS, FAILED, CANCELLED, RECOVERY_REQUIRED), stop both periodic timers, finish one bounded event catch-up, then GET /runs/{run_id}/result once and GET /runs/{run_id}/artifacts once for the manifest. Do not poll result/artifact endpoints continuously. Download a named allowlisted artifact only after an explicit user action; its actual response is a base64 JSON envelope, not a raw file response.",
+    "terminal_null_result": "Do not assume a terminal summary guarantees a committed RunResult. Normal finish persists the RunResult and terminal state together, but reboot recovery can fall back to RECOVERY_REQUIRED plus ERROR without saving result when its monotonic clock cannot be trusted. GET /result may therefore return null; keep result null, preserve observed summary/page data, show no invented metrics/curve, and accept an artifact manifest that omits result.json."
+  },
+  "recent_comparison_rule": {
+    "source": "GET /runs returns newest-first summaries with a maximum limit of 20.",
+    "procedure": "Select the two intended recent summary candidates, then independently GET /runs/{run_id}/result for each candidate. Build ComparedRun entries only from non-null committed RunResult responses whose run_id matches that summary. A null result is skipped until a later explicit/recent-list refresh; never cast/merge RunSummary into RunResult.",
+    "cadence": "Load recent summaries on page entry, explicit refresh, after successful start, and once after terminal completion as needed. The two result reads are bounded follow-up calls, not 1-second or 4-second polling."
+  },
+  "curve_and_timing_evidence": {
+    "committed_curve_fields": "The generated RunResult acceptance_curve point has exactly elapsed_ms:number and unique_accepted:Count (contracts/v1/generated/contracts.ts:37-40). The committed RunResult also carries nullable accepted_throughput and throughput_reason_code.",
+    "live_curve_fields": "The real RunEvent has seq, event_type, elapsed_ms:number|null, payment_id and nullable item_result (contracts/v1/generated/contracts.ts:312-324). The worker emits ITEM_RESULT with measured elapsed_ms and the actual item_result after the packet response (worker/pqc/engine.py:272-280). If showing a live provisional curve, derive cumulative unique accepted count only from deduplicated ITEM_RESULT events whose item_result.state is ACCEPTED, keyed by real payment_id and ordered by seq; use only the event's real non-null elapsed_ms. Switch to the saved RunResult.acceptance_curve when committed.",
+    "committed_curve_semantics": "The worker's saved curve is a packet-snapshot series: after each packet attempt it snapshots persisted Acceptance rows and appends a point only when unique accepted count increased; finish may append a final observed snapshot at batch_elapsed_ms. It does not interpolate between points (worker/pqc/engine.py:273-276,77-88; orchestration/artifacts.py:113-134).",
+    "do_not_infer": [
+      "Do not infer elapsed_ms from occurred_at, updated_at, browser wall clock, summary poll cadence, or an animation.",
+      "Do not infer curve points from summary counts alone, pending counts, packet send events, uploaded items, or requested algorithm/TLS settings.",
+      "Do not use event payment_id more than once; duplicate/replayed seq or duplicate item IDs must not increase unique accepted.",
+      "No curve-specific backend reason field exists in RunResult. Keep an absent curve reason null unless a real applicable reason is supplied; an empty series remains empty and is not filled with a zero point.",
+      "Do not calculate throughput from the live poll duration. Display accepted_throughput only from a committed RunResult; backend computes it from accepted count and measured batch_elapsed_ms and preserves NOT_MEASURED when unavailable."
+    ]
+  },
+  "real_route_facts": {
+    "summary": "GET /runs/{run_id} and GET /runs?limit=... return summary projections; summary counts are derived from persisted Acceptance rows and duplicate Attempt rows (app/business/pqc/business/repository.py:415-435).",
+    "run_items": "GET /runs/{run_id}/items returns {run_id,page,page_size,total,items}; requested page_size defaults to 50 and is capped at 100 (app/business/pqc/business/control.py:67-69; app/business/pqc/business/repository.py:455-464).",
+    "events": "GET /runs/{run_id}/events accepts after_seq>=0 and limit<=200 and returns an ordered array directly (app/business/pqc/business/control.py:87-96). Repository assigns each event the next per-Run seq transactionally (app/business/pqc/business/repository.py:589-603).",
+    "result": "GET /runs/{run_id}/result returns the validated committed RunResult or null when result_snapshot is absent (app/business/pqc/business/control.py:82-84; app/business/pqc/business/repository.py:438-452). Normal finish saves state, result_snapshot and FINAL_RESULT event in one transaction (app/business/pqc/orchestration/repository.py:160-191).",
+    "artifact_manifest_and_read": "The real read routes list only available allowlisted artifacts and include result only when a committed result is authoritative; named artifact fetch returns base64 content, byte size and SHA-256 (app/business/pqc/orchestration/read_routes.py:26-72; orchestration/artifacts.py:156-173).",
+    "outcome_event_gap": "close_pending changes remaining PENDING items to UNKNOWN or NOT_SENT through record_outcome but does not append ITEM_RESULT events for those updates (worker/pqc/engine.py:58-75). A saved terminal RunResult includes the complete item list; recovery fallback may lack that result, so preserve the distinction."
+  },
+  "guard_budget": {
+    "source": [
+      "app/core/config.py:71-74 (Guard enabled; default global rate limit 100 requests per 60 seconds)",
+      "app/core/init_app.py:54-75 (SecurityConfig receives configured global rate limit/window; endpoint overrides are separately discovered)",
+      ".plan/handoffs/P07.md:18 (current P07 production Guard is recorded as Guard100/60)"
+    ],
+    "steady_state_calculation": "One active view makes at most 60 summary polls/minute plus 15 event polls/minute = 75 requests/minute before occasional user actions. Dataset/run pages, recent runs, two comparison result reads, terminal result and artifact-manifest reads are event-driven/one-off, not timer requests. This fits the current 100/60 Guard budget for one active view, so this polling design does not require changing Guard. Multiple active tabs/views were not measured and should not be used to justify a Guard change here."
+  },
+  "P08_G02_alignment": "The existing P08-G02 preparation requires refreshing/switching/reopening the same Run by URL, then cancelling it, with one outstanding request per interface, timer disposal/terminal stop, real counts and stale reply isolation (.plan/reviews/P08-P09-root-execution-schedule.json:489-491). This design addresses those boundaries without implementation or acceptance claims.",
+  "sources": [
+    ".plan/prep/p08-view-types.ts:18-95",
+    ".plan/prep/p08/payment/workbench.vue:11-38,125-150,316-319",
+    ".plan/prep/p08/dashboard/cockpit.vue:11-25,50-64,87-104,176-188",
+    "app/business/pqc/business/control.py:62-96",
+    "app/business/pqc/business/repository.py:169-188,415-476,589-650",
+    "app/business/pqc/orchestration/repository.py:70-101,160-191",
+    "app/business/pqc/orchestration/read_routes.py:26-72",
+    "app/business/pqc/orchestration/artifacts.py:113-134,156-173",
+    "worker/pqc/engine.py:58-88,94-134,215-299",
+    "contracts/v1/generated/contracts.ts:37-40,312-343",
+    "app/core/config.py:71-74",
+    "app/core/init_app.py:54-75",
+    ".plan/reviews/P08-P09-root-execution-schedule.json:489-491",
+    ".plan/handoffs/P07.md:18"
+  ]
+}

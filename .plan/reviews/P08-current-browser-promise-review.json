@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0.0",
+  "status": "STATIC_FIXED_FORMAL_PENDING",
+  "scope": [
+    "Plan/00_COMMON_EXECUTION_SPEC.md",
+    "Plan/00_CONTRACT_BASELINE.md",
+    "Plan/plan_index.json",
+    "Plan/P08_网页驾驶舱与联调.md",
+    "tests/ui/pqc/browser/driver.mjs",
+    "web/src/views/pqc/payment/workbench.vue",
+    "web/src/views/pqc/payment/modules/workbench-panel.vue",
+    "web/src/service/pqc/store.ts",
+    ".plan/evidence/raw/P08/20261003T135944-275eedecdf03/P08-G01.json",
+    ".plan/evidence/raw/P08/20261003T135944-275eedecdf03/P08-G01-browser/driver-failure-diagnostic.json",
+    ".plan/evidence/raw/P08/20261003T135944-275eedecdf03/P08-G01-browser/failure-page.png"
+  ],
+  "execution_limits": "Static source/evidence review only. No test, browser, service, database, network, or build command was run. The 2026-10-03 13:59:44 G01 evidence predates the currently visible driver edits and does not validate them.",
+  "findings": [
+    {
+      "id": "P08-BROWSER-01",
+      "severity": "fixed-in-source; rerun required",
+      "classification": "The exact unhandled-rejection masking path is now statically handled; formal outcome pending",
+      "observed_failure": "The targeted G01 failure diagnostic records `page.waitForResponse: Target page, context or browser has been closed` at createDataset. The browser was closed during failure cleanup before the code reached `await responsePromise`, so the pending Playwright wait rejected without a handler and replaced the earlier click failure as Node's unhandled rejection.",
+      "current_source": "All four waitForResponse promises that are created before their triggering action now immediately get `void promise.catch(() => {})`: Dataset generate, Dataset freeze, Run create, and Run cancel. The original promise is still awaited afterwards, so its rejection remains observable through the intended await while Node has already marked it handled.",
+      "evidence": [
+        {"file": "tests/ui/pqc/browser/driver.mjs", "lines": "508-514", "detail": "Generate response wait has an immediate catch before click; original responsePromise is awaited after the click."},
+        {"file": "tests/ui/pqc/browser/driver.mjs", "lines": "528-534", "detail": "Freeze response wait follows the same pattern."},
+        {"file": "tests/ui/pqc/browser/driver.mjs", "lines": "552-559", "detail": "Run-create response wait follows the same pattern."},
+        {"file": "tests/ui/pqc/browser/driver.mjs", "lines": "693-699", "detail": "Cancel response wait follows the same pattern."},
+        {"file": ".plan/evidence/raw/P08/20261003T135944-275eedecdf03/P08-G01-browser/driver-failure-diagnostic.json", "lines": "1-10", "detail": "Pre-fix diagnostic shows browser-close rejection from createDataset as the uncaught error."}
+      ],
+      "review": "This is the minimal correct Node handling pattern: the attached rejection handler consumes the unobserved rejection path, and the separate later `await` of the original promise still rejects normally if reached. It does not convert failures to successful values."
+    },
+    {
+      "id": "P08-BROWSER-02",
+      "severity": "static root cause addressed; formal rerun required",
+      "classification": "Generate-button disabled state explains the screenshot and failed trigger",
+      "observed_failure": "The saved G01 failure screenshot shows the seed field filled (masked by screenshot policy), the Generate button disabled, no generated Dataset, and the item-table spinner. It is consistent with the driver clicking before the NInputNumber's numeric model had committed: panel generation is disabled until `validSeed` is true. With the generation action never firing, the Dataset remains null and the table's `itemsReady` remains false, so the table loading indicator is a downstream symptom rather than an independent table-fetch failure.",
+      "current_source": "The driver now presses Tab after filling the seed, then waits for the Generate button to become enabled before installing the response wait and clicking. The component derives `canGenerate` from `validSeed` and `busy`; the button is disabled when `canGenerate` is false. Dataset item readiness is separately computed from an existing Dataset and loaded page, and the table loading prop is the inverse of that readiness.",
+      "evidence": [
+        {"file": "tests/ui/pqc/browser/driver.mjs", "lines": "502-514", "detail": "Seed fill is followed by Tab and explicit enabled wait before click."},
+        {"file": "tests/ui/pqc/browser/driver.mjs", "lines": "315-320", "detail": "waitButtonEnabled waits for an actual enabled HTML button."},
+        {"file": "web/src/views/pqc/payment/modules/workbench-panel.vue", "lines": "102-110", "detail": "validSeed requires a committed non-null in-range integer; canGenerate also requires not busy."},
+        {"file": "web/src/views/pqc/payment/modules/workbench-panel.vue", "lines": "382-405", "detail": "Seed is v-model-bound and the generate button disables from canGenerate."},
+        {"file": "web/src/views/pqc/payment/workbench.vue", "lines": "53-83", "detail": "itemsReady requires a Dataset and matching page metadata; missing run items also gates readiness when the Run matches the Dataset."},
+        {"file": "web/src/views/pqc/payment/modules/workbench-panel.vue", "lines": "619-632", "detail": "NDataTable loading is `!itemsReady`; the empty text also reports that detail is not loaded."},
+        {"file": ".plan/evidence/raw/P08/20261003T135944-275eedecdf03/P08-G01-browser/failure-page.png", "lines": "1", "detail": "Pre-fix visual evidence shows disabled Generate, no Dataset, and the loading table."}
+      ],
+      "review": "The Tab + wait-for-enabled adjustment addresses the visible precondition before clicking and should make any remaining failure surface at the real response or its awaited error. The screenshot is from the pre-adjustment run and is not proof the change works."
+    },
+    {
+      "id": "P08-BROWSER-03",
+      "severity": "low; diagnostic clarity only",
+      "classification": "Capabilities are awaited at the correct page boundary, but some failed responses only time out",
+      "behavior": "capturePage installs the response listener before login/navigation. Opening either PQC page waits for its route content and then waitCapabilities; each view activation calls loadCapabilities, and the successful capabilities response resolves capabilityReady. The failed G01 reached createDataset only after openMenuPage returned, which statically demonstrates that this run passed that capabilities wait. However, for a capabilities HTTP error the response handler returns before capabilityReject; a normalized null or missing arrays also returns without resolving or rejecting. Those cases end as the generic 30-second waitCapabilities timeout instead of failing immediately with the real response category.",
+      "evidence": [
+        {"file": "tests/ui/pqc/browser/driver.mjs", "lines": "162-183", "detail": "Capabilities response handling filters non-2xx before settlement, and returns on invalid payload shape without rejecting capabilityReady."},
+        {"file": "tests/ui/pqc/browser/driver.mjs", "lines": "228-237", "detail": "openMenuPage waits for capabilities after PQC page content is visible."},
+        {"file": "tests/ui/pqc/browser/driver.mjs", "lines": "240-251", "detail": "waitCapabilities races the shared promise against a 30-second timeout."},
+        {"file": "web/src/views/pqc/payment/workbench.vue", "lines": "133-139", "detail": "View activation triggers the real store capabilities load."},
+        {"file": "web/src/service/pqc/store.ts", "lines": "240-270", "detail": "The store coalesces the real capabilities request and tracks its loading lifecycle."}
+      ],
+      "minimal_fix": "For every matching capabilities response, settle capabilityReady exactly once: reject with a bounded safe error on non-2xx, invalid envelope, failed normalization, or invalid arrays; resolve only on valid normalized public capabilities. Keep the existing attached capabilityReady.catch handler and the explicit await so failures remain test failures without teardown-time unhandled rejection.",
+      "impact": "This does not explain the current G01 failure because that run progressed past openMenuPage into Dataset generation. It improves error localization if capability retrieval itself fails."
+    }
+  ],
+  "fixed_static_inventory": {
+    "pre_click_response_promises": [
+      {"operation": "POST datasets/generate", "line": 508, "handled_immediately": true, "original_await_preserved": true},
+      {"operation": "POST datasets/{dataset_id}/freeze", "line": 528, "handled_immediately": true, "original_await_preserved": true},
+      {"operation": "POST runs", "line": 552, "handled_immediately": true, "original_await_preserved": true},
+      {"operation": "POST runs/{run_id}/cancel", "line": 693, "handled_immediately": true, "original_await_preserved": true}
+    ],
+    "other_relevant_promises": [
+      {"operation": "capabilityReady", "detail": "A no-op catch is attached at initialization; explicit waits still observe rejection."},
+      {"operation": "responseObservations", "detail": "Each response JSON observation has a catch before it is retained for final Promise.all."}
+    ],
+    "plan_alignment": "P08 requires real UI/API data, dynamic real capabilities, and no mock fallback; G01 is a real create/freeze/start/result workflow. The targeted failure remains a failed pre-fix run, and the source adjustments do not create acceptance evidence."
+  },
+  "acceptance_boundary": "Source review only. The response-promise and seed-focus edits are statically sound; a targeted real G01 rerun is required to establish whether Dataset generation, freeze, real Run start, and result convergence now succeed. No P08 gate is declared PASS here."
+}

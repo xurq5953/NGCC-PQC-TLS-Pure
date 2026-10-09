@@ -1,0 +1,173 @@
+{
+  "plan_id": "P07",
+  "review_type": "read-only curl and parent watchdog clock-domain review",
+  "reviewed_at": "2026-10-03",
+  "status": "CLOCK_DOMAIN_MISMATCH_CONFIRMED_IN_CURRENT_CURL_LIBRARY_CAUSAL_PATH_STRONG_BUT_RUN_OFFSET_NOT_CAPTURED",
+  "scope": [
+    ".plan/reviews/P07-clock-source-actual-probe.json",
+    ".plan/reviews/P07-frozen-curl-clock-build-proof.json",
+    ".plan/evidence/raw/P07/20261003T071232-a1e89dfbc20b/P07-G05.json",
+    ".plan/reviews/P07-curl-timeout-process-observation.json",
+    "app/business/pqc/transport/client.py",
+    "native/core/process_control.py",
+    "tests/runs/test_process_control.py",
+    ".runtime/upstream/curl/lib/curlx/timeval.c",
+    ".runtime/upstream/curl/lib/curl_config.h.cmake",
+    ".runtime/upstream/curl/CMakeLists.txt",
+    ".runtime/upstream/curl/cmake/OtherTests.cmake",
+    "scripts/bootstrap/crypto/build.sh",
+    ".plan/environment.lock.json"
+  ],
+  "execution": {
+    "source_edits": false,
+    "processes_tests_build_services_databases_browser_network": "NOT_RUN",
+    "formal_gate_pass_claimed": false,
+    "P07_current_status_as_supplied": "six gates passed; G05 failed; measurement release in progress"
+  },
+  "clock_probe": {
+    "artifact": ".plan/reviews/P07-clock-source-actual-probe.json",
+    "sample_count": 13,
+    "clocksource": "tsc",
+    "deltas_seconds": {
+      "wall": 6.3652918338775635,
+      "monotonic": 6.36529317998793,
+      "monotonic_raw": 5.955073998993612,
+      "boottime": 6.365298124990659
+    },
+    "raw_to_monotonic_ratio_for_this_sample": 0.9355537648628628,
+    "conditional_120_second_conversion": {
+      "raw_timeout_as_monotonic_seconds_if_sampled_ratio_persisted": 128.26627876121057,
+      "difference_after_current_125_second_parent_window_if_origins_equal": 3.2662787612105717
+    },
+    "environment_checks": {
+      "LD_PRELOAD": false,
+      "LD_LIBRARY_PATH": false,
+      "FAKETIME": false,
+      "FAKETIME_TIMESTAMP_FILE": false,
+      "mapped_faketime_library_present": false
+    },
+    "limits": [
+      "The measured ratio is from a short probe, not a paired per-child measurement across the failing transfer.",
+      "The converted timeout is conditional arithmetic, not a measured 120-second curl duration.",
+      "The Unix wall timestamps in the process observation do not by themselves identify whether wall adjustment or clock-rate behavior caused their difference from monotonic elapsed time."
+    ]
+  },
+  "frozen_curl_artifact_proof": {
+    "artifact": ".plan/reviews/P07-frozen-curl-clock-build-proof.json",
+    "generated_header": "/home/xurq/.cache/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/build-crypto/build/curl/lib/curl_config.h",
+    "generated_header_sha256": "54e624bbe69e0606b5d47a5d4e7aa256b33779302b8c65eb78a4011aa6fb6fd5",
+    "macros": {
+      "HAVE_CLOCK_GETTIME_MONOTONIC_RAW": true,
+      "HAVE_CLOCK_GETTIME_MONOTONIC": true,
+      "HAVE_GETTIMEOFDAY": true
+    },
+    "binary": {
+      "path": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/bin/curl",
+      "sha256_matches_p01_frozen_lock": true,
+      "version": "curl 8.14.0-DEV (Linux) libcurl/8.14.0-DEV OpenSSL/3.5.9 zlib/1.3"
+    },
+    "linked_library": {
+      "path": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcurl.so.4.8.0",
+      "linkage_verified": true,
+      "sha256_observed": "d558764b21ff736752e615fe909eff2342452b410f3dc93b29c7387c6ef7a127",
+      "individually_pinned_in_environment_lock_native_artifact_sha256": false
+    },
+    "disassembly_observation": "The linked library's curlx_now starts with clock_gettime clock id 0x4 (CLOCK_MONOTONIC_RAW on this Linux target); on failure it tries id 0x1 (CLOCK_MONOTONIC), then gettimeofday. This confirms the current linked library selects RAW when the call succeeds.",
+    "provenance_limit": "The proof records the actual shared-library digest and confirms current linkage, but P01 does not individually pin that libcurl shared object in native_artifact_sha256. Do not describe the library as independently P01-pinned; the supplied plan is to close this source-freeze gap under P10/C08."
+  },
+  "source_facts": [
+    {
+      "id": "F1_CURL_CLOCK_SELECTION",
+      "fact": "curlx_now conditionally prefers CLOCK_MONOTONIC_RAW when HAVE_CLOCK_GETTIME_MONOTONIC_RAW is defined and the RAW call succeeds; only then does it fall back to CLOCK_MONOTONIC. The actual linked library proof confirms this compiled path and the first call's clock id.",
+      "evidence": [
+        ".runtime/upstream/curl/lib/curlx/timeval.c:82-83,112-130",
+        ".runtime/upstream/curl/lib/curl_config.h.cmake:217-220",
+        ".plan/reviews/P07-frozen-curl-clock-build-proof.json:frozen generated header, actual linkage, and curlx_now disassembly"
+      ]
+    },
+    {
+      "id": "F2_PARENT_CLOCK_SELECTION",
+      "fact": "wait_process calculates and checks its watchdog deadline using time.monotonic(); its 50ms polling sleep does not change the clock domain used by deadline comparisons. Process-group cleanup also retains its existing monotonic deadlines.",
+      "evidence": [
+        "native/core/process_control.py:112-127",
+        "native/core/process_control.py:88-101"
+      ]
+    },
+    {
+      "id": "F3_TIMEOUTS_AND_TIMER_ORIGIN",
+      "fact": "The transport keeps curl --max-time at 120 seconds and passes the current 125-second _PROCESS_TIMEOUT_S to wait_process. curl installs its total timeout during MSTATE_SETUP after MSTATE_INIT calls Curl_pretransfer and starts TIMER_STARTOP, so parent and curl deadlines have distinct start events as well as distinct clock rates.",
+      "evidence": [
+        "app/business/pqc/transport/client.py:38-42,1044-1048,1146-1151",
+        ".runtime/upstream/curl/src/tool_getparam.c:2797-2800",
+        ".runtime/upstream/curl/src/config2setopts.c:856-861",
+        ".runtime/upstream/curl/lib/multi.c:2305-2327"
+      ]
+    },
+    {
+      "id": "F4_BUILD_CONFIGURATION_PATH",
+      "fact": "The lock identifies a Linux curl CMake build and an external runtime_build_root. The build script derives build-crypto/build/curl and invokes CMake without an explicit clock-macro override. Upstream CMake either uses unix-cache prefill (which sets RAW true on Linux) or, when RAW is not defined, compiles a CLOCK_MONOTONIC_RAW feature check; the actual generated header and disassembly proof now resolve which path the installed linked library took.",
+      "evidence": [
+        ".plan/environment.lock.json:365,389,401-402,497-503,529-536",
+        "scripts/bootstrap/crypto/build.sh:15-18,277-296",
+        ".runtime/upstream/curl/CMakeLists.txt:561-568,1977",
+        ".runtime/upstream/curl/cmake/unix-cache.cmake:50-54",
+        ".runtime/upstream/curl/cmake/OtherTests.cmake:143-154"
+      ]
+    },
+    {
+      "id": "F5_LATEST_G05_AND_CHILD_OBSERVATION",
+      "fact": "The 20261003T071232 raw G05 failed only the assertion that frozen curl reaches its own 120-second timeout and leaves the submitted Attempt UNKNOWN. The associated process observation records curl PID 354769 in poll(2) with a 1000ms timeout and empty stderr/write-out at process age 124.987 seconds, then owned-child-gone at 125.143 seconds after first observation. First-observation to finished wall timestamps span 119.494092 seconds. These data do not themselves identify the child's exit code or the curl timer's exact start/expiry instant.",
+      "evidence": [
+        ".plan/evidence/raw/P07/20261003T071232-a1e89dfbc20b/P07-G05.json:status,report.failures",
+        ".plan/reviews/P07-curl-timeout-process-observation.json:pid,first_observed_at,samples[-1],gone_seconds_from_first_seen,finished_at"
+      ]
+    }
+  ],
+  "causal_assessment": {
+    "mechanism": "A real clock-rate mismatch exists in the measured system: the current curl library's transfer timers use CLOCK_MONOTONIC_RAW while wait_process uses CLOCK_MONOTONIC, and the probe measured RAW advancing about 6.45% less than MONOTONIC over its sample window. If this ratio persists over the transfer interval, curl's nominal 120 RAW seconds take about 128.27 MONOTONIC seconds, so a 125 MONOTONIC watchdog can expire first even before accounting for the later curl transfer-timer start. This is a concrete and now strongly supported explanation for parent SIGTERM before curl emits its own timeout result.",
+    "strength": "STRONG_PLAUSIBLE_ROOT_CAUSE; the actual curl clock selection and current G05 timing symptoms are established, but no paired per-child RAW/MONOTONIC samples span the transfer and the exact TIMER_STARTOP, parent-deadline, timeout-message, SIGTERM, and reap times were not all captured together.",
+    "do_not_overstate": [
+      "Do not claim the 6.45% sample ratio is guaranteed constant for an entire 120-second transfer.",
+      "Do not infer the exact transfer timer start from a first process sample showing poll(2); the timer-start event is not observed there.",
+      "Do not treat the independently measured libcurl shared object as historically P01-pinned; only the curl executable is stated to match the P01 hash."
+    ]
+  },
+  "minimal_repair_design": {
+    "preferred": {
+      "change": "Give wait_process a private keyword-only deadline_clock callable defaulting to time.monotonic, and use that callable only to establish/check the wait_process timeout deadline. Keep native callers on the default. At the curl transport call site, pass a fixed internal callable that returns time.clock_gettime(time.CLOCK_MONOTONIC_RAW), matching the measured linked curl library. Keep stop_group cleanup deadlines on time.monotonic and leave _CURL_TIMEOUT_S=120 and _PROCESS_TIMEOUT_S=125 unchanged.",
+      "reason": "This aligns the curl parent watchdog's elapsed-time domain with curlx_now without changing network timeout semantics or native-run timeout behavior; it adds no user-configurable/API clock choice.",
+      "remaining_boundary": "It does not remove the separate start-event offset: if curl's transfer timer begins more than the available parent margin after the wait deadline origin, same-domain deadlines can still race. Capture or bound those timestamps if failures remain."
+    },
+    "alternative": {
+      "change": "Rebuild the frozen curl/libcurl with RAW disabled and MONOTONIC selected explicitly.",
+      "tradeoff": "This changes the linked native artifact and its digest; it requires updating the source/build lock evidence and P01/C08 closure, and the libcurl shared object is not independently pinned today."
+    },
+    "rejected_shortcuts": [
+      "Do not increase the 125-second parent watchdog as a blind grace change.",
+      "Do not shorten or alter curl's 120-second --max-time.",
+      "Do not rely on the old client comment about a generic two-second HTTPS shutdown; it does not establish this failure path."
+    ]
+  },
+  "focused_unit_coverage_recommendation": [
+    {
+      "test": "Default deadline clock remains MONOTONIC",
+      "assertion": "With no keyword override, deterministic monkeypatched time.monotonic values drive wait_process deadline creation and expiry; existing native callers need no changes."
+    },
+    {
+      "test": "Injected deadline clock controls only the wait deadline",
+      "assertion": "A fake callable crossing the deadline deterministically raises TimeoutExpired and triggers the existing stop_group cleanup path; no real multi-second sleep or signal is needed in this unit case."
+    },
+    {
+      "test": "curl caller binds RAW and native caller stays on default",
+      "assertion": "Patch the transport's wait_process boundary and verify only curl supplies a fixed callable that reads CLOCK_MONOTONIC_RAW; do not expose that selection through request data, configuration, or a public API."
+    },
+    {
+      "test": "Cleanup clock remains MONOTONIC",
+      "assertion": "Verify injected wait-deadline clock does not alter stop_group's bounded TERM/KILL/reap deadlines."
+    }
+  ],
+  "not_done": [
+    "No source changes, gate, unit test, build, or service run was performed.",
+    "This review creates no P07 PASS evidence and does not release/alter claims or measurement state."
+  ]
+}

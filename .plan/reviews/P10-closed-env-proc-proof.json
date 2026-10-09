@@ -1,0 +1,15 @@
+{
+  "status": "CURRENT_METADATA_OBSERVED",
+  "closed_manager_child_environment": true,
+  "ordinary_caller_uid": 1000,
+  "read_only_probe": {
+    "schema": "P10_READ_ONLY_PROC_1",
+    "pid": 433,
+    "start_time": "143201",
+    "uid": 1000,
+    "command_sha256": "3127082f907652bfa48e38fddcaf16c3e73b2da5a2d64602eafe88869c222925",
+    "cwd_is_private": false,
+    "open_private_references": false
+  },
+  "file_mutation_or_process_signal": false
+}

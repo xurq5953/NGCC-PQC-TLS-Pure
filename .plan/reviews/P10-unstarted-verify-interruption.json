@@ -1,0 +1,18 @@
+{
+  "status": "OWNED_RUNNER_AND_READ_ONLY_G01_INTERRUPTED_BEFORE_G02",
+  "formal_pass": false,
+  "run_id": "20261003T212113-e1c73b621dac",
+  "known_pids": [
+    1459358,
+    1460071,
+    1460073,
+    1460094
+  ],
+  "stopping_method": "Exact argv/UID/cwd/executable/parent chain and pidfd checks in root one-shot helper; after runner and leaf TERM, supervisors exited and were reaped",
+  "observed_session_exit": "Terminated, exit 1",
+  "postcondition": "ps on all four exact PIDs returned no entries; retained run directory remained empty",
+  "unexpected_cleanup_exception": "The already exited uv supervisor caused ProcessLookupError during subsequent pidfd open; no further signal was sent",
+  "project_services_started": false,
+  "existing_evidence_preserved": true,
+  "reason": "Static review proved repeat terminal UI refresh uses result GET while driver expected summary GET"
+}

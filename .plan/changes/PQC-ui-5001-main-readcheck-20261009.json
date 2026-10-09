@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "verified_at_utc": "2026-10-09T02:56:45.972010+00:00",
+  "ui_origin": "http://127.0.0.1:19528",
+  "api_port": 20999,
+  "authenticated_real_requests": [
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "http_status": 200,
+      "code": "0000"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/business/pqc/v1/capabilities",
+      "http_status": 200,
+      "code": "0000"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/business/pqc/v1/runs?limit=1",
+      "http_status": 200,
+      "code": "0000"
+    }
+  ],
+  "observed_tls_profile_ids": [
+    "tls-classical-v1",
+    "tls-hybrid-v1"
+  ],
+  "business_read_limit": 1,
+  "business_data_exported": false,
+  "credentials_or_tokens_exported": false,
+  "new_datasets_or_runs_created": false,
+  "schema_or_permissions_modified": false,
+  "scope": "Both pages' initial capabilities and bounded history reads through the deployed UI proxy"
+}

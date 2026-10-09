@@ -1,0 +1,29 @@
+{
+  "application_root": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/application",
+  "capability_available": false,
+  "capability_reason_code": "NATIVE_UNAVAILABLE",
+  "create_run_boundary_calls": 0,
+  "error_type": null,
+  "fixture": "P08-G03-capability-expansion",
+  "fixture_triple": {
+    "algorithm_id": "aigis-sig-p08-unbuilt-fixture",
+    "implementation_id": "pqmagic-ref-p08-unbuilt",
+    "parameter_set_id": "mode2-sm3-p08-fixture"
+  },
+  "isolated_build_root": "/home/xurq/.cache/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/p04-isolated-build-2189cd8c40bb4302870180e7c368f178",
+  "original_create_run_calls": 0,
+  "pid": 1206423,
+  "registry_groups": [
+    "baseline",
+    "kem"
+  ],
+  "schema_version": "1.0.0",
+  "status": "READY",
+  "parent_identity": {
+    "pid": 1206422,
+    "pgid": 1206422,
+    "start_time": "10393755",
+    "uid": 1000,
+    "command_sha256": "ba1ea4cdeceb9f4121126383cdea3725bd79c23a2a8d4295f5c5dc27739e4e6a"
+  }
+}

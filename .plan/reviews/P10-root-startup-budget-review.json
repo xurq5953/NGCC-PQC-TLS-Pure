@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "status": "STATIC_REVIEW_ONLY",
+  "formal_p10_pass": false,
+  "reviewed_fixes": [
+    "manager.Api.start and lifecycle.validate_p07_api_record expect the API's post-import application_root cwd while preserving the initial repo-root Popen cwd",
+    "acceptance._wait_control_budget waits against the selected profile's existing Redis guard counters before login"
+  ],
+  "findings": [],
+  "verification_notes": {
+    "api_cwd": {
+      "status": "CONSISTENT",
+      "evidence": [
+        "deploy/phase1/manager.py:340-381 still starts Granian with cwd=ROOT, satisfying the first P10 configure precondition, and now waits for identity.cwd == config.application_root.resolve().",
+        "deploy/phase1/config.py:323-325 requires repo cwd on first configure and explicitly permits application_root after the profile has been configured.",
+        "deploy/phase1/config.py:350 calls P07 runtime configure; worker/pqc/entrypoint.py:5 invokes it during normal ASGI import; worker/pqc/runtime.py:23-24 delegates to bank.configure; deploy/pqfin-tls/bank_runtime.py:126 changes cwd to the bound APPLICATION.",
+        "deploy/phase1/lifecycle.py:711-740 now compares the current P07 API identity with application_root while continuing to validate the exact argv, executable, UID, PGID/session, profile, and network namespace."
+      ],
+      "conclusion": "The post-import cwd expectations now match the actual P07 app import side effect. The Popen cwd remains the required repo root; no manager marker identity check is loosened."
+    },
+    "rate_limit_budget": {
+      "status": "CONSISTENT",
+      "evidence": [
+        "deploy/phase1/acceptance.py:202-240 accepts only the fixed main/clean profile mapping and verifies paths.redis_database is exactly 12 or 13.",
+        "Before P10 configure, config._ORIGINAL_REDIS_URL is None and worker.pqc.runtime.bank.redis_url() resolves the original private P07 Redis URL on DB 14; config._profile_redis_url then validates that source and selects DB 12/13.",
+        "After configure, deploy/phase1/config.py:342-348 retains the original DB-14 URL in _ORIGINAL_REDIS_URL before replacing bank.redis_url with the profile URL, so _wait_control_budget still derives the same fixed profile DB rather than accidentally querying DB 12/13 as its source.",
+        "The two observed keys match the fixed Guard key shapes: global source-IP counter with a 90 request reserve below the configured 100/60 limit, and the login endpoint's 5/60 limit. The helper performs only ZCOUNT/ZRANGEBYSCORE reads, waits at most 63 seconds, closes its Redis client, and does not delete counters or alter Guard settings.",
+        "acceptance._login calls the wait before reading actor credentials or issuing the login request. The helper does not include the Redis URL, password, actor data, or token in its error messages or returned observation."
+      ],
+      "conclusion": "Both the unconfigured gate-child import path and already-configured manager-child path resolve the same private source credential and then select the correct isolated profile DB. The check is read-only and its budget remains bounded."
+    },
+    "execution": {
+      "tests_run": false,
+      "build_run": false,
+      "services_started": false,
+      "database_accessed": false,
+      "network_accessed": false
+    }
+  }
+}

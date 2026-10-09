@@ -1,0 +1,24 @@
+{
+  "plan_id": "P07",
+  "status": "FULL_FORMAL_FAILED_TEST_READER_CORRECTION_PENDING",
+  "recorded_at": "2026-10-03T09:14:31.711725+00:00",
+  "raw_root": ".plan/evidence/raw/P07/20261003T085347-10f5c1eb1421",
+  "failed_gate": "P07-G05",
+  "gate_assertions": {
+    "P07-G01": 84,
+    "P07-G02": 36,
+    "P07-G03": 34,
+    "P07-G04": 45,
+    "P07-G05": 135,
+    "P07-G06": 128,
+    "P07-G07": 54
+  },
+  "actual_failure": [
+    "gate stopped safely after GateSetupError:PRIVATE_FILE_PATH at tests/runs/gates.py:2519,tests/runs/gates.py:2480,tests/runs/gates.py:2065,tests/runs/fixtures.py:144"
+  ],
+  "formal_blocker": "source/dependency changed during verification",
+  "snapshot_change": "Root dispatched the new two-case regression file after G05 failed but before G07 ended; source guard correctly rejected the overall run. No running gate imports this pytest module. Retain the complete failed raw result and freeze all source before the next full run.",
+  "no_partial_PASS": true,
+  "measurement_released": true,
+  "P07_retained": true
+}

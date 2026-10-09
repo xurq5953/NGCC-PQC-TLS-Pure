@@ -1,0 +1,37 @@
+{
+  "gate_id": "P08-G03",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/ui/pqc/Justfile",
+    "gate",
+    "P08-G03"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 600,
+  "started_at": "2026-10-03T14:26:25.837031+00:00",
+  "finished_at": "2026-10-03T14:26:36.029018+00:00",
+  "exit_code": 1,
+  "status": "FAIL",
+  "error": "gate failed, has zero assertions, skipped requirements, or an invalid report identity",
+  "output_bytes": {
+    "stdout": 470,
+    "stderr": 55
+  },
+  "stdout": "{\"artifacts\":[],\"assertions\":6,\"failures\":[\"P08 stopped safely: ConnectionRefusedError at tests/ui/pqc/gates.py:279,tests/ui/pqc/gates.py:180,tests/ui/pqc/capability_runtime.py:51\"],\"gate_id\":\"P08-G03\",\"known_limits\":[\"Dataset generate/freeze/restore returns one bounded full DTO; high-frequency item rendering is paginated at 50.\",\"Browser controls experiments; actual payment TLS is performed by fixed OQS curl, with ECDSA certificates.\"],\"skipped\":0,\"status\":\"FAIL\"}\n",
+  "stderr": "error: recipe `gate` failed on line 5 with exit code 1\n",
+  "report": {
+    "artifacts": [],
+    "assertions": 6,
+    "failures": [
+      "P08 stopped safely: ConnectionRefusedError at tests/ui/pqc/gates.py:279,tests/ui/pqc/gates.py:180,tests/ui/pqc/capability_runtime.py:51"
+    ],
+    "gate_id": "P08-G03",
+    "known_limits": [
+      "Dataset generate/freeze/restore returns one bounded full DTO; high-frequency item rendering is paginated at 50.",
+      "Browser controls experiments; actual payment TLS is performed by fixed OQS curl, with ECDSA certificates."
+    ],
+    "skipped": 0,
+    "status": "FAIL"
+  }
+}

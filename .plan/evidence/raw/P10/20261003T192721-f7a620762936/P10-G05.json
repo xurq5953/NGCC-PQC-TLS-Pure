@@ -1,0 +1,33 @@
+{
+  "gate_id": "P10-G05",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/deploy/phase1/Justfile",
+    "gate",
+    "P10-G05"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 1800,
+  "started_at": "2026-10-03T19:33:19.990228+00:00",
+  "finished_at": "2026-10-03T19:34:04.676524+00:00",
+  "exit_code": 1,
+  "status": "FAIL",
+  "error": "gate failed, has zero assertions, skipped requirements, or an invalid report identity",
+  "output_bytes": {
+    "stdout": 178,
+    "stderr": 55
+  },
+  "stdout": "{\"artifacts\":[],\"assertions\":3,\"failures\":[\"owned clean-profile reset and its bounded sentinel actions completed without error\"],\"gate_id\":\"P10-G05\",\"skipped\":0,\"status\":\"FAIL\"}\n",
+  "stderr": "error: recipe `gate` failed on line 5 with exit code 1\n",
+  "report": {
+    "artifacts": [],
+    "assertions": 3,
+    "failures": [
+      "owned clean-profile reset and its bounded sentinel actions completed without error"
+    ],
+    "gate_id": "P10-G05",
+    "skipped": 0,
+    "status": "FAIL"
+  }
+}

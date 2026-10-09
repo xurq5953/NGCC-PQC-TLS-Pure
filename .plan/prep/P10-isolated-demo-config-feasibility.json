@@ -1,0 +1,147 @@
+{
+  "kind": "readonly_p10_isolated_demo_configuration_feasibility",
+  "plan_id": "P10",
+  "pack_version": "1.0.0",
+  "status": "STATIC_FEASIBLE_WITH_RELEASE_SCOPED_BOOTSTRAPS_UNVERIFIED",
+  "observed_at_utc": "2026-10-03T12:04:45Z",
+  "git_head": "7bcb1e83f37ed6a21832c206355b2a37da5e2148",
+  "source_snapshot": {
+    "composite_sha256": "e3693e4b06478ab85802ba0444b92ba1ef461ea006c775908b186e10c6b24437",
+    "method": "SHA-256 over sorted UTF-8 lines of repository-relative path:individual-file-sha256, each newline-terminated.",
+    "files": [
+      [".plan/prep/P10-concrete-minimal-implementation.json", "72443702ad761c8d4e46941e1cdc06cc0bbbec5872d7404d016b198f53e82d26"],
+      [".plan/prep/P10-current-execution-blueprint.json", "29517475dac6971a6ed02d2c2c25270f019b165503a8027a29a893daf132ab89"],
+      ["AGENTS.md", "40ccd3860d67602e8e5305ee805f618f6c4a9d6eb3a0e87ed4d26b5ce0a4479a"],
+      ["app/business/pqc/orchestration/runtime_files.py", "978d4f2e838bf97f86b44f7d2c77f07fd8d11d599730429e9bba06cafc1c27b3"],
+      ["app/business/pqc/transport/client.py", "584306d4df1f60af0b23aa20c9644c7f00285301d81b3aa4b7871328b9fec725"],
+      ["deploy/pqfin-tls/bank_runtime.py", "826db4ecb37325f1a68d1eb5d7c5c457eca993b4fb9f5fc74c04f4f39186e3c3"],
+      ["native/core/build.py", "4a8bc95c9641d66bda556d74e974bea9974969b40ba0a3d015eb90cefbc8b0f9"],
+      ["native/core/launcher.py", "cb6908f177667bef75df4bf00450a38a611534ff936b0e9e5b74fd260008152e"],
+      ["Plan/00_COMMON_EXECUTION_SPEC.md", "a7e1d1016c405fb6b97fbc266860798ad70297cd48a71995ae0e05ba19eed288"],
+      ["Plan/00_CONTRACT_BASELINE.md", "d6583c508aca8f574524179f001a31723e6d5e47cac9dc0f92bb7d8b3b2522ac"],
+      ["Plan/00_START_HERE.md", "d23fc4814740bb274c764e1eb395676dfb0f63d241dec53ca0e1bdbc4b85f2b1"],
+      ["Plan/P10_部署固化与最终验收.md", "cef3b0f211aab6548b4527890c8d900e00f96e1ec8382950ab8f29dc0bfba1b6"],
+      ["Plan/plan_index.json", "1501eb6ff8f90d1cb48c7099b1ec4b1c67d9306970c4da0b51a0e6489f4db760"],
+      ["profiles/tls/gateway.py", "cff9e959a5f65660e1c59dc8c89b29048e88e7b3e9e66ff136c7113899b59eb5"],
+      ["scripts/bootstrap/framework/manage.sh", "d68856bad2d271300284733197d86486ac370f89355430d40755c7d992cc4fa4"],
+      ["worker/pqc/engine.py", "65455c52172b1f80da61dcfb642ad2a1177c9d1a8de7ab7f464ada46dafbf3f0"],
+      ["worker/pqc/entrypoint.py", "3293b9252e0b982fb7b28a162e4af6fec393f277aa339104ff9f3750a8bcb11c"],
+      ["worker/pqc/lease.py", "a74bd5adc0ad24fe11dcbb11c4678f808b4833c61ad5199fa54dd5b0d471ebd3"],
+      ["worker/pqc/runtime.py", "467234709d9ef8ceed05c124047b19a4c07bf2af404933ca7e0f828386d682bf"]
+    ]
+  },
+  "reviewed_scope": [
+    "Plan P10 S06 and its common execution constraints, current P10 execution blueprint and minimal-implementation preparation.",
+    "P05 gateway roots, P07 application configuration, orchestration Run storage, transport-call workspaces, worker lease/engine startup and fixed native roots."
+  ],
+  "plan_interpretation": {
+    "s06_requirement": "Repeat deployment with an isolated configuration and a new demo data directory while preserving the current user environment and reporting offline start separately from offline rebuild.",
+    "minimum_compliant_scope": "Create two fixed P10 demo profiles inside the already bound WSL project data root. Give release-main and clean separate application directories/SQLite DBs, generated application secrets, P07 Run directories and Redis logical databases. Reuse the existing locked P05 gateway/certificates and registered native runtime by reference; do not copy private keys or relocate the source repository, CA or native runtime.",
+    "not_claimed": "This is not a fresh-host, relocated-runtime or offline-from-zero-build portability proof. Existing binding restrictions continue to apply if the project/runtime/native/TLS roots change."
+  },
+  "fixed_profile_proposal": {
+    "bound_tls_runtime": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments",
+    "shared_fixed_roots": {
+      "tls_base_and_gateway_runtime": "Keep profiles.tls.gateway._TLS_BASE and RUNTIME unchanged, including the existing project/certificate/P01 evidence checks and private client credential paths.",
+      "framework": "Keep bank_runtime.FRAMEWORK at RUNTIME.parent/framework for the frozen venv, base migration and private Redis credential source.",
+      "native_private_and_build": "Keep native.core.launcher.PRIVATE_ROOT and native.core.build.CACHE at their already registered project paths; use unique task workspaces and existing build provenance, with no key/binary tree copy."
+    },
+    "profiles": [
+      {
+        "profile_id": "release-main",
+        "application": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/application-p10-main",
+        "sqlite_database": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/application-p10-main/application.sqlite3",
+        "runs": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs-p10-main",
+        "redis_database": 12,
+        "secret_policy": "Create settings.json and application SECRET_KEY once during explicit instance initialization; never copy from the existing P07 application or clean profile."
+      },
+      {
+        "profile_id": "clean",
+        "application": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/application-p10-clean",
+        "sqlite_database": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/application-p10-clean/application.sqlite3",
+        "runs": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs-p10-clean",
+        "redis_database": 13,
+        "secret_policy": "Generate a distinct settings.json and application SECRET_KEY once during explicit clean-profile initialization; never copy from release-main or the existing P07 application."
+      }
+    ],
+    "path_invariants": [
+      "Each APPLICATION and RUNS path is a fixed real directory below the original gateway.RUNTIME. Existing directory helpers require non-symlink canonical paths, ownership by the runtime user, mode 0700, and containment under that same RUNTIME; named child directories satisfy the intended containment without changing the bound root.",
+      "Keep runtime_files.RUNTIME unchanged and set each profile RUNS to a sibling directly below gateway.RUNTIME. In particular RUNS.parent must remain exactly gateway.RUNTIME: transport._new_call_dir writes under gateway.RUNTIME/transport/calls, while SingleWorkerLease validates curl workspaces and cleanup against RUNS.parent/transport/calls.",
+      "Separate RUNS directories isolate Run artifacts/secrets, worker.lock and active-worker.json. The transport/calls parent remains the shared fixed gateway.RUNTIME/transport/calls tree, with existing random private per-call directories and owned cleanup; do not claim that transient call workspaces are separate per profile.",
+      "A worker profile and its API profile must use the same fixed APPLICATION/RUNS/Redis mapping. The P10 lifecycle must allow only one of these profiles to run at a time: the API/TLS listener ports are shared and the per-RUNS flock does not serialize two different profile roots."
+    ]
+  },
+  "release_configuration_adapter": {
+    "source_seams": [
+      {
+        "file": "deploy/pqfin-tls/bank_runtime.py",
+        "lines": "25-26, 90-121",
+        "fact": "APPLICATION and FRAMEWORK are module constants. configure() creates the SQLite DB_URL beneath APPLICATION and a new SECRET_KEY when settings.json is absent, but redis_url() forces database 14. On existing settings, configure validates BASE_DIR, PROJECT_ROOT, guard/proxy flags and REDIS_URL, but does not independently validate that DB_URL points to this profile's expected SQLite file."
+      },
+      {
+        "file": "worker/pqc/runtime.py",
+        "lines": "18-24, 65-88",
+        "fact": "The P07 runtime loads bank_runtime.py into its own module object with importlib and its standard start command hardcodes worker.pqc.entrypoint:app. P10 must configure this exact runtime.bank object before application import; importing/patching another bank_runtime module instance will not affect it."
+      },
+      {
+        "file": "app/business/pqc/orchestration/runtime_files.py",
+        "lines": "10-37",
+        "fact": "RUNTIME is imported from the locked gateway and RUNS is a module constant. Path containment is checked against RUNTIME; the profile adapter can bind RUNS to a fixed sibling without changing the bound RUNTIME."
+      },
+      {
+        "file": "worker/pqc/lease.py",
+        "lines": "75, 135, 187-198, 240",
+        "fact": "The flock and active record are under files.RUNS; controlled curl workspace validation and cleanup require files.RUNS.parent/transport/calls, which is why the RUNS parent must stay the original TLS runtime."
+      },
+      {
+        "file": "app/business/pqc/transport/client.py",
+        "lines": "236-273, 520-537, 1127-1145",
+        "fact": "The client independently validates gateway.RUNTIME against the frozen P01 project binding and allocates packet call directories beneath that gateway root. Do not patch gateway.RUNTIME or transport runtime identity for the P10 profiles."
+      }
+    ],
+    "fixed_bootstrap_order": [
+      "Resolve exactly release-main or clean from a closed release contract; do not accept user-supplied filesystem paths or Redis database numbers.",
+      "Before importing the application/worker business graph, import worker.pqc.runtime once, set that module's runtime.bank.APPLICATION to the selected fixed application path, bind runtime.bank.redis_url to the same fixed P01 Redis host/port/credential with the profile's DB 12 or 13, and set app.business.pqc.orchestration.runtime_files.RUNS to the selected fixed sibling path. Leave bank.FRAMEWORK, gateway.RUNTIME, runtime_files.RUNTIME, launcher.PRIVATE_ROOT and native build/cache constants unchanged.",
+      "API bootstrap then calls the existing configure function and imports the original worker.pqc.entrypoint/app routes. Worker bootstrap applies the same mapping before importing worker.pqc.engine; the original engine.run/execute, SingleWorkerLease, transport client, repository and native launcher remain the execution path.",
+      "Because worker.pqc.runtime.start hardcodes the original ASGI module and P07 Just targets do not expose an instance selector, P10 needs fixed release-scoped API and worker bootstrap entrypoints. Those entrypoints select only the closed profile mapping and register their own full process identities; do not use the stock bank-start/worker-serve command without that adapter."
+    ],
+    "settings_and_initialization": [
+      "Use separate private 0700 application directories and 0600 settings/log/identity files. On first explicit provision, initialize each DB through the existing reviewed P07 initializer/migrations; normal start and restart must not migrate, reset or regenerate secrets.",
+      "The release adapter must strict-check an existing settings.json DB_URL against that profile's exact sqlite_database path and enforce each generated SECRET_KEY stays private and distinct. The current bank.configure validation does not check DB_URL on an existing settings file.",
+      "Keep the shared framework .env read-only and secret-free in reports. A private adapter may derive its database-specific Redis URL from the validated existing local credential without printing it; it must preserve host 127.0.0.1 and port 16379, select only DB 12 or 13, and leave the original P07 DB14 setting unchanged.",
+      "Generate new P07 signing keys through the original per-Run key-generation path under the selected RUNS directory. Reuse existing TLS gateway credentials by reference; do not copy gateway or Run private keys between profiles."
+    ]
+  },
+  "feasibility_findings": [
+    {
+      "id": "P10-S06-CONFIG-01",
+      "severity": "IMPLEMENTATION_REQUIREMENT",
+      "status": "RESOLVABLE_WITHIN_RELEASE_SCOPE",
+      "detail": "The production code has no environment-variable switch for APPLICATION, RUNS or Redis DB: its defaults are fixed. Separate P10 demo data profiles are still feasible without changing production source by using fixed release-scoped import bootstraps that bind the existing module constants before importing the original app/engine. Stock P07 start targets cannot select the profiles by themselves."
+    },
+    {
+      "id": "P10-S06-CONFIG-02",
+      "severity": "BOUNDARY_NOTE",
+      "status": "KEEP_ROOT_BINDING",
+      "detail": "The prior prep warning that a genuinely relocated data/runtime root needs broader binding/provenance work remains correct. This S06 proposal only adds distinct data subdirectories under the frozen TLS runtime; it does not require moving or copying the repository, CA, native binary, native private root or build cache."
+    }
+  ],
+  "remaining_verification": [
+    "No runtime environment, Redis state, database content, service or process was inspected. Verify DB12 and DB13 are configured/selectable and reserved for these two P10 profiles before provisioning; never flush or overwrite DB14 or existing keys.",
+    "Before S06 formal execution, statically review both release bootstraps for import order and exact profile mapping, then run the authorized lifecycle gates: initialize and complete one fresh Run in each profile, stop/restart each with its matching API and worker mapping, and verify that each DB/history/result remains within its own application and RUNS directories.",
+    "Keep one profile active at a time because ports and the gateway are shared. Verify no live curl/native workspace or worker lease remains before switching profiles; do not broaden the S06 claim to alternate-host provisioning or isolated transport/calls scratch."
+  ],
+  "execution_record": {
+    "review_type": "static_read_only_configuration_feasibility_review",
+    "tests_run": false,
+    "build_run": false,
+    "service_started_or_modified": false,
+    "database_accessed": false,
+    "browser_or_network_used": false,
+    "production_sources_written": false,
+    "files_written": [
+      ".plan/reviews/P09-final-static-integration-review.json",
+      ".plan/prep/P10-isolated-demo-config-feasibility.json"
+    ]
+  }
+}

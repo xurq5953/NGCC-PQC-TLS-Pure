@@ -1,0 +1,27 @@
+{
+  "approved_at": "2026-10-03T01:23:23.886280+00:00",
+  "approval_text": "继续任务，允许SQL展示及相关操作",
+  "sql_preview": ".plan/previews/P07-0002-sqlite.sql",
+  "backup": {
+    "backup_basename": "before-p06-0002-20261003T011746.sqlite3",
+    "sha256": "e037c9b9eff7f32e31e7077ff426742e1dd13607ce47ab2ef2ee267dc57233d7",
+    "system_table_count": 17,
+    "integrity": "ok"
+  },
+  "new_business_tables": [
+    "biz_pqc_acceptance",
+    "biz_pqc_attempt",
+    "biz_pqc_dataset",
+    "biz_pqc_payment_item",
+    "biz_pqc_run",
+    "biz_pqc_run_context",
+    "biz_pqc_run_event"
+  ],
+  "preserved_system_user_count": 4,
+  "system_user_rows_equal": true,
+  "integrity": "ok",
+  "run_state_counts": {},
+  "bank_pid": 75707,
+  "entrypoint": "worker.pqc.entrypoint:app",
+  "demo_mode": true
+}

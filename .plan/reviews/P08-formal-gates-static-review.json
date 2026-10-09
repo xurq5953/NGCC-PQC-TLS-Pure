@@ -1,0 +1,171 @@
+{
+  "kind": "static_formal_gate_review",
+  "plan": "P08",
+  "status": "NOT_FORMAL_ACCEPTANCE",
+  "snapshot": {
+    "captured_at": "2026-10-03T12:04:27Z",
+    "head": "7bcb1e83f37ed6a21832c206355b2a37da5e2148",
+    "plan_index": "Plan/plan_index.json",
+    "registered_gates": [
+      "P08-G01",
+      "P08-G02",
+      "P08-G03",
+      "P08-G04",
+      "P08-G05",
+      "P08-G06"
+    ],
+    "formal_evidence_present": false,
+    "measurement_lock_owner": "P07",
+    "reviewed_sha256": {
+      "Plan/plan_index.json": "1501EB6FF8F90D1CB48C7099B1EC4B1C67D9306970C4DA0B51A0E6489F4DB760",
+      ".plan/gates/P08.json": "C6E86A4D81E0EF03857D8F55ACADFBFB2872FCEFCB84CE46927D2226CFBB3C92",
+      "tests/ui/pqc/Justfile": "4E1C5B83941F3EB6DE01E192D7ABA020ACD8E03EB4CB55155660C243596D3573",
+      "tests/ui/pqc/run.sh": "E8097814B152E980A40D2BCBE0A3564A8C6FAE19DEDFCB51AD7861A7B3780B43",
+      "tests/ui/pqc/gates.py": "7D806212E8D2D9EC0AAD64A52418044BD7A3B8F573960882C359F28FEE1C3F88",
+      "tests/ui/pqc/browser_runtime.py": "6B4ACB99922C25F1C86E06FD84DE3B18A8C17AB11CF7A522B9405279B463EB6B",
+      "tests/ui/pqc/capability_runtime.py": "9EE681419CAB45ABCD97583E93C5ACF89548DEF339D48606CC5AD2CA1F2A5E27",
+      "tests/ui/pqc/capability_fixture.py": "E5CBE1C9CA16A8A4491279A1EA62DD89E0F4119EE7519DC9007877F7E720A303",
+      "tests/ui/pqc/browser/driver.mjs": "78EBAD09061532FB855D1A7D18F8901D0E70F8274B1400C152FE00D37E65B226",
+      "tests/ui/pqc/runtime.py": "2718B37C221DEB26A58C0D8FF2510CDACB9BD397FDA5C5F2F036C99996EC5E99",
+      "native/core/process_control.py": "BF660D3534E462E0E8E67511FD912769F8658B0335ED509D94FB3D685217F2B6",
+      "app/business/pqc/business/control.py": "DB1F805CB03760AFCD41F2D055E95BFACCE7E1EFA1D1B88212D90F9C1AFABFA3",
+      "app/business/pqc/orchestration/control.py": "DF69D4E617B593F05E33E26735355018D46B44DFA75EEBA67230C192A95CF24E"
+    }
+  },
+  "re_review": {
+    "captured_at": "2026-10-03T12:04:27Z",
+    "scope": "Read-only recheck of root's P08 formal-gate fixes; no tests, builds, services, browser, database, or network actions.",
+    "verified_production_dto": "orchestration.control.create_run accepts dataset_id, algorithm{algorithm_id,parameter_set_id,implementation_id}, tls_profile_id, packet_size. business.control.control_response maps ContractError to HTTP 200 Fail code 4400 with errorCode, matching the new G03 assertion.",
+    "remaining_static_gaps": [],
+    "dto_review": "The new DB comparisons use actual RunMetadata fields dataset_id/config_snapshot/result_snapshot and actual Acceptance state values ACCEPTED, REJECTED, NOT_SENT, UNKNOWN, PENDING. The G05 id-set assertion and four Vitest JSON testResults filename/minimum assertion checks are present in the reviewed source."
+  },
+  "findings": [
+    {
+      "id": "P08-FSR-01",
+      "severity": "MAJOR",
+      "gate": "P08-G05",
+      "area": "browser_deadline_and_child_ownership",
+      "status": "RESOLVED_STATIC_PENDING",
+      "evidence": [
+        {
+          "file": "tests/ui/pqc/browser_runtime.py",
+          "lines": "35-36",
+          "detail": "Every browser run has an inner fixed Node subprocess timeout of 1200 seconds; subprocess.run does not start an owned process group."
+        },
+        {
+          "file": "tests/ui/pqc/browser/driver.mjs",
+          "lines": "561-575, 754-760",
+          "detail": "G05 waits for two sequential real Runs, each with a 660000 ms terminal deadline, before the comparison and technical-detail assertions."
+        },
+        {
+          "file": ".plan/gates/P08.json",
+          "detail": "The registered outer P08-G05 deadline is 2400 seconds, so the inner 1200-second timeout can terminate a still-valid gate early."
+        }
+      ],
+      "reproducible_reason": "If both real Runs approach their explicitly allowed 660-second UI wait, terminal waits alone can take 1320 seconds, before login, Dataset setup, cockpit comparison, and cleanup. The browser process is killed by the inner timeout before the registered 2400-second gate limit. Because Node's finally block is bypassed on external termination, Chromium descendants are not demonstrably cleaned up by the current subprocess.run wrapper.",
+      "minimal_resolution": "Resolved in the current source: G05 has an 1800-second inner bound under its 2400-second registered limit; Node starts a new session and uses stop_group on timeout, while the driver's SIGTERM handler closes the owned browser. The normal/timeout browser lifecycle remains pending real gate execution."
+    },
+    {
+      "id": "P08-FSR-02",
+      "severity": "MAJOR",
+      "gate": "P08-G03",
+      "area": "unbuilt_identity_and_preflight_error_layer",
+      "status": "RESOLVED_STATIC_PENDING",
+      "evidence": [
+        {
+          "file": "tests/ui/pqc/browser/driver.mjs",
+          "lines": "387-393, 735-737",
+          "detail": "The UI locates the dedicated unbuilt algorithm and obtains its full capability triple, but the observation exports only algorithm_id and parameter_set_id."
+        },
+        {
+          "file": "tests/ui/pqc/gates.py",
+          "lines": "69-73, 140-143",
+          "detail": "The real POST uses the lifecycle fixture triple, but the gate cross-checks only browser algorithm_id; preflight accepts any non-success wrapper code as long as data.errorCode is NATIVE_UNAVAILABLE."
+        }
+      ],
+      "reproducible_reason": "The gate does not prove that the browser-visible disabled item is the exact algorithm/parameter/implementation triple sent through the real backend preflight. It also does not pin the expected production response layer: the known ContractError path is HTTP 200 with framework Fail code 4400 and errorCode NATIVE_UNAVAILABLE, while other HTTP or framework errors with the same errorCode can satisfy the current predicate.",
+      "minimal_resolution": "Resolved in the current source: all three identity fields are exported and compared; the authenticated POST requires HTTP 200, code 4400, and NATIVE_UNAVAILABLE; the before/after RunMetadata count and intercepted create_run_boundary_calls checks remain. Static contract review confirms the DTO/error layer matches production. Runtime behavior remains pending G03 execution."
+    },
+    {
+      "id": "P08-FSR-03",
+      "severity": "MEDIUM",
+      "gate": "P08-G01/P08-G02/P08-G05",
+      "area": "browser_run_to_database_binding",
+      "status": "RESOLVED_STATIC_PENDING",
+      "evidence": [
+        {
+          "file": "tests/ui/pqc/gates.py",
+          "lines": "156-176",
+          "detail": "The gate fetches each browser Run and checks terminal state, result counts, UI-versus-result counts, and accepted/rejected rows, but does not compare the Run's dataset/config snapshot or UI terminal state against the browser's per-Run observation."
+        },
+        {
+          "file": "tests/ui/pqc/browser/driver.mjs",
+          "lines": "620-623, 693-704, 808-829",
+          "detail": "The browser already records Run and Dataset ids/digest, algorithm, TLS profile, terminal UI state, and counts for G01/G02/G05, so the missing cross-check can use existing observations."
+        }
+      ],
+      "reproducible_reason": "Resolved in the current source: the gate binds fetched rows to the browser's Dataset id/digest, algorithm triple, TLS profile, terminal state, and five UI-versus-result counts; it also compares all five persisted Acceptance states with result_snapshot, and G05 requires the exact classical/PQC Run id pair.",
+      "minimal_resolution": "No further static repair identified. Static field review confirms dataset_id, dataset_digest, algorithm, and tls_profile_id are production RunConfig fields and the Acceptance statuses are the production state values. Runtime agreement remains pending formal gate execution."
+    },
+    {
+      "id": "P08-FSR-04",
+      "severity": "MAJOR",
+      "gate": "P08-G01/G02/G03/G05",
+      "area": "teardown_failure_containment",
+      "status": "RESOLVED_STATIC_PENDING",
+      "evidence": [
+        {
+          "file": "tests/ui/pqc/gates.py",
+          "lines": "179-194",
+          "detail": "The finally block calls checks.require(len(rows) <= 100) before cancellation, worker termination, owned-worker cleanup, cancelled-Run closure, and Tortoise shutdown. Checks.require raises GateStop immediately on failure."
+        }
+      ],
+      "reproducible_reason": "When the finite history bound is exceeded, GateStop interrupts the finally block before the worker and database cleanup steps. The run is correctly marked failed by the outer handler, but the failure path can leave owned resources active and prevents complete teardown evidence.",
+      "minimal_resolution": "Resolved in the current source: discovery and each cleanup step are caught independently, cleanup-blocked conditions are recorded, the marker is persisted, and close_live_runtime is in a final block. Actual failure-path cleanup remains pending gate execution."
+    },
+    {
+      "id": "P08-FSR-05",
+      "severity": "MEDIUM",
+      "gate": "P08-G01/G02/G03/G05",
+      "area": "control_response_error_observation",
+      "status": "RESOLVED_STATIC_PENDING",
+      "evidence": [
+        {
+          "file": "tests/ui/pqc/browser/driver.mjs",
+          "lines": "152-163, 861-864",
+          "detail": "The response observer records non-success envelopes and non-2xx unparsable responses, but its catch deliberately records nothing for an unparsable 2xx response."
+        }
+      ],
+      "reproducible_reason": "A malformed/non-JSON 2xx control response can be absent from outcome.errors, after which assertNoConsoleOrPageErrors sees no observation-level failure if the application handles the parse failure internally.",
+      "minimal_resolution": "Resolved in the current source: parse failure records a redacted control.response invalid JSON envelope for either status class, without logging body or credentials. Runtime event collection remains pending browser execution."
+    },
+    {
+      "id": "P08-FSR-06",
+      "severity": "LOW",
+      "gate": "P08-G04",
+      "area": "targeted_unit_result_identity",
+      "status": "RESOLVED_STATIC_PENDING",
+      "evidence": [
+        {
+          "file": "tests/ui/pqc/gates.py",
+          "lines": "99-105",
+          "detail": "G04 requires at least 22 passing Vitest cases and zero failures/skips, but does not assert which target files or assertion names contributed to that count."
+        }
+      ],
+      "reproducible_reason": "A future unrelated test could preserve the aggregate count while removing a required panel-display or projection case; the gate would still count those passes as G04 evidence.",
+      "minimal_resolution": "Resolved in the current source: G04 inspects Vitest testResults and requires all four named files with their minimum case counts and every case passing, in addition to zero failed/pending tests. Actual reporter output remains pending G04 execution."
+    }
+  ],
+  "verified_strengths": {
+    "g03_fixture": "The isolated capability service uses the real P07 entrypoint and RegistryRunner; it reserves an exact unbuilt signature fixture, publishes a private lifecycle report, and intercepts business.repository.create_run before any persistence write. The gate sends an authenticated real HTTP request to 21999, checks owned RunMetadata count is unchanged, and checks create_run_boundary_calls remains zero.",
+    "count_projection": "For each fetched Run the gate compares all five visible status counters and all five persisted Acceptance states with the durable Run result snapshot, and verifies the result partition; G01 additionally requires 100 accepted results, and G02 requires a 1000-item result and CANCELLED database state.",
+    "owned_service_processes": "The G03 service and Vite frontend use fixed argv identity checks and same-parent process-group cleanup. The browser driver now starts in a new session and is stopped through the owned process-group helper; its SIGTERM handler closes the Playwright browser.",
+    "formal_gate_registration": "The checked-in P08 gate registration lists all six required gates with fixed argv commands and nonzero timeouts."
+  },
+  "limitations": [
+    "Static source review only. No tests, typecheck, build, browser, service, database, or network command was run.",
+    "P08 evidence was absent at this snapshot; this review does not claim P08 started, passed, or achieved formal acceptance.",
+    "The P07 measurement lock was present at the re-review snapshot; this review did not alter lock or shared Plan state.",
+    "Findings are tied to the captured HEAD and file hashes; refresh this report against the final gate source before using it as a release review."
+  ]
+}

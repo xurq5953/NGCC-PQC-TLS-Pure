@@ -1,0 +1,145 @@
+{
+  "status": "PREPARATION_STATIC_REVIEW_ONLY",
+  "scope": [
+    ".plan/prep/p10-config/config.py",
+    ".plan/prep/p10-config/entrypoint.py",
+    ".plan/prep/p10-config/provision.py",
+    ".plan/prep/p10-config/worker.py",
+    ".plan/prep/p10-config/README.json",
+    ".plan/prep/p10-scripts/lifecycle.py",
+    ".plan/prep/p10-manager/manager.py"
+  ],
+  "static_validation": {
+    "host_stdlib_ast_parse": "PASS",
+    "python_files": 6,
+    "executed_draft_code": false,
+    "tests_build_service_database_browser_network": "NOT_RUN"
+  },
+  "confirmed_alignment": [
+    {
+      "claim": "Profile paths and Redis database mapping agree across config and lifecycle: main uses application-p10-main/runs-p10-main/DB 12; clean uses application-p10-clean/runs-p10-clean/DB 13. Both path roots are direct children of the frozen runtime.",
+      "evidence": [
+        {"path": ".plan/prep/p10-config/config.py", "lines": [62, 82]},
+        {"path": ".plan/prep/p10-scripts/lifecycle.py", "lines": [67, 85]}
+      ]
+    },
+    {
+      "claim": "Manager marker writer projects the same exact seven owner identity fields and four top-level keys validated by config; the marker intentionally has no netns field, while config/lifecycle compare the live owner netns inode with the current process namespace.",
+      "evidence": [
+        {"path": ".plan/prep/p10-manager/manager.py", "lines": [29, 179, 184]},
+        {"path": ".plan/prep/p10-config/config.py", "lines": [112, 173]},
+        {"path": ".plan/prep/p10-scripts/lifecycle.py", "lines": [431, 454]}
+      ]
+    },
+    {
+      "claim": "The API/worker wrappers configure before importing the original P07 app/engine, and worker mode is fixed to the original continuous --serve entrypoint.",
+      "evidence": [
+        {"path": ".plan/prep/p10-config/entrypoint.py", "lines": [5, 14]},
+        {"path": ".plan/prep/p10-config/worker.py", "lines": [11, 22]}
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "P10-INT-01",
+      "priority": "P1",
+      "kind": "definite-provisioning-failure",
+      "evidence": [
+        {"path": ".plan/prep/p10-config/config.py", "lines": [190, 202, 354, 356, 408]},
+        {"path": ".plan/prep/p10-config/provision.py", "lines": [208, 215, 216]}
+      ],
+      "behavior": "First configure reads the original Redis selector (/14), derives the selected /12 or /13 URL, then replaces bank.redis_url with a lambda returning that selected URL. Provision calls configure a second time after initialize; _profile_redis_url still requires its source path to be /14, so the second call rejects /12 or /13 before account provisioning completes.",
+      "minimal_fix": "Retain the immutable original Redis selector before replacing bank.redis_url, and derive every selected URL from that value; alternatively make same-profile configure idempotently validate its already-bound settings without applying the /14 source check to the replaced lambda. Continue rejecting profile changes in one process."
+    },
+    {
+      "id": "P10-INT-02",
+      "priority": "P1",
+      "kind": "demo-login-contract",
+      "evidence": [
+        {"path": ".plan/prep/p10-config/provision.py", "lines": [178, 185]}
+      ],
+      "behavior": "The private demo operator is provisioned with must_change_password=True. That conflicts with the fixed P08 demo login flow, which expects a randomized private actor credential to be usable directly.",
+      "minimal_fix": "Set must_change_password=False for this explicitly provisioned private demo actor. Keep its random password private and retain the existing role and password-hash checks."
+    },
+    {
+      "id": "P10-INT-03",
+      "priority": "P1",
+      "kind": "API-master-cwd-contract-unresolved",
+      "evidence": [
+        {"path": ".plan/prep/p10-manager/manager.py", "lines": [107, 112, 118, 120]},
+        {"path": ".plan/prep/p10-scripts/lifecycle.py", "lines": [742, 760]},
+        {"path": ".plan/prep/p10-config/config.py", "lines": [333, 336]},
+        {"path": ".plan/prep/p10-config/entrypoint.py", "lines": [5, 14]}
+      ],
+      "behavior": "The API Popen starts Granian with cwd=ROOT, while manager readiness and lifecycle validation require the Popen PID's cwd to equal application_root. The wrapper's first configure also requires repo cwd. The reviewed files do not establish that Granian's master changes cwd to the profile application directory; the app import may occur in a worker process instead. This is an internally inconsistent identity assumption until the actual Granian master behavior is confirmed.",
+      "minimal_fix": "Have the API adapter record and validate the actual master PID at its fixed repo cwd, while validating profile application/DB/Run binding through the wrapper and authenticated runtime readiness. Change the cwd predicate only if a real process observation proves the master itself changes cwd; do not relax profile-binding checks."
+    },
+    {
+      "id": "P10-INT-04",
+      "priority": "P1",
+      "kind": "P07-process-status-bridge-missing",
+      "evidence": [
+        {"path": ".plan/prep/p10-config/provision.py", "lines": [208, 211]},
+        {"path": ".plan/prep/p10-manager/manager.py", "lines": [86, 95, 107, 130]},
+        {"path": ".plan/prep/p10-config/config.py", "lines": [348, 356]}
+      ],
+      "behavior": "Provision requires the selected P07 runtime's bank.status() to report exactly stopped. The manager starts Granian directly and records only service_root/api.owner.json; this draft does not create the selected application profile's P07 process.json identity consumed by the existing runtime status boundary. Consequently the profile runtime can appear stopped while the manager-owned API is listening, or the adapter cannot satisfy the established process-status contract.",
+      "minimal_fix": "On API start, write the exact selected application process.json identity required by P07 in addition to the manager sidecar; on stop, remove it only after exact process stop/reap is proven. Keep both records synchronized and fail closed on missing, stale, or mismatched identity. Do not call runtime.start(), which would introduce its implicit initialization path."
+    },
+    {
+      "id": "P10-INT-05",
+      "priority": "P1",
+      "kind": "unregistered-child-on-partial-start",
+      "evidence": [
+        {"path": ".plan/prep/p10-scripts/lifecycle.py", "lines": [532, 570, 582]},
+        {"path": ".plan/prep/p10-scripts/lifecycle.py", "lines": [872, 895]},
+        {"path": ".plan/prep/p10-manager/manager.py", "lines": [107, 135]}
+      ],
+      "behavior": "If _start_process cannot establish identity or write its owner record, it raises while the newly spawned Popen may still be alive. start_release_services adds a local role to its cleanup list only after the start call returns, so that child is omitted from rollback. The API adapter attempts stop_group on startup failure, but clears its Popen handle without an explicit wait/reap proof in this reviewed file.",
+      "minimal_fix": "Wrap each spawn-to-registration sequence so every failure exact-stops and waits/reaps the known Popen before raising. If identity cannot be safely verified, preserve a private pending-PID recovery record and keep the manager/lock alive for exact recovery rather than broad process-name cleanup. API status must continue to expose a live held Popen even when its owner sidecar was not written."
+    },
+    {
+      "id": "P10-INT-06",
+      "priority": "P1",
+      "kind": "shutdown-cleanup-order",
+      "evidence": [
+        {"path": ".plan/prep/p10-manager/manager.py", "lines": [204, 213, 221, 226, 258, 270]},
+        {"path": ".plan/prep/p10-scripts/lifecycle.py", "lines": [689, 722, 796, 895]}
+      ],
+      "behavior": "The manager starts TLS before validate_config. If config validation then fails, finally calls stop_release_services, which validates the same config before stopping anything; that exception skips socket/marker cleanup, and manager exit releases the flock while the gateway may remain alive. Signals are also installed only after service startup. Separately, lifecycle waits for non-zombie process-group members but does not retain/wait on the Popen leader before deleting its owner record, so explicit child reaping is not demonstrated. A cleanup exception can leave child processes with a dead manager marker owner.",
+      "minimal_fix": "Validate the complete immutable instance config before starting TLS. Install shutdown handling before any service mutation. Keep the manager alive and retain exact Popen handles until all owned roles are stopped and reaped; do not delete the marker or release the deployment lock if cleanup is unresolved. Make lifecycle leader wait/reap explicit before removing its owner record."
+    },
+    {
+      "id": "P10-INT-07",
+      "priority": "P2",
+      "kind": "IPC-framing",
+      "evidence": [
+        {"path": ".plan/prep/p10-manager/manager.py", "lines": [232, 240]},
+        {"path": ".plan/prep/p10-manager/manager.py", "lines": [278, 287]}
+      ],
+      "behavior": "The client uses SOCK_STREAM sendall, while the server performs one recv(1025). Stream sockets may deliver a request in multiple reads, so the server can parse a partial JSON message despite the 1024-byte bound.",
+      "minimal_fix": "Use bounded length-prefix or newline framing with a read loop. A bounded EOF-delimited request is also viable if the client shutdowns its write side and the server reads until EOF. Preserve the fixed maximum size and peer UID check."
+    },
+    {
+      "id": "P10-INT-08",
+      "priority": "P1",
+      "kind": "provision-action-wiring",
+      "evidence": [
+        {"path": ".plan/prep/p10-manager/manager.py", "lines": [30, 61, 64, 77, 243, 295]},
+        {"path": ".plan/prep/p10-config/provision.py", "lines": [194, 201, 206]}
+      ],
+      "behavior": "The provision subprocess branch exists, but provision is absent from ACTIONS, IPC validation, and CLI choices, so it cannot be requested. Even if added, the child normally returns status=provisioned, which is not accepted by _run_action's status whitelist. The current PREPARATION_ONLY main guard is an intentional disclosed limitation, not permission to bypass this gap.",
+      "minimal_fix": "When root integrates the explicit provision flow, add the exact provision action to the fixed server/client/CLI allowlists and accept only the provision module's documented provisioned/already_provisioned response shapes. Retain profile selection and explicit-provision-only semantics; do not remove PREPARATION_ONLY until the adapters are integrated and reviewed."
+    }
+  ],
+  "known_gaps_not_misrepresented_as_complete": [
+    "The manager is intentionally PREPARATION_ONLY and its main guard prevents use; explicit asset build/deploy and acceptance/reset CLI integration remain TODOs.",
+    "The acceptance and assets modules are imported by the manager but were outside this review's source scope; their contracts and start/stop behavior were not verified.",
+    "No authenticated API health check, real Run, provision, profile switch, shutdown/restart, or offline lifecycle acceptance was performed."
+  ],
+  "not_verified": [
+    "Granian master-versus-worker cwd behavior; the API cwd finding must be resolved using an exact owned-process observation during the permitted integration run.",
+    "Whether native.core.process_control.stop_group performs synchronous wait/reap internally; this helper was outside the reviewed file set, so the report only states that the manager draft does not itself show that proof.",
+    "Gateway stop/reap semantics and asset/configure interaction beyond the explicitly cited call ordering."
+  ]
+}

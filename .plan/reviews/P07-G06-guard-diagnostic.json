@@ -1,0 +1,25 @@
+{
+  "diagnostic_only": true,
+  "route_basename": "config.json",
+  "log_sha256": "45bd74dd9eba8a971bc1aa32a8be572d8e17995bc877a050aa73fae9dfbf449b",
+  "matching_rows": [
+    {
+      "timestamp": "2026-10-03 11:26:20,959",
+      "run_id": "86d4610a-bb7c-4070-9ca1-d0d237a4d923",
+      "line_sha256": "3e1a8e4266d62fb21bfe159d2e1126317d3eb3280e092e257e437e18270202f6",
+      "flags": [
+        "config.json",
+        "Suspicious",
+        "URL",
+        "path"
+      ]
+    }
+  ],
+  "installed_detector_sha256": "46c299506745c07801d8ed6acd7d7117dac86e38a44522a941269201f14ff4f7",
+  "source_regex_matches": [
+    {
+      "category": "sensitive_file",
+      "pattern": "(?:^|/)[\\w-]*config[\\w-]*\\.(?:env|yml|yaml|json|toml|ini|xml|conf)(?:\\?|$)"
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "status": "FROZEN",
+  "files": [
+    {
+      "path": "contracts/v1/INTERFACES.md",
+      "sha256": "9e8e3bed80b14a4560d903dfd51e841cfb3208b6a3ec4d8191c402cfb41ba8f1"
+    },
+    {
+      "path": "contracts/v1/README.md",
+      "sha256": "92e8c76fb743300120e3930c492aa269e350693c0aa724407c98a2c62e6e481c"
+    },
+    {
+      "path": "contracts/v1/business-fragments.json",
+      "sha256": "f2220f438639f202ebf4b4c73128d1e3bfbe128f9fa28819e968bf8493809ada"
+    },
+    {
+      "path": "contracts/v1/capability-fragments.json",
+      "sha256": "42d709af66da0d7752ae4028fbeb5575fa906d64fa66b7c5184c137610c14390"
+    },
+    {
+      "path": "contracts/v1/control-api-map.json",
+      "sha256": "92dff8cfcbb0b1e6d9c305fb104dfe861e4482175401672a5bf66558c2969d6c"
+    },
+    {
+      "path": "contracts/v1/crypto-fragments.json",
+      "sha256": "fba02670f681b28c9c1152109250f9a995f892ec02520fb0e10f8193b31e67b5"
+    },
+    {
+      "path": "contracts/v1/defs.json",
+      "sha256": "e0cc1df58945eb487e7575931e882ec2fbc160f4be3a92d2fffbdad7d2bed4a0"
+    },
+    {
+      "path": "contracts/v1/errors.json",
+      "sha256": "e7766f5542f02ee2dcd6dd6874f1090548db31797c8c1dce18b9fc1bdd5e8f7b"
+    },
+    {
+      "path": "contracts/v1/examples/acceptance_result.json",
+      "sha256": "173240a0dd5ab954247cd1a4c1292bd831a90d4eb8ab470ec479140095f0c301"
+    },
+    {
+      "path": "contracts/v1/examples/algorithm_manifest.json",
+      "sha256": "cd893256f7a906a02fc4f75da215b29ec2c5adc0e5bbfde305232003e501c4b7"
+    },
+    {
+      "path": "contracts/v1/examples/crypto_result.json",
+      "sha256": "f47c44ed8a766de32b7ceb46ed537662dd121ef593513479a086855709d6638c"
+    },
+    {
+      "path": "contracts/v1/examples/crypto_task.json",
+      "sha256": "bcb35617289362c612a3704c9e757cddd7447a4032599a5132e20e8da1231ac2"
+    },
+    {
+      "path": "contracts/v1/examples/dataset.json",
+      "sha256": "d43a7bddb67a99cbac19cf34cdf2310c801cf00ff326433059d42da791e2cde9"
+    },
+    {
+      "path": "contracts/v1/examples/effective_capabilities.json",
+      "sha256": "0707cea2f30bb033008b3b3b7f046e91e6d11bcc8e4bdc445ca78d8506666e47"
+    },
+    {
+      "path": "contracts/v1/examples/packet_result.json",
+      "sha256": "3b1971529f769499aafaa2ba6878cb94522c55b9e0f5c635b44c6f2f456a491a"
+    },
+    {
+      "path": "contracts/v1/examples/payment_packet.json",
+      "sha256": "7cdd3e55068349588a8af85f21dc0b0cdf62b0878959b776423810adde25ff17"
+    },
+    {
+      "path": "contracts/v1/examples/run_config.json",
+      "sha256": "bc130e2f8999ced6bf6d55128110a7b558eac0391fae4230b206ee0b66fe7cb4"
+    },
+    {
+      "path": "contracts/v1/examples/run_context.json",
+      "sha256": "eb861aef494170d2b038d17d0f32b80d3261089c6b69d2d74654c6f4875a10d6"
+    },
+    {
+      "path": "contracts/v1/examples/run_event.json",
+      "sha256": "54998482f0f387cb3d1394cf33143ea44c10ede21a024c79497c304bff310f1a"
+    },
+    {
+      "path": "contracts/v1/examples/run_result.json",
+      "sha256": "f08d016d67c47ae4814e758f3ce48e92d777cf1d8b91b31deb52efb5cd62d2d7"
+    },
+    {
+      "path": "contracts/v1/examples/tls_profile.json",
+      "sha256": "26574e0b08c7279c3ace3146334746576e26d8ca5a15856dbd22c1b97317fcda"
+    },
+    {
+      "path": "contracts/v1/generated/boundary-fixtures.json",
+      "sha256": "f20279edccb9b5a85281a33ae6bd7a7527d1bd2af4b5288a704fb1d3c6188baf"
+    },
+    {
+      "path": "contracts/v1/generated/boundary.ts",
+      "sha256": "b7da3f61e7f556384582d3c3ff987fb03532a2d217119016d268e8a011a12ada"
+    },
+    {
+      "path": "contracts/v1/generated/contracts.ts",
+      "sha256": "5119ac5cd3e885568374b0236fdc73397b9055ae5e32a0a24b319b9f8c7a3393"
+    },
+    {
+      "path": "contracts/v1/generated/field-map.json",
+      "sha256": "9dc2b4cba460f86e1931ea780818f7d25b72ee9f9560f9ee46c5c329fbd001aa"
+    },
+    {
+      "path": "contracts/v1/generated/models.py",
+      "sha256": "fd2c7edda1a579fba8e0ec6edf6da55f4e88044bce28bc21240d4a3265f35160"
+    },
+    {
+      "path": "contracts/v1/schema.json",
+      "sha256": "6d46909302fa66d259aa51f8ae944f9e8752bdec4e7232a2f9bf263edc37258e"
+    },
+    {
+      "path": "contracts/v1/vectors/ascii/dataset.bin",
+      "sha256": "5b85c2ed6219b031a3e0895b331cc9cc0421a76cabfdefc3ab0a954d2cb0b7f1"
+    },
+    {
+      "path": "contracts/v1/vectors/ascii/fields.json",
+      "sha256": "78c3e87ab7485d3e15ab70cceba786d88fed76955bca9bc5c2d1178a3d395528"
+    },
+    {
+      "path": "contracts/v1/vectors/ascii/payload.bin",
+      "sha256": "7b4f6b2bd42dd0aa612800be1033c8030c54a5027a2c9682da3c1e16c512c211"
+    },
+    {
+      "path": "contracts/v1/vectors/ascii/payload.hex",
+      "sha256": "eb5e1e9ca80bf73c1eb36dfb2342860b5a684050e9bbec9b18fce5a779ad395f"
+    },
+    {
+      "path": "contracts/v1/vectors/chinese/dataset.bin",
+      "sha256": "9c8f6d08e4d5d2c4c1f4a7832928dc9d0113be8834e14ade2cefa54918c36370"
+    },
+    {
+      "path": "contracts/v1/vectors/chinese/fields.json",
+      "sha256": "c18c765c0e2ba50544dd8ee84b6afc46d1a4fcd311c66940fb6fca381aaec39a"
+    },
+    {
+      "path": "contracts/v1/vectors/chinese/payload.bin",
+      "sha256": "76f028e4238dbffdb95c87e0576b8e14bc6940014b3c8f415bd30a29475b905f"
+    },
+    {
+      "path": "contracts/v1/vectors/chinese/payload.hex",
+      "sha256": "e66dcf141762503e447cb765830bc25bea66bc803d9fc0ac7df8cd32cf5d2b8f"
+    }
+  ],
+  "contract_sha256": "8826109a2cd7181c46aacf94c665a3f19ce650163de262a7a0c302d19dc55f57",
+  "runtime_capabilities_included": false
+}

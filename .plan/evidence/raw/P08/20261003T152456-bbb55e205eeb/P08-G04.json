@@ -1,0 +1,37 @@
+{
+  "gate_id": "P08-G04",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/ui/pqc/Justfile",
+    "gate",
+    "P08-G04"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 600,
+  "started_at": "2026-10-03T15:28:49.153909+00:00",
+  "finished_at": "2026-10-03T15:28:58.320724+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "error": null,
+  "output_bytes": {
+    "stdout": 570,
+    "stderr": 0
+  },
+  "stdout": "JSON report written to /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G04-unit-results.json\n{\"artifacts\":[\".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G04-unit-results.json\"],\"assertions\":29,\"failures\":[],\"gate_id\":\"P08-G04\",\"known_limits\":[\"Dataset generate/freeze/restore returns one bounded full DTO; high-frequency item rendering is paginated at 50.\",\"Browser controls experiments; actual payment TLS is performed by fixed OQS curl, with ECDSA certificates.\"],\"skipped\":0,\"status\":\"PASS\"}\n",
+  "stderr": "",
+  "report": {
+    "artifacts": [
+      ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G04-unit-results.json"
+    ],
+    "assertions": 29,
+    "failures": [],
+    "gate_id": "P08-G04",
+    "known_limits": [
+      "Dataset generate/freeze/restore returns one bounded full DTO; high-frequency item rendering is paginated at 50.",
+      "Browser controls experiments; actual payment TLS is performed by fixed OQS curl, with ECDSA certificates."
+    ],
+    "skipped": 0,
+    "status": "PASS"
+  }
+}

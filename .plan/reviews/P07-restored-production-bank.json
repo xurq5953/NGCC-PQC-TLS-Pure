@@ -1,0 +1,21 @@
+{
+  "status": "running",
+  "pid": 631729,
+  "entrypoint": "worker.pqc.entrypoint:app",
+  "identity_verified": true,
+  "metadata_only": true,
+  "no_mutation": true,
+  "recorded_at": "2026-10-03T09:51:08.465853+00:00",
+  "identity": {
+    "pid": 631729,
+    "start_time": "8260109",
+    "pgid": 631729,
+    "command_sha256": "a217c5f696706c494ed29316dc405cf9e9d221eb0909cb0a467157881304040a",
+    "executable": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12",
+    "cwd": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/application",
+    "uid": 1000
+  },
+  "health_origin": "http://127.0.0.1:20999",
+  "health_status": "ok",
+  "production_routes_verified": true
+}

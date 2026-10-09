@@ -1,0 +1,18 @@
+{
+  "status": "EXACT_DEAD_OWNER_RECORDS_RETAINED",
+  "archive_relative_to_runtime": "p10-recovery-private/restart-00a405a33c744e77a5d2fbcd3958b1a2",
+  "retained": [
+    "p10-active-profile.json",
+    "p10-control/ipc.sock",
+    "process.json",
+    "nginx.pid",
+    "p10-main/services/api.owner.json",
+    "application-p10-main/process.json",
+    "p10-main/services/serial-worker.owner.json",
+    "p10-main/services/static-ui.owner.json",
+    "p10-main/services/static-ui/nginx.pid"
+  ],
+  "source_inspection": ".plan/changes/P10-runtime-recovery-20261009-inspect.json",
+  "databases_keys_results_or_locks_modified": false,
+  "processes_signalled": false
+}

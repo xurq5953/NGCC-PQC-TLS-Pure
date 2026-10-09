@@ -1,0 +1,430 @@
+{
+  "plan_id": "P09",
+  "artifact_type": "exact_gate_implementation_blueprint",
+  "status": "PREPARATION_ONLY_NOT_STARTED",
+  "agent": "/root/p07_native_task_boundary_tests",
+  "model": "gpt-6-luna",
+  "reasoning_effort": "xhigh",
+  "dependency": {
+    "required_plan": "P07",
+    "current_evidence_revalidated": false,
+    "execution_may_start": false,
+    "note": "The parent must confirm current P07 evidence and obtain the P09 lock before execution. This blueprint did not read claims/evidence or assert P07 PASS."
+  },
+  "source_basis": [
+    "AGENTS.md",
+    "Plan/00_START_HERE.md",
+    "Plan/00_COMMON_EXECUTION_SPEC.md",
+    "Plan/00_CONTRACT_BASELINE.md",
+    "Plan/plan_index.json",
+    "Plan/P09_跨层异常与扩展回归.md",
+    ".plan/reviews/P09-case-matrix-preparation.json",
+    ".plan/prep/P09-native-lifecycle-case-reuse.json",
+    ".plan/prep/P08-P09-isolated-capability-fixture-design.json",
+    "tests/native/core/gates.py",
+    "tests/native/expansion/gates.py",
+    "tests/tls/fixtures.py",
+    "tests/tls/gates.py",
+    "tests/business/pqc/gates.py",
+    "tests/runs/gates.py",
+    "tests/runs/test_process_control.py",
+    "tests/runs/test_worker_lease.py",
+    "tests/runs/test_sign_crash_worker.py",
+    "native/core/launcher.py",
+    "native/core/process_control.py",
+    "worker/pqc/lease.py",
+    "app/business/pqc/bank_transport/service.py",
+    "app/business/pqc/orchestration/service.py",
+    "app/business/pqc/orchestration/bank_routes.py",
+    "app/business/pqc/business/repository.py"
+  ],
+  "global_execution_rules": {
+    "scope": "tests/phase1 plus P09-owned fixtures/reports; public API or source repairs require parent coordination and affected-upstream revalidation",
+    "real_tls_and_c": "Cases described as real must traverse the frozen OQS curl, TLS gateway/Nginx, actual bank ASGI route and/or current provenance-bound C binary as specified; HTTP interception, direct route calls, mocks, and P06 sealed test factories cannot substitute for those claims.",
+    "mock_boundary": "Mocks are limited to ORM/CAS or test-fixture mechanics. A fixed half-output child only establishes the Python launcher protocol boundary, never C, crypto, RNG, TLS, or native filesystem behavior.",
+    "no_production_bypass": "Do not add a production accept-fake-signature switch, arbitrary executable path, mutable registration manifest, disabled certificate validation, or response-interception shortcut.",
+    "accepted_invariance": "For every negative case that starts from an accepted item, compare the full persisted Acceptance tuple before and after (state, valid, reason_code, payload_digest, payment_snapshot), not only a count.",
+    "unknown_outcome": "A committed request whose response is lost is UNKNOWN and queryable; never automatically issue another POST. TLS failure before an HTTP request is TRANSPORT_FAILED, while curl timeout/possibly-sent remains UNKNOWN per transport._failure_outcome.",
+    "timeouts": "Keep frozen 120-second curl packet timeout and 125-second process allowance unchanged. Do not use shortened process tests as evidence for the real curl timeout.",
+    "cleanup": "Retain the fresh P09 Dataset/Run/Acceptance/Attempt/result/artifact rows needed as evidence. Clean only P09-owned temporary directories, short-lived private markers, sockets and processes using existing identity-checked ownership helpers; never delete business rows merely for cleanup. No global FIFO claim in unit coverage.",
+    "cost_control": "Every P09 gate executes its own fresh required case(s). Historical P03-P07 coverage is background for selecting individual helpers and avoiding full nested P07 reruns; it is not recounted as a P09 result. Do not invoke nested P07 full gates. If a P09 source/interface fix affects an upstream gate, coordinate the parent-owned rerun under its measurement window."
+  },
+  "gates": {
+    "G01": {
+      "objective": "Real signature and context negatives refuse while a previously accepted item remains immutable.",
+      "cases": [
+        {
+          "case_id": "P09-G01-first-invalid-signature",
+          "sequence": ["Create a fresh one-item P09 Run with the existing fixed first-amount-plus-one demonstration fault in the isolated DEMO_MODE runtime; let the production worker generate its real key/context, preserve the original frozen Dataset/signature, and send the changed payload once through the fixed OQS curl/TLS/bank path.", "Query the new Acceptance row, Run result and trusted event."],
+          "controlled_input": "A single fixed existing demo mutation, not a fabricated signature or user-selectable bypass. This case starts with PENDING and has no previously accepted item.",
+          "reusable_functions": [
+            {"path": "tests/runs/gates.py", "name": "_new_dataset", "signature": "_new_dataset(checks: Checks, actor: fixtures.LiveActor, count: int, seed: int) -> dict[str, Any]"},
+            {"path": "tests/runs/gates.py", "name": "_new_run", "signature": "async _new_run(checks, actor, dataset, algorithm, profile_id, *, packet_size=100, fault_plan=None)"},
+            {"path": "tests/runs/gates.py", "name": "_run_worker_once", "signature": "async _run_worker_once(checks, *, timeout_seconds=660) -> None"}
+          ],
+          "assertions": ["The first invalid signature is persisted as HTTP 200 packet result item REJECTED with reason_code SIGNATURE_INVALID; ACCEPTED is zero and REJECTED is one.", "Dataset digest/content, RunContext, and original signature inputs remain unchanged.", "The trusted event correlates exact P09 request and expected profile/group."],
+          "error_layer": "Actual NativeRunner C signature path and actual bank verify -> PENDING Acceptance nonacceptance persistence.",
+          "cleanup": "Preserve the fresh P09 Run/Dataset/Acceptance/Attempt/result/evidence; stop only its owned worker and remove only transient packet copies/workspaces after evidence capture.",
+          "estimated_duration_unmeasured": "about 10-60 seconds."
+        },
+        {
+          "case_id": "P09-G01-real-signature-mutation",
+          "sequence": [
+            "Use one fresh P09-owned one-item Run (packet_size=1) and its frozen Dataset/RunContext; obtain the packet from the fresh production worker so keygen/sign_batch and packet context are actual C outputs.",
+            "While the Run remains active using the existing response-hold fixture, submit the untouched packet and wait for the actual bank acceptance transaction.",
+            "Clone that packet in a P09-owned private file, flip one decoded signature byte and re-encode base64; send exactly once with the frozen OQS curl to the same packets URL.",
+            "Query the actual Acceptance row and trusted Nginx event after the second request."
+          ],
+          "controlled_input": "One signature byte changed; payload, payment_id, RunContext, endpoint, TLS profile, and actual C verification stay otherwise fixed.",
+          "reusable_functions": [
+            {"path": "tests/runs/gates.py", "name": "_new_dataset", "signature": "_new_dataset(checks, actor, count, seed)"},
+            {"path": "tests/runs/gates.py", "name": "_new_run", "signature": "_new_run(checks, actor, dataset, algorithm, profile_id, *, packet_size=100, fault_plan=None)"},
+            {"path": "tests/runs/gates.py", "name": "_wait_packet_file", "signature": "async _wait_packet_file(checks, actor, run_id, *, timeout_seconds=60)"},
+            {"path": "tests/runs/gates.py", "name": "_run_fixed_packet", "signature": "_run_fixed_packet(profile_id, payload, *, timeout_seconds=127)"},
+            {"path": "tests/runs/gates.py", "name": "_enable_first_response_hold", "signature": "_enable_first_response_hold(checks, run_id)"},
+            {"path": "tests/runs/gates.py", "name": "_wait_first_response_held", "signature": "async _wait_first_response_held(checks, run_id, packet, *, timeout_seconds=75)"},
+            {"path": "tests/runs/gates.py", "name": "_release_first_response", "signature": "async _release_first_response(checks, run_id, held, *, confirm)"},
+            {"path": "tests/tls/fixtures.py", "name": "signed_packet", "signature": "signed_packet(fixture, *, records=None, signed_context=None)", "limit": "May create a genuine native signature fixture, but alone does not create a durable orchestration Acceptance row."}
+          ],
+          "assertions": ["Because this sequence first commits ACCEPTED and then records the changed-signature rejection under the same payment ID, expect HTTP 409 CONTENT_CONFLICT from immutable outcome persistence; do not expect a successful SIGNATURE_INVALID result body in this exact sequence.", "The real C verification rejects the changed signature before the failed conflicting outcome write; trusted event correlates exact Run/packet/request/profile/group and HTTP 409.", "The full prior Acceptance tuple is unchanged; no additional accepted payment exists. A separate still-PENDING one-item case may assert REJECTED/SIGNATURE_INVALID/accepted=0 if required."],
+          "error_layer": "Actual bank verify_packet -> RegistryRunner/NativeRunner C verify; immutable acceptance CAS rejects a conflicting replacement if an accepted row already exists.",
+          "cleanup": "Release the exact Run-owned response marker in finally and wait for the owned worker to finish. Preserve the fresh P09 Run, Dataset, Acceptance row, Attempt, result and evidence artifacts; clean only transient packet copies/workspaces if they are not referenced by evidence.",
+          "estimated_duration_unmeasured": "about 10-45 seconds for a one-item Run; do not repeat the 100/1000-item P07 scenario."
+        },
+        {
+          "case_id": "P09-G01-key-run-profile-context",
+          "sequence": [
+            "Start from a genuine fresh P09 packet/context in a small owned Run and keep its first accepted response held while focused negative requests run.",
+            "Produce a same-algorithm signature using a separately generated real C key over the original canonical payload, and separately clone packets with a wrong Run ID or wrong registered TLS profile.",
+            "Send each case through the actual authenticated TLS endpoint; query original Run result and Acceptance after each request."
+          ],
+          "controlled_input": "Only one bound identity field or the signer key changes per case. Keep canonical packet schema and a real C signature for the wrong-key case.",
+          "reusable_functions": [
+            {"path": "tests/tls/fixtures.py", "name": "create_fixture", "signature": "create_fixture(profile_id, *, triple=None, records=None)"},
+            {"path": "tests/tls/fixtures.py", "name": "signed_packet", "signature": "signed_packet(fixture, *, records=None, signed_context=None)"},
+            {"path": "tests/runs/gates.py", "name": "_run_fixed_packet", "signature": "_run_fixed_packet(profile_id, payload, *, timeout_seconds=127)"},
+            {"path": "app/business/pqc/bank_transport/service.py", "name": "verify_packet", "signature": "verify_packet(packet, gateway_context, context)"}
+          ],
+          "assertions": ["Because the payment is already ACCEPTED in this case, a real different-key signature that fails C verification is recorded as HTTP 409 CONTENT_CONFLICT when the rejected outcome tries to replace ACCEPTED; changed Run binding yields RUN_CONTEXT_MISMATCH before mutation; actual gateway/profile disagreement yields PROFILE_MISMATCH before mutation.", "No variant increments accepted count or changes original accepted tuple.", "The separate fresh P09-G01-first-invalid-signature case pins first-ever invalid signature as HTTP 200 with REJECTED/SIGNATURE_INVALID while the row is PENDING."],
+          "error_layer": "Actual bank context/profile binding and real native verify; no transport-client precheck may substitute for the bank-side rejection.",
+          "cleanup": "Use a fresh P09 Run; wait for its worker/held response to terminate, then preserve its Dataset/Acceptance/Attempt/result and evidence. Remove only temporary packet copies/hold markers after evidence capture.",
+          "estimated_duration_unmeasured": "about 15-60 seconds depending on how many profile handshakes are distinct."
+        }
+      ],
+      "prior_coverage_context_only": "P07-G04 covers sequential replay and a valid C re-sign conflict. P09 still executes its own fresh changed-signature/key/context cases; reuse only the small packet/workdir/identity-check helper patterns, not prior PASS or historical Run rows.",
+      "missing_fixture_or_interface": "The existing P07 response hold is one first-accepted-packet fixture, not a generic concurrent/request mutation barrier. Confirm its current exact semantics before using it for additional cases; no production change is required for serial invalid packet cases."
+    },
+    "G02": {
+      "objective": "Real TLS client authentication, host/profile, and trusted gateway metadata cannot be bypassed or forged.",
+      "cases": [
+        {
+          "case_id": "P09-G02-real-tls-auth-and-group",
+          "sequence": ["Run a fresh P09 fixed OQS curl probe for wrong CA, wrong hostname, and disjoint TLS group, one controlled fault per request.", "For negative requests that reach HTTP, query correlated trusted gateway event and bank evidence; for handshake failures verify curl HTTP code 000 and absence of a bank acceptance call."],
+          "controlled_input": "Only the CA path, host value, or offered TLS group is changed; never add insecure/skip-verification options.",
+          "reusable_functions": [{"path": "tests/tls/gates.py", "name": "_curl_probe", "signature": "_curl_probe(profile_id, *, group=None, ca_file=None, host=\"localhost\", with_auth=False, body=b\"{}\", extra_headers=(), max_time=\"10\")"}],
+          "assertions": ["Fresh P09 wrong-CA/hostname/disjoint-group requests fail the actual TLS connection, produce no HTTP status (000), and create no bank request or Acceptance mutation.", "A fresh successful control probe has TLSv1.3, verified CA and hostname, and the exact expected negotiated group in request-correlated evidence."],
+          "error_layer": "OQS curl + live TLS/Nginx handshake; no API response is expected for pre-HTTP failures.",
+          "cleanup": "Close each owned curl call and delete only its mode-0600 temporary request files; preserve fresh P09 request-correlated gateway evidence.",
+          "estimated_duration_unmeasured": "about 5-25 seconds for three bounded handshakes."
+        },
+        {
+          "case_id": "P09-G02-forged-headers-direct-and-missing-auth",
+          "sequence": ["Send fresh forged X-PQFIN identity headers through the real authenticated OQS curl/proxy path.", "Send fresh missing-client-auth and direct-to-bank-listener requests from the established non-loopback negative source.", "Compare trusted access event identities with actual packet ids and assert no Acceptance row was created by the verify-only probe."],
+          "controlled_input": "Fixed fake request/run/profile header values, no credentials for missing-auth, and the existing direct-listener negative source address.",
+          "reusable_functions": [
+            {"path": "tests/tls/gates.py", "name": "_curl_probe", "signature": "_curl_probe(profile_id, *, group=None, ca_file=None, host=\"localhost\", with_auth=False, body=b\"{}\", extra_headers=(), max_time=\"10\")"},
+            {"path": "tests/tls/gates.py", "name": "_direct_bank_call", "signature": "_direct_bank_call(profile_id, packet)"}
+          ],
+          "assertions": ["Missing auth/direct listener returns 403 UNAUTHORIZED where HTTP is established.", "Forged caller headers are overwritten/ignored; the trusted event's profile, group, request id and packet/run identifiers derive from the actual gateway request.", "Verify-only negative probes create no acceptance writes; distinguish this from P07 /packets acceptance cases."],
+          "error_layer": "Real gateway identity_headers/auth -> bank verify route. Do not assert a direct-call helper alone proves external TLS.",
+          "cleanup": "No Acceptance mutation expected; remove only per-probe private files and preserve fresh P09 gateway/access event evidence.",
+          "estimated_duration_unmeasured": "about 5-30 seconds."
+        }
+      ],
+      "prior_coverage_context_only": "P05-G02/G03 identifies the reusable probe shape. P09 performs fresh live OQS curl/TLS requests for its required wrong-CA/host/group/header/auth/direct cases and correlates fresh events; do not count old P05 evidence as a P09 gate result.",
+      "missing_fixture_or_interface": "No new production seam is needed. A direct ASGI or synthetic non-loopback helper remains a narrow auth unit case and cannot replace the live OQS/TLS probes."
+    },
+    "G03": {
+      "objective": "Concurrent duplicate acceptance is unique; a committed request with a lost response converges by query without a second POST.",
+      "cases": [
+        {
+          "case_id": "P09-G03-concurrent-identical-packet",
+          "sequence": ["Create one real one-item Run and one actual C-signed packet.", "Use a P09-owned fixed bank wrapper with a bounded two-request arrival barrier before invoking the original production bank ASGI route; both requests carry the exact packet identity and each proceeds to the real verification/transaction code.", "Release both requests, await both actual HTTP results, query Acceptance and correlated journal/events."],
+          "controlled_input": "Two simultaneous requests with byte-identical packet/run/request/payment identity; barrier is fixed to one owned run/packet, has a strict timeout, and cannot mint or alter verification results.",
+          "reusable_functions": [
+            {"path": "tests/tls/fixtures.py", "name": "create_fixture", "signature": "create_fixture(profile_id, *, triple=None, records=None)"},
+            {"path": "tests/tls/fixtures.py", "name": "signed_packet", "signature": "signed_packet(fixture, *, records=None, signed_context=None)"},
+            {"path": "app/business/pqc/business/repository.py", "name": "accept_verified", "signature": "async accept_verified(instruction: VerifiedInstruction) -> dict[str, Any]", "limit": "Can test CAS behavior in isolation only; not a real HTTP concurrency proof."},
+            {"path": "tests/business/pqc/gates.py", "name": "_gate_g03", "signature": "async _gate_g03(checks: Checks) -> None", "limit": "Its 12-way race uses the sealed P06 test factory; reuse only as narrow CAS background, never as P09 real request proof."}
+          ],
+          "assertions": ["Both responses are successful acceptance-or-duplicate outcomes for the same request.", "Exactly one unique ACCEPTED row exists for the payment and stored payload digest; exactly one nonduplicate acceptance, other result duplicate.", "Run item partition and packet/attempt identity remain unique; no second distinct acceptance event."],
+          "error_layer": "Concurrent actual bank ASGI requests -> real signature verification -> business.accept_verified transactional/CAS boundary.",
+          "cleanup": "Barrier is released in finally; wait for both requests/server and the one-item worker to finish. Preserve the P09 Run/Dataset/Acceptance/Attempt/result/evidence rows; remove only fixture temporary files and stopped test-owned server processes.",
+          "estimated_duration_unmeasured": "about 10-45 seconds, excluding any required TLS startup."
+        },
+        {
+          "case_id": "P09-G03-commit-then-drop-response",
+          "sequence": ["Send one actual packet through the real OQS curl and production bank ASGI handler using a fixed wrapper that allows the acceptance transaction to commit, then drops the network response before the client receives HTTP headers/body.", "Capture the production transport client's PacketCall/Attempt outcome as UNKNOWN; query the authenticated Run/result and actual Acceptance row.", "Assert the test wrapper's exact request marker count is one and no second POST occurs during reconciliation."],
+          "controlled_input": "One deterministic connection close after actual handler completion and commit; no response JSON is fabricated. Wrapper is scoped to one P09 Run/packet/request id and exposes only nonsecret marker state.",
+          "reusable_functions": [
+            {"path": "app/business/pqc/transport/client.py", "name": "_failure_outcome", "signature": "_failure_outcome(curl_started, exit_code, timed_out, stats, header_bytes)"},
+            {"path": "app/business/pqc/transport/client.py", "name": "run_packet", "signature": "run_packet(registered_profile_id, payload_file, registered_run_context, *, operation=\"verify-packet\", cancellation_check=None, process_observer=None, fixed_demo_fault=False)"},
+            {"path": "app/business/pqc/orchestration/read_routes.py", "name": "get_run_result", "signature": "get_run_result(actor, run_id)"},
+            {"path": "tests/runs/gates.py", "name": "_run_fixed_packet", "signature": "_run_fixed_packet(profile_id, payload, *, timeout_seconds=127)", "limit": "Returns raw curl outcome and does not persist a production PacketCall Attempt."}
+          ],
+          "assertions": ["The production transport journal records UNKNOWN after possibly-sent failure.", "Actual bank acceptance is queryable and exactly one payment is accepted.", "No automatic resend occurs; exactly one POST invocation is recorded by the fixture.", "A clean pre-send TLS failure remains TRANSPORT_FAILED and is tested separately, not conflated with this case."],
+          "error_layer": "Real curl/transport -> real bank transaction commit -> fixture-controlled TCP response loss -> authenticated query reconciliation.",
+          "cleanup": "After assertions close sockets and stop only P09-owned server/worker by full identity. Preserve P09 business rows and result evidence; remove only private disconnect/barrier markers and temporary transport files after evidence is saved.",
+          "estimated_duration_unmeasured": "about 10-60 seconds; do not use the 120-second curl timeout to simulate packet loss."
+        }
+      ],
+      "prior_coverage_context_only": "P07-G04 proves sequential replay/conflict and P06-G03 proves sealed-object CAS only; neither is a P09 result. Both inform the focused new fixture but do not supply the fresh concurrent or response-drop cases.",
+      "missing_fixture_or_interface": "No current fixed pre-ASGI two-arrival barrier or commit-then-disconnect fixture exists. tests/runs/bank_fault_entrypoint.py currently has a Run-owned hold after actual HTTP response creation; it is not a lost-response fixture. Add a fixed P09-owned wrapper/start-stop helper that calls original ASGI, drops the actual response transport after commit, counts the exact request, and cannot alter request verification. Current bank runtime hardcodes tests.runs.bank_fault_entrypoint:app; coordinate test-owned runtime wiring with root rather than modifying production routes or treating 20999's already-running process as monkeypatchable."
+    },
+    "G04": {
+      "objective": "Real native crash, timeout, RNG failure, path and size boundaries fail at their intended layer; incomplete output never becomes a successful Execution.",
+      "cases": [
+        {
+          "case_id": "P09-G04-registered-native-crash",
+          "sequence": ["Use a one-item owned Run and the existing gate-native-stop marker; wait for the exact NativeRunner started event and durable lease child record.", "Read the exact child task through tests.runs.sign_crash_worker._read_child_task and verify operation/ref set, binary, workspace, PID, PGID, start_time, UID and command digest.", "Recheck the complete identity and task immediately before SIGKILL of only the recorded child group; observe FAILED/RECOVERY_REQUIRED policy and item/attempt partition."],
+          "controlled_input": "One Run-owned real sign_batch native child, never executable-name selection or unrelated worker children.",
+          "reusable_functions": [
+            {"path": "tests/runs/gates.py", "name": "_start_native_crash_worker", "signature": "async _start_native_crash_worker(run_id: str, owner_id: int) -> OwnedWorker"},
+            {"path": "tests/runs/gates.py", "name": "_wait_for_child", "signature": "async _wait_for_child(checks, run_id, *, executable=None, kind=None, timeout_seconds=60)"},
+            {"path": "tests/runs/gates.py", "name": "_lease_child_is_live", "signature": "_lease_child_is_live(child, *, executable=None)"},
+            {"path": "tests/runs/gates.py", "name": "_signal_exact_child_group", "signature": "_signal_exact_child_group(checks, child, sig, *, executable=None)"},
+            {"path": "tests/runs/sign_crash_worker.py", "name": "_read_child_task", "signature": "_read_child_task(child: dict[str, Any]) -> dict[str, Any]"}
+          ],
+          "assertions": ["The interrupted C invocation cannot produce/consume a complete result.", "Run ends in the specified FAILED/recovery outcome; all unsent items stay NOT_SENT and no HTTP Attempt is added for the killed sign call.", "No signal is sent unless all durable identity/task checks still match immediately before signaling."],
+          "error_layer": "Actual current-provenance C child killed at the started boundary; launcher and worker classify the missing native completion.",
+          "cleanup": "The exact P09 gate-owned process group is reaped by its owner helper; wait until stopped before removing its transient native workspace/Run marker. Preserve the P09 Run/Dataset/acceptance/attempt/result evidence; never signal from generic teardown.",
+          "estimated_duration_unmeasured": "about 15-75 seconds for a small Run and bounded synchronization."
+        },
+        {
+          "case_id": "P09-G04-real-path-size-and-rng",
+          "sequence": ["Call selected individual P03 real-C cases through run_raw_in_workspace: outside/absolute task path, traversal reference, task over 1 MiB, 4097-byte message, symlink/hardlink/FIFO input.", "Run the isolated test-only pqfin-native-fault binary case with PQFIN_TEST_FAIL_RAND_AT=2 for real RNG failure; do not set that variable on the production runner.", "Check both process exit/result stream and every expected-absent output in the private workspace."],
+          "controlled_input": "Use only already-tested P03 boundary bytes/types and exact test-only fault binary; avoid extending numeric limits or injecting fake signatures.",
+          "reusable_functions": [
+            {"path": "tests/native/core/gates.py", "name": "run_raw_in_workspace", "signature": "run_raw_in_workspace(checks, manifest, task, files, *, expected_code=2, expected_error=\"NATIVE_INPUT_INVALID\", binary=None, env_overrides=None, special_setup=None, expected_absent_refs=None, forbidden_bytes=None)"},
+            {"path": "tests/native/core/gates.py", "name": "run_g04", "signature": "run_g04(checks, runner)", "limit": "Use as a source of selected case construction; do not invoke the full P03 gate as nested P09 execution."},
+            {"path": "tests/native/core/gates.py", "name": "run_g06", "signature": "run_g06(checks, runner)", "limit": "Select only RNG second-call failure; full gate may include unrelated sanitizer/prebuilt work."},
+            {"path": "tests/native/core/test_faults.c", "name": "__wrap_RAND_bytes", "signature": "test-only OpenSSL linker wrapper; activated with PQFIN_TEST_FAIL_RAND_AT=2"}
+          ],
+          "assertions": ["Invalid task path/schema exits 2 before result publication; exact schema-valid unsafe/size inputs return the existing NATIVE_INPUT_INVALID/LIMIT_EXCEEDED contract.", "No partial signature outputs remain after the second RNG failure; error is NATIVE_FAILURE with the existing complete error stream/exit 4.", "Private key bytes are absent from result/stdout/stderr; no read/write escapes the workspace."],
+          "error_layer": "Real native/core C parser/file checks and actual C/OpenSSL RNG failure wrapper.",
+          "cleanup": "run_raw_in_workspace owns its temporary mode-0700 workspace; delete only that directory and use the existing P03 fault binary provenance checks.",
+          "estimated_duration_unmeasured": "about 5-30 seconds for selected normal C cases; RNG case depends on native key generation."
+        },
+        {
+          "case_id": "P09-G04-real-native-timeout",
+          "sequence": ["Construct a current provenance-bound NativeRunner in a P09 private runtime and invoke its genuine `execute(triple, \"keygen\", output_refs=[...], timeout=120, process_observer=observer)`; the explicit 120 equals the unchanged source default and is not a shortened fixture timeout.", "The observer first captures the exact `prepared` event (native kind, canonical task workspace, prepared argv SHA-256). On `started`, require the spawned PID, PGID==PID, UID==current UID and live non-zombie identity; wait_process has already checked PGID==PID before notifying the observer.", "Record/verify full current identity (pid, pgid, start_time, uid, command_sha256), exact prepared argv SHA, `/proc/PID/exe` resolving to the provenance-bound NativeRunner binary, `/proc/PID/cwd` equal to that prepared task-* directory under PRIVATE_ROOT, and strictly read task filename UUID/content matching task_id, registered triple, keygen operation, and exact output refs.", "Read full identity and task again after inspection; only if every identity/task/workspace/binary field still matches, send SIGSTOP to the exact process group created for this child. Any discrepancy raises/fails closed without signaling.", "Observer returns; wait_process uses the unchanged 120-second deadline. At expiry it raises TimeoutExpired; production cleanup sends TERM to this exact group, waits the fixed 5-second grace, escalates to KILL because the child is stopped, and reaps it. Assert NativeRunner maps this to NATIVE_TIMEOUT, returns no Execution/result success, and leaves no process-group member."],
+          "controlled_input": "One provenance-bound registered real C keygen invocation with the actual unchanged NativeRunner timeout=120; SIGSTOP is a fixed test stimulus only after exact prepared/started PID/PGID/start_time/UID/argv identity, task UUID/operation, workspace and binary checks. An earlier 30-second suggestion was corrected after reading the current source default; do not shorten this timeout or alter curl 120/125 values.",
+          "reusable_functions": [
+            {"path": "native/core/launcher.py", "name": "NativeRunner.execute", "signature": "execute(self, triple: dict, operation: str, *, key_ref=None, message_refs=(), signature_refs=(), ciphertext_ref=None, output_refs=(), iterations=None, inputs=None, timeout=120, requested_implementation=\"auto\", cpu_features=None, cancellation_check=None, process_observer=None) -> Execution"},
+            {"path": "native/core/process_control.py", "name": "wait_process", "signature": "wait_process(process, timeout, *, kind=\"native\", cancellation_check=None, process_observer=None, deadline_clock=None)"},
+            {"path": "tests/runs/test_process_control.py", "name": "test_timeout_allows_five_seconds_then_escalates", "signature": "real owned Python subprocess lifecycle test; not real C timeout evidence"}
+          ],
+          "assertions": ["NativeRunner raises ContractError NATIVE_TIMEOUT only after the owned process group is reaped.", "No partial output/result is consumed as success.", "No unrelated process receives STOP/TERM/KILL."],
+          "error_layer": "Real registered NativeRunner + production wait_process timeout mapping; distinguish this from the existing generic Python child test.",
+          "cleanup": "Use existing exact child lifecycle and bounded TERM/KILL/reap; stop/kill only the process created by this case and verify it is gone before removing workspace.",
+          "estimated_duration_unmeasured": "about 125-130 seconds: unchanged 120-second timeout plus fixed 5-second TERM grace/KILL/reap; no measured duration asserted."
+        },
+        {
+          "case_id": "P09-G04-launcher-partial-stdout-and-missing-result",
+          "sequence": ["Use a fixed local test-only child fixture for exit-zero with no result file, then a separate fixture for a final partial stdout line while providing a result file so NativeRunner reaches its newline validation branch.", "Exercise only the Python NativeRunner output parser; record the case as fixture/protocol boundary coverage."],
+          "controlled_input": "Two immutable local fixture outcomes (partial newline and missing result), with no caller-supplied executable path, shell string, user-controlled command or crypto output.",
+          "reusable_functions": [
+            {"path": "native/core/launcher.py", "name": "NativeRunner.execute", "signature": "NativeRunner.execute(triple, operation, *, key_ref=None, message_refs=(), signature_refs=(), ...)"},
+            {"path": "native/core/process_control.py", "name": "wait_process", "signature": "wait_process(process, timeout, *, kind=\"native\", cancellation_check=None, process_observer=None, deadline_clock=None)"}
+          ],
+          "assertions": ["Both malformed output cases raise RESULT_INCOMPLETE and return no Execution/result as success.", "Case label/report explicitly says fixture-only protocol boundary; never count it as C parser, crypto, RNG, TLS, or filesystem coverage."],
+          "error_layer": "Python launcher output validation after child process is reaped.",
+          "cleanup": "Stop/reap only fixture child; remove only its temporary workspace.",
+          "estimated_duration_unmeasured": "under 5 seconds if a safe fixed fixture is available."
+        }
+      ],
+      "prior_coverage_context_only": "P03-G04/G06, P07-G05 and test_process_control provide reusable leaf helper patterns for path/size, RNG, real C crash and generic process cleanup. P09 executes fresh selected real C cases; the P07 120-second curl28 does not establish native C timeout.",
+      "missing_fixture_or_interface": "No fixed partial-stdout/missing-result child fixture or launcher executable injection seam was found. Do not monkeypatch a success result or add an arbitrary executable parameter to production. Parent must choose a fixed, test-owned private protocol fixture that feeds the existing launcher parser without substituting C behavior; if this cannot be done without a production bypass, record the gap as blocked instead of claiming G04 complete."
+    },
+    "G05": {
+      "objective": "Cancellation/restart never lets a live old worker be recovered over; only one worker executes, counters conserve workload, and uncertain rows remain UNKNOWN/RECOVERY_REQUIRED.",
+      "cases": [
+        {
+          "case_id": "P09-G05-live-worker-after-owned-flock-release",
+          "sequence": ["Point worker.pqc.lease.files.RUNS at a private tmp_path RUNS tree; acquire SingleWorkerLease and begin an exact synthetic Run ID, which persists the real current process identity.", "Voluntarily release only this test's own flock descriptor by calling the lease's normal __exit__ without clear(), preserving active-worker.json while the current process remains alive.", "Construct a contender lease against that same owned tree and assert __enter__ fails RECOVERY_REQUIRED before discover_prepared, child termination, workspace cleanup, database access or queue claim.", "Compare active-worker.json bytes before/after and restore/cleanup only the tmp_path fixture."],
+          "controlled_input": "Current test process is the recorded worker and remains alive; no child processes are necessary. The contender is a second lease object in the same test process after the first object's own FD was released.",
+          "reusable_functions": [
+            {"path": "worker/pqc/lease.py", "name": "SingleWorkerLease.begin", "signature": "begin(self, run_id: str) -> None"},
+            {"path": "worker/pqc/lease.py", "name": "SingleWorkerLease.__enter__", "signature": "__enter__(self)"},
+            {"path": "worker/pqc/lease.py", "name": "SingleWorkerLease.__exit__", "signature": "__exit__(self, *exc)"},
+            {"path": "tests/runs/test_sign_crash_worker.py", "name": "_private_run_directory", "signature": "test fixture helper for private run-path setup; adapt only the path fixture, not its process authority"}
+          ],
+          "assertions": ["Contender raises RECOVERY_REQUIRED because saved worker identity is still live, despite free flock.", "Active record bytes, Run ID, worker full identity and item counts remain unchanged.", "No signal, process kill, `claim_next`, DB query, lease clear or workspace removal occurs."],
+          "error_layer": "Production SingleWorkerLease.__enter__ live-worker guard.",
+          "cleanup": "Release only the lease FD owned by this test, restore monkeypatched runtime root, and let tmp_path remove fixture data. Never invoke stop_previous_child or signal a process.",
+          "estimated_duration_unmeasured": "under 1 second."
+        },
+        {
+          "case_id": "P09-G05-no-global-claim-and-serial-partition",
+          "sequence": ["First retain a focused unit sentinel proving the fixed-owner worker path does not call global claim_next when blocked.", "For a fresh real integration, queue two one-item P09 Runs owned by the same actor; enable a response hold for the first, start one owned worker, and wait until the first has a real accepted packet while the second remains QUEUED.", "Attempt a competing owned worker while the first is live and verify its exact lease refusal; cancel the still-queued second Run through the authorized control API and assert it was never claimed or sent.", "Release the first response; wait for the first worker to finish, then assert first Run accepted=1 and second Run is CANCELLED/not-sent with conserved partition. Never use a global FIFO claim from unit coverage."],
+          "controlled_input": "A fresh pair of one-item P09 Runs, fixed response hold tied to the first exact Run, one real serving worker plus one contender; no unrelated queue rows may be present in the isolated runtime.",
+          "reusable_functions": [
+            {"path": "tests/runs/test_sign_crash_worker.py", "name": "test_fixed_worker_executes_only_exact_owner_run_without_global_claim", "signature": "existing unit test; global claim_next is a failure sentinel"},
+            {"path": "tests/runs/gates.py", "name": "_assert_partition", "signature": "_assert_partition(checks, result)"},
+            {"path": "tests/runs/gates.py", "name": "_start_worker", "signature": "async _start_worker(*, serve: bool = False, capture: bool = False) -> OwnedWorker"},
+            {"path": "tests/runs/gates.py", "name": "_wait_worker", "signature": "async _wait_worker(checks, worker: OwnedWorker, *, timeout_seconds: float = 660, expect_code: int = 0) -> bytes"},
+            {"path": "tests/runs/gates.py", "name": "_enable_first_response_hold", "signature": "_enable_first_response_hold(checks, run_id)"},
+            {"path": "tests/runs/gates.py", "name": "_wait_first_response_held", "signature": "async _wait_first_response_held(checks, run_id, packet, *, timeout_seconds: float = 75)"},
+            {"path": "tests/runs/gates.py", "name": "_release_first_response", "signature": "async _release_first_response(checks, run_id, held, *, confirm: bool)"},
+            {"path": "app/business/pqc/orchestration/control.py", "name": "cancel_run", "signature": "async cancel_run(run_id: UUID, user=DependAuth)"},
+            {"path": "tests/runs/gates.py", "name": "_signal_worker", "signature": "_signal_worker(checks, worker, sig)"}
+          ],
+          "assertions": ["Blocked fixed-target worker never reaches claim_next or execute.", "Real serial path has at most one serving worker; the second Run remains queued while the first is held; the contender is refused by the single-worker lease.", "Authorized cancellation leaves the second Run CANCELLED and NOT_SENT without dispatch; the first Run is allowed to complete once.", "No UNKNOWN is silently resent; unresolved old execution remains RECOVERY_REQUIRED. Count conservation holds for both final P09 Runs."],
+          "error_layer": "Production lease guard and worker queue selection; unit sentinel is only no-global-claim proof, real lifecycle requires actual owned worker/DB.",
+          "cleanup": "Always stop/resume only P09-owned worker identity after full PID/PGID/start_time/UID/command revalidation; release the exact response hold in finally and await worker exit/reap. Preserve both fresh P09 Runs, result/evidence rows and artifacts; remove only transient private markers/files.",
+          "estimated_duration_unmeasured": "unit under 1 second; fresh real two-Run serial/cancel path roughly 30-120 seconds, unmeasured."
+        }
+      ],
+      "prior_coverage_context_only": "P07-G05/G07 and the worker lease unit tests inform the process ownership/partition helpers. P09 performs its own fresh live-worker guard and two-Run cancel/serial integration; do not count prior P07 PASS or rerun full P07 gates.",
+      "missing_fixture_or_interface": "The live-worker-with-unlocked-flock case is not the normal worker shutdown path; implement only as a tmp_path test that releases its own descriptor while leaving the active record. Avoid weakening normal production clear/recovery semantics to create this state."
+    },
+    "G06": {
+      "objective": "A real external signature algorithm still works; a declared but unbuilt registry extension is visible yet unavailable and cannot create a Run.",
+      "cases": [
+        {
+          "case_id": "P09-G06-real-aigis-small-run",
+          "sequence": ["Select the exact available Aigis signature triple from the real /capabilities response.", "Create a minimal frozen Dataset and one-item Run through the actual control API; run the current worker and wait for terminal result.", "Check actual accepted result, provenance-bound NativeRunner operation, expected negotiated TLS group and artifact integrity."],
+          "controlled_input": "One small real Aigis Run, no hard-coded UI algorithm list or fabricated capability/HTTP result.",
+          "reusable_functions": [
+            {"path": "tests/runs/gates.py", "name": "_capabilities", "signature": "async _capabilities(checks, actor)"},
+            {"path": "tests/runs/gates.py", "name": "_select_algorithm", "signature": "_select_algorithm(checks, capabilities, algorithm_id, parameter_set_id)"},
+            {"path": "tests/runs/gates.py", "name": "_new_dataset", "signature": "_new_dataset(checks, actor, count, seed)"},
+            {"path": "tests/runs/gates.py", "name": "_new_run", "signature": "_new_run(checks, actor, dataset, algorithm, profile_id, *, packet_size=100, fault_plan=None)"},
+            {"path": "tests/runs/gates.py", "name": "_run_worker_once", "signature": "async _run_worker_once(checks)"},
+            {"path": "tests/native/expansion/gates.py", "name": "signature_roundtrip", "signature": "signature_roundtrip(registry, manifest, gate, stem) -> tuple[dict, dict]", "limit": "Actual crypto smoke proof, not the end-to-end Run/TLS/acceptance path."}
+          ],
+          "assertions": ["Actual `aigis-sig` capability is declared/built/selftested/available, exact selected triple persists in RunConfig, one actual C-signed payment is ACCEPTED, and actual profile/group are correlated.", "No client-side algorithm allowlist is required for enumeration; test real control response shape."],
+          "error_layer": "Actual capabilities/control API -> orchestration preflight -> RegistryRunner/NativeRunner/C -> OQS TLS/bank acceptance.",
+          "cleanup": "Wait for terminal worker and artifacts to settle; preserve the fresh P09 one-item Run, Dataset, Acceptance/Attempt rows and published artifacts as gate evidence. Remove only temporary isolated build roots and unreferenced private fixture state.",
+          "estimated_duration_unmeasured": "about 10-60 seconds; this is a fresh one-item P09 Aigis Run."
+        },
+        {
+          "case_id": "P09-G06-isolated-unbuilt-registry-api",
+          "sequence": ["Create the existing provenance-bound isolated build root that includes the real KEM target but deliberately omits the real Aigis executable.", "In a test process only, wrap native.external.registry.load_json for the exact Aigis declaration bytes and append a deep-copied, schema-valid synthetic signature manifest with unique algorithm/parameter/implementation/registration IDs and the closed existing entrypoint.", "Construct the actual RegistryRunner; patch app.business.pqc.orchestration.service.runner (the imported alias) to return it; request the actual authenticated capabilities route and POST runs with a valid frozen Dataset.", "Attempt direct RegistryRunner.execute and route preflight; restore all monkeypatches and remove only the isolated build root."],
+          "controlled_input": "One manifest cloned from a valid declaration and modified only in identity fields; no binary copied for the synthetic entry, no on-disk registration/contract change.",
+          "reusable_functions": [
+            {"path": "tests/native/expansion/gates.py", "name": "isolated_extension_build_root", "signature": "isolated_extension_build_root(checks, included_targets: tuple[str, ...]) -> Path"},
+            {"path": "native/external/registry.py", "name": "RegistryRunner.__init__", "signature": "RegistryRunner()"},
+            {"path": "native/external/registry.py", "name": "RegistryRunner.execute", "signature": "execute(self, triple, operation, **kwargs)"},
+            {"path": "app/business/pqc/orchestration/service.py", "name": "preflight", "signature": "preflight(triple: dict, profile_id: str, *, native=None)"},
+            {"path": "app/business/pqc/orchestration/service.py", "name": "capabilities", "signature": "capabilities() -> dict"},
+            {"path": "app/business/pqc/orchestration/service.py", "name": "create", "signature": "async create(actor, dataset_id, algorithm, tls_profile_id, *, packet_size=100, fault_plan=None) -> dict"}
+          ],
+          "assertions": ["Synthetic exact triple appears once in real production RegistryRunner manifests/capabilities with declared=true, built=false, selftest=false, available=false, reason_code=NATIVE_UNAVAILABLE.", "Actual /capabilities serializes it as unavailable; RegistryRunner.execute and preflight reject with NATIVE_UNAVAILABLE before any native dispatch.", "POST /runs returns that fixed reason and business.create_run is not called; control route wrapper/response is not mocked.", "Existing real baseline and included KEM still pass their actual provenance/self-tests; the synthetic entry never becomes available."],
+          "error_layer": "Actual isolated RegistryRunner capability discovery and actual orchestration control router/preflight.",
+          "cleanup": "Restore patched orchestration.service.runner, native loader and launcher build root in finally; validate isolated-root parent/canonical path before removing that exact fixture-owned directory.",
+          "estimated_duration_unmeasured": "about 10-60 seconds for registry setup plus actual control requests; baseline selftests dominate."
+        }
+      ],
+      "prior_coverage_context_only": "P04-G04 and P07-G01/G06 provide helper/expected-state context only. P09 performs both a fresh real Aigis Run and a fresh isolated unbuilt-triple control API request; prior PASS is not counted.",
+      "missing_fixture_or_interface": "RegistryRunner and NativeRunner constructors accept no injected build root/manifest; current P04 isolated pattern is the safe seam. A running separate 20999 process cannot receive an in-process monkeypatch. If actual production control route is required, run a parent-owned test process with the real router and patched registry factory; do not mutate 20999, change production constructors merely for tests, or intercept browser/API responses."
+    },
+    "G07": {
+      "objective": "No key/token secret leaks to public logs or artifacts and no production path can mint test-factory authority or accept an unverified packet.",
+      "cases": [
+        {
+          "case_id": "P09-G07-real-invalid-signature-zero-acceptance",
+          "sequence": ["Create a fresh one-item P09 Run in the authorized private demo runtime using only the existing fixed first-amount-plus-one fault plan, which preserves original frozen data/signature while changing the sent payload.", "Run the real worker/C sign/TLS/bank path once and query the final Run result, Acceptance row, Attempt and trusted event."],
+          "controlled_input": "The existing fixed demo fault only; DEMO_MODE must be the isolated test runtime. No new test-factory or arbitrary signature-bypass option.",
+          "reusable_functions": [
+            {"path": "tests/runs/gates.py", "name": "_new_dataset", "signature": "_new_dataset(checks, actor, count, seed)"},
+            {"path": "tests/runs/gates.py", "name": "_new_run", "signature": "_new_run(checks, actor, dataset, algorithm, profile_id, *, packet_size=100, fault_plan=None)"},
+            {"path": "tests/runs/gates.py", "name": "_run_worker_once", "signature": "async _run_worker_once(checks)"},
+            {"path": "tests/runs/gates.py", "name": "_assert_partition", "signature": "_assert_partition(checks, result)"}
+          ],
+          "assertions": ["Actual C verify reports SIGNATURE_INVALID; single-item result is REJECTED with accepted count 0 and rejected count 1.", "The full frozen Dataset digest/content and Run's key/context do not change; no acceptance row is created or overwritten.", "Persisted Attempt/event classify the actual request; no arbitrary acceptance helper participates."],
+          "error_layer": "Real worker -> C signing of fixed modified payload with prior real signature -> OQS TLS/bank verification -> transactional outcome persistence.",
+          "cleanup": "Wait for terminal result; preserve the P09-owned one-item Run, Dataset, rejected Acceptance row, Attempt, result and artifacts for evidence. Remove only temporary packet copies and P09 secret-canary source material after the redacted scan is saved.",
+          "estimated_duration_unmeasured": "about 10-60 seconds; this is a fresh P09 case even though P07 also has a tamper scenario."
+        },
+        {
+          "case_id": "P09-G07-artifact-log-and-static-bypass-audit",
+          "sequence": ["Generate a fresh small P09 result Run and artifact set; do not reuse old P07 Run output as this gate's dynamic result.", "Read the actual artifact list and bytes through the authenticated production API and compare listed SHA-256/length to exact bytes; scan public artifacts and selected log output for private key, JWT and gateway-token canary bytes without printing matched values.", "Run static AST/import checks against production app modules for tests.business.pqc.test_factory or `_mint_from_verified_payload`; enumerate public result/artifact resolver names and ensure private key refs cannot be fetched.", "Cross-check static findings with the fresh real invalid-signature zero-acceptance case above."],
+          "controlled_input": "Fixture-owned nonsecret unique canary values stored only in private test setup for token/key matching; report only boolean match + artifact identifier, never the canary itself.",
+          "reusable_functions": [
+            {"path": "tests/runs/gates.py", "name": "_run_artifacts", "signature": "async _run_artifacts(checks, actor, run_id)"},
+            {"path": "tests/runs/gates.py", "name": "_run_artifact", "signature": "async _run_artifact(checks, actor, run_id, name)"},
+            {"path": "tests/business/pqc/gates.py", "name": "_gate_g05", "signature": "async _gate_g05(checks: Checks) -> None", "limit": "Reuses isolated ORM/auth and AST guard; does not prove real TLS/C packet rejection."},
+            {"path": "app/business/pqc/orchestration/artifacts.py", "name": "build_artifacts", "signature": "build_artifacts(...)", "limit": "Confirm exact current signature before implementation; route/API artifact bytes are required for the dynamic claim."}
+          ],
+          "assertions": ["Public artifact list is a closed allowlist; each fetched byte stream's length and SHA-256 match its exact descriptor.", "No private key, private metadata, JWT, gateway token, or test canary appears in public artifact bytes or selected public logs; output contains no secret values.", "Production app imports no test_factory and no unverified-payload mint helper; no public resolver exposes a private-key ref.", "Real invalid signature yields zero accepted items as covered by P09-G07-real-invalid-signature-zero-acceptance."],
+          "error_layer": "Actual authenticated artifact/result routes plus static production-module boundary inspection and a real negative acceptance result.",
+          "cleanup": "Dispose of private canary source only after assertions; preserve fresh P09 Run/result/artifact rows for evidence, keep sanitized booleans/hashes only in reports, and never dump log lines containing possible secrets.",
+          "estimated_duration_unmeasured": "about 5-30 seconds using current small artifact evidence; artifact generation may take 10-60 seconds if a new Run is needed."
+        }
+      ],
+      "prior_coverage_context_only": "P06-G05 informs the sealed-acceptance/static-boundary checks and P07-G06 informs artifact SHA/secret scan mechanics. P09 still creates fresh dynamic acceptance/artifact data and runs its own static/dynamic assertions; old PASS is not counted.",
+      "missing_fixture_or_interface": "The current P07 secret scan may use concrete values rather than canaries; determine whether a canary can be placed only in isolated test configuration without changing production secrets. Keep logs and scan output redacted. The documented artifact builder's exact signature should be confirmed in the P09 implementation pass."
+    }
+  },
+  "cross_gate_gaps_and_repairs": [
+    {
+      "id": "P09-FIXTURE-ARRIVAL-BARRIER",
+      "gates": ["G03"],
+      "gap": "No current P07/P05 fixed fixture synchronizes two identical live requests before the actual bank ASGI transaction begins.",
+      "minimum_action": "Add one P09-owned bounded wrapper around the original bank ASGI route; scope it to one exact fixture Run/packet, fail closed on unknown requests, invoke the original handler for every request, and expose no result-generation/acceptance stub.",
+      "production_change_required": false,
+      "reuse_rule": "Do not replace P06 CAS tests with this fixture or describe P07 sequential replay as a race."
+    },
+    {
+      "id": "P09-FIXTURE-COMMIT-RESPONSE-DROP",
+      "gates": ["G03"],
+      "gap": "Existing gate-response hold acknowledges a response that exists; it cannot prove the TCP response was lost after commit or the transport journal classified it UNKNOWN.",
+      "minimum_action": "Use a P09-owned real socket/server wrapper that calls the actual handler to completion, then closes the connection before any HTTP response bytes reach curl; keep exact request count and request identity in a private marker.",
+      "production_change_required": false,
+      "blocking_condition": "If the test runtime cannot close after actual commit without changing production handler behavior, report this individual case blocked; do not fake UNKNOWN or hand-author a response."
+    },
+    {
+      "id": "P09-FIXTURE-LAUNCHER-PROTOCOL-OUTPUT",
+      "gates": ["G04"],
+      "gap": "No fixed partial-stdout/result-missing child fixture or closed launcher output-protocol test seam was found.",
+      "minimum_action": "Design a fixed test-owned child/launcher parser fixture that cannot accept caller executable paths and label it protocol-only; do not extend production command injection or synthesize a successful C result.",
+      "production_change_required": "unknown until parent reviews the smallest safe fixture path; no change authorized by this blueprint",
+      "blocking_condition": "If exercising NativeRunner's real parser requires an arbitrary binary/path bypass, leave the case explicitly blocked rather than compromising registry provenance."
+    },
+    {
+      "id": "P09-FIXTURE-UNBUILT-CONTROL-API",
+      "gates": ["G06"],
+      "gap": "RegistryRunner constructor has fixed groups and no injected manifest/build root; a separate already-running 20999 process cannot receive an in-process patch.",
+      "minimum_action": "Reuse P04 isolated build-root pattern and patch only orchestration.service.runner in a test-owned process; call actual auth/control routes and actual RegistryRunner/preflight. Restore patch and checked-clean only its copied root.",
+      "production_change_required": false,
+      "blocking_condition": "A browser/API result interception is not a registry integration proof. Do not modify production constructor solely to insert a synthetic available implementation."
+    },
+    {
+      "id": "P09-P07-EVIDENCE-CURRENCY",
+      "gates": ["G01", "G02", "G04", "G05", "G06", "G07"],
+      "gap": "This preparation did not inspect P07 claim/evidence currency, environment lock, WSL runtime, binaries, or service state.",
+      "minimum_action": "Parent checks dependency evidence/current source digest/measurement lock and uses current evidence for unchanged leaf cases before deciding what to rerun.",
+      "production_change_required": false
+    }
+  ],
+  "execution_estimates": {
+    "status": "UNMEASURED_ESTIMATES_ONLY",
+    "not_a_performance_gate": true,
+    "normal_small_real_run_seconds": "roughly 10-60",
+    "native_timeout_case_seconds": "roughly 125-130 due to the unchanged 120-second native deadline plus fixed five-second TERM grace",
+    "tls_negative_group_seconds": "roughly 5-30 for a small bounded set",
+    "full_p09_seconds": null,
+    "note": "Estimates are planning ranges only, not measured timings or acceptance criteria. P09 still runs fresh focused cases; avoid invoking full nested P07 multi-Run gates."
+  },
+  "execution_record": {
+    "tests_run": false,
+    "build_run": false,
+    "processes_started": false,
+    "services_database_browser_network_or_claims_touched": false,
+    "production_sources_changed": false,
+    "tests_changed": false,
+    "formal_p09_status": "NOT_ASSERTED",
+    "formal_p07_status": "NOT_REVALIDATED"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "review_kind": "readonly_source_review",
+  "reviewed_at": "2026-10-03",
+  "target": ".plan/p07-fourth-recovery-cleanup.py",
+  "diagnostic": ".plan/reviews/P07-G05-fourth-recovery-actual-diagnostic.json",
+  "decision": "NO_MATERIAL_BLOCKER",
+  "execution_status": "NOT_EXECUTED",
+  "database_access": "NONE",
+  "tests_or_services_run": false,
+  "findings": [],
+  "source_facts": [
+    {
+      "claim": "The helper is pinned to the exact diagnostic Run and actor, checks the marker digest and exact five owned Run rows, and requires only the target RUNNING row plus the exact dead-worker lease.",
+      "evidence": [
+        ".plan/p07-fourth-recovery-cleanup.py:18-29",
+        ".plan/p07-fourth-recovery-cleanup.py:40-52",
+        ".plan/reviews/P07-G05-fourth-recovery-actual-diagnostic.json:7-8",
+        ".plan/reviews/P07-G05-fourth-recovery-actual-diagnostic.json:29-38",
+        ".plan/reviews/P07-G05-fourth-recovery-actual-diagnostic.json:46-52"
+      ]
+    },
+    {
+      "claim": "Recovery uses the original SingleWorkerLease and engine.recover path. The engine closes pending SENT attempts as UNKNOWN, preserves existing acceptance decisions, records RECOVERY_REQUIRED, and does not execute or resend the Run.",
+      "evidence": [
+        ".plan/p07-fourth-recovery-cleanup.py:59-70",
+        "worker/pqc/engine.py:58-75",
+        "worker/pqc/engine.py:92-136"
+      ]
+    },
+    {
+      "claim": "The original lease checks worker/process identity, stops only recorded child groups, and cleans only recorded controlled workspaces; releasing it verifies no live recorded group and removes the active lease.",
+      "evidence": [
+        "worker/pqc/lease.py:122-140",
+        "worker/pqc/lease.py:182-218",
+        "worker/pqc/lease.py:259-271"
+      ]
+    },
+    {
+      "claim": "The helper verifies Acceptance rows are unchanged, Attempt count remains one, observations bytes remain unchanged when present, child processes/workspaces are gone, and the recovery snapshot retains accepted=100 before recording then removing only the exact cleanup marker.",
+      "evidence": [
+        ".plan/p07-fourth-recovery-cleanup.py:53-57",
+        ".plan/p07-fourth-recovery-cleanup.py:66-105"
+      ]
+    }
+  ],
+  "non_blocking_advisory": {
+    "evidence": [
+      ".plan/p07-fourth-recovery-cleanup.py:48-49",
+      ".plan/p07-fourth-recovery-cleanup.py:71",
+      "worker/pqc/engine.py:92-98"
+    ],
+    "impact": "This can leave recovery completed while the marker remains and the helper reports failure; marker deletion is after all recovery assertions. It does not cause execution/resend or business-row deletion.",
+    "issue": "A concurrently created QUEUED Run after the helper's pre-recovery active-row assertion could make the later no-nonterminal assertion fail, because engine.recover scans PREFLIGHT/PREPARING/RUNNING/FINALIZING but not QUEUED.",
+    "disposition": "Non-blocking timing caveat; do not add a new gate for the described exact owned cleanup."
+  },
+  "limits": [
+    "This review read helper, diagnostic, review/change metadata, and relevant engine/lease source only.",
+    "The helper was not run; the live business database and current process state were not inspected.",
+    "No conclusion is made that cleanup has occurred or that P07 is accepted."
+  ]
+}

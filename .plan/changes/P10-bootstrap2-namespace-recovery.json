@@ -1,0 +1,9 @@
+{
+  "status": "ARCHIVED_CONTENT_PRESERVED_NOT_ACCEPTANCE",
+  "attempt_id": "e90949e983be4176ad01d433dbe0ee2b",
+  "marker_sha256": "1c4466a8ab361fc1e5804d296e9320015d12e4fe4e7610246078f01c0571fe55",
+  "child_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "child_log_bytes": 0,
+  "private_values_emitted": false,
+  "cleanup_report_sha256": "c6822f4721a3735ef1d3f5093304e7b9b41fca795c7a8537006d2132a2da53a9"
+}

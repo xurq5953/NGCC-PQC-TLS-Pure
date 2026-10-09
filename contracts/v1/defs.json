@@ -1,0 +1,687 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_version": "1.0.0",
+  "description": "Shared definitions. Generated deterministically by tools/contracts/define_common.py; object schemas reference these names.",
+  "$defs": {
+    "algorithm_kind": {
+      "type": "string",
+      "enum": [
+        "signature",
+        "kem"
+      ]
+    },
+    "backend": {
+      "type": "string",
+      "enum": [
+        "openssl",
+        "liboqs",
+        "external_executable"
+      ]
+    },
+    "operation": {
+      "type": "string",
+      "enum": [
+        "keygen",
+        "sign_batch",
+        "verify_batch",
+        "kem_roundtrip",
+        "benchmark"
+      ]
+    },
+    "implementation": {
+      "type": "string",
+      "enum": [
+        "ref",
+        "avx2",
+        "auto",
+        "unknown"
+      ]
+    },
+    "signature_length_mode": {
+      "type": "string",
+      "enum": [
+        "fixed",
+        "variable"
+      ]
+    },
+    "dataset_state": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "FROZEN"
+      ]
+    },
+    "run_state": {
+      "type": "string",
+      "enum": [
+        "QUEUED",
+        "PREFLIGHT",
+        "PREPARING",
+        "RUNNING",
+        "FINALIZING",
+        "COMPLETED",
+        "COMPLETED_WITH_REJECTIONS",
+        "FAILED",
+        "CANCELLED",
+        "RECOVERY_REQUIRED"
+      ]
+    },
+    "item_state": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "ACCEPTED",
+        "REJECTED",
+        "NOT_SENT",
+        "UNKNOWN"
+      ]
+    },
+    "attempt_state": {
+      "type": "string",
+      "enum": [
+        "SENT",
+        "CONFIRMED",
+        "TRANSPORT_FAILED",
+        "UNKNOWN"
+      ]
+    },
+    "display_mode": {
+      "type": "string",
+      "enum": [
+        "realtime",
+        "history"
+      ]
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "STATE_CHANGED",
+        "PACKET_SENT",
+        "ITEM_RESULT",
+        "ATTEMPT_RESULT",
+        "CANCEL_REQUESTED",
+        "RECOVERY_REQUIRED",
+        "FINAL_RESULT",
+        "ERROR"
+      ]
+    },
+    "actual_group": {
+      "type": "string",
+      "enum": [
+        "X25519",
+        "X25519MLKEM768"
+      ]
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "algorithm_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "entity_id": {
+      "type": "string",
+      "pattern": "^[\\x21-\\x7e]{1,64}$",
+      "description": "Printable ASCII test identifier, never a path or real customer identifier"
+    },
+    "controlled_ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+      "x-no-dotdot": true,
+      "description": "Server-owned reference token; resolve only in the controlled reference map, never as an arbitrary path"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reason_code": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "INVALID_JSON",
+            "DUPLICATE_JSON_KEY",
+            "SCHEMA_INVALID",
+            "UNKNOWN_FIELD",
+            "INVALID_ENCODING",
+            "INVALID_BASE64",
+            "INVALID_ID",
+            "INVALID_AMOUNT",
+            "INVALID_PURPOSE",
+            "LIMIT_EXCEEDED",
+            "TRAILING_BYTES",
+            "KEY_REF_INVALID",
+            "DATASET_NOT_FROZEN",
+            "DATASET_CONFLICT",
+            "CONTENT_CONFLICT",
+            "RUN_CONTEXT_MISMATCH",
+            "RUN_NOT_FOUND",
+            "UNAUTHORIZED",
+            "PROFILE_MISMATCH",
+            "PROFILE_UNVERIFIED",
+            "TLS_CERTIFICATE_ERROR",
+            "TLS_HANDSHAKE_FAILED",
+            "TLS_TRANSPORT_ERROR",
+            "NATIVE_INPUT_INVALID",
+            "NATIVE_UNAVAILABLE",
+            "NATIVE_FAILURE",
+            "NATIVE_TIMEOUT",
+            "IMPLEMENTATION_UNAVAILABLE",
+            "IMPLEMENTATION_UNVERIFIED",
+            "CPU_INCOMPATIBLE",
+            "UNKNOWN_IMPLEMENTATION",
+            "NOT_BUILT",
+            "NOT_DECLARED",
+            "SELFTEST_FAILED",
+            "SOURCE_UNVERIFIED",
+            "NOT_MEASURED",
+            "CANCELLED",
+            "RECOVERY_REQUIRED",
+            "HTTP_ERROR",
+            "CONTROL_API_ERROR",
+            "RESULT_INCOMPLETE",
+            "INVALID_STATE_TRANSITION",
+            "RUN_ALREADY_ACTIVE",
+            "SIGNATURE_INVALID",
+            "PACKET_SYNTAX_INVALID",
+            "INTERNAL_ERROR",
+            "DB_UNAVAILABLE"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "amount_fen": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000000000
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\u0000\\r\\n]+$",
+      "x-utf8-max-bytes": 256,
+      "x-nfc": true
+    },
+    "payload_b64": {
+      "type": "string",
+      "maxLength": 5464,
+      "x-base64-max-bytes": 4096
+    },
+    "signature_b64": {
+      "type": "string",
+      "maxLength": 1398104,
+      "x-base64-max-bytes": 1048576
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "compute_ns": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "observed_ms": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "error_code": {
+          "type": "string",
+          "enum": [
+            "INVALID_JSON",
+            "DUPLICATE_JSON_KEY",
+            "SCHEMA_INVALID",
+            "UNKNOWN_FIELD",
+            "INVALID_ENCODING",
+            "INVALID_BASE64",
+            "INVALID_ID",
+            "INVALID_AMOUNT",
+            "INVALID_PURPOSE",
+            "LIMIT_EXCEEDED",
+            "TRAILING_BYTES",
+            "KEY_REF_INVALID",
+            "DATASET_NOT_FROZEN",
+            "DATASET_CONFLICT",
+            "CONTENT_CONFLICT",
+            "RUN_CONTEXT_MISMATCH",
+            "RUN_NOT_FOUND",
+            "UNAUTHORIZED",
+            "PROFILE_MISMATCH",
+            "PROFILE_UNVERIFIED",
+            "TLS_CERTIFICATE_ERROR",
+            "TLS_HANDSHAKE_FAILED",
+            "TLS_TRANSPORT_ERROR",
+            "NATIVE_INPUT_INVALID",
+            "NATIVE_UNAVAILABLE",
+            "NATIVE_FAILURE",
+            "NATIVE_TIMEOUT",
+            "IMPLEMENTATION_UNAVAILABLE",
+            "IMPLEMENTATION_UNVERIFIED",
+            "CPU_INCOMPATIBLE",
+            "UNKNOWN_IMPLEMENTATION",
+            "NOT_BUILT",
+            "NOT_DECLARED",
+            "SELFTEST_FAILED",
+            "SOURCE_UNVERIFIED",
+            "NOT_MEASURED",
+            "CANCELLED",
+            "RECOVERY_REQUIRED",
+            "HTTP_ERROR",
+            "CONTROL_API_ERROR",
+            "RESULT_INCOMPLETE",
+            "INVALID_STATE_TRANSITION",
+            "RUN_ALREADY_ACTIVE",
+            "SIGNATURE_INVALID",
+            "PACKET_SYNTAX_INVALID",
+            "INTERNAL_ERROR",
+            "DB_UNAVAILABLE"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "error_code",
+        "message",
+        "field"
+      ],
+      "description": ""
+    },
+    "algorithm_selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "algorithm_id": {
+          "$ref": "#/$defs/algorithm_id"
+        },
+        "parameter_set_id": {
+          "$ref": "#/$defs/algorithm_id"
+        },
+        "implementation_id": {
+          "$ref": "#/$defs/algorithm_id"
+        }
+      },
+      "required": [
+        "algorithm_id",
+        "parameter_set_id",
+        "implementation_id"
+      ],
+      "description": ""
+    },
+    "payment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "payment_id": {
+          "$ref": "#/$defs/entity_id"
+        },
+        "payer_id": {
+          "$ref": "#/$defs/entity_id"
+        },
+        "payee_id": {
+          "$ref": "#/$defs/entity_id"
+        },
+        "amount_fen": {
+          "$ref": "#/$defs/amount_fen"
+        },
+        "currency": {
+          "type": "string",
+          "const": "CNY"
+        },
+        "purpose": {
+          "$ref": "#/$defs/purpose"
+        }
+      },
+      "required": [
+        "payment_id",
+        "payer_id",
+        "payee_id",
+        "amount_fen",
+        "currency",
+        "purpose"
+      ],
+      "description": ""
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "total": {
+          "$ref": "#/$defs/count"
+        },
+        "accepted": {
+          "$ref": "#/$defs/count"
+        },
+        "rejected": {
+          "$ref": "#/$defs/count"
+        },
+        "not_sent": {
+          "$ref": "#/$defs/count"
+        },
+        "unknown": {
+          "$ref": "#/$defs/count"
+        },
+        "pending": {
+          "$ref": "#/$defs/count"
+        },
+        "duplicate_attempts": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "total",
+        "accepted",
+        "rejected",
+        "not_sent",
+        "unknown",
+        "pending",
+        "duplicate_attempts"
+      ],
+      "description": ""
+    },
+    "timing_reasons": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sign_compute_ns": {
+          "$ref": "#/$defs/reason_code"
+        },
+        "verify_compute_ns": {
+          "$ref": "#/$defs/reason_code"
+        },
+        "native_wall_ms": {
+          "$ref": "#/$defs/reason_code"
+        },
+        "batch_elapsed_ms": {
+          "$ref": "#/$defs/reason_code"
+        },
+        "tls_phase_observed_ms": {
+          "$ref": "#/$defs/reason_code"
+        }
+      },
+      "required": [
+        "sign_compute_ns",
+        "verify_compute_ns",
+        "native_wall_ms",
+        "batch_elapsed_ms",
+        "tls_phase_observed_ms"
+      ],
+      "description": ""
+    },
+    "compute_timing_reasons": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sign_compute_ns": {
+          "$ref": "#/$defs/reason_code"
+        },
+        "verify_compute_ns": {
+          "$ref": "#/$defs/reason_code"
+        }
+      },
+      "required": [
+        "sign_compute_ns",
+        "verify_compute_ns"
+      ],
+      "description": ""
+    },
+    "timings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sign_compute_ns": {
+          "$ref": "#/$defs/compute_ns"
+        },
+        "verify_compute_ns": {
+          "$ref": "#/$defs/compute_ns"
+        },
+        "native_wall_ms": {
+          "$ref": "#/$defs/observed_ms"
+        },
+        "batch_elapsed_ms": {
+          "$ref": "#/$defs/observed_ms"
+        },
+        "tls_phase_observed_ms": {
+          "$ref": "#/$defs/observed_ms"
+        },
+        "reason_codes": {
+          "$ref": "#/$defs/timing_reasons"
+        }
+      },
+      "required": [
+        "sign_compute_ns",
+        "verify_compute_ns",
+        "native_wall_ms",
+        "batch_elapsed_ms",
+        "tls_phase_observed_ms",
+        "reason_codes"
+      ],
+      "description": ""
+    },
+    "item_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "payment_id": {
+          "$ref": "#/$defs/entity_id"
+        },
+        "state": {
+          "$ref": "#/$defs/item_state"
+        },
+        "valid": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duplicate": {
+          "type": "boolean"
+        },
+        "reason_code": {
+          "$ref": "#/$defs/reason_code"
+        },
+        "payload_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "payment_id",
+        "state",
+        "valid",
+        "duplicate",
+        "reason_code",
+        "payload_digest"
+      ],
+      "description": ""
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "attempt_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "run_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "packet_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "request_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "state": {
+          "$ref": "#/$defs/attempt_state"
+        },
+        "duplicate": {
+          "type": "boolean"
+        },
+        "payment_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entity_id"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "started_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "ended_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason_code": {
+          "$ref": "#/$defs/reason_code"
+        },
+        "http_status": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 599
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "attempt_id",
+        "run_id",
+        "packet_id",
+        "request_id",
+        "state",
+        "duplicate",
+        "payment_ids",
+        "started_at",
+        "ended_at",
+        "reason_code",
+        "http_status"
+      ],
+      "description": ""
+    },
+    "gateway_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "nginx_request_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "tls_profile_id": {
+          "$ref": "#/$defs/algorithm_id"
+        },
+        "tls_version": {
+          "const": "TLSv1.3",
+          "type": "string"
+        },
+        "actual_group": {
+          "$ref": "#/$defs/actual_group"
+        },
+        "cipher": {
+          "type": "string",
+          "const": "TLS_AES_128_GCM_SHA256"
+        },
+        "connection_id": {
+          "$ref": "#/$defs/entity_id"
+        },
+        "connection_requests": {
+          "type": "integer",
+          "const": 1
+        },
+        "session_reused": {
+          "type": "boolean",
+          "const": false
+        },
+        "early_data": {
+          "type": "boolean",
+          "const": false
+        },
+        "gateway_auth_ref": {
+          "$ref": "#/$defs/controlled_ref"
+        }
+      },
+      "required": [
+        "request_id",
+        "nginx_request_id",
+        "tls_profile_id",
+        "tls_version",
+        "actual_group",
+        "cipher",
+        "connection_id",
+        "connection_requests",
+        "session_reused",
+        "early_data",
+        "gateway_auth_ref"
+      ],
+      "description": "Trusted internal object after source/credential checks, never accepted from browser JSON"
+    }
+  }
+}

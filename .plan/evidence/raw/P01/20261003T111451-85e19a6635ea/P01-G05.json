@@ -1,0 +1,44 @@
+{
+  "gate_id": "P01-G05",
+  "command": [
+    "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12",
+    "-B",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/scripts/bootstrap/test_planctl.py"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 180,
+  "started_at": "2026-10-03T11:15:28.632182+00:00",
+  "finished_at": "2026-10-03T11:15:41.636999+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "error": null,
+  "output_bytes": {
+    "stdout": 311,
+    "stderr": 0
+  },
+  "stdout": "{\"gate_id\": \"P01-G05\", \"status\": \"PASS\", \"assertions\": 93, \"skipped\": 0, \"scenarios\": [\"failure\", \"zero\", \"missing\", \"skip\", \"missing-program\", \"no-report\", \"wrong-identity\", \"boolean-count\", \"escape-artifact\", \"source-change\", \"timeout\", \"secret\", \"output-limit\", \"success\"], \"fixture_evidence_removed\": true}\n",
+  "stderr": "",
+  "report": {
+    "gate_id": "P01-G05",
+    "status": "PASS",
+    "assertions": 93,
+    "skipped": 0,
+    "scenarios": [
+      "failure",
+      "zero",
+      "missing",
+      "skip",
+      "missing-program",
+      "no-report",
+      "wrong-identity",
+      "boolean-count",
+      "escape-artifact",
+      "source-change",
+      "timeout",
+      "secret",
+      "output-limit",
+      "success"
+    ],
+    "fixture_evidence_removed": true
+  }
+}

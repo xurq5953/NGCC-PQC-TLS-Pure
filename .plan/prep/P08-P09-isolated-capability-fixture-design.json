@@ -1,0 +1,32 @@
+{
+  "kind": "P08-P09-isolated-capability-fixture-design",
+  "status": "STATIC_PREPARATION_ONLY_NOT_EXECUTED",
+  "scope": {
+    "inspection_only": true,
+    "production_sources_changed": false,
+    "production_registration_files_changed": false,
+    "contracts_changed": false,
+    "tests_build_services_database_or_network_run": false,
+    "browser_or_playwright_run": false
+  },
+  "findings": {
+    "registry_runner_constructor_supports_injected_roots_or_manifests": false,
+    "native_external_registry": "native.external.registry.RegistryRunner.__init__ uses a fixed baseline/aigis/kem group tuple, loads and validates each declaration, and classifies a missing binary as declared but unavailable. Its execute method resolves only an exact triple and raises the capability reason before dispatch when unavailable.",
+    "native_core_runner": "native.core.launcher.NativeRunner.__init__ accepts only a closed registry_group name. Each group's declaration path, binary, and entrypoint are fixed; the runner verifies provenance and performs real selftests. Do not patch the group map to make a synthetic capability appear available.",
+    "existing_isolated_pattern": "tests/native/expansion/gates.py::isolated_extension_build_root copies frozen build-provenance plus selected real binaries into a private temporary build root and deliberately omits other extension binaries. P04-G04 already checks missing Aigis declarations remain visible and unexecutable while other real groups remain usable.",
+    "service_path": "app.business.pqc.orchestration.service.capabilities calls the imported bank_transport.service.runner factory and returns manifest/capability records without an algorithm-specific allowlist. preflight resolves exact triples and rejects unavailable capabilities with their reason_code. app.business.pqc.orchestration.control exposes these functions through the authenticated control router at /api/v1/business/pqc/v1/capabilities and /api/v1/business/pqc/v1/runs.",
+    "cache_caution": "bank_transport.service.runner is lru_cache(maxsize=1), and orchestration.service imported that function into its own module namespace. A fixture must patch orchestration.service.runner directly before invoking either control endpoint and restore it afterward; clearing only the source function's cache does not replace the imported alias.",
+    "create_order": "service.create loads and validates the frozen Dataset before preflight, then persists only after preflight succeeds. An API-level rejection test therefore needs a valid frozen dataset fixture or a test-local async get_dataset stub; assert business.create_run is never reached. Direct preflight(native=fixture_registry) is the smaller DB-free guard test, but does not by itself prove route serialization."
+  },
+  "recommended_fixture_design": {
+    "approach": "In a test process, wrap native.external.registry.load_json so only the exact Aigis registrations bytes are parsed normally and then receive one deep-copied, schema-valid synthetic signature manifest in memory. Do not write or alter any registration JSON on disk. Clone the existing valid Aigis signature manifest, change algorithm_id, parameter_set_id, implementation_id, and matching registration_id, retain signature kind/operations and the closed p04-aigis-native-runner entrypoint, and validate through the production RegistryRunner path.",
+    "unbuilt_state": "Use the existing isolated_extension_build_root pattern with the real pqfin-kem-native target included and pqfin-aigis-native omitted. Keep the frozen build-provenance unchanged. The real baseline and KEM groups then retain their real selftests; the Aigis declaration and the synthetic Aigis declaration are validated and reported unavailable with built=false, available=false, reason_code=NATIVE_UNAVAILABLE. The fixture does not pretend an executable or cryptographic selftest exists.",
+    "registry_instance": "Construct the actual native.external.registry.RegistryRunner after applying the in-process loader/build-root patches. Assert the synthetic triple appears once in manifests/capabilities and that execute(triple, ...) raises NATIVE_UNAVAILABLE before dispatch. Restore loader and launcher.BUILD_ROOT in a finally block and remove only the fixture-owned isolated build directory using the same checked cleanup discipline as P04.",
+    "real_control_api": "For an API integration test, patch app.business.pqc.orchestration.service.runner to return that actual isolated RegistryRunner, then send requests through the actual authenticated control router/worker app so /capabilities serializes the added unavailable manifest/capability pair and POST /runs reaches production preflight. Do not stub service.capabilities, RegistryRunner.execute, or the HTTP response. For POST /runs, use a controlled frozen Dataset fixture or a test-local get_dataset stub and spy that business.create_run is not called after NATIVE_UNAVAILABLE.",
+    "frontend": "The response is an ordinary production capabilities record, so generic capability enumeration should expose the extra exact triple as disabled with NATIVE_UNAVAILABLE without adding an algorithm option to frontend source. A browser test must consume a server that actually runs this patched production registry/service/router stack; Playwright route interception or a hand-authored response proves no registry behavior and is not an acceptable substitute."
+  },
+  "limitations_and_open_point": {
+    "live_worker_injection": "The already-running P07 worker in a separate process cannot receive Python monkeypatches from a test process, and current RegistryRunner/NativeRunner constructors expose no test registry injection seam. Thus the proposed fixture proves actual production registry and control-router behavior in a test-owned process; it cannot make the existing 20999 process advertise the fixture without adding an explicit test-only worker bootstrap or supported injection seam.",
+    "claim_boundary": "This is an execution design only. No fixture was materialized, no API/UI request was issued, and no P08/P09 acceptance or P07 completion is claimed."
+  }
+}

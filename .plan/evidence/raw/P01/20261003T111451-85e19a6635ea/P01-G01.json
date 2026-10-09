@@ -1,0 +1,47 @@
+{
+  "gate_id": "P01-G01",
+  "command": [
+    "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12",
+    "-B",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/scripts/bootstrap/p01_gates.py",
+    "P01-G01"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 120,
+  "started_at": "2026-10-03T11:14:51.264001+00:00",
+  "finished_at": "2026-10-03T11:15:16.937473+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "error": null,
+  "output_bytes": {
+    "stdout": 976,
+    "stderr": 0
+  },
+  "stdout": "{\"gate_id\": \"P01-G01\", \"status\": \"PASS\", \"assertions\": 54, \"skipped\": 0, \"artifacts\": [\".plan/evidence/raw/P01/framework-import-review.json\", \".plan/evidence/raw/P01/preflight.json\"], \"details\": {\"binding\": {\"repo\": \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS\", \"scope_count\": 26, \"initial_user_changes\": []}}, \"known_limits\": [\"P01 proves framework/native/TLS base only; payment path is reserved for P05/P06.\", \"oqs-demos has no root license at the locked commit; reference-only, excluded from distributed/build/runtime source.\", \"The curl upstream Git tag builds as 8.14.0-DEV; exact commit/archive and actual executable version are recorded.\", \"WSL-native deployment; no Docker image is used and container_digest is null.\", \"TLS certificate issuer/public-key algorithms measured; TLS CertificateVerify handshake algorithm not measured.\", \"Independent PQMagic candidate is pinned but P04 ABI, functional and source-independence verification remains pending.\"]}\n",
+  "stderr": "",
+  "report": {
+    "gate_id": "P01-G01",
+    "status": "PASS",
+    "assertions": 54,
+    "skipped": 0,
+    "artifacts": [
+      ".plan/evidence/raw/P01/framework-import-review.json",
+      ".plan/evidence/raw/P01/preflight.json"
+    ],
+    "details": {
+      "binding": {
+        "repo": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+        "scope_count": 26,
+        "initial_user_changes": []
+      }
+    },
+    "known_limits": [
+      "P01 proves framework/native/TLS base only; payment path is reserved for P05/P06.",
+      "oqs-demos has no root license at the locked commit; reference-only, excluded from distributed/build/runtime source.",
+      "The curl upstream Git tag builds as 8.14.0-DEV; exact commit/archive and actual executable version are recorded.",
+      "WSL-native deployment; no Docker image is used and container_digest is null.",
+      "TLS certificate issuer/public-key algorithms measured; TLS CertificateVerify handshake algorithm not measured.",
+      "Independent PQMagic candidate is pinned but P04 ABI, functional and source-independence verification remains pending."
+    ]
+  }
+}

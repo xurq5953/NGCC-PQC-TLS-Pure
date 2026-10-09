@@ -1,0 +1,14 @@
+{
+  "plan_id": "P10",
+  "formal_p10_pass": false,
+  "reason": "Diagnose early namespace failure without rerunning business calculations",
+  "redis_probe": {"attempt": "redis-preflight-3fe6313351b54214bacfc7e9c7921424", "authenticated": true, "cleanup_complete": true, "assertions": 7, "original_five_services_preserved": true},
+  "clean_startup_probe": {"attempt": "f288d212780a4e05a18eff79d84c4285", "actual_clean_api_worker_tls_started": true, "child_assertions": 42, "cleanup_complete": true, "main_restored": true, "business_demo_called": false},
+  "failed_previous_full_run": "20261003T202431-847ec55b683e",
+  "previous_failure_cause": "UNDETERMINED_BECAUSE_PARENT_REMOVED_CLEANED_FAILED_CHILD_REPORT",
+  "root_diagnostic_repair": "Retain cleaned failed namespace attempt and include exception class/file/function/line without messages or locals",
+  "independent_review": "GPT-6-luna-xhigh:p07_native_task_boundary_tests",
+  "production_scope": ["deploy/phase1/namespace.py"],
+  "p10_fmt": "PASS",
+  "formal_acceptance": "PENDING"
+}

@@ -1,0 +1,42 @@
+{
+  "gate_id": "P10-G04",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/deploy/phase1/Justfile",
+    "gate",
+    "P10-G04"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 1200,
+  "started_at": "2026-10-03T22:08:36.212033+00:00",
+  "finished_at": "2026-10-03T22:09:37.456126+00:00",
+  "exit_code": 1,
+  "status": "FAIL",
+  "error": "gate failed, has zero assertions, skipped requirements, or an invalid report identity",
+  "output_bytes": {
+    "stdout": 837,
+    "stderr": 55
+  },
+  "stdout": "{\"artifacts\":[\".plan/evidence/raw/P10/20261003T215421-cfe5617b03c7/P10-G04-same-demo-audit.json\"],\"assertions\":16,\"failures\":[\"manager child independently re-reads the G03 browser and ORM observations\",\"independent audit is bound to the exact G03 namespace attempt, browser output, Runs and Datasets\",\"independent audit returns exactly three real persisted Run projections\",\"independent audit binds the current frozen P08 source snapshot\",\"the same actual demo proves repeat history GETs are read-only and preserve committed fingerprints\",\"same-demo screenshot bytes are privately re-read and hashed\",\"the independent audit retains the exact G03 frozen P08 evidence digest\",\"independent action re-reads and matches the exact visible public TLS/certificate details for the same two Runs\"],\"gate_id\":\"P10-G04\",\"skipped\":0,\"status\":\"FAIL\"}\n",
+  "stderr": "error: recipe `gate` failed on line 5 with exit code 1\n",
+  "report": {
+    "artifacts": [
+      ".plan/evidence/raw/P10/20261003T215421-cfe5617b03c7/P10-G04-same-demo-audit.json"
+    ],
+    "assertions": 16,
+    "failures": [
+      "manager child independently re-reads the G03 browser and ORM observations",
+      "independent audit is bound to the exact G03 namespace attempt, browser output, Runs and Datasets",
+      "independent audit returns exactly three real persisted Run projections",
+      "independent audit binds the current frozen P08 source snapshot",
+      "the same actual demo proves repeat history GETs are read-only and preserve committed fingerprints",
+      "same-demo screenshot bytes are privately re-read and hashed",
+      "the independent audit retains the exact G03 frozen P08 evidence digest",
+      "independent action re-reads and matches the exact visible public TLS/certificate details for the same two Runs"
+    ],
+    "gate_id": "P10-G04",
+    "skipped": 0,
+    "status": "FAIL"
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "review": "P08-triggered P01 TLS revalidation provenance",
+  "status": "read-only-source-review; no gate or service state was changed",
+  "scope": {
+    "question": "If P08 changes tracked global router/i18n files and that makes P01 stale, determine how fresh P01 TLS evidence affects the strict P05 pins, P01-G06 artifacts, dependent-plan order, and the owned 20999 worker.",
+    "files_read": [
+      "Plan/P08_网页驾驶舱与联调.md",
+      "Plan/00_COMMON_EXECUTION_SPEC.md",
+      "Plan/plan_index.json",
+      ".plan/repo-map.json",
+      ".plan/prep/P10-offline-portability-schedule.json",
+      ".plan/evidence/P01.json",
+      ".plan/gates/P01.json",
+      ".plan/gates/P05.json",
+      "scripts/bootstrap/p01_gates.py",
+      "scripts/bootstrap/tls_base.py",
+      "profiles/tls/gateway.py",
+      "profiles/tls/profiles.json",
+      "contracts/v1/capability-fragments.json",
+      "deploy/pqfin-base/tls/nginx.conf.template",
+      "app/business/pqc/orchestration/control.py",
+      "app/business/pqc/orchestration/service.py",
+      "app/business/pqc/transport/client.py",
+      "worker/pqc/entrypoint.py",
+      "tools/planctl.py"
+    ],
+    "actions_not_taken": [
+      "No source, claims, gate registrations, or evidence were modified.",
+      "No gate, test, build, database, network, browser, or service operation was performed.",
+      "P07-running status is parent-reported; this review did not inspect or signal a live process."
+    ]
+  },
+  "source_confirmed_findings": [
+    {
+      "id": "G04-REPORT-SHA-IS-RUN-SPECIFIC",
+      "finding": "A new full P01 run will produce a new P01-G04-tls.json artifact whose digest is expected to differ even when P01 TLS source, certificate bytes, and binaries remain unchanged.",
+      "evidence": [
+        {
+          "file": "scripts/bootstrap/p01_gates.py",
+          "lines": "55-63",
+          "fact": "save_report names each artifact with both the registered gate id and label: .plan/evidence/raw/P01/<run_id>/<gate_id>-<label>.json."
+        },
+        {
+          "file": "scripts/bootstrap/p01_gates.py",
+          "lines": "183-196",
+          "fact": "tls_smoke saves the complete TLS smoke report as label tls and includes the shared certificate artifacts."
+        },
+        {
+          "file": "scripts/bootstrap/tls_base.py",
+          "lines": "273-287, 289-320, 338-342",
+          "fact": "Each smoke report embeds successful actual Nginx events, including request_id and connection values, and the curl command arguments. The curl write-out is only HTTP status, SSL verification result, and remote IP (lines 278-285); this P01 report does not record curl timing fields."
+        },
+        {
+          "file": "deploy/pqfin-base/tls/nginx.conf.template",
+          "lines": "11, 22",
+          "fact": "The actual event and response header use Nginx $request_id, while the event also records $connection and $connection_requests."
+        },
+        {
+          "file": ".plan/evidence/P01.json",
+          "json_path": "$.artifacts[?(@.path endsWith 'P01-G04-tls.json')].sha256",
+          "fact": "The currently recorded G04 TLS artifact digest is 0b1007c897687f7c9d70ab79c8130662583ec524fc4c085ed51ffba6be31aeb1; it matches the current source pin, not a future revalidation."
+        }
+      ],
+      "precision": "The dynamic request/connection fields establish that the report content is run-specific. No claim is made that curl elapsed-time measurements cause the change: this TLS smoke report does not capture them."
+    },
+    {
+      "id": "EXACT-P05-EVIDENCE-PINS",
+      "finding": "The fresh G04 report SHA is pinned three times in P05 source, and the current resolver rejects mismatch rather than accepting whichever artifact is present.",
+      "evidence": [
+        {
+          "file": "profiles/tls/gateway.py",
+          "lines": "36-40",
+          "fact": "_EXPECTED_P01_TLS_EVIDENCE_SHA256 is the current G04 report pin; _EXPECTED_CERTIFICATE_SHA256 separately pins ca.pem and server.pem PEM-file hashes."
+        },
+        {
+          "file": "profiles/tls/gateway.py",
+          "lines": "171-188",
+          "fact": "_frozen_artifact_hash requires current matching P01 PASS evidence, exactly one artifact for the certificate path, its fixed expected certificate digest, and exactly one P01-G04-tls artifact whose digest equals the pinned constant."
+        },
+        {
+          "file": "profiles/tls/gateway.py",
+          "lines": "229-270",
+          "fact": "The resolver projects the pinned digest into source_build_evidence and checks every profile against that full expected object while preserving TLS version, cipher, peer/hostname verification, no early data/resumption, and fresh-per-packet policy."
+        },
+        {
+          "file": "profiles/tls/profiles.json",
+          "lines": "20-35, 54-69",
+          "fact": "Both classical and hybrid profiles carry evidence_ref=p01-g04-tls and the same current evidence_sha256 value."
+        },
+        {
+          "file": "contracts/v1/capability-fragments.json",
+          "lines": "106-155",
+          "fact": "TLS profile schema 1.0.0 already defines evidence_ref and evidence_sha256 as required source_build_evidence fields; replacing the evidence value alone is not a schema-shape change."
+        }
+      ],
+      "minimum_reference_refresh_after_a_real_full_pass": [
+        "Read the unique artifact entry from the newly generated .plan/evidence/P01.json whose path ends in P01-G04-tls.json; use that runner-measured artifact SHA as Hnew.",
+        "Set profiles/tls/gateway.py:_EXPECTED_P01_TLS_EVIDENCE_SHA256 to Hnew.",
+        "Set profiles[0].source_build_evidence.evidence_sha256 and profiles[1].source_build_evidence.evidence_sha256 in profiles/tls/profiles.json to the same Hnew; keep evidence_ref=p01-g04-tls.",
+        "Do not hand-edit .plan/evidence/P01.json, raw gate reports, or any PASS marker. The plan runner owns their creation."
+      ],
+      "security_effect": "An exact replacement with the SHA of the unique newly measured P01-G04 TLS artifact keeps the existing current-P01-PASS, exact-artifact, exact-hash, certificate-pin and TLS-policy checks intact. Removing the comparisons, accepting any artifact, or manually synthesizing evidence would weaken or bypass them and is not recommended.",
+      "maintenance_caveat": "The fixed report pin is volatile because the report embeds per-run IDs. A one-off exact refresh is source-supported, but repeating it after every later P01 revalidation recreates the pin-refresh loop called out in .plan/prep/P10-offline-portability-schedule.json:113-123. If C08 is also intended to solve that longer-term issue, decide on a stable measured instance-bound proof in the same reviewed source change; do not silently loosen the pin."
+    },
+    {
+      "id": "CERTIFICATE-AND-BINARY-PINS-REUSE-CONDITIONALLY",
+      "finding": "P08 router/i18n changes alone do not require new certificate or native binary digests; reuse is justified only if the private certificate bytes and locked native build remain unchanged.",
+      "evidence": [
+        {
+          "file": "scripts/bootstrap/tls_base.py",
+          "lines": "145-169, 215-227, 289-342",
+          "fact": "TLSBase.initialize creates the local chain only when explicitly invoked with no existing certificate set. G04/G06 smoke use start/smoke, which requires existing certificate files and copies their bytes to the stable public evidence paths; smoke does not regenerate a chain."
+        },
+        {
+          "file": "scripts/bootstrap/p01_gates.py",
+          "lines": "97-117, 131-137",
+          "fact": "P01-G03 checks native artifact digests against the frozen environment lock; the P01 TLS smoke itself does not rebuild those binaries."
+        },
+        {
+          "file": "profiles/tls/gateway.py",
+          "lines": "37-40, 153-168, 191-200, 217-245",
+          "fact": "The certificate file SHA pins are distinct from the volatile G04 report SHA; locked executable hashes and source commits are read from the frozen environment lock."
+        },
+        {
+          "file": "profiles/tls/profiles.json",
+          "lines": "20-35, 54-69",
+          "fact": "Each profile repeats the OpenSSL/curl/Nginx build provenance and the G04 evidence reference/hash."
+        },
+        {
+          "file": "scripts/bootstrap/p01_gates.py",
+          "lines": "330-337",
+          "fact": "TLS smoke fingerprints the existing PEM bytes and copies the same ca.pem/server.pem bytes to the P01 public artifact directory."
+        }
+      ],
+      "reuse_rules": [
+        "Keep gateway._EXPECTED_CERTIFICATE_SHA256 for ca.pem/server.pem only when the already owned TLSBase files still have the same bytes; source smoke does not rotate them.",
+        "Keep profiles.json source_commits and openssl/curl/nginx artifact_sha256 only when the environment lock, selected builds, and binaries are unchanged; P08 front-end router/i18n edits do not themselves rebuild crypto.",
+        "If certificate provisioning, environment.lock, native binaries, or source commits change, do not reuse these values by assumption; require their corresponding measured evidence and revalidation."
+      ],
+      "current_recorded_public_pem_sha256": {
+        "ca.pem": "cf3c8afaa5909397d8ecea62390944672ffadb5b75cb126e8183648f88602603",
+        "server.pem": "62a5b306074e92ebeaa0aaf26346e243329f866648b02f07a027fcb4a9702adb"
+      },
+      "current_recorded_native_sha256": {
+        "openssl": "e492228bf5ad9762064422b31b25102b03792421229e17b588c759807bbfb13c",
+        "curl": "d7c0d494c14001d3a406a3fe7d7c0c5e67f1b4633b8d07771f7c6eb533a5dcb9",
+        "nginx": "acae865bebed6fa6caf0883a5a2c2ede70cf65cb8667f9482fa308d7f66ee243"
+      }
+    },
+    {
+      "id": "G06-REPORT-DOES-NOT-OVERWRITE-G04",
+      "finding": "P01-G06 runs another TLS smoke and records new evidence, but its report is distinct from P01-G04-tls.json and does not overwrite the artifact selected by the gateway pin.",
+      "evidence": [
+        {
+          "file": "scripts/bootstrap/p01_gates.py",
+          "lines": "237-260, 268-300",
+          "fact": "P01-G06 restart invokes framework stop/selftest and tls_smoke; save_report derives artifact filenames from the current gate_id and label. G04 saves P01-G04-tls.json; G06 saves P01-G06-tls.json and its top-level gate log is P01-G06.json. The restart detail is embedded in that gate report; this source does not call save_report('restart') or create P01-G06-restart.json."
+        },
+        {
+          "file": "scripts/bootstrap/tls_base.py",
+          "lines": "20-23, 215-231, 252-270",
+          "fact": "The P01 TLS base smoke service owns the separate 18443/19443 listeners and validates its own Nginx identity."
+        },
+        {
+          "file": "profiles/tls/gateway.py",
+          "lines": "42-43, 185-187",
+          "fact": "The P05 gateway owns 20443/21443, and its artifact selector explicitly matches only paths ending P01-G04-tls.json."
+        }
+      ],
+      "artifact_conclusion": "A full P01 run aggregates unique artifact paths; the G04 and G06 TLS reports have different gate-qualified names. The restart detail is in the P01-G06 gate report, not a same-name replacement for P01-G04-tls.json. The shared certificate paths can be represented once in the aggregate because they are the same fixed paths, while their digest remains governed by the certificate-byte pins."
+    },
+    {
+      "id": "OWNED-20999-RELOAD-REQUIRED-AFTER-GATEWAY-SOURCE-PIN-EDIT",
+      "finding": "If profiles/tls/gateway.py changes its module-level evidence constant, the already running P07 control worker must be restarted by its authorized owner to import the new constant before P07/P08 runtime revalidation. P01-G06 is not that restart.",
+      "evidence": [
+        {
+          "file": "worker/pqc/entrypoint.py",
+          "lines": "7-15",
+          "fact": "The P07 entrypoint imports and mounts the orchestration control and read routers."
+        },
+        {
+          "file": "app/business/pqc/orchestration/control.py",
+          "lines": "11-19",
+          "fact": "The control router imports the orchestration service."
+        },
+        {
+          "file": "app/business/pqc/orchestration/service.py",
+          "lines": "11-19",
+          "fact": "The service imports profiles.tls.gateway at module import."
+        },
+        {
+          "file": "profiles/tls/gateway.py",
+          "lines": "26-48",
+          "fact": "The expected evidence digest and gateway configuration are module-level values."
+        },
+        {
+          "file": "scripts/bootstrap/p01_gates.py",
+          "lines": "237-260",
+          "fact": "P01-G06 stops the framework test instance and the P01 TLSBase Nginx owner; it does not identify or restart the P07 application worker on 20999."
+        }
+      ],
+      "operational_boundary": "A 20999 restart is needed only after the relevant Python source has changed and before the new worker is used for the downstream runtime revalidation. It must be performed later by the already authorized owner using the established identity-safe P07 lifecycle; this read-only review did not operate the service."
+    }
+  ],
+  "minimum_topological_revalidation": {
+    "precondition": "Parent reports P07 formal measurement is still running. Wait for it to finish and preserve its source freeze before any C08/P08/P05 source edits or 20999 restart. P08 formal work still remains behind P07 PASS.",
+    "steps": [
+      {
+        "step": 1,
+        "action": "Freeze the intended P08 router/i18n source diff and the P05 evidence-refresh approach under one reviewed C08 change record. P01 scope_keys are environment, bootstrap, and deploy_base; existing global web/router/i18n files tracked in the bootstrap snapshot make P01 stale when changed. New isolated paths alone should be assessed against the actual frozen snapshot rather than assumed to invalidate it.",
+        "evidence": ["Plan/P08_网页驾驶舱与联调.md:21-25", "Plan/plan_index.json: plans[P01].scope_keys", ".plan/repo-map.json: scopes.bootstrap", "tools/planctl.py:230-250"]
+      },
+      {
+        "step": 2,
+        "action": "Run the complete registered P01 verification on the canonical bound workspace, not only --case P01-G04. A case invocation returns evidence_written=false and does not replace .plan/evidence/P01.json; a full run writes the current PASS record and its unique G04/G06 artifacts.",
+        "evidence": ["scripts/bootstrap/p01_gates.py:268-300", "tools/planctl.py:223-235", "tools/planctl.py:251-264"]
+      },
+      {
+        "step": 3,
+        "action": "Only after full P01 PASS, take Hnew from the unique runner-generated P01-G04-tls.json artifact SHA in .plan/evidence/P01.json. Update exactly the gateway evidence constant and both profile evidence_sha256 values to Hnew; keep the old PEM and build pins if their independently locked artifact bytes/commits remain unchanged. Do not edit P01 evidence or report files by hand.",
+        "evidence": ["profiles/tls/gateway.py:36-40,171-188,229-270", "profiles/tls/profiles.json:20-35,54-69"]
+      },
+      {
+        "step": 4,
+        "action": "Revalidate the branches that precede P07 serially in dependency order: P02 -> P03 -> P04/P05/P06 (P05 uses the new pin; P06 follows P02). All are stale when the P01 dependency evidence digest changes.",
+        "evidence": ["Plan/plan_index.json: plans[].depends_on", "tools/planctl.py:223-226,248-250", "Plan/P08_网页驾驶舱与联调.md:9,13,55-78"]
+      },
+      {
+        "step": 5,
+        "action": "After the gateway source pin has been updated, have the authorized P07 owner restart the owned 20999 worker so it imports the new gateway module constant. Do this before P07 revalidation; P01-G06 does not satisfy this step.",
+        "evidence": ["worker/pqc/entrypoint.py:7-15", "app/business/pqc/orchestration/service.py:18", "profiles/tls/gateway.py:36"]
+      },
+      {
+        "step": 6,
+        "action": "Revalidate P07 with its current authorized service/measurement workflow after the worker restart, then revalidate P08/P09 in dependency order. Do not overlap P07 formal measurement with source writes or service restart.",
+        "evidence": ["Plan/plan_index.json: plans[P07/P08/P09].depends_on", "Plan/P08_网页驾驶舱与联调.md:9,13,55-78"]
+      }
+    ],
+    "contract_version": "Refreshing evidence_sha256/evidence_ref values within the existing TLS profile schema does not itself require a schema version bump. Any change to the contract's field shape or trust semantics must follow C08's change record, impact analysis, and dependent revalidation rules.",
+    "longer_term_choice": "For the immediate P08-triggered refresh, exact repinning to the new genuine PASS artifact keeps current checks intact. If the same C08 effort is intended to avoid future source-pin churn, adopt the stable instance-bound measured proof approach identified in .plan/prep/P10-offline-portability-schedule.json:113-129; this review does not design or implement that proof."
+  },
+  "not_claimed": [
+    "No new P01/P05/P07 PASS or evidence has been produced by this review.",
+    "No live 20999 process identity, uptime, or restart state was inspected.",
+    "No certificate rotation, binary change, or curl timing change was observed; pin reuse remains conditional on actual unchanged bytes/build provenance.",
+    "No decision is made to bypass a P01/P05 gate, weaken certificate/TLS verification, change a frozen schema, or advance P08 before P07 is current PASS."
+  ]
+}

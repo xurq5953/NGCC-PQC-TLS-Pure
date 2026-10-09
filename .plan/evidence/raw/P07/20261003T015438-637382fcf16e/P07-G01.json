@@ -1,0 +1,33 @@
+{
+  "gate_id": "P07-G01",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/runs/Justfile",
+    "gate",
+    "P07-G01"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 3000,
+  "started_at": "2026-10-03T01:54:38.829319+00:00",
+  "finished_at": "2026-10-03T01:54:42.278475+00:00",
+  "exit_code": 1,
+  "status": "FAIL",
+  "error": "gate failed, has zero assertions, skipped requirements, or an invalid report identity",
+  "output_bytes": {
+    "stdout": 172,
+    "stderr": 55
+  },
+  "stdout": "{\"assertions\":7,\"failures\":[\"P07-CLEANUP-BLOCKED actor-cleanup-AttributeError\",\"gate stopped safely after GateSetupError\"],\"gate_id\":\"P07-G01\",\"skipped\":0,\"status\":\"FAIL\"}\n",
+  "stderr": "error: recipe `gate` failed on line 8 with exit code 1\n",
+  "report": {
+    "assertions": 7,
+    "failures": [
+      "P07-CLEANUP-BLOCKED actor-cleanup-AttributeError",
+      "gate stopped safely after GateSetupError"
+    ],
+    "gate_id": "P07-G01",
+    "skipped": 0,
+    "status": "FAIL"
+  }
+}

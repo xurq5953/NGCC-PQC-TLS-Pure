@@ -1,0 +1,28 @@
+{
+  "gate_id": "P06-G03",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/business/pqc/Justfile",
+    "gate",
+    "P06-G03"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 180,
+  "started_at": "2026-10-02T15:25:43.048766+00:00",
+  "finished_at": "2026-10-02T15:25:46.117893+00:00",
+  "exit_code": 0,
+  "status": "FAIL",
+  "error": "gate failed, has zero assertions, skipped requirements, or an invalid report identity",
+  "output_bytes": {
+    "stdout": 59,
+    "stderr": 99
+  },
+  "stdout": "{\"assertions\": 16, \"gate_id\": \"P06-G03\", \"status\": \"PASS\"}\n",
+  "stderr": "bash \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/business/pqc/run.sh\" \"P06-G03\"\n",
+  "report": {
+    "assertions": 16,
+    "gate_id": "P06-G03",
+    "status": "PASS"
+  }
+}

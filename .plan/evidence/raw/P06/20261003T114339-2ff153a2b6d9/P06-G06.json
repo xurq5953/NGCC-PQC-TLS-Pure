@@ -1,0 +1,29 @@
+{
+  "gate_id": "P06-G06",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/business/pqc/Justfile",
+    "gate",
+    "P06-G06"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 180,
+  "started_at": "2026-10-03T11:43:54.271532+00:00",
+  "finished_at": "2026-10-03T11:43:57.967976+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "error": null,
+  "output_bytes": {
+    "stdout": 73,
+    "stderr": 299
+  },
+  "stdout": "{\"assertions\": 52, \"gate_id\": \"P06-G06\", \"skipped\": 0, \"status\": \"PASS\"}\n",
+  "stderr": "bash \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/business/pqc/run.sh\" \"P06-G06\"\n[guard_core.handlers.redis] 2026-10-03 19:43:57,148 - INFO - Redis connection established\n[guard_core.handlers.ratelimit] 2026-10-03 19:43:57,149 - INFO - Rate limiting Lua script loaded successfully\n",
+  "report": {
+    "assertions": 52,
+    "gate_id": "P06-G06",
+    "skipped": 0,
+    "status": "PASS"
+  }
+}

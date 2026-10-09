@@ -1,0 +1,35 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "algorithm_id": "ml-kem",
+    "parameter_set_id": "768",
+    "implementation_id": "liboqs-auto",
+    "registration_id": "ml-kem:768:liboqs-auto",
+    "kind": "kem",
+    "upstream": "liboqs 0.16.0",
+    "source_commit": "5a1a854b0dc9f2141bdc771c555ee60c37950183",
+    "license": "MIT with upstream subcomponent notices",
+    "backend": "liboqs",
+    "operations": [
+      "keygen",
+      "kem_roundtrip"
+    ],
+    "key_format": {
+      "public_key": "liboqs-raw",
+      "private_key": "liboqs-raw",
+      "signature": null,
+      "ciphertext": "liboqs-raw"
+    },
+    "length_bounds": {
+      "public_key_max_bytes": 1184,
+      "private_key_max_bytes": 2400,
+      "signature_max_bytes": null,
+      "ciphertext_max_bytes": 1088
+    },
+    "signature_length_mode": null,
+    "length_reason_code": null,
+    "required_cpu_features": [],
+    "entrypoint_id": "p04-kem-native-runner",
+    "security_claim": null
+  }
+]

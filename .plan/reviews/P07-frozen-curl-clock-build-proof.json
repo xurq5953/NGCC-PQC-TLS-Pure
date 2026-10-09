@@ -1,0 +1,18 @@
+{
+  "diagnostic_only": true,
+  "read_only": true,
+  "no_mutation": true,
+  "header": "/home/xurq/.cache/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/build-crypto/build/curl/lib/curl_config.h",
+  "header_sha256": "54e624bbe69e0606b5d47a5d4e7aa256b33779302b8c65eb78a4011aa6fb6fd5",
+  "macros": {
+    "HAVE_CLOCK_GETTIME_MONOTONIC_RAW": true,
+    "HAVE_CLOCK_GETTIME_MONOTONIC": true,
+    "HAVE_GETTIMEOFDAY": true
+  },
+  "library": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcurl.so.4.8.0",
+  "curl_binary_sha256_matches_frozen_lock": true,
+  "actual_linkage_verified": true,
+  "library_individually_pinned_in_native_artifact_sha256": false,
+  "library_sha256": "d558764b21ff736752e615fe909eff2342452b410f3dc93b29c7387c6ef7a127",
+  "curlx_now_disassembly": "\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcurl.so.4.8.0:     file format elf64-x86-64\n\n\nDisassembly of section .init:\n\nDisassembly of section .plt:\n\nDisassembly of section .plt.got:\n\nDisassembly of section .plt.sec:\n\nDisassembly of section .text:\n\n0000000000083b50 <curlx_now>:\n   83b50:\tf3 0f 1e fa          \tendbr64\n   83b54:\t53                   \tpush   %rbx\n   83b55:\tbf 04 00 00 00       \tmov    $0x4,%edi\n   83b5a:\t48 83 ec 30          \tsub    $0x30,%rsp\n   83b5e:\t64 48 8b 04 25 28 00 \tmov    %fs:0x28,%rax\n   83b65:\t00 00 \n   83b67:\t48 89 44 24 28       \tmov    %rax,0x28(%rsp)\n   83b6c:\t31 c0                \txor    %eax,%eax\n   83b6e:\t48 8d 5c 24 10       \tlea    0x10(%rsp),%rbx\n   83b73:\t48 89 de             \tmov    %rbx,%rsi\n   83b76:\te8 c5 b7 f8 ff       \tcall   f340 <clock_gettime@plt>\n   83b7b:\t85 c0                \ttest   %eax,%eax\n   83b7d:\t75 41                \tjne    83bc0 <curlx_now+0x70>\n   83b7f:\t48 8b 4c 24 18       \tmov    0x18(%rsp),%rcx\n   83b84:\t48 8b 74 24 10       \tmov    0x10(%rsp),%rsi\n   83b89:\t48 b8 cf f7 53 e3 a5 \tmovabs $0x20c49ba5e353f7cf,%rax\n   83b90:\t9b c4 20 \n   83b93:\t48 f7 e9             \timul   %rcx\n   83b96:\t48 c1 f9 3f          \tsar    $0x3f,%rcx\n   83b9a:\t48 c1 fa 07          \tsar    $0x7,%rdx\n   83b9e:\t29 ca                \tsub    %ecx,%edx\n   83ba0:\t48 8b 44 24 28       \tmov    0x28(%rsp),%rax\n   83ba5:\t64 48 2b 04 25 28 00 \tsub    %fs:0x28,%rax\n   83bac:\t00 00 \n   83bae:\t75 35                \tjne    83be5 <curlx_now+0x95>\n   83bb0:\t48 83 c4 30          \tadd    $0x30,%rsp\n   83bb4:\t48 89 f0             \tmov    %rsi,%rax\n   83bb7:\t5b                   \tpop    %rbx\n   83bb8:\tc3                   \tret\n   83bb9:\t0f 1f 80 00 00 00 00 \tnopl   0x0(%rax)\n   83bc0:\t48 89 de             \tmov    %rbx,%rsi\n   83bc3:\tbf 01 00 00 00       \tmov    $0x1,%edi\n   83bc8:\te8 73 b7 f8 ff       \tcall   f340 <clock_gettime@plt>\n   83bcd:\t85 c0                \ttest   %eax,%eax\n   83bcf:\t74 ae                \tje     83b7f <curlx_now+0x2f>\n   83bd1:\t31 f6                \txor    %esi,%esi\n   83bd3:\t48 89 e7             \tmov    %rsp,%rdi\n   83bd6:\te8 55 bf f8 ff       \tcall   fb30 <gettimeofday@plt>\n   83bdb:\t48 8b 34 24          \tmov    (%rsp),%rsi\n   83bdf:\t8b 54 24 08          \tmov    0x8(%rsp),%edx\n   83be3:\teb bb                \tjmp    83ba0 <curlx_now+0x50>\n   83be5:\te8 f6 b9 f8 ff       \tcall   f5e0 <__stack_chk_fail@plt>\n\nDisassembly of section .fini:\n"
+}

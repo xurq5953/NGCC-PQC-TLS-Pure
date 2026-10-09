@@ -1,0 +1,10 @@
+{
+  "status": "FOCUSED_GATE_FAILED_NATIVE_WORKER_IDENTITY",
+  "raw": ".plan/evidence/raw/P07/20261003T063636-7cee830661d3/P07-G05.json",
+  "cleanup": ".plan/reviews/P07-G05-native-fixture-cleanup.json",
+  "observed": "Actual curl120 timeout conjunct passed before full native worker identity mismatch; cleanup initially refused. Later exact fixture metadata proved all4 Runs terminal, no active lease, no live controlled workspace process and free worker lock.",
+  "root_cause_proven": false,
+  "production_source_changed": false,
+  "plan_status": "BLOCKED",
+  "measurement_released": true
+}

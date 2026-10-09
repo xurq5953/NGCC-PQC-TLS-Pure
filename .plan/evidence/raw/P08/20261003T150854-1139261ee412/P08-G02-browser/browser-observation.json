@@ -1,0 +1,166 @@
+{
+  "schema": "P08_BROWSER_OBSERVATION_1",
+  "gate": "P08-G02",
+  "status": "OBSERVED",
+  "formal_pass": false,
+  "assertions": [
+    {
+      "name": "fixed_playwright_1_59_1",
+      "passed": true,
+      "detail": "1.59.1"
+    },
+    {
+      "name": "real_login_form_completed",
+      "passed": true
+    },
+    {
+      "name": "one_real_create_run_post_per_start",
+      "passed": true
+    },
+    {
+      "name": "G02_created_run_is_in_url",
+      "passed": true
+    },
+    {
+      "name": "G02_refresh_preserves_exact_run_url",
+      "passed": true
+    },
+    {
+      "name": "G02_refresh_GET_restores_exact_run",
+      "passed": true
+    },
+    {
+      "name": "G02_cockpit_reopens_same_live_run",
+      "passed": true
+    },
+    {
+      "name": "G02_real_table_page_2",
+      "passed": true
+    },
+    {
+      "name": "G02_second_page_at_most_50_rows",
+      "passed": true,
+      "detail": "50"
+    },
+    {
+      "name": "G02_same_run_cancel_control_visible",
+      "passed": true
+    },
+    {
+      "name": "G02_cancellation_reaches_terminal_state",
+      "passed": true
+    },
+    {
+      "name": "G02_no_duplicate_create_run_post",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "G02_exactly_one_same_run_cancel_post",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "G02_same_interface_max_one_inflight",
+      "passed": true
+    },
+    {
+      "name": "G02_no_run_poll_after_page_cleanup",
+      "passed": true
+    },
+    {
+      "name": "same_control_interface_has_at_most_one_uncompleted_request",
+      "passed": true
+    },
+    {
+      "name": "no_console_page_or_control_request_errors",
+      "passed": true,
+      "detail": "0 redacted browser/API error records"
+    }
+  ],
+  "run_ids": [
+    "c6432332-7d46-4490-848d-fafae448617f"
+  ],
+  "dataset_ids": [
+    "4491189c-b962-4a09-b8ff-94c0b421fd5b"
+  ],
+  "screenshots": [
+    "g02-workbench-cancelled.png"
+  ],
+  "request_counts": {
+    "GET /api/v1/business/pqc/v1/capabilities": 4,
+    "GET /api/v1/business/pqc/v1/runs": 6,
+    "GET /api/v1/business/pqc/v1/runs/cf0680fd-bd1d-4c28-80f8-55b1956cbfa4/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/4780866d-2bb4-45e4-8248-19104c634baa/result": 2,
+    "POST /api/v1/business/pqc/v1/datasets/generate": 1,
+    "GET /api/v1/business/pqc/v1/datasets/4491189c-b962-4a09-b8ff-94c0b421fd5b/items": 3,
+    "POST /api/v1/business/pqc/v1/datasets/4491189c-b962-4a09-b8ff-94c0b421fd5b/freeze": 1,
+    "POST /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f/items": 4,
+    "GET /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f/events": 10,
+    "GET /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f": 28,
+    "GET /api/v1/business/pqc/v1/datasets/4491189c-b962-4a09-b8ff-94c0b421fd5b": 2,
+    "GET /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f/result": 3,
+    "POST /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f/cancel": 1,
+    "GET /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f/artifacts": 1
+  },
+  "max_outstanding_by_interface": {
+    "GET /api/v1/business/pqc/v1/capabilities": 1,
+    "GET /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/cf0680fd-bd1d-4c28-80f8-55b1956cbfa4/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/4780866d-2bb4-45e4-8248-19104c634baa/result": 1,
+    "POST /api/v1/business/pqc/v1/datasets/generate": 1,
+    "GET /api/v1/business/pqc/v1/datasets/4491189c-b962-4a09-b8ff-94c0b421fd5b/items": 1,
+    "POST /api/v1/business/pqc/v1/datasets/4491189c-b962-4a09-b8ff-94c0b421fd5b/freeze": 1,
+    "POST /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f": 1,
+    "GET /api/v1/business/pqc/v1/datasets/4491189c-b962-4a09-b8ff-94c0b421fd5b": 1,
+    "GET /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f/result": 1,
+    "POST /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f/cancel": 1,
+    "GET /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f/artifacts": 1
+  },
+  "errors": [],
+  "notes": [
+    "Observed through the normal authenticated browser session.",
+    "No request bodies, credentials, storage state, trace, or video are retained.",
+    "This browser output is evidence input; root owns formal gate evaluation."
+  ],
+  "required_external_evidence": [],
+  "playwright_version": "1.59.1",
+  "g02": {
+    "run_id": "c6432332-7d46-4490-848d-fafae448617f",
+    "dataset_id": "4491189c-b962-4a09-b8ff-94c0b421fd5b",
+    "state": "CANCELLED",
+    "dataset_digest": "ea3bb41182e1ea54bb12e9278f33fc45da8c5abe71ada598c48773c14f938c92",
+    "algorithm": {
+      "algorithm_id": "ecdsa",
+      "parameter_set_id": "p256-sha256",
+      "implementation_id": "openssl-auto"
+    },
+    "tls_profile_id": "tls-classical-v1",
+    "ui_counts": {
+      "\u6307\u4ee4\u5df2\u53d7\u7406": "0",
+      "\u9a8c\u7b7e\u62d2\u7edd": "0",
+      "\u672a\u53d1\u9001": "1,000",
+      "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+      "\u5c1a\u5f85\u5904\u7406": "0"
+    },
+    "create_run_posts": 1,
+    "cancel_posts": 1,
+    "visible_rows_page_2": 50,
+    "run_reads_before_page_cleanup": 46,
+    "run_reads_after_page_cleanup": 46,
+    "workbench_path": "/pqc/payment/workbench",
+    "cockpit_path": "/pqc/dashboard/cockpit"
+  },
+  "frontend_identity": {
+    "pid": 1144198,
+    "pgid": 1144198,
+    "start_time": "10279742",
+    "uid": 1000,
+    "command_sha256": "0dce94a68f739feca96c71cd4b7518341545607049729d45a6f65032d58b742f"
+  },
+  "driver_exit_code": 0
+}

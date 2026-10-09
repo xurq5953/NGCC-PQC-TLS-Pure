@@ -1,0 +1,36 @@
+just _check-frontend
+just _fmt-frontend
+cd web && pnpm lint
+$ oxlint --fix && eslint --fix .
+Found 0 warnings and 0 errors.
+Finished in 25.7s on 314 files with 154 rules using 24 threads.
+
+/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/web/src/views/pqc/dashboard/modules/cockpit-panel.vue
+  234:67   warning  Custom event name 'open-run' must be camelCase  vue/custom-event-name-casing
+  275:136  warning  Custom event name 'open-run' must be camelCase  vue/custom-event-name-casing
+
+/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/web/src/views/pqc/dashboard/modules/comparison-panel.vue
+  119:142  warning  Custom event name 'open-run' must be camelCase  vue/custom-event-name-casing
+
+✖ 3 problems (0 errors, 3 warnings)
+
+cd web && pnpm fmt
+$ oxfmt
+Finished in 2141ms on 361 files using 24 threads.
+just _typecheck-frontend
+cd web && pnpm typecheck
+$ vue-tsc --noEmit --skipLibCheck
+just _test-frontend
+cd web && pnpm test
+$ vitest run
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.5 [39m[90m/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/web[39m
+
+ [32m✓[39m src/service/api/__tests__/cleanParams.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/service/api/__tests__/radar.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m28 passed[39m[22m[90m (28)[39m
+[2m   Start at [22m 11:30:00
+[2m   Duration [22m 5.02s[2m (transform 250ms, setup 0ms, import 559ms, tests 13ms, environment 6.31s)[22m
+

@@ -1,0 +1,104 @@
+{
+  "diagnostic_only": true,
+  "report": ".plan/evidence/raw/P07/20261003T031853-b0588c6f2812/P07-G02.json",
+  "runs": [
+    {
+      "run_id": "d890517c-597c-47ae-8deb-e51cce65a1ad",
+      "dataset_id": "ee10bbc4-3a80-4685-a3ee-259ccff5e170",
+      "state": "FAILED",
+      "counts": {
+        "accepted": 64,
+        "rejected": 0,
+        "not_sent": 900,
+        "unknown": 36,
+        "pending": 0,
+        "total": 1000,
+        "duplicate_attempts": 0
+      },
+      "error_code": "HTTP_ERROR",
+      "timings": {
+        "sign_compute_ns": 71546742,
+        "verify_compute_ns": null,
+        "native_wall_ms": null,
+        "batch_elapsed_ms": 147404.879563,
+        "tls_phase_observed_ms": null,
+        "reason_codes": {
+          "sign_compute_ns": null,
+          "verify_compute_ns": "NOT_MEASURED",
+          "native_wall_ms": "NOT_MEASURED",
+          "batch_elapsed_ms": null,
+          "tls_phase_observed_ms": "NOT_MEASURED"
+        }
+      },
+      "packet_files": 1,
+      "attempts": [
+        {
+          "attempt_id": "ccd4b3d8-ca7f-483b-845b-f2937a04fdaa",
+          "packet_id": "72710f91-892d-4b82-8ec2-8638c4683485",
+          "request_id": "a5992af7-9bef-4239-8c43-c81070d453f7",
+          "state": "CONFIRMED",
+          "http_status": 504,
+          "reason_code": "HTTP_ERROR",
+          "duplicate": false
+        }
+      ],
+      "observations": [
+        {
+          "packet_id": "72710f91-892d-4b82-8ec2-8638c4683485",
+          "outcome": "CONFIRMED",
+          "http_status": 504,
+          "transport": {
+            "outcome": "CONFIRMED",
+            "curl_exit_code": 0,
+            "http_status": 504,
+            "curl_write_out": {
+              "sha256": "14001e7fd3ad5b81893c6ce6cb297fbdbde345e64f45777a530048c08ef58421",
+              "parse_status": "valid"
+            }
+          },
+          "error_code": null
+        }
+      ],
+      "events": [
+        {
+          "seq": 6,
+          "event_type": "FINAL_RESULT",
+          "state": "FAILED",
+          "reason_code": null
+        },
+        {
+          "seq": 5,
+          "event_type": "ATTEMPT_RESULT",
+          "state": "RUNNING",
+          "reason_code": "HTTP_ERROR"
+        },
+        {
+          "seq": 4,
+          "event_type": "PACKET_SENT",
+          "state": "RUNNING",
+          "reason_code": null
+        },
+        {
+          "seq": 3,
+          "event_type": "STATE_CHANGED",
+          "state": "RUNNING",
+          "reason_code": null
+        },
+        {
+          "seq": 2,
+          "event_type": "STATE_CHANGED",
+          "state": "PREPARING",
+          "reason_code": null
+        },
+        {
+          "seq": 1,
+          "event_type": "STATE_CHANGED",
+          "state": "PREFLIGHT",
+          "reason_code": null
+        }
+      ]
+    }
+  ],
+  "no_mutation": true,
+  "no_resend": true
+}

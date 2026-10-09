@@ -1,0 +1,30 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+set working-directory := "../../.."
+
+P10_RUNTIME_ROOT := "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c"
+P10_FRAMEWORK_PROJECT := "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/project"
+P10_PYTHON := "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/venv/bin/python"
+P10_UV := ".runtime/tools/uv"
+
+# These are the only formal P10 verification entry points.  The P10 gate
+# catalog is root-owned and must be registered before any command can pass.
+p10-verify:
+    UV_PROJECT_ENVIRONMENT="{{P10_RUNTIME_ROOT}}/framework/venv" PYTHONDONTWRITEBYTECODE=1 {{P10_UV}} run --project "{{P10_FRAMEWORK_PROJECT}}" --no-sync --offline --python "{{P10_PYTHON}}" python -B tools/planctl.py verify P10
+
+p10-g01:
+    UV_PROJECT_ENVIRONMENT="{{P10_RUNTIME_ROOT}}/framework/venv" PYTHONDONTWRITEBYTECODE=1 {{P10_UV}} run --project "{{P10_FRAMEWORK_PROJECT}}" --no-sync --offline --python "{{P10_PYTHON}}" python -B tools/planctl.py verify P10 --case P10-G01
+
+p10-g02:
+    UV_PROJECT_ENVIRONMENT="{{P10_RUNTIME_ROOT}}/framework/venv" PYTHONDONTWRITEBYTECODE=1 {{P10_UV}} run --project "{{P10_FRAMEWORK_PROJECT}}" --no-sync --offline --python "{{P10_PYTHON}}" python -B tools/planctl.py verify P10 --case P10-G02
+
+p10-g03:
+    UV_PROJECT_ENVIRONMENT="{{P10_RUNTIME_ROOT}}/framework/venv" PYTHONDONTWRITEBYTECODE=1 {{P10_UV}} run --project "{{P10_FRAMEWORK_PROJECT}}" --no-sync --offline --python "{{P10_PYTHON}}" python -B tools/planctl.py verify P10 --case P10-G03
+
+p10-g04:
+    UV_PROJECT_ENVIRONMENT="{{P10_RUNTIME_ROOT}}/framework/venv" PYTHONDONTWRITEBYTECODE=1 {{P10_UV}} run --project "{{P10_FRAMEWORK_PROJECT}}" --no-sync --offline --python "{{P10_PYTHON}}" python -B tools/planctl.py verify P10 --case P10-G04
+
+p10-g05:
+    UV_PROJECT_ENVIRONMENT="{{P10_RUNTIME_ROOT}}/framework/venv" PYTHONDONTWRITEBYTECODE=1 {{P10_UV}} run --project "{{P10_FRAMEWORK_PROJECT}}" --no-sync --offline --python "{{P10_PYTHON}}" python -B tools/planctl.py verify P10 --case P10-G05
+
+p10-g06:
+    UV_PROJECT_ENVIRONMENT="{{P10_RUNTIME_ROOT}}/framework/venv" PYTHONDONTWRITEBYTECODE=1 {{P10_UV}} run --project "{{P10_FRAMEWORK_PROJECT}}" --no-sync --offline --python "{{P10_PYTHON}}" python -B tools/planctl.py verify P10 --case P10-G06

@@ -1,0 +1,23 @@
+{
+  "gate_id": "P01-G06",
+  "command": [
+    "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12",
+    "-B",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/scripts/bootstrap/p01_gates.py",
+    "P01-G06"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 600,
+  "started_at": "2026-10-03T11:15:41.681241+00:00",
+  "finished_at": "2026-10-03T11:17:01.227203+00:00",
+  "exit_code": 1,
+  "status": "FAIL",
+  "error": "invalid gate report: gate did not emit a final JSON report",
+  "output_bytes": {
+    "stdout": 0,
+    "stderr": 1060
+  },
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/scripts/bootstrap/p01_gates.py\", line 304, in <module>\n    main()\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/scripts/bootstrap/p01_gates.py\", line 297, in main\n    checks.restart()\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/scripts/bootstrap/p01_gates.py\", line 256, in restart\n    self.framework()\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/scripts/bootstrap/p01_gates.py\", line 86, in framework\n    self.run([ROOT / \".runtime/tools/just\", \"--justfile\", \"scripts/bootstrap/framework/Justfile\", \"selftest\"], timeout=180)\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/scripts/bootstrap/p01_gates.py\", line 52, in run\n    raise RuntimeError(f\"{Path(str(argv[0])).name} exit {result.returncode}: \" + result.stderr[-2000:])\nRuntimeError: just exit 1: framework bootstrap error: backend health endpoint did not become ready\nerror: recipe `selftest` failed on line 24 with exit code 1\n\n",
+  "report": null
+}

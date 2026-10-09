@@ -1,0 +1,51 @@
+{
+  "plan_id": "P07",
+  "review_type": "read-only deadline clock-domain repair review",
+  "reviewed_at": "2026-10-03",
+  "scope": [
+    "native/core/process_control.py: wait_process deadline selection and cleanup",
+    "app/business/pqc/transport/client.py: fixed curl deadline clock and call site",
+    "tests/runs/test_process_control.py: existing process-control unit-test structure",
+    "tests/runs/test_deadline_clock.py: new deadline clock unit-test coverage",
+    "tests/runs/bank_fault_entrypoint.py: fixed streamed-response timeout stimulus",
+    "tests/runs/test_curl_chunk_clock.py: deterministic delay-helper tests",
+    ".plan/reviews/P07-clock-domain-repair-source-review.json",
+    ".plan/reviews/P07-clock-source-actual-probe.json",
+    ".plan/reviews/P07-frozen-curl-clock-build-proof.json"
+  ],
+  "method": "Read-only source, test-structure, and prior evidence review. No test, build, service, process, database, lock, or network operation was run by this reviewer.",
+  "findings": [],
+  "resolved_during_review": [
+    {
+      "id": "P07-CLOCK-01",
+      "resolution": "The fixed _curl_deadline_clock helper now converts a missing time.clock_gettime or CLOCK_MONOTONIC_RAW attribute into RuntimeError. wait_process catches BaseException to run stop_group before re-raising, and the transport maps RuntimeError to UNKNOWN after curl has started. No clock fallback is used.",
+      "verification_source": "Read-only inspection of app/business/pqc/transport/client.py and native/core/process_control.py; tests/runs/test_deadline_clock.py contains helper missing-API and no-fallback cases. Tests were not executed by this reviewer."
+    },
+    {
+      "id": "P07-CLOCK-02",
+      "resolution": "The new tests/runs/test_deadline_clock.py covers default MONOTONIC selection, injected deadline behavior, timeout and clock-exception cleanup dispatch, MONOTONIC-only stop_group deadlines, fixed RAW helper behavior, absence of fallback, and the curl/native call-site distinction.",
+      "verification_source": "Read-only test-source inspection only; tests were not executed by this reviewer."
+    }
+  ],
+  "source_assessment": {
+    "clock_domains": "wait_process selects time.monotonic when deadline_clock is omitted and consults the chosen callable only for its wait deadline. stop_group remains unchanged and uses time.monotonic for TERM/KILL/reap bounds. The native launcher has no deadline_clock argument at its call site, while the curl caller passes the fixed _curl_deadline_clock helper.",
+    "timeout_values": "The source retains curl --max-time at 120 seconds and _PROCESS_TIMEOUT_S at 125 seconds. The change does not add an external request/configuration clock selector and does not introduce a clock fallback.",
+    "exception_cleanup": "Calls to the selected deadline clock occur inside wait_process's BaseException-protected region. A clock-call exception therefore invokes stop_group before it propagates. Missing RAW API attributes are normalized to RuntimeError, which the transport maps to UNKNOWN after curl has started; OSError from clock_gettime is likewise cleaned and mapped to UNKNOWN.",
+    "bank_timeout_stimulus": "The test-only bank ASGI fixture sends six response chunks and awaits _await_curl_chunk_delay after each of the first five. Each helper invocation measures its 25.1-second deadline with CLOCK_MONOTONIC_RAW, polls through asyncio.sleep capped at one second, and checks RAW again after waking. Five completed gaps therefore total 125.5 RAW seconds, exceeding curl's unchanged 120-second RAW deadline; each individual gap remains far below the gateway's 120-second read timeout. No production bank route or timeout was changed."
+  },
+  "supplementary_test_source_review": {
+    "file": "tests/runs/test_curl_chunk_clock.py",
+    "coverage": "The deterministic helper test extracts the production helper AST, advances a fake RAW clock with bounded fake sleeps, asserts the helper uses no MONOTONIC fallback, checks one delay totals 25.1 seconds, and checks the fixed six-chunk/five-gap arithmetic exceeds 120 seconds. A second case verifies a RAW clock OSError propagates without sleeping or fallback.",
+    "limits": "These are unit/source checks only. They do not establish the live ASGI-to-curl elapsed timeline, gateway read behavior, curl exit code 28, or the resulting Attempt state; the real P07 gates must prove those facts."
+  },
+  "evidence_limits": [
+    "Prior probe evidence measured MONOTONIC_RAW advancing more slowly than MONOTONIC over a short interval; that ratio is not asserted to remain constant throughout a full transfer.",
+    "The linked frozen curl proof supports matching the parent watchdog to CLOCK_MONOTONIC_RAW in the measured Linux runtime. This review does not claim that the separate curl timer-start event and parent deadline origin are identical.",
+    "No shutdown grace explanation is inferred or asserted by this review."
+  ],
+  "verification_status": {
+    "reviewer_ran_tests": false,
+    "root_reported_test_or_format_result": "Root reported an earlier 261-unit run before the delay-helper change; it does not validate the added helper/tests. The current unit run for the final delay-helper revision had not completed when this review was updated.",
+    "formal_p07": "Not verified. This source review does not claim a P07 gate pass; the complete real seven-gate rerun remains separate."
+  }
+}

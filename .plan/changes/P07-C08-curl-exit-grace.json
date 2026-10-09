@@ -1,0 +1,49 @@
+{
+  "plan_id": "P07",
+  "responsible_upstream": "P05",
+  "status": "CURRENT_FULL_P07_REVALIDATION_PASS",
+  "failed_evidence": ".plan/evidence/P07.json",
+  "failed_raw_root": ".plan/evidence/raw/P07/20261003T043605-81ae19b948dc",
+  "actual_diagnostic": ".plan/reviews/P07-G05-timeout-actual-diagnostic.json",
+  "observed": {
+    "curl_exit_code": -15,
+    "attempt_state": "UNKNOWN",
+    "accepted": 100
+  },
+  "inference": "The frozen curl has a separate two-second shutdown budget; the parent 122-second watchdog can terminate it before timeout28/write-out is emitted",
+  "source": "app/business/pqc/transport/client.py",
+  "old_process_watchdog_s": 122,
+  "new_process_watchdog_s": 125,
+  "unchanged": [
+    "curl --max-time120",
+    "packet_timeout_s120",
+    "run_timeout_s600",
+    "connect_timeout_s10",
+    "gateway read timeout120",
+    "no retries",
+    "UNKNOWN/no resend",
+    "G05 realcurl exit28 assertion"
+  ],
+  "required_revalidation": [
+    "P05 all six gates",
+    "P07 all seven gates"
+  ],
+  "parent_process_grace": "Five seconds only for child termination/reporting after curl's unchanged transfer deadline; bounded process group lifecycle retained",
+  "upstream_revalidation": {
+    "plan": "P05",
+    "status": "PASS",
+    "raw_root": ".plan/evidence/raw/P05/20261003T050110-7d2cca11df78",
+    "assertions": 87,
+    "skipped": 0,
+    "tested_at": "2026-10-03T05:02:05.201027+00:00"
+  },
+  "independent_source_review": ".plan/reviews/P07-G05-timeout-source-review.json",
+  "superseding_diagnostic": ".plan/changes/P07-C08-curl-deadline-clock.json",
+  "historical_inference_status": "The original generic two-second HTTPS shutdown explanation was not supported; current linked libcurl RAW versus parent MONOTONIC is verified. Historical failed evidence retained.",
+  "p07_closure": {
+    "tested_at": "2026-10-03T09:44:50.556045+00:00",
+    "evidence": ".plan/evidence/P07.json",
+    "assertions": 539,
+    "skipped": 0
+  }
+}

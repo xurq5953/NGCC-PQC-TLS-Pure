@@ -1,0 +1,50 @@
+{
+  "recorded_at": "2026-10-03T10:00:12.160682+00:00",
+  "repository": "C:\\Users\\59531\\Documents\\ClionProjects\\NGCC-PQC-TLS",
+  "predecessors": {
+    "P01": {
+      "status": "PASS"
+    },
+    "P02": {
+      "status": "PASS"
+    },
+    "P03": {
+      "status": "PASS"
+    },
+    "P04": {
+      "status": "PASS"
+    },
+    "P05": {
+      "status": "PASS"
+    },
+    "P06": {
+      "status": "PASS"
+    },
+    "P07": {
+      "status": "PASS"
+    }
+  },
+  "P07_evidence_sha256": "e2c082a46c23d169c31b32066c8c57197017c09757ff25b25824bb5d04809432",
+  "claims_owned": [
+    "P08",
+    "P09"
+  ],
+  "measurement_free": true,
+  "P08": {
+    "barrier": "S01_COMPLETE_S02_IN_PROGRESS",
+    "reuse": [
+      "existing login/layout",
+      "Naive UI",
+      "ECharts",
+      "P02 generated boundary",
+      "P07 API and singleton store draft"
+    ]
+  },
+  "P09": {
+    "barrier": "S01_FROZEN_S02_IMPLEMENTATION_AUTHORIZED",
+    "matrix": ".plan/prep/P09-exact-gate-implementation-blueprint.json",
+    "matrix_sha256": "cdbb63d93d3771f178f553148c5d5e94102fca7cdd95729cec43264c1bb9efe7"
+  },
+  "shared_files": "root only",
+  "formal_tests_run": false
+}

@@ -1,0 +1,9 @@
+{
+  "playwright": "1.59.1",
+  "chromium_path": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/p08-stage/browsers/chromium-1217/chrome-linux64/chrome",
+  "chromium_exists": false,
+  "headless_shells": [],
+  "node": "v24.16.0",
+  "pnpm": "12.8.0",
+  "metadata_only": true
+}

@@ -1,0 +1,118 @@
+{
+  "kind": "static_lifecycle_source_review",
+  "plan": "P01",
+  "topic": "failed_start_backend_stop_identity",
+  "status": "STATIC_REVIEW_ONLY_RUNTIME_CAUSE_UNDETERMINED",
+  "observed_at_utc": "2026-10-03T11:27:20Z",
+  "git_head": "7bcb1e83f37ed6a21832c206355b2a37da5e2148",
+  "source_snapshot": {
+    "composite_sha256": "4684f2e231d2e56165c857f68f5ae2abbbf6bcc79445c7c93b8db44ab19fbdea",
+    "method": "SHA-256 over sorted UTF-8 lines of repository-relative path:individual-file-sha256, each newline-terminated.",
+    "files": [
+      [
+        "AGENTS.md",
+        "40ccd3860d67602e8e5305ee805f618f6c4a9d6eb3a0e87ed4d26b5ce0a4479a"
+      ],
+      [
+        "Plan/00_START_HERE.md",
+        "d23fc4814740bb274c764e1eb395676dfb0f63d241dec53ca0e1bdbc4b85f2b1"
+      ],
+      [
+        "Plan/00_COMMON_EXECUTION_SPEC.md",
+        "a7e1d1016c405fb6b97fbc266860798ad70297cd48a71995ae0e05ba19eed288"
+      ],
+      [
+        "Plan/00_CONTRACT_BASELINE.md",
+        "d6583c508aca8f574524179f001a31723e6d5e47cac9dc0f92bb7d8b3b2522ac"
+      ],
+      [
+        "Plan/plan_index.json",
+        "1501eb6ff8f90d1cb48c7099b1ec4b1c67d9306970c4da0b51a0e6489f4db760"
+      ],
+      [
+        "Plan/P01_工程基线与依赖冻结.md",
+        "dc54005a8e14c64588455dca0f247274334c278bf7e2a05ec9abf16461f412d2"
+      ],
+      [
+        "scripts/bootstrap/framework/manage.sh",
+        "d68856bad2d271300284733197d86486ac370f89355430d40755c7d992cc4fa4"
+      ],
+      [
+        "scripts/bootstrap/framework/common.sh",
+        "cee4fd933c7a2f24150f3e0b56a1e6e03f84036736e46e7d3793a9bf0372a447"
+      ],
+      [
+        "scripts/bootstrap/framework/Justfile",
+        "d326bccc5539848a48e1951cac8966d47c2cd2aa355d9a51e09b626f7e6ab20f"
+      ]
+    ]
+  },
+  "source_observations": [
+    {
+      "source": "parent-provided run summary",
+      "fact": "P01-G06 backend startup reported ModuleNotFoundError for tools; parent has since added PYTHONPATH in runtime_env. A following Just stop reported 'backend process identity changed or PID was reused'."
+    },
+    {
+      "source": "static source",
+      "fact": "manage.sh runtime_env currently exports PYTHONPATH as bound REPO_ROOT followed by staged RUNTIME_PROJECT. No runtime was started or inspected by this review."
+    }
+  ],
+  "findings": [
+    {
+      "id": "P01-SL-01",
+      "severity": "ACTIONABLE",
+      "priority": 2,
+      "area": "stop_group_stale_start_record_cleanup",
+      "status": "SAFE_STOP_PATH_REFUSES_BEFORE_DEAD_GROUP_CLASSIFICATION",
+      "evidence": [
+        {
+          "file": "scripts/bootstrap/framework/manage.sh",
+          "lines": "375-390",
+          "detail": "start_one writes the PID file before the startup identity poll. It writes the metadata file only after the executable, command marker, process group and cwd checks pass; an early child exit or identity sampling failure can therefore leave a PID file with missing/incomplete metadata."
+        },
+        {
+          "file": "scripts/bootstrap/framework/manage.sh",
+          "lines": "261-270",
+          "detail": "write_process_meta reads start time, executable, command and cwd in separate procfs operations and commits the metadata after those reads; it does not re-sample the identity tuple before publishing."
+        },
+        {
+          "file": "scripts/bootstrap/framework/manage.sh",
+          "lines": "273-308",
+          "detail": "process_owned immediately rejects absent PID/meta files and requires current start-time/executable/cwd checks. In zombie mode it uses the saved command marker, but still requires current procfs identity fields to be readable and matching."
+        },
+        {
+          "file": "scripts/bootstrap/framework/manage.sh",
+          "lines": "482-501",
+          "detail": "stop_group calls process_owned and fails before it checks whether the process group is already dead. By contrast, start_one has a no-signal stale-record removal branch for a valid PID with no live process group and either no /proc PID or a zombie state."
+        }
+      ],
+      "actual": "The reported message is the generic failure branch for any process_owned rejection; it does not establish PID reuse. A fast import failure can plausibly leave a PID record before metadata is written, or a zombie whose procfs executable/cwd fields no longer satisfy process_owned. Those are source-supported possibilities, not the observed cause.",
+      "minimal_safe_fix": "Factor the existing start_one stale-record predicate into a shared helper and use it in stop_group before the ownership failure: require a decimal PID, no live members in the recorded PID process group, and PID absent or state Z; re-check those conditions immediately before removing only the private PID/meta records. This branch must send no signal. If PID state, group membership, or metadata is ambiguous/live, preserve records and keep failing closed. Do not relax process_owned for signalling.",
+      "evidence_needed_to_identify_this_incident": [
+        "Whether the backend PID file and metadata file existed at stop time, and whether metadata was complete; redact raw argv and all secrets.",
+        "Two timestamped snapshots of PID state, starttime, executable, cwd and PGID, plus whether any live process-group member existed; do not infer reuse from the generic error string.",
+        "A bounded/sanitized backend log indication of the ModuleNotFoundError and startup failure timing, without reading .env or emitting credentials."
+      ]
+    }
+  ],
+  "verified_static_details": {
+    "PYTHONPATH_fix": "The current runtime_env exports PYTHONPATH=$REPO_ROOT:$RUNTIME_PROJECT before start_one is invoked for the backend; this is consistent with importing workspace-level tools while using the staged framework app.",
+    "signal_safety": "stop_group performs no TERM/KILL until process_owned succeeds. Keep that fail-closed guard. The suggested stale-record branch is cleanup-only after confirming there is no live process group.",
+    "zombie_interpretation": "process_owned's error text conflates missing metadata, unreadable/mismatched procfs fields, start-time mismatch and actual PID reuse. The message itself is not diagnostic evidence of reuse."
+  },
+  "execution_record": {
+    "review_type": "static_read_only_source_review",
+    "runtime_or_service_commands_run": false,
+    "tests_or_build_run": false,
+    "database_accessed": false,
+    "process_state_or_logs_read_by_this_reviewer": false,
+    "source_files_modified": false,
+    "files_written": [
+      ".plan/reviews/P01-failed-restart-lifecycle-static-review.json"
+    ]
+  },
+  "limitations": [
+    "No actual PID/meta/procfs snapshot or private backend log was inspected by this reviewer; parent owns that read-only diagnosis.",
+    "No runtime restart/stop or P01 gate was performed. This report neither verifies the PYTHONPATH correction nor confirms the root cause."
+  ]
+}

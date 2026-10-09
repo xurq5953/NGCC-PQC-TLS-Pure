@@ -1,0 +1,32 @@
+{
+  "gate_id": "P07-G05",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/runs/Justfile",
+    "gate",
+    "P07-G05"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 1500,
+  "started_at": "2026-10-03T06:10:20.453223+00:00",
+  "finished_at": "2026-10-03T06:14:06.076428+00:00",
+  "exit_code": 1,
+  "status": "FAIL",
+  "error": "gate failed, has zero assertions, skipped requirements, or an invalid report identity",
+  "output_bytes": {
+    "stdout": 245,
+    "stderr": 55
+  },
+  "stdout": "{\"assertions\":90,\"failures\":[\"gate stopped safely after GateSetupError:PRIVATE_FILE_PATH at tests/runs/gates.py:2489,tests/runs/gates.py:2450,tests/runs/gates.py:1947,tests/runs/fixtures.py:144\"],\"gate_id\":\"P07-G05\",\"skipped\":0,\"status\":\"FAIL\"}\n",
+  "stderr": "error: recipe `gate` failed on line 8 with exit code 1\n",
+  "report": {
+    "assertions": 90,
+    "failures": [
+      "gate stopped safely after GateSetupError:PRIVATE_FILE_PATH at tests/runs/gates.py:2489,tests/runs/gates.py:2450,tests/runs/gates.py:1947,tests/runs/fixtures.py:144"
+    ],
+    "gate_id": "P07-G05",
+    "skipped": 0,
+    "status": "FAIL"
+  }
+}

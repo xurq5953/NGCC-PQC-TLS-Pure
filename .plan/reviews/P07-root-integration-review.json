@@ -1,0 +1,144 @@
+{
+  "plan_id": "P07",
+  "reviewed_at": "2026-10-02T18:13:14.423130+00:00",
+  "reviewers": [
+    "p07_cli_acceptance_review",
+    "p07_cold_start_review",
+    "p07_final_result_review",
+    "p07_gate_final_review",
+    "p07_state_security_review",
+    "p07_tls_evidence_review"
+  ],
+  "model": "gpt-6-luna",
+  "reasoning": "xhigh",
+  "execution": "read-only source review; no gates, services or crypto replaced",
+  "integration": [
+    {
+      "finding": "artifact recursive camelCase changed original bytes",
+      "resolution": "controlled content_b64 exact original bytes and SHA; result visible only after exact canonical DB-byte match"
+    },
+    {
+      "finding": "cancel marker/event race and SQLite event allocation",
+      "resolution": "active-state transaction CAS plus durable cancel event; marker after commit; async worker DB observer; retry event commit"
+    },
+    {
+      "finding": "finalizing cancellation race",
+      "resolution": "successful final DB transaction checks committed cancellation and arbitrates terminal state"
+    },
+    {
+      "finding": "Run deadline misreported as user CANCELLED",
+      "resolution": "manual cancel separate from frozen total 600-second deadline; deadline is FAILED with TLS_TRANSPORT_ERROR"
+    },
+    {
+      "finding": "HTTP500 falsely records pending payments REJECTED",
+      "resolution": "confirmed HTTP error preserved in Attempt; bank persisted acceptance retained; sent undecided items UNKNOWN"
+    },
+    {
+      "finding": "orphan process after worker crash",
+      "resolution": "full leader identity bounded TERM5/KILL shutdown under flock; protected workspace until all groups actually stop"
+    },
+    {
+      "finding": "Popen to started record crash gap",
+      "resolution": "prepared closed workspace plus exact argv SHA persisted before Popen; restart resolves command/unique inherited output descriptors to current complete identity"
+    },
+    {
+      "finding": "boot-changed monotonic recovery cannot close curve",
+      "resolution": "mark RECOVERY_REQUIRED plus RESULT_INCOMPLETE event without invented result/timing and without replay; release only after owned groups exit"
+    },
+    {
+      "finding": "JWT dataclass repr leak / retained random RBAC fixtures",
+      "resolution": "assigned to independent acceptance author; repr=False and exact own-primary-key fixture cleanup"
+    },
+    {
+      "finding": "unobserved native registry cold initialization selftests",
+      "resolution": "worker initializes real registry in scoped native callback context on its controlled thread; all selftest children journal prepared/started/reaped under the same Run lease"
+    },
+    {
+      "finding": "packets reply item digest missing exact original payload binding",
+      "resolution": "successful packet_result validates every item payload SHA against the exact submitted packet, including accepted/rejected/duplicate"
+    },
+    {
+      "finding": "zero timings displayed as measured zero",
+      "resolution": "P07 item compute/native wall/TLS phase/RunResult zero normalized to null with NOT_MEASURED; real positive values preserved"
+    },
+    {
+      "finding": "unquoted Just variadic arguments",
+      "resolution": "Just positional-arguments forwards literal argv with quoted $@; run.sh fixed action and argument whitelist remains"
+    },
+    {
+      "finding": "f-string regex events limit rejected actual fixed 200 query",
+      "resolution": "escaped regex braces; frozen UV 6 positive and 4 negative route checks PASS"
+    },
+    {
+      "finding": "identical final result save appended duplicate FINAL_RESULT events",
+      "resolution": "same authoritative terminal state and snapshot returns within transaction without writing"
+    },
+    {
+      "finding": "failure timing ended before undecided Attempt/item states persisted",
+      "resolution": "close_pending completes before final monotonic batch elapsed sample"
+    },
+    {
+      "finding": "G07 Run2 creation after first worker launch raced FIFO completion",
+      "resolution": "two real HTTP creates synchronized after reserving two control slots; exact stopped worker PID makes live queue/flock observations stable; same identity resumed in finally"
+    },
+    {
+      "finding": "fixture fast polling could exhaust frozen Guard100/60",
+      "resolution": "test client-only burst2/refill0.8s budget, single-use concurrent tickets; no Guard config/permissions change"
+    },
+    {
+      "finding": "test Granian shebang command SHA did not equal actual interpreter argv",
+      "resolution": "fixed frozen python -B -m granian argv; no free command selector"
+    },
+    {
+      "finding": "bank startup failure or stale identity handling could leave unrecorded owned service",
+      "resolution": "stale check before spawn, complete identity persists immediately, readiness confirms exact PID/running state, bounded own-group cleanup; failure recovery markers prevent restart"
+    }
+  ],
+  "formal_status": "P03/P04 current PASS; P05 current revalidation and all seven P07 real gates remain required, awaiting separately requested migration/service approval",
+  "known_limits": [
+    "Operating-system reboot can make original monotonic batch duration unavailable. In absence of real curve closure, a RECOVERY_REQUIRED Run retains authoritative bank partition and explicit RESULT_INCOMPLETE, with no forged final RunResult.",
+    "Hard worker termination after native temporary workspace creation but before prepared journal persistence can leave a protected 0700/0600 orphan workspace; no child has been launched in that interval.",
+    "A cancellation between very short cold-start selftests can permit an additional selftest/keygen before preparation completion cancellation is checked; no payment signing/sending proceeds after that final cancellation check."
+  ],
+  "updated_at": "2026-10-02T19:00:11.642592+00:00",
+  "unit_validation": {
+    "command": "frozen private UV python -B -m pytest -q tests/runs/test_artifacts.py tests/runs/test_cli.py tests/runs/test_process_control.py tests/runs/test_fixed_demo.py tests/runs/test_packet_receipt.py tests/runs/test_timing_observations.py tests/runs/test_control_pacing.py",
+    "status": "PASS",
+    "passed": 48,
+    "skipped": 0,
+    "elapsed_s": 8.78,
+    "formal_replacement": false
+  },
+  "upstream_validation": {
+    "P03": {
+      "assertions": 21186,
+      "skipped": 0,
+      "status": "PASS",
+      "raw": ".plan/evidence/raw/P03/20261002T183034-612c2f650e64/"
+    },
+    "P04": {
+      "assertions": 23148,
+      "skipped": 0,
+      "status": "PASS",
+      "raw": ".plan/evidence/raw/P04/20261002T184013-dce53df40932/"
+    }
+  },
+  "static_validation": {
+    "ruff_check": "PASS",
+    "ruff_format_check": "30 files already formatted",
+    "bash_syntax": "PASS",
+    "just_dry_run": "PASS"
+  },
+  "approved_continuation": {
+    "at": "2026-10-03T01:44:30.005758+00:00",
+    "private_migration_review": ".plan/reviews/P07-approved-migration.json",
+    "current_P05_evidence": ".plan/evidence/P05.json",
+    "P05_full_assertions": 87,
+    "P05_raw": ".plan/evidence/raw/P05/20261003T012622-3a0a50af42ab/",
+    "stage_claim": "P07",
+    "measurement_claim": "P07",
+    "new_internal_cancelled_claim": "source independently reviewed; actual G05 validation pending",
+    "G02_serial_and_G04_hold": "root and independent Luna source review passed; test execution pending",
+    "current_source_test_status": "NOT_RUN since gate repairs; old 48 unit results are historical"
+  }
+}

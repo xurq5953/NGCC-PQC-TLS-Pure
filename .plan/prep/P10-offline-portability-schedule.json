@@ -1,0 +1,558 @@
+{
+  "kind": "readonly_offline_portability_schedule",
+  "plan_id": "P10",
+  "pack_version": "1.0.0",
+  "prepared_on": "2026-10-03",
+  "agent": "/root/p10_portability_schedule",
+  "planning_role": "GPT-6.1-sol xhigh",
+  "future_implementation_role": "Luna xhigh",
+  "repository": "C:/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "status": "PREPARATION_ONLY",
+  "formal_stage_started": false,
+  "formal_gates": "NOT_RUN",
+  "feasibility_verified": false,
+  "entry_boundary": {
+    "current": "Parent reports complete P07 is in real measurement; P08/P09 have not formally begun. This preparation cannot mark a stage ready or acquire a claim.",
+    "future": "Wait for current P07 and then P08/P09 PASS, current routing and released predecessor claims before formal P10. User has authorized P01-P10; apply that session authorization to required routine work instead of inventing another general approval.",
+    "now_allowed_write": ".plan/prep/P10-offline-portability-schedule.json",
+    "now_forbidden": [
+      "source modification",
+      "tests",
+      "build",
+      "Browser",
+      "runtime/process/service operations",
+      "network",
+      "DB",
+      "claims",
+      "gate registrations",
+      "evidence"
+    ],
+    "basis": [
+      ".plan/prep/P10-release-execution-schedule.json",
+      "Plan/00_COMMON_EXECUTION_SPEC.md:C04-C08",
+      "Plan/P10_部署固化与最终验收.md:S01-S08"
+    ]
+  },
+  "frozen_original_identity": {
+    "project_id": "75254d37-4d73-4381-a770-e906c23fa76c",
+    "runtime_kind": "wsl",
+    "distro": "Ubuntu-24.04",
+    "runtime_repo_root": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+    "runtime_data_root": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c",
+    "runtime_build_root": "/home/xurq/.cache/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c",
+    "install_prefix": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install",
+    "container_digest": null,
+    "original_ca_pem_sha256": "cf3c8afaa5909397d8ecea62390944672ffadb5b75cb126e8183648f88602603",
+    "original_server_pem_sha256": "62a5b306074e92ebeaa0aaf26346e243329f866648b02f07a027fcb4a9702adb",
+    "original_p01_tls_artifact_sha256": "0b1007c897687f7c9d70ab79c8130662583ec524fc4c085ed51ffba6be31aeb1",
+    "preservation": "These are origin facts, not transferable active-instance identities. Do not replace the original binding/lock/CA, copy its private keys, or edit old evidence to represent a new root.",
+    "sources": [
+      ".plan/repo_binding.local.json:1",
+      ".plan/environment.lock.json:1",
+      ".plan/environment.lock.json:336",
+      ".plan/environment.lock.json:375",
+      "profiles/tls/gateway.py:28"
+    ]
+  },
+  "source_confirmed_constraints": [
+    {
+      "id": "BOUND_ROOTS",
+      "fact": "Gateway and transport require ROOT == frozen runtime_repo_root and data_root == Path.home()/.local/state/ngcc-pqfin/project_id. Gateway also holds absolute tls-base/tls-payments constants. Framework and worker entry scripts check bound roots and Linux ownership.",
+      "implication": "Unchanged source refuses a copied new-root runtime. A private manifest alone is insufficient until all consumers use one approved resolver.",
+      "sources": [
+        "profiles/tls/gateway.py:87",
+        "app/business/pqc/transport/client.py:240",
+        "scripts/bootstrap/framework/common.sh:23",
+        "worker/pqc/run.sh:13"
+      ]
+    },
+    {
+      "id": "NATIVE_COMPILED_ROOT",
+      "fact": "PQFIN_RUNTIME_ROOT is a CMake compile definition on baseline, fault, Aigis and KEM runners; core/files.c compares realpath against that absolute prefix. Python launcher and task cleanup separately hardcode the original private root and build cache.",
+      "implication": "Changing only Python configuration fails real C execution or cleanup. Prepare genuine runners compiled for the chosen instance root; retain existing path/mode/owner/link checks.",
+      "sources": [
+        "native/CMakeLists.txt:6",
+        "native/CMakeLists.txt:23",
+        "native/core/files.c:12",
+        "native/core/files.c:16",
+        "native/core/launcher.py:21",
+        "native/core/launcher.py:45",
+        "native/external/pqmagic-aigis-sig/CMakeLists.txt:19",
+        "native/kem/CMakeLists.txt:9"
+      ]
+    },
+    {
+      "id": "ELF_PREFIX",
+      "fact": "Crypto recipes use absolute prefix/lib RPATH, OpenSSL OPENSSLDIR/MODULESDIR and Nginx build defaults; native CMake also uses absolute BUILD_RPATH/INSTALL_RPATH. Runtime gateway/transport strip LD_* and inject the project provider paths; native runner uses a narrow environment with OPENSSL_CONF=/dev/null.",
+      "implication": "No assumption of relocation, LD_LIBRARY_PATH workaround or copied binary silently loading the old root. New-prefix artifacts require actual preparation and observed dependency resolution.",
+      "sources": [
+        "scripts/bootstrap/crypto/build.sh:160",
+        "scripts/bootstrap/crypto/build.sh:193",
+        "scripts/bootstrap/crypto/build.sh:246",
+        "scripts/bootstrap/crypto/build.sh:276",
+        "scripts/bootstrap/crypto/build.sh:307",
+        "native/CMakeLists.txt:26",
+        "profiles/tls/gateway.py:423",
+        "app/business/pqc/transport/client.py:468",
+        "native/core/launcher.py:232"
+      ]
+    },
+    {
+      "id": "SOURCE_BOUND_NATIVE",
+      "fact": "NativeRunner requires current compile_sources() equality, binary SHA and frozen libcrypto/liboqs SHA keyed by absolute repository paths. compile_sources includes native C/H/CMake, tests/native C and selected PQMagic C/H/hash/RNG declarations.",
+      "implication": "Ship the exact source subset and real build provenance along with registered binaries; binary-only is invalid. Source equality does not alone prove new CMake flags/root/library selection: instance provenance must also bind these actual build inputs.",
+      "sources": [
+        "native/core/build.py:14",
+        "native/core/build.py:37",
+        "native/core/build.py:46",
+        "native/core/launcher.py:105",
+        "native/core/launcher.py:110"
+      ]
+    },
+    {
+      "id": "CA_AND_PROOF_PIN",
+      "fact": "Gateway verifies both PEM hashes and a hardcoded P01-G04 TLS artifact SHA, and profiles.json includes that fixed evidence SHA. TLSBase locally creates P-256 private keys/certificates and writes newly measured public reports.",
+      "implication": "Fresh certificates cannot satisfy old pins. P01 re-execution can change its measured TLS report hash even with unchanged CA, so a source constant patched after each run creates a freeze/reverify loop. Resolve a stable, instance-bound public proof in the single C08 change.",
+      "sources": [
+        "profiles/tls/gateway.py:36",
+        "profiles/tls/gateway.py:171",
+        "profiles/tls/gateway.py:209",
+        "profiles/tls/profiles.json:13",
+        "scripts/bootstrap/tls_base.py:146",
+        "scripts/bootstrap/tls_base.py:330",
+        "scripts/bootstrap/p01_gates.py:194"
+      ]
+    },
+    {
+      "id": "EXISTING_TLS_SCHEMA",
+      "fact": "TLS profile schema already permits controlled ca_ref, build_id, evidence_ref and evidence_sha256 values while fixing both profile IDs, TLS policy and closed property sets.",
+      "implication": "First try an internal instance resolver that produces the existing 1.0.0 object with truthful local proof references. Do not add HTTP-selectable roots, new profile IDs, new wire fields or weaken strict verification. Any unavoidable schema change requires separate C08 assessment/version handling.",
+      "sources": [
+        "contracts/v1/capability-fragments.json:106",
+        "contracts/v1/capability-fragments.json:125"
+      ]
+    },
+    {
+      "id": "PRIVATE_APP_AND_VENV",
+      "fact": "Bank application, DB/configuration and framework/Redis location derive from gateway RUNTIME; bank obtains Redis credentials from the private framework .env. Worker run.sh requires the instance project/venv/Python/uv already present and disables sync/downloads.",
+      "implication": "Fresh instance needs its own prepared Python/dependencies, Redis, config, reviewed migrations and local random secrets. Copying settings.json/.env/DB/venv from the current user runtime does not establish a clean deployment.",
+      "sources": [
+        "deploy/pqfin-tls/bank_runtime.py:25",
+        "deploy/pqfin-tls/bank_runtime.py:57",
+        "deploy/pqfin-tls/bank_runtime.py:95",
+        "worker/pqc/run.sh:36",
+        "app/business/pqc/orchestration/runtime_files.py:11"
+      ]
+    },
+    {
+      "id": "P01_GATE_NOT_RUNTIME_PACKAGE",
+      "fact": "P01 bound checks require the original Windows/WSL mapping and Git root. frozen_sources executes Git HEAD/tag/archive verification for source_directory entries including the reference-only oqs-demos checkout; existing crypto build also expects upstream Git checkouts and can download missing tooling.",
+      "implication": "A runtime package excluding .git and oqs-demos cannot run the unchanged full P01 suite as a transplanted new-instance PASS. Revalidate predecessors in the canonical source workspace; run P10 clean-instance proof against the allowlisted release material. Keep source/build release inventory separate, and do not claim offline rebuilding from zero.",
+      "sources": [
+        "scripts/bootstrap/p01_gates.py:65",
+        "scripts/bootstrap/p01_gates.py:198",
+        "scripts/bootstrap/crypto/build.sh:37",
+        "scripts/bootstrap/crypto/build.sh:69",
+        "scripts/bootstrap/crypto/build.sh:124"
+      ]
+    }
+  ],
+  "recommended_minimum": {
+    "objective": "One explicitly bound clean release instance on the existing frozen WSL platform, in disjoint owned Linux directories, with its own install prefix, build outputs, private runtime, synthetic DB, CA and service identities. Prove offline operation of prepared material; do not promise arbitrary-directory or cross-architecture portability.",
+    "root_selection": "Root chooses canonical source/data/build/install destinations from an explicit release-owned registry under already authorized project-private/test locations. Values remain unset in this preparation. Reject source/user-data/old-runtime aliases, symlink/hardlink escapes and undeclared paths. Do not create another WSL distro, unsafe mount or host firewall rule as an implicit workaround.",
+    "origin_and_instance": "Keep original .plan/repo_binding.local.json and .plan/environment.lock.json as origin records. Add a separate trusted release_instance_id and instance binding/provenance record referencing the exact baseline lock/source manifests. The record's new roots, libraries, binaries and CA are reported as new instance facts, never as the old P01 evidence.",
+    "resolver": "One reviewed P01-owned shared helper, proposed scripts/bootstrap/instance_binding.py plus a fixed shell interface, resolves normal original mode or one explicit registered release instance. Existing source-path and security checks use the selected canonical record. No browser input, arbitrary env override, library path, shell interpolation or automatic fallback chooses an instance.",
+    "binaries": "During an explicit preparation step before offline acceptance, build unchanged pinned crypto sources and genuine native runners for the declared new prefix and PQFIN_RUNTIME_ROOT. Record actual hashes/flags/toolchain/source archives/patches/compiled-source subset. Do not patch binary strings/RPATH without separate provenance review or retain old-prefix links. Copying byte-identical assets is allowed only where their actual resolution and binding are independently proven valid.",
+    "python": "Use frozen Python distribution/tool assets and complete locked dependency material. Recreate or provision the venv at its declared final location with uv offline, not copy a relocating venv. Missing wheels, interpreter, shebang targets, executable extensions or transitive OS libraries fail preparation.",
+    "ca": "At clean local provisioning, generate a fresh local P-256 CA/server chain using the real project RNG, with localhost SAN and the same chain for both profiles. Secrets remain 0700/0600 and never enter the archive. Record PEM file SHA separately from any DER certificate fingerprint; do not label the existing PEM hash a different fingerprint type.",
+    "proof": "Root independently checks the local public chain, chain/key match, certificate validity/policy, new executable/library/provider digests, current compile_sources and actual strict handshake smoke before freezing a stable private instance trust/provenance record. Each acceptance run rechecks it and adds fresh measured logs without rewriting the frozen proof or scoped source. Original mode must also avoid pinning a volatile new P01 report hash as a source constant.",
+    "proof_integrity": "A self-declared SHA manifest is not runtime proof. The measured public proof binds project_id, release_instance_id, exact roots, baseline lock/source digest, build identity, CA/server PEM SHA and real TLS policy. Resolver rejects wrong/foreign/missing/mutated proof; startup never silently regenerates or replaces a partial chain. Public gate artifacts may contain sanitized proof/CA copies, not private keys or tokens.",
+    "smallest_scope": "One fixed destination and one instance are enough for S06's isolated-config/new-data deployment. Prepared binaries stay bound to that destination. New CPU/distro/path combinations remain unverified until independently prepared and measured."
+  },
+  "proposed_shared_patch_inventory": [
+    {
+      "owner": "P01 shared integrator",
+      "files": [
+        "scripts/bootstrap/instance_binding.py",
+        "scripts/bootstrap/framework/common.sh",
+        "scripts/bootstrap/tls_base.py",
+        "scripts/bootstrap/crypto/build.sh"
+      ],
+      "purpose": "Closed instance resolution, original-mode invariants, prepared new-prefix build inputs and stable public proof output; inspect install/manage/p01_gates and modify only exact necessary call sites without dropping their existing checks."
+    },
+    {
+      "owner": "Same shared integrator; P03/P04 overlap",
+      "files": [
+        "native/core/build.py",
+        "native/core/launcher.py",
+        "native/CMakeLists.txt"
+      ],
+      "purpose": "Use instance native roots/prefix, pass exact PQFIN_RUNTIME_ROOT to real builds, bind flags/root to provenance, retain compile_sources and dependency checks. External/KEM CMake already consume these controlled variables; change them only if demonstrated necessary."
+    },
+    {
+      "owner": "Same shared integrator; P05",
+      "files": [
+        "profiles/tls/gateway.py",
+        "app/business/pqc/transport/client.py"
+      ],
+      "purpose": "Resolve roots, binaries, strict profiles and fresh CA proof from the same registered instance; remove only the stale original-root/volatile-artifact assumption, preserve TLS/credential/path protections."
+    },
+    {
+      "owner": "Same shared integrator; P05/P07",
+      "files": [
+        "deploy/pqfin-tls/bank_runtime.py",
+        "worker/pqc/run.sh",
+        "worker/pqc/runtime.py"
+      ],
+      "purpose": "Audit instance propagation, private framework/Redis/DB identity, fixed production P07 entrypoint and original lease/process ownership. Existing derived-root code may need no patch; decide from actual diff."
+    },
+    {
+      "owner": "Root",
+      "files": [
+        ".plan/repo-map.json",
+        ".plan/gates/P10.json"
+      ],
+      "purpose": "Future shared source ownership and gate registration only. Retain all old P01 scope entries and all original P01 assertions. No instance outputs/time/PASS marker enter tracked source scopes."
+    }
+  ],
+  "source_and_evidence_invalidation": {
+    "rule": "Compute direct owners from the actual final diff and repo-map, then all hard evidence dependents in index order. Source_snapshot and dependency_evidence_sha256 are generated by the runner, never hand-edited.",
+    "path_only": "A move of the absolute repository root with identical relative files does not itself change route_plan's relative path+content snapshot. It still breaks existing runtime binding, absolute artifact-key lookup, ELF/C roots and environment comparability; old runtime evidence is not proof for the new root.",
+    "relative_source_paths": "Changing scoped relative paths, added/deleted files or repo-map path sets changes source snapshots; moving compiled inputs changes compile_sources keys even when bytes match. Moving private build outputs alone is excluded from source snapshots but invalidates their declared runtime/build provenance.",
+    "closures": [
+      {
+        "change": "P10 release-only source and P10 gate registration",
+        "direct": [
+          "P10"
+        ],
+        "revalidate": [
+          "P10"
+        ],
+        "note": "Mandatory current predecessor review remains; this cannot fix hardcoded upstream roots by itself."
+      },
+      {
+        "change": "P01 bootstrap/shared resolver or original environment lock content",
+        "direct": [
+          "P01"
+        ],
+        "revalidate": [
+          "P01",
+          "P02",
+          "P03",
+          "P04",
+          "P05",
+          "P06",
+          "P07",
+          "P08",
+          "P09",
+          "P10"
+        ]
+      },
+      {
+        "change": "native/core/build.py, launcher.py or native/CMakeLists.txt",
+        "direct": [
+          "P03",
+          "P04"
+        ],
+        "revalidate": [
+          "P03",
+          "P04",
+          "P05",
+          "P07",
+          "P08",
+          "P09",
+          "P10"
+        ],
+        "note": "repo-map explicitly includes these overlapping files in native_core/native_external."
+      },
+      {
+        "change": "profiles/gateway/transport/bank runtime",
+        "direct": [
+          "P05"
+        ],
+        "revalidate": [
+          "P05",
+          "P07",
+          "P08",
+          "P09",
+          "P10"
+        ]
+      },
+      {
+        "change": "worker/orchestration",
+        "direct": [
+          "P07"
+        ],
+        "revalidate": [
+          "P07",
+          "P08",
+          "P09",
+          "P10"
+        ]
+      },
+      {
+        "change": "TLS public proof regenerated or dependency evidence refreshed",
+        "direct": [],
+        "revalidate": "Fresh real proof for its instance plus every downstream evidence record whose dependency SHA changes; do not make new CA point at an old report.",
+        "note": "Current P01-G04 report changes invalidate today's hardcoded gateway expectation; the reviewed resolver must eliminate the repeated source-edit loop."
+      }
+    ],
+    "recommended_closure": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07",
+      "P08",
+      "P09",
+      "P10"
+    ],
+    "sources": [
+      ".plan/repo-map.json:584",
+      "Plan/plan_index.json",
+      "Plan/tools/route_plan.py:49",
+      "Plan/tools/route_plan.py:102",
+      "Plan/tools/route_plan.py:137",
+      "tools/planctl.py:214"
+    ]
+  },
+  "one_c08_freeze_execution_graph": [
+    {
+      "id": "N0",
+      "after": [],
+      "owner": "Root",
+      "work": "Finish current P07 measurement; execute P08/P09 through actual current PASS. No P10 formal start before dependencies."
+    },
+    {
+      "id": "N1",
+      "after": [
+        "N0"
+      ],
+      "owner": "Root + independent Luna reader",
+      "work": "Acquire only own P10 claim; choose exact instance destinations, approved public proof design, source/runtime manifests, process identities, fixed APIs and affected-stage union. Record one C08 change; public schema stays 1.0.0 if existing fields suffice."
+    },
+    {
+      "id": "N2",
+      "after": [
+        "N1"
+      ],
+      "owner": "One Luna xhigh shared integrator",
+      "work": "Implement the smallest shared resolver and required call-site/provenance patches serially. No competing writer edits shared files. Independent reader audits bypass/freeze-loop risks before handoff."
+    },
+    {
+      "id": "N3",
+      "after": [
+        "N2"
+      ],
+      "owner": "Root + at most two disjoint Luna writers",
+      "work": "Freeze interface contract; lifecycle/health and offline inventory/provisioning writers implement their assigned release files. Then docs/demo and independent harness author use reviewed interfaces. They may write drafts but never run services/tests while another measurement is active."
+    },
+    {
+      "id": "N4",
+      "after": [
+        "N3"
+      ],
+      "owner": "Root-controlled preparation queue; Luna integrator executes only assigned steps",
+      "work": "Complete allowed formatting/static checks, explicit final native/crypto/frontend builds and offline dependency preparation for the exact destination. Provision clean local secrets/CA/DB via reviewed commands; independently check actual public provenance. No compilation or downloads are hidden inside verify gates."
+    },
+    {
+      "id": "N5",
+      "after": [
+        "N4"
+      ],
+      "owner": "Root",
+      "work": "One final C08/source/registration/manifest/proof freeze over all shared and release code. Compare actual diff with ownership and retain old evidence identity. Any material repair returns to this barrier and triggers affected-closure revalidation."
+    },
+    {
+      "id": "N6",
+      "after": [
+        "N5"
+      ],
+      "owner": "Root serial measurement queue",
+      "work": "Run one complete topological predecessor queue on the canonical workspace: P01 -> P02 -> P03 -> P04 -> P05 -> P06 -> P07 -> P08 -> P09. The supported verify P10 --all-predecessors can orchestrate this once, then P10. G01 consumes actual fresh reports; it must not recursively invoke planctl or re-run this queue per P10 gate."
+    },
+    {
+      "id": "N7",
+      "after": [
+        "N6"
+      ],
+      "owner": "Independent Luna verifier under Root's exclusive queue",
+      "work": "Execute six mandatory P10 gates, including real clean provisioning/restart, complete isolated offline browser/control/worker/C/TLS/ORM demo, missing-resource and foreign/mutated-provenance rejection, package contents/secret exclusion and reset safety. No concurrent build, pressure test, Browser Run, source write or service restart."
+    },
+    {
+      "id": "N8",
+      "after": [
+        "N7"
+      ],
+      "owner": "Root",
+      "work": "Only after executed assertions>0/skipped=0 and all current predecessors valid, allow runner-generated P10 evidence, handoff, own-claim release and final read-only route. Failure reports exact blocker; this schedule contributes no PASS evidence."
+    }
+  ],
+  "luna_wave_limit": {
+    "maximum_total_runtime_agents": 4,
+    "composition": "Root plus at most two disjoint writers plus one independent read-only reviewer; shared patch has one writer.",
+    "future_disjoint_packages": {
+      "lifecycle": [
+        "deploy/phase1/start-demo.sh",
+        "deploy/phase1/stop-demo.sh",
+        "deploy/phase1/health-check.sh",
+        "deploy/phase1/lifecycle.py",
+        "deploy/phase1/health.py"
+      ],
+      "offline": [
+        "deploy/phase1/package-offline.sh",
+        "deploy/phase1/offline_inventory.py",
+        "deploy/phase1/source-files.json",
+        "deploy/phase1/runtime-files.json",
+        "deploy/phase1/network-isolation.sh"
+      ],
+      "docs_after_interface": [
+        "docs/phase1/OFFLINE_AND_PROVENANCE.md",
+        "docs/phase1/OPERATIONS.md",
+        "docs/phase1/KNOWN_LIMITS.md"
+      ],
+      "verifier_after_writers": [
+        "deploy/phase1/acceptance/Justfile",
+        "deploy/phase1/acceptance/gates.py",
+        "deploy/phase1/acceptance/offline-demo.spec.ts"
+      ]
+    },
+    "root_only": [
+      "shared ownership/contracts decision",
+      "claims",
+      "gate registrations",
+      "evidence",
+      "handoffs",
+      "measurement scheduling",
+      "final route"
+    ],
+    "no_parallel_measurements": true,
+    "model_availability": "Use the actual supported Luna xhigh selection. If exact execution capability is unavailable, report PARALLEL_UNAVAILABLE and follow the same graph serially."
+  },
+  "future_environment_checks_not_yet_proven": [
+    {
+      "id": "NEW_ROOT_BUILD",
+      "check": "Chosen owned Linux directories, canonical path/UID/mode/race safety; prepared C binaries encode the actual native root and load only the new-prefix libcrypto/liboqs, including Aigis/KEM and sanitizer test outputs as required.",
+      "fail": "INSTANCE_BINDING_OR_BUILD_UNVERIFIED"
+    },
+    {
+      "id": "ELF_TRANSITIVE_CLOSURE",
+      "check": "Inspect ELF interpreter, NEEDED and actual RPATH/RUNPATH for OpenSSL, curl/libcurl, Nginx, provider, liboqs and native binaries; include exact libc/zlib/loader/extension/other OS prerequisite inventory and licenses. Observe actual runtime loaded paths with strict sanitized environments; any old project source/install/private path is forbidden.",
+      "fail": "OLD_ROOT_DEPENDENCY_OR_MISSING_RUNTIME_LIBRARY"
+    },
+    {
+      "id": "PYTHON_FRONTEND_BROWSER",
+      "check": "Locked Python/wheels/extensions and recreated shebang/symlink targets; complete P08 static assets/fonts/icons and fixed API origin; frozen browser/driver and shared-library prerequisites present in the isolated environment. No CDN, font, package or browser download.",
+      "fail": "OFFLINE_RESOURCE_MISSING"
+    },
+    {
+      "id": "CA_PROOF",
+      "check": "Local real RNG, fresh CA/server key pair, public chain/key match, localhost identity, strict negative wrong-CA/hostname rejection, both actual TLS groups; stable proof rejects copied origin fingerprints and mutated public proof.",
+      "fail": "INSTANCE_TLS_PROOF_UNVERIFIED"
+    },
+    {
+      "id": "PROJECT_EGRESS_BOUNDARY",
+      "check": "Actual host supports a project/test-instance-only network namespace or an existing suitable isolated test environment; actual browser, frontend, control/bank, worker, gateway and Redis are inside the effective boundary. Observe no usable external route/dependency and no route to original services. Missing namespace permission/capability is a blocker.",
+      "fail": "PROJECT_NETWORK_ISOLATION_UNAVAILABLE"
+    },
+    {
+      "id": "CLEAN_DEPLOYMENT",
+      "check": "Fresh instance has no original DB/.env/settings/session/private keys/tokens and no symlink/import path back to original code/runtime. Run real synthetic 100/1000, same dataset digest distinct Run/key comparison, tamper/duplicate, stop/restart/history/recovery and named missing resource failure.",
+      "fail": "CLEAN_OFFLINE_RUN_NOT_PROVEN"
+    },
+    {
+      "id": "PACKAGE_PROVENANCE",
+      "check": "Expanded bundle equals explicit source/runtime allowlists, checksums, source archive/patch/compiled-source inputs and notices; bounded local secret exclusion/canary checks. A changed copied source or binary is rejected by the real production startup. Runtime package does not transplant original PASS records as new-instance proof.",
+      "fail": "BUNDLE_CONTENT_OR_SOURCE_UNVERIFIED"
+    }
+  ],
+  "current_real_blockers": [
+    {
+      "id": "UPSTREAM_NOT_READY",
+      "type": "parent-reported stage boundary",
+      "recovery": "Complete current P07 then actual P08/P09; do not start P10 from preparation."
+    },
+    {
+      "id": "UNIMPLEMENTED_INSTANCE_BINDING",
+      "type": "source confirmed",
+      "recovery": "One reviewed shared resolver patch across fixed root consumers and actual native build inputs."
+    },
+    {
+      "id": "UNIMPLEMENTED_FRESH_CA_PROOF",
+      "type": "source confirmed",
+      "recovery": "Measured instance-local proof without volatile P01-report/source pin loop or copied private keys."
+    },
+    {
+      "id": "NEW_PREFIX_ARTIFACTS_ABSENT_FROM_THIS_VERIFICATION",
+      "type": "not executed",
+      "recovery": "Prepare and observe actual binaries/libraries/provenance at the chosen destination before claiming runtime portability."
+    },
+    {
+      "id": "OFFLINE_MATERIAL_AND_ISOLATION_UNVERIFIED",
+      "type": "future environment capability",
+      "recovery": "Inspect actual dependency/browser/OS inventory and effective project egress isolation; permission/resource absence blocks G03 rather than becoming a skip."
+    }
+  ],
+  "non_solutions": [
+    "Changing only repo_binding.local.json or rewriting old environment/evidence paths/digests.",
+    "Copying original CA/server/signing private keys, tokens, DB or all private runtime into a clean package.",
+    "Shipping native binaries without compile_sources input files.",
+    "Keeping old-prefix RUNPATH dependencies, old PYTHONPATH/shebangs, LD_LIBRARY_PATH overrides, symlinks or access to original services.",
+    "Adding Docker/new algorithms/new UI features, loosening TLS/auth or making mandatory gates optional.",
+    "Whole-host network adapter/firewall/DNS interruption, unauthorized mounts or destructive cleanup.",
+    "Running unchanged P01 Git-only provenance gates inside a runtime-only archive and calling a historical PASS current.",
+    "Claiming offline-from-zero rebuild, another CPU's AVX2 support, or general relocation from a schedule."
+  ],
+  "sources_read": [
+    "Plan/00_START_HERE.md",
+    "Plan/00_COMMON_EXECUTION_SPEC.md",
+    "Plan/00_CONTRACT_BASELINE.md",
+    "Plan/plan_index.json",
+    "Plan/P10_部署固化与最终验收.md",
+    ".plan/prep/P10-release-execution-schedule.json",
+    ".plan/repo_binding.local.json",
+    ".plan/environment.lock.json",
+    ".plan/repo-map.json",
+    "native/core/build.py",
+    "native/core/launcher.py",
+    "native/core/files.c",
+    "native/CMakeLists.txt",
+    "native/external/pqmagic-aigis-sig/CMakeLists.txt",
+    "native/kem/CMakeLists.txt",
+    "profiles/tls/gateway.py",
+    "profiles/tls/profiles.json",
+    "scripts/bootstrap/tls_base.py",
+    "scripts/bootstrap/crypto/build.sh",
+    "scripts/bootstrap/framework/common.sh",
+    "scripts/bootstrap/p01_gates.py",
+    "app/business/pqc/transport/client.py",
+    "app/business/pqc/orchestration/runtime_files.py",
+    "deploy/pqfin-tls/bank_runtime.py",
+    "worker/pqc/run.sh",
+    "worker/pqc/runtime.py",
+    "worker/pqc/engine.py",
+    "worker/pqc/lease.py",
+    "contracts/v1/capability-fragments.json",
+    "contracts/v1/schema.json (only needed TLS references; schema read may be line-limited)",
+    "tools/planctl.py",
+    "Plan/tools/route_plan.py"
+  ],
+  "actions_performed": {
+    "source_reads": true,
+    "only_written_file": ".plan/prep/P10-offline-portability-schedule.json",
+    "source_changes": false,
+    "tests": false,
+    "build": false,
+    "Browser": false,
+    "runtime_process_service_operations": false,
+    "network": false,
+    "DB": false,
+    "claims": false,
+    "gate_registration": false,
+    "evidence": false,
+    "handoff": false,
+    "whole_repository_hash_or_copy": false
+  }
+}

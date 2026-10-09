@@ -1,0 +1,35 @@
+{
+  "schema": "P08_BROWSER_OBSERVATION_1",
+  "gate": "fixed",
+  "status": "ERROR",
+  "formal_pass": false,
+  "assertions": [
+    {
+      "name": "fixed_playwright_1_59_1",
+      "passed": true,
+      "detail": "1.59.1"
+    }
+  ],
+  "run_ids": [],
+  "dataset_ids": [],
+  "screenshots": [],
+  "request_counts": {},
+  "max_outstanding_by_interface": {},
+  "errors": [
+    {
+      "kind": "pageerror",
+      "message": "uncaught page error"
+    },
+    {
+      "kind": "driver",
+      "message": "page.waitForURL: Timeout 30000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n============================================================"
+    }
+  ],
+  "notes": [
+    "Observed through the normal authenticated browser session.",
+    "No request bodies, credentials, storage state, trace, or video are retained.",
+    "This browser output is evidence input; root owns formal gate evaluation."
+  ],
+  "required_external_evidence": [],
+  "playwright_version": "1.59.1"
+}

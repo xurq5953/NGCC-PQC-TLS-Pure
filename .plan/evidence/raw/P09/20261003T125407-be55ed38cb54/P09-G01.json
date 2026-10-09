@@ -1,0 +1,32 @@
+{
+  "gate_id": "P09-G01",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/phase1/Justfile",
+    "gate",
+    "P09-G01"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 1500,
+  "started_at": "2026-10-03T12:54:07.274107+00:00",
+  "finished_at": "2026-10-03T12:54:49.030530+00:00",
+  "exit_code": 1,
+  "status": "FAIL",
+  "error": "gate failed, has zero assertions, skipped requirements, or an invalid report identity",
+  "output_bytes": {
+    "stdout": 137,
+    "stderr": 55
+  },
+  "stdout": "{\"assertions\":80,\"failures\":[\"trusted event run identity comes from the parsed packet\"],\"gate_id\":\"P09-G01\",\"skipped\":0,\"status\":\"FAIL\"}\n",
+  "stderr": "error: recipe `gate` failed on line 8 with exit code 1\n",
+  "report": {
+    "assertions": 80,
+    "failures": [
+      "trusted event run identity comes from the parsed packet"
+    ],
+    "gate_id": "P09-G01",
+    "skipped": 0,
+    "status": "FAIL"
+  }
+}

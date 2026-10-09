@@ -1,0 +1,12 @@
+{
+  "status": "CURRENT_METADATA_OBSERVED",
+  "formal_p10_pass": false,
+  "fixed_launch": ["unshare", "--keep-caps", "--user", "--map-current-user", "--net"],
+  "observed_uid": 1000,
+  "isolated_cap_net_admin": true,
+  "before_keep_caps_isolated_cap_net_admin": false,
+  "parent_stat_uid_command_readable": true,
+  "parent_exe_cwd_netns_permission_denied": true,
+  "services_or_business_data_touched": false,
+  "extra_unit_suites": "NOT_RUN"
+}

@@ -1,0 +1,34 @@
+{
+  "schema": "P10_RAW_DEADLINE_CORRECTION_1",
+  "status": "STATIC_REVIEWED_FORMAL_PASS_PENDING",
+  "failed_run": "20261003T225154-3577ee26b065",
+  "exact_failure": "namespace._parent initial deadline require before namespace or browser action",
+  "read_only_sample": {
+    "budget_seconds": 3400,
+    "addition_subtraction_difference": 3399.9999999999854,
+    "old_exact_check": false,
+    "future_deadline": true
+  },
+  "repair": "Validate finite start/deadline, future deadline and identical start plus fixed3400 addition instead of subtraction equality",
+  "budgets_unchanged": {
+    "case_seconds": 3400,
+    "child_wait_seconds": 3100,
+    "child_term_grace_seconds": 180,
+    "gate_seconds": 3600
+  },
+  "changed_file": "deploy/phase1/namespace.py",
+  "changed_file_sha256": "33a44b81abbdb414c41a9169c62f9e4f39eb931ca59288288126b16e4b31fe0d",
+  "independent_agent": "/root/p07_native_task_boundary_tests",
+  "independent_model": "GPT-6-luna xhigh",
+  "independent_review": "Applied finite/order/fixed-addition check independently confirmed;3400 case,3100 child,180 cleanup budgets unchanged; safe to freeze",
+  "static_validation": {
+    "command": "p10 fmt",
+    "exit_code": 0,
+    "reformatted_files": 1,
+    "all_python_files": 18
+  },
+  "related_g05_failure": "No demo created; exact3Runs2Datasets deletion condition correctly failed; no reset defect or relaxation",
+  "tests_added": "none; one bounded read-only clock sample",
+  "formal_evidence": ".plan/evidence/P10.json",
+  "requirements_relaxed": false
+}

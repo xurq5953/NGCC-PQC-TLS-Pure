@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "algorithm_id": "ml-dsa",
+  "parameter_set_id": "65",
+  "implementation_id": "liboqs-auto",
+  "registration_id": "ml-dsa:65:liboqs-auto",
+  "kind": "signature",
+  "upstream": "liboqs 0.16.0",
+  "source_commit": "5a1a854b0dc9f2141bdc771c555ee60c37950183",
+  "license": "MIT with upstream subcomponent notices",
+  "backend": "liboqs",
+  "operations": [
+    "keygen",
+    "sign_batch",
+    "verify_batch"
+  ],
+  "key_format": {
+    "public_key": "liboqs-raw",
+    "private_key": "liboqs-raw",
+    "signature": "liboqs-raw",
+    "ciphertext": null
+  },
+  "length_bounds": {
+    "public_key_max_bytes": null,
+    "private_key_max_bytes": null,
+    "signature_max_bytes": null,
+    "ciphertext_max_bytes": null
+  },
+  "signature_length_mode": "fixed",
+  "length_reason_code": "NOT_MEASURED",
+  "required_cpu_features": [],
+  "entrypoint_id": "p03-native-crypto-runner",
+  "security_claim": null
+}

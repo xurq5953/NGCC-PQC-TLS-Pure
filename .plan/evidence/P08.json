@@ -1,0 +1,235 @@
+{
+  "plan_id": "P08",
+  "pack_version": "1.0.0",
+  "status": "PASS",
+  "project_id": "75254d37-4d73-4381-a770-e906c23fa76c",
+  "tested_at": "2026-10-03T15:32:19.558778+00:00",
+  "tested_head": "7bcb1e83f37ed6a21832c206355b2a37da5e2148",
+  "source_snapshot": {
+    "frontend_pqc": {
+      "paths": [
+        "web/src/locales/langs/en-us.ts",
+        "web/src/locales/langs/zh-cn.ts",
+        "web/src/router/elegant/imports.ts",
+        "web/src/router/elegant/routes.ts",
+        "web/src/router/elegant/transform.ts",
+        "web/src/typings/elegant-router.d.ts",
+        "web/src/views/pqc"
+      ],
+      "sha256": "de3e71f7fd751d556a87c0186e3cfa71c685853513cb05d0a533852b0c522626",
+      "present_files": 15
+    },
+    "frontend_pqc_api": {
+      "paths": [
+        "web/src/service/pqc"
+      ],
+      "sha256": "94e2364e133e702945cc1ca06813fd6ad77fb06970897ab4a6f64a6f0f5638d3",
+      "present_files": 9
+    },
+    "ui_tests": {
+      "paths": [
+        "tests/ui/pqc"
+      ],
+      "sha256": "47204f3d82e1636572969daff8c37ae37a5c7dce6e0d2b1e9b28b7ba76d0b12a",
+      "present_files": 20
+    },
+    "_gate_registration": {
+      "paths": [
+        ".plan/gates/P08.json"
+      ],
+      "sha256": "986cabf96e0699cf0aea34201afa505dcc1b367f3a0252990760cfe69918525b",
+      "present_files": 1
+    }
+  },
+  "dependency_evidence_sha256": {
+    "P07": "50c77d69db2a28d01d0a63b137a3d77cb663aad2d558b392a5fb78c648a8786f"
+  },
+  "gates": [
+    {
+      "id": "P08-G01",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 49,
+      "command": [
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+        "--justfile",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/ui/pqc/Justfile",
+        "gate",
+        "P08-G01"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G01.json",
+      "error": null
+    },
+    {
+      "id": "P08-G02",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 116,
+      "command": [
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+        "--justfile",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/ui/pqc/Justfile",
+        "gate",
+        "P08-G02"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G02.json",
+      "error": null
+    },
+    {
+      "id": "P08-G03",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 92,
+      "command": [
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+        "--justfile",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/ui/pqc/Justfile",
+        "gate",
+        "P08-G03"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G03.json",
+      "error": null
+    },
+    {
+      "id": "P08-G04",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 29,
+      "command": [
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+        "--justfile",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/ui/pqc/Justfile",
+        "gate",
+        "P08-G04"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G04.json",
+      "error": null
+    },
+    {
+      "id": "P08-G05",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 132,
+      "command": [
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+        "--justfile",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/ui/pqc/Justfile",
+        "gate",
+        "P08-G05"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G05.json",
+      "error": null
+    },
+    {
+      "id": "P08-G06",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 92,
+      "command": [
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+        "--justfile",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/ui/pqc/Justfile",
+        "gate",
+        "P08-G06"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G06.json",
+      "error": null
+    }
+  ],
+  "artifacts": [
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G01-browser/browser-observation.json",
+      "sha256": "2457d3a2633ffece7828ea5b898f38c7e48393f702c01c82cc1a4819304bc7d2"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G01.json",
+      "sha256": "a5e0fe5cda9c215be20b2b83121b55b8f8354c5ecdaa8246f4d49b2e996b00ad"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G02-browser/browser-observation.json",
+      "sha256": "ecdc0cc7bd87f3358f2254968039f5e7b99f6d13647c8d6281e2a04e4b60125d"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G02-browser/g02-workbench-cancelled.png",
+      "sha256": "869fb3c2c33ff0153f363e0c4c13c85c0f5b3016a5cbfc4b682d5b7579c43d38"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G02.json",
+      "sha256": "10a3436f7a49ef400b21fecb043b102769869ee3e6a72055f5c82ba847a3bf1b"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G03-browser/browser-observation.json",
+      "sha256": "f52ba0e4643e88e0896f3ae611349e76da949f7aab230e277ff096a6baf49d77"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G03-real-registry-lifecycle.json",
+      "sha256": "15a7bd625fe62e4b89b0b15ffef7ee6d46c8223bbcfbb165616f3348e13e2a24"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G03.json",
+      "sha256": "d1d5130daac694a53673253791c2eb42da3659d4894d7ad147add79d5d6cba94"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G04-unit-results.json",
+      "sha256": "39064f13f79cb8f8b37e7fad7ceb03370cffea5752eeae948d50def0ef015bcc"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G04.json",
+      "sha256": "8f4955e2651c999a449210256b9fa9af0bba7b006befe9dd1a1378fa5154c5ed"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G05-browser/browser-observation.json",
+      "sha256": "e10611f2fc2ef29f6aabc6f9e4871eed33a1c3c54c436a99ecca1ca0df2675c2"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G05-browser/g05-cockpit-real-comparison.png",
+      "sha256": "62fb984f9bc43eafe36ec5b9a5547f85ae866a2f48550d7424341c5afa3f3f8a"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G05.json",
+      "sha256": "1dd79768fefb183a6bd1008f65d8b80a50cc9807bfadc2b84aa6aa68d84c9683"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G06-browser/browser-observation.json",
+      "sha256": "3e17e14d26de22087b90b1566c483c239000db05688cf744313a926aa9bcbf01"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G06-browser/cockpit-1280x720.png",
+      "sha256": "b4e0e9dd44938cc9b80c413e705e54a023c7b38517dc025606c9cba2e17a87c8"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G06-browser/cockpit-1440x900.png",
+      "sha256": "3f3ae5baab104d4dd235d28d957440335a21b73489518b639a453dedffec386d"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G06-browser/workbench-1280x720.png",
+      "sha256": "cde4baf5a00af92abcf850a666d2c5afffe1a897577e8dc7c757617993f38221"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G06-browser/workbench-1440x900.png",
+      "sha256": "ea88cb4885681106cdd25c58ff88781235578edd7bf7aee9bffaaf21af75486b"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G06-build.txt",
+      "sha256": "20a681bcf6edc05401378f8809e3fdc07d354ccc01b7858dbcbcd22ee5bf18bf"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G06-typecheck.txt",
+      "sha256": "98cb5c267dfe9ce55ca8b820236cdb759b6f6ae1763c77f8c1934950c6b9e008"
+    },
+    {
+      "path": ".plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G06.json",
+      "sha256": "987f3cdef11ad726fdc62b6f632b9396346c38d5c1c8a5e271a9715f4d1c3002"
+    }
+  ],
+  "known_limits": [
+    "Browser controls experiments; actual payment TLS is performed by fixed OQS curl, with ECDSA certificates.",
+    "Dataset generate/freeze/restore returns one bounded full DTO; high-frequency item rendering is paginated at 50."
+  ]
+}

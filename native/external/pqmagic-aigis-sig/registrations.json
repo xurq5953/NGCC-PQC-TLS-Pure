@@ -1,0 +1,37 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "algorithm_id": "aigis-sig",
+    "parameter_set_id": "mode2-sm3",
+    "implementation_id": "pqmagic-ref",
+    "registration_id": "aigis-sig:mode2-sm3:pqmagic-ref",
+    "kind": "signature",
+    "upstream": "PQMagic frozen MODE2 SM3",
+    "source_commit": "b9ea5ce134966b8f90d637bab97178a92ae130f3",
+    "license": "Apache-2.0",
+    "backend": "external_executable",
+    "operations": [
+      "keygen",
+      "sign_batch",
+      "verify_batch",
+      "benchmark"
+    ],
+    "key_format": {
+      "public_key": "pqmagic-aigis-sig2-sm3-raw",
+      "private_key": "pqmagic-aigis-sig2-sm3-raw",
+      "signature": "pqmagic-aigis-sig2-sm3-raw",
+      "ciphertext": null
+    },
+    "length_bounds": {
+      "public_key_max_bytes": 1312,
+      "private_key_max_bytes": 3376,
+      "signature_max_bytes": 2445,
+      "ciphertext_max_bytes": null
+    },
+    "signature_length_mode": "fixed",
+    "length_reason_code": null,
+    "required_cpu_features": [],
+    "entrypoint_id": "p04-aigis-native-runner",
+    "security_claim": null
+  }
+]

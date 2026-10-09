@@ -1,0 +1,37 @@
+# P10 offline browser demo draft
+
+This is preparation material for the P10 S05/G04 demonstration. No browser, service, worker, build, test, or database operation was run to produce it. It is not an acceptance gate and cannot establish PASS.
+
+## Fixed integration boundary
+
+The release acceptance wrapper should call `run_complete_offline_browser_demo(profile_config)` while it owns the P10 lifecycle lock and namespace. `profile_config` is the actual dictionary returned by `deploy.phase1.config.profile_paths(profile)` with one additional `demo_plan` member. The profile must be exactly `main` or `clean`; `project_id` must be the reviewed project UUID. The remaining eight members must be copied unchanged from `profile_paths`: `runtime_root`, `framework_root`, `application`, `database`, `runs`, and `redis_database` plus the two identity fields. The adapter calls the existing `configure(profile)` and `configured_runtime()` functions and rejects any mapping that differs from their result. It does not add a public configuration API or accept arbitrary argv paths.
+
+`demo_plan` is a closed object containing two deterministic uint32 seeds and exact `{algorithm_id, parameter_set_id, implementation_id}` triples for the classical and post-quantum choices. The release wrapper supplies triples from its frozen registry declaration. The real authenticated capabilities response must expose both exact triples as available before the driver can select them.
+
+The existing config binds the real `application-p10-main` or `application-p10-clean` SQLite database, matching private Redis DB, and sibling `runs-p10-*` directory. Actor credentials are read from `<application>/actor.json` through the existing strict `_read_actor(path, profile=...)` helper. Its exact schema is `{schema_version, project_id, profile_id, username, password}`. The adapter resolves `username` through the selected database's `User.user_name` column to obtain the non-secret user ID; neither user ID nor role ID is read from or added to the actor file. The browser reads the same private file to fill the normal login form and never receives a JWT from the adapter.
+
+Browser dependencies are resolved from the private P08 stage at `<framework_root>/p08-stage/project/web`; the adapter does not assume that repository `web/` has `node_modules`. Its tooling directory is fixed at `WEB/.pqc-tooling/p10`. The integrated driver source is the fixed product path `deploy/phase1/browser_driver.mjs`, and the generated `boundary.ts` is copied from the checked-in frontend source beside it. Node is the repository's locked `.runtime/tools/node-v24.16.0-linux-x64/bin/node`; Playwright modules, Chromium, and its private library directory are taken from that P08 stage. The browser targets only the static release UI at `http://127.0.0.1:19528`; its same-origin `/api/v1` proxy must target the real P10 API on `127.0.0.1:20999`. Vite `19527` and baseline API `19999` are not demo targets.
+
+After `configure(profile)` has validated the owner, namespace, profile paths, provision marker and settings, the adapter opens the ORM with the already-loaded `APP_SETTINGS.TORTOISE_ORM`. It performs no migration or initialization. It closes that ORM in `finally`. The API and original `worker.pqc.engine` remain the only path for creating and executing Runs.
+
+## Browser demonstration
+
+The driver is a focused derivative of the actual P08 browser flow. It reuses normal login, authenticated menu navigation, the public `normalizeControl` boundary, same-origin response observation, UI Dataset controls, algorithm/TLS selectors, start action, status/count display, technical details and history. It does not intercept or fabricate requests, call the API directly, capture request bodies, export storage state, inject tokens, create Runs in Python, or start a second worker.
+
+The `create` phase performs three ordinary UI starts:
+
+1. Generate and freeze a synthetic Dataset of 100 instructions. Select the registry-provided ECDSA/P-256/SHA-256 implementation and `tls-classical-v1`. Use the UI's fixed `first-amount-plus-one` fault only when actual capabilities report `demo_mode`. The original worker signs the payment; the established fault changes the transport copy after signing. Expected terminal UI and committed result: 99 `ACCEPTED`, one `REJECTED` with `SIGNATURE_INVALID`, and an unchanged frozen Dataset.
+2. Generate and freeze a second synthetic Dataset of 1000 instructions. Run the same real classical implementation with `tls-classical-v1` and wait for the terminal result.
+3. Start a new Run using the same frozen 1000-item Dataset, with the registry-provided ML-DSA-65 implementation and `tls-hybrid-v1`. Require a distinct Run ID and identical Dataset ID/digest. The worker generates a separate key for each Run; the adapter checks three distinct public `RunContext` key IDs and public-key digests without reading private keys.
+
+The browser opens the two 1000-item Runs from dashboard history and verifies their bound technical details, TLS observations, saved result counts and Dataset digest. The expected results for each baseline Run are 1000 accepted and zero rejected, not sent, unknown, or pending; each has ten confirmed transport Attempts. The tampered 100-item Run has one Attempt.
+
+The separate `repeat-query` phase logs in again, opens those exact saved Runs, and refreshes their history views through normal GET actions. It must issue no business POST and must not create a Run. The adapter snapshots committed Result projections, Acceptance partitions, Attempt rows, and owned Run inventory before and after this phase and requires them to remain unchanged.
+
+## Database reconciliation and retention
+
+The adapter binds every browser record to `RunMetadata`, the owned frozen `Dataset`, `PaymentItem`, `RunContextRecord`, `Acceptance`, `AttemptRecord`, the saved Result snapshot, and the experiment fault record. It compares every UI count against the committed Result and Acceptance partition, verifies 2100 Acceptance rows across the three Runs, exactly 21 unique confirmed Attempts, two Datasets containing 1100 synthetic items, three distinct Run IDs, and the exact same 1000-item Dataset for the classical and hybrid pair. Any row mismatch, missing terminal Result, unexpected actor-owned row, reused key identity, or history POST fails closed.
+
+Observation and screenshots are retained under a fresh mode-0700 child of `<application>/p10-demo-observations/`; the actor file and synthetic business rows stay in the selected private profile for later restart/history checks. No business row or database file is deleted. The root-owned `clean` lifecycle action performs any eventual profile cleanup only after all evidence that needs the actor and Runs has been captured. Browser processes are started in their own session and, on timeout, only that owned process group is stopped with the project's bounded process-control helper.
+
+The adapter's report is explicitly `OBSERVED` with `formal_pass: false`. A formal gate wrapper must independently consume it, reconcile the registered evidence and verify cleanup. The namespace preflight now records `unshare` support, a distinct namespace inode with only loopback, no default route, and failed external TCP connect; formal P10 demo execution remains `NOT_RUN`. The private static release UI, P10 API/worker lifecycle, actual C/TLS Runs, repeat-query immutability, restart/history flow, and evidence binding are all still unverified by this preparation.

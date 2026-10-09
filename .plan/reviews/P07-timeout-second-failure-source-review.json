@@ -1,0 +1,142 @@
+{
+  "plan_id": "P07",
+  "review_type": "read-only source review of second G05 timeout failure",
+  "reviewed_at": "2026-10-03",
+  "status": "TRACE_REQUIRED_NO_SOURCE_REPAIR_PROVEN",
+  "scope": [
+    ".plan/evidence/raw/P07/20261003T054357-1474ed3ef8f9/P07-G05.json",
+    ".plan/reviews/P07-G05-timeout-second-actual-diagnostic.json",
+    "app/business/pqc/transport/client.py",
+    "native/core/process_control.py",
+    "worker/pqc/engine.py",
+    "tests/runs/gates.py",
+    "tests/runs/bank_fault_entrypoint.py",
+    ".runtime/upstream/curl/lib/connect.h",
+    ".runtime/upstream/curl/lib/connect.c",
+    ".runtime/upstream/curl/lib/multi.c",
+    ".runtime/upstream/curl/lib/cshutdn.c",
+    ".runtime/upstream/curl/lib/conncache.c",
+    ".runtime/upstream/curl/lib/vtls/vtls.c",
+    ".runtime/upstream/curl/lib/vtls/openssl.c",
+    ".runtime/upstream/curl/src/tool_getparam.c"
+  ],
+  "actual_evidence": {
+    "gate_report": ".plan/evidence/raw/P07/20261003T054357-1474ed3ef8f9/P07-G05.json",
+    "gate_status": "FAIL",
+    "assertions": 73,
+    "failed_assertion": "the actual frozen curl reaches its 120-second timeout and leaves the submitted Attempt UNKNOWN",
+    "run_diagnostic": ".plan/reviews/P07-G05-timeout-second-actual-diagnostic.json",
+    "run_id": "f68436e6-812b-452b-a0be-d4cc541b63b5",
+    "run_state": "FAILED",
+    "accepted": 100,
+    "attempt_state": "UNKNOWN",
+    "transport_outcome": "UNKNOWN",
+    "curl_exit_code": -15,
+    "write_out": "unavailable_or_invalid",
+    "batch_elapsed_ms": 128188.256815,
+    "interpretation": "The diagnostic establishes that the result/Attempt partition is retained and curl did not provide its expected natural timeout result. It does not record the curl process start/exit timestamps, signal sender, current function, or a curl trace, so it does not prove where the process was when SIGTERM arrived."
+  },
+  "source_findings": [
+    {
+      "id": "F1",
+      "severity": "blocking_for_g05",
+      "finding": "The leading explanation for exit -15 is the parent process watchdog, but the current evidence does not identify the curl call site that outlives the 125-second wait. wait_process raises TimeoutExpired at its monotonic deadline and its exception path calls stop_group, which sends SIGTERM to a live owned group; this matches the observed -15. In this gate there is no user cancellation, and the worker's independent Run deadline is 600 seconds, so neither is a source-supported explanation for a signal at about 125 seconds. The diagnostic lacks the process lifecycle timestamps needed to make the watchdog attribution definitive.",
+      "evidence": [
+        "native/core/process_control.py:112-136",
+        "app/business/pqc/transport/client.py:38-42, 1145-1152",
+        "worker/pqc/engine.py:151-168, 246-255",
+        "app/business/pqc/orchestration/service.py:74-81"
+      ],
+      "minimal_next_step": "For the exact owned timeout Run only, capture a bounded timeline around 120-126 seconds: verify the existing prepared/started curl identity, sample /proc/<pid>/wchan and state while it is live, and record only booleans for the presence of curl's fixed 'Operation timed out after 120000 milliseconds' stderr diagnostic and finalized write-out. The root's proposed identity-checked monitor is appropriate. Do not increase the watchdog or change expected code 28 until this separates an un-fired transfer timer from post-timeout cleanup."
+    },
+    {
+      "id": "F2",
+      "severity": "non_blocking_source_clarification",
+      "finding": "The checked curl source does not show a normal, persistent HTTPS close wait beyond 120 seconds, and it does not substantiate the prior explanation that this HTTP path necessarily consumes the separate 2-second blocking TLS shutdown budget. DEFAULT_SHUTDOWN_TIMEOUT_MS is 2 seconds; vtls_shutdown_blocking uses that bounded budget but Curl_ssl_cfilter_remove's synchronous call path is the FTP CCC path, not the HTTPS transfer cleanup here. Normal HTTP multi cleanup uses Curl_conn_shutdown's non-blocking filter step. Curl_cshutdn_destroy has timeout_ms=0 unless the DEBUGBUILD-only CURL_GRACEFUL_SHUTDOWN test hook is present; _safe_environment removes every CURL_* variable, so that hook is not passed by this client. HTTP and HTTPS handlers also have a null disconnect callback. This rules out a source-evident unbounded graceful-close wait, but not an unobserved runtime stall in another function.",
+      "evidence": [
+        ".runtime/upstream/curl/lib/connect.h:43-45",
+        ".runtime/upstream/curl/lib/connect.c:163-180",
+        ".runtime/upstream/curl/lib/vtls/vtls.c:1806-1880",
+        ".runtime/upstream/curl/lib/cshutdn.c:52-84, 123-179, 286-374",
+        ".runtime/upstream/curl/lib/conncache.c:630-650",
+        ".runtime/upstream/curl/lib/http.c:130-180",
+        "app/business/pqc/transport/client.py:470-487"
+      ]
+    },
+    {
+      "id": "F3",
+      "severity": "no_safe_argv_fix_identified",
+      "finding": "The curl CLI argument is correctly fixed at --max-time 120. The upstream parser sets CURLOPT timeout in milliseconds, multi_handle_timeout checks the operation deadline while the transfer is active, and its timeout branch selects CURLE_OPERATION_TIMEDOUT (28). No fixed curl CLI option was found to set the TLS shutdown budget or bypass a post-transfer close wait. --no-keepalive controls TCP keepalive probes, not TLS close_notify; --max-time is documented and implemented as a transfer timeout. Increasing that value would weaken the stated 120-second behavior, and adding a guessed process grace could hide the current failure without proving code 28.",
+      "evidence": [
+        "app/business/pqc/transport/client.py:1019-1065",
+        ".runtime/upstream/curl/src/tool_getparam.c:2797-2800",
+        ".runtime/upstream/curl/lib/multi.c:1627-1668, 2297-2327",
+        ".runtime/upstream/curl/docs/cmdline-opts/max-time.md:19-20",
+        ".runtime/upstream/curl/docs/cmdline-opts/no-keepalive.md:16-22"
+      ]
+    }
+  ],
+  "minimal_repair": {
+    "source_change_proven": false,
+    "recommendation": "Do not change source or expected outcomes from the present evidence. First capture the exact owned process's live wchan/state and bounded curl stderr/write-out indicators near the parent deadline. If curl's 120000ms timeout diagnostic is present while the process remains alive, identify that concrete cleanup frame and use an existing supported bounded cleanup control or a measured process-exit allowance. If it is absent while the process remains on network I/O, verify the running command identity and timer configuration before changing the stimulus or timeout. Any resulting change must retain --max-time 120, Attempt/transport UNKNOWN, no-resend behavior, and G05's required curl exit 28."
+  },
+  "fixed_curl_parameter_answer": {
+    "persistent_close_wait_over_120s_in_reviewed_normal_path": "No source-evident path found for this HTTPS multi-transfer cleanup; the two-second TLS shutdown budget is bounded and the DEBUGBUILD graceful multi-destroy wait is stripped from the curl environment.",
+    "fixed_cli_parameter_to_avoid_unbounded_tls_close": "None identified in the frozen curl CLI; --no-keepalive is unrelated and --max-time only bounds the transfer.",
+    "runtime_trace_still_required": true
+  },
+  "execution": {
+    "source_or_test_edits_by_reviewer": false,
+    "tests_build_processes_services_databases_browser_performance": "NOT_RUN",
+    "formal_gate_status": "P07-G05 FAILED in the supplied raw evidence; no PASS claimed",
+    "source_review_is_not_runtime_trace": true
+  },
+  "latest_retry_and_clock_analysis": {
+    "latest_raw_gate": ".plan/evidence/raw/P07/20261003T061020-c72c009acc0b/P07-G05.json",
+    "latest_raw_status": "FAIL",
+    "latest_raw_assertions": 90,
+    "latest_stop": "GateSetupError:PRIVATE_FILE_PATH at tests/runs/gates.py:1947, after the real timeout checks",
+    "timeout_assertion": {
+      "latest_run_result": "PASSED_BY_CONTROL_FLOW",
+      "reason": "The traceback shows execution reached gates.py:1947; the preceding checks.require at gates.py:1919-1922 would have raised GateStop if Attempt UNKNOWN, transport UNKNOWN, or curl_exit_code==28 had failed. This establishes that the specific timeout conjunct passed in this run, while the overall gate still failed later on a test-only private-file path.",
+      "formal_p07_g05_status": "FAIL; do not treat this single scenario pass as gate acceptance"
+    },
+    "source_clock_sequence": [
+      {
+        "phase": "parent process wait begins",
+        "location": "native/core/process_control.py:112-126",
+        "detail": "client.Popen has already returned; wait_process synchronously sends the started observer notification and only then starts its 125-second monotonic deadline. The curl child is executing concurrently during this callback."
+      },
+      {
+        "phase": "curl/OpenSSL startup before transfer timer",
+        "location": "app/business/pqc/transport/client.py:470-487; .runtime/upstream/curl/src/tool_main.c:161-195, 279-287; .runtime/upstream/curl/lib/easy.c:147-174; .runtime/upstream/curl/lib/vtls/vtls.c:426-434; .runtime/upstream/curl/lib/vtls/openssl.c:1794-1808",
+        "detail": "The child environment points OPENSSL_CONF and OPENSSL_MODULES into .runtime/crypto/install. The checked config activates oqsprovider and the configured module is oqsprovider.so under lib/ossl-modules. curl main_init calls curl_global_init before operate; global_init calls Curl_ssl_init, whose OpenSSL backend calls OPENSSL_init_ssl with OPENSSL_INIT_LOAD_CONFIG. This configuration/provider initialization is before curl's transfer start. In the WSL runner, the repository lives under /mnt/c, so access to the module/config is on the mounted Windows filesystem."
+      },
+      {
+        "phase": "curl transfer timer starts",
+        "location": ".runtime/upstream/curl/src/tool_getparam.c:2797-2800; .runtime/upstream/curl/src/config2setopts.c:856-861; .runtime/upstream/curl/lib/multi.c:2305-2327",
+        "detail": "--max-time 120 is parsed and installed as CURLOPT_TIMEOUT_MS before curl_easy_perform. The operation clock is set at MSTATE_INIT after Curl_pretransfer, then the timeout is scheduled in MSTATE_SETUP. Earlier process startup and global/provider initialization do not consume that 120-second transfer budget."
+      }
+    ],
+    "deadline_relation": {
+      "symbols": {
+        "t_parent_base": "completion of the started observer callback in wait_process",
+        "t_transfer_start": "MSTATE_INIT TIMER_STARTOP / MSTATE_SETUP timeout scheduling",
+        "t_parent_deadline": "t_parent_base + 125 seconds",
+        "t_curl_deadline": "t_transfer_start + 120 seconds"
+      },
+      "post_curl_deadline_process_margin": "125 - (t_transfer_start - t_parent_base) seconds",
+      "finding": "The five-second arithmetic is not five seconds of process-exit grace after curl's transfer timeout unless transfer-start occurs at the parent wait base. Any post-observer child startup latency, including configured OpenSSL/provider initialization, reduces the remaining margin; startup that overlaps the observer callback does not."
+    },
+    "actual_vs_inference": {
+      "actual": "The latest G05 run passed the timeout conjunct and then stopped at the later native-task PRIVATE_FILE_PATH setup error. The earlier G05 run recorded curl -15. The latest raw artifact provides no measured Popen-to-MSTATE_SETUP duration, provider-load duration, or curl-exit margin.",
+      "inference": "The parent125-versus-transfer120 clock offset is a concrete source-level mechanism that can explain why a fixed +5 margin may be intermittent, especially with provider initialization from the WSL /mnt/c runtime. It is not proof that provider I/O caused the earlier -15, nor evidence for any particular startup duration."
+    },
+    "minimal_verifiable_followup": "For one exact owned timeout child, record monotonic timestamps at Popen/started-observer completion and observe the private curl.stderr timeout line timestamp plus natural exit timestamp; preserve the existing argv identity and capture no argv or secret values. This measures the actual transfer-to-parent deadline margin without changing --max-time 120, UNKNOWN/no-resend behavior, or the exit-28 assertion. Do not claim the full gate passed: the supplied latest gate remains FAIL for a later test-only private-file boundary.",
+    "reviewer_actions": {
+      "source_edits": false,
+      "tests_build_processes_services_databases_browser_performance": "NOT_RUN",
+      "formal_gate_pass_claimed": false
+    }
+  }
+}

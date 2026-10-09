@@ -1,0 +1,346 @@
+{
+  "kind": "readonly_p08_router_seed_integration_review",
+  "plan_id": "P08",
+  "status": "PREP_ONLY_NOT_IMPLEMENTED_NOT_ACCEPTANCE",
+  "repository": "C:/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "written_file": ".plan/prep/P08-router-seed-integration-review.json",
+  "scope": {
+    "source_code_modified": false,
+    "other_prep_files_read_or_modified": false,
+    "tests_build_services_browser_network_run": false,
+    "only_write_authorized_for_this_task": ".plan/prep/P08-router-seed-integration-review.json"
+  },
+  "reviewed_inputs": [
+    "AGENTS.md",
+    "Plan/00_START_HERE.md",
+    "Plan/00_COMMON_EXECUTION_SPEC.md",
+    "Plan/00_CONTRACT_BASELINE.md",
+    "Plan/plan_index.json",
+    "Plan/P08_网页驾驶舱与联调.md",
+    ".plan/reviews/P08-P09-root-execution-schedule.json",
+    ".plan/repo-map.json",
+    "app/business/pqc/module.py",
+    "app/business/pqc/business/control.py",
+    "app/business/pqc/orchestration/control.py",
+    "app/business/pqc/orchestration/read_routes.py",
+    "app/business/pqc/orchestration/bank_routes.py",
+    "worker/pqc/entrypoint.py",
+    "worker/pqc/runtime.py",
+    "deploy/pqfin-tls/bank_runtime.py",
+    "app/core/autodiscover.py",
+    "app/__init__.py",
+    "app/system/services/init_helper.py",
+    "app/system/api/utils.py",
+    "app/system/init_data.py",
+    "web/build/plugins/router.ts",
+    "web/src/router/elegant/imports.ts",
+    "web/src/router/elegant/routes.ts",
+    "web/src/router/elegant/transform.ts",
+    "web/src/router/routes/index.ts",
+    "web/src/router/routes/builtin.ts",
+    "web/src/typings/elegant-router.d.ts",
+    "web/src/locales/langs/zh-cn.ts",
+    "web/src/locales/langs/en-us.ts",
+    "web/src/utils/service.ts",
+    "web/src/service/request/index.ts",
+    "web/build/config/proxy.ts",
+    "web/src/typings/app.d.ts",
+    "web/src/typings/vite-env.d.ts",
+    "web/.env.test",
+    "web/.env.prod",
+    "scripts/bootstrap/framework/manage.sh",
+    "deploy/pqfin-tls/nginx.conf.template",
+    "web/src/views/pqc/payment/workbench.vue",
+    "web/src/views/pqc/dashboard/cockpit.vue"
+  ],
+  "read_only_findings": {
+    "plan_and_barrier": [
+      "P08 hard-depends on P07; prep-only is allowed after P02 but is not a formal P08 start or PASS. The schedule requires current P07-G01..G07 PASS, P07.lock released, and a fresh route-plan check before formal P08/P09 work.",
+      "The sampled .plan/evidence/P07.json says BLOCKED with tested_at 2026-10-03T04:52:36Z. This is a file observation only; no route-plan/status revalidation was run in this review.",
+      "P08-S02/S03 say the root owner maintains the single API/type/store boundary and global route/i18n changes; the root execution schedule also reserves global router, proxy, locale, and permission-seed changes for a root-controlled shared freeze."
+    ],
+    "current_page_and_router_state": [
+      "Actual page files currently exist at web/src/views/pqc/payment/workbench.vue and web/src/views/pqc/dashboard/cockpit.vue, but the current generated Elegant Router imports/routes/route-map/types contain no pqc_payment_workbench or pqc_dashboard_cockpit entries, and both locale route objects contain no PQC keys.",
+      "The actual page files import contracts through a relative path to ../../../../../contracts/v1/generated/contracts. Schedule B1 requires generated contracts.ts and boundary.ts to be mirrored into web/src/service/pqc/generated; the pages should consume that canonical generated module after the service boundary is established.",
+      "No web/src/service/pqc directory or app/business/pqc/init_data.py currently exists. app/business/pqc/module.py currently declares only the P06 business.control router and has no init callback or PermissionSpec seed."
+    ],
+    "manifest_init_data_dispatch": [
+      "Creating app/business/pqc/init_data.py alone will not invoke it: discover_business_init_data() prefers a present module.py and continues after checking module.init/module.permissions; it only looks for legacy init_data.py when no manifest exists.",
+      "If the root chooses the helper-based seed requested in this review, the minimal discovery wiring is to expose its async init callable through module = BusinessModule(..., init=init) (or an equivalent manifest PermissionSpec). Keep app imports inside the init callable where needed to avoid importing app.fastapi_app while create_app is still importing the manifest.",
+      "app/__init__.py startup order is init_menus -> refresh_api_list -> init_users -> discovered business init callbacks -> refresh_all_cache. Therefore helper-based business menus and roles are seeded after API inventory refresh and after system role seeding; the full worker router must already have been mounted before lifespan/startup begins for its API keys to resolve."
+    ],
+    "route_and_permission_semantics": [
+      "app.business.pqc.module declares BusinessRouter(auth='permission'); autodiscovery wraps every route in that router with DependPermission. The nine P06 dataset/run routes therefore need API role permissions too, even though their endpoint functions also use DependAuth.",
+      "P07 orchestration control and read routers each carry router-level DependPermission. Their five browser-facing routes need role API refs. Bank endpoints are internal trust-boundary routes, excluded from OpenAPI/API inventory, and must never be added to browser route choices or the UI role API list.",
+      "ensure_role treats None as preserve and [] as clear for menus/buttons/apis. For non-full route registries pass apis=None; passing the complete name list or tuples prematurely clears existing relations and emits missing-route/API warnings. On the full P07 registry, pass the complete route-name list only after validating every expected route name and method/path pair.",
+      "ensure_menu is idempotent by route_name, defaults i18n_key to route.<route_name>, and uses children to infer a catalog. ensure_role resolves menus by route_name and API strings through the live APIRoute name index; missing menu/API refs log warnings."
+    ],
+    "19999_vs_20999": [
+      "19999 is the P01 FastSoyAdmin app: scripts/bootstrap/framework/manage.sh starts app:app there and its frontend override targets http://127.0.0.1:19999/api/v1. It has the manifest-mounted P06 business.control endpoints under /api/v1/business/pqc/v1 but does not include the P07 orchestration control/read routers.",
+      "20999 is the P07 app: worker.pqc.entrypoint configures the private runtime, imports the existing P05-boundary FastAPI app, then includes orchestration.bank_routes, orchestration.control, and orchestration.read_routes before app lifespan startup. It retains the existing system and P06 business routes and adds P07 capability/run-control/artifact routes.",
+      "The P07 bank runtime uses a separate private application settings.json, SQLite application.sqlite3 and Redis database /14; its SECRET_KEY is generated for that isolated runtime when settings are first created. A frontend that obtains auth/menu state from 19999 and sends the token to 20999 crosses separate app credentials/state. Route the P08 browser session, auth/menu requests, and P07 control requests through 20999 together, unless root explicitly establishes and verifies shared auth/database settings.",
+      "web/.env.test currently points to port 9999, which matches neither the repo manager's 19999 P01 app nor the P07 20999 worker. web/build/config/proxy.ts is already generic: it derives the target from VITE_SERVICE_BASE_URL/VITE_OTHER_SERVICE_BASE_URL and rewrites the configured prefix. No hard-coded 20999 proxy implementation is present.",
+      "web/.env.prod uses the relative /api/v1 base, while deploy/pqfin-tls/nginx.conf.template currently proxies only bank gateway locations to 20999. A production browser API reverse-proxy route is not established by this source; leave that deployment integration for an authorized P10/shared deployment change rather than implying P08 dev proxy work proves production routing."
+    ]
+  },
+  "proposed_minimal_seed": {
+    "files": [
+      {
+        "path": "app/business/pqc/init_data.py",
+        "change": "New module-owned async init() calls ensure_menu for the PQC catalog and its two page menus, then ensure_role for a dedicated operator role."
+      },
+      {
+        "path": "app/business/pqc/module.py",
+        "change": "Wire init() into the existing BusinessModule manifest. Preserve the current P06 router and auth mode; do not register a second P06 router or manually attach P07 routers here."
+      }
+    ],
+    "menu_tree": {
+      "parent": {
+        "menu_name": "后量子付款实验",
+        "route_name": "pqc",
+        "route_path": "/pqc",
+        "component": "layout.base",
+        "menu_type": "catalog",
+        "i18n_key": "route.pqc"
+      },
+      "children": [
+        {
+          "menu_name": "批量付款工作台",
+          "route_name": "pqc_payment_workbench",
+          "route_path": "/pqc/payment/workbench",
+          "component": "view.pqc_payment_workbench",
+          "i18n_key": "route.pqc_payment_workbench"
+        },
+        {
+          "menu_name": "实验驾驶舱",
+          "route_name": "pqc_dashboard_cockpit",
+          "route_path": "/pqc/dashboard/cockpit",
+          "component": "view.pqc_dashboard_cockpit",
+          "i18n_key": "route.pqc_dashboard_cockpit"
+        }
+      ],
+      "consistency_rule": "Confirm the generated Elegant Router route map contains the catalog parent key pqc as well as both leaf keys. If the plugin does not generate a parent key for the nested page tree, use the smallest supported generated group/parent route rather than seeding a path that getRouteName cannot resolve."
+    },
+    "role": {
+      "role_name": "PQC Operator",
+      "role_code": "R_PQC_OPERATOR",
+      "role_desc": "PQC simulated payment workbench and run control",
+      "home_route": "home",
+      "data_scope": "self",
+      "menus": [
+        "pqc",
+        "pqc_payment_workbench",
+        "pqc_dashboard_cockpit"
+      ],
+      "buttons": "omit_or_None; the existing pages do not need new button-code authorization unless they deliberately add a button directive",
+      "apis": [
+        "pqc.dataset.generate",
+        "pqc.dataset.freeze",
+        "pqc.dataset.get",
+        "pqc.dataset.items",
+        "pqc.run.items",
+        "pqc.run.list",
+        "pqc.run.get",
+        "pqc.run.result",
+        "pqc.run.events",
+        "pqc.capability.list",
+        "pqc.run.create",
+        "pqc.run.cancel",
+        "pqc.run.artifacts",
+        "pqc.run.artifact"
+      ],
+      "assignment_note": "This new least-privilege role is not automatically assigned to any seeded account. Root must choose the intended user/role assignment separately. If existing R_ADMIN must receive these pages, update its complete existing seed rather than calling ensure_role with a partial replacement list; AGENTS.md/schedule require explicit authorization for RBAC seed edits."
+    },
+    "required_full_router_gate": {
+      "rule": "Before ensure_role(..., apis=API_ROUTE_KEYS), inspect the live FastAPI app route registry after imports/mounts and require every route key below to exist as an include_in_schema APIRoute with its exact method and path. Otherwise call ensure_role with apis=None so the API relation is preserved and no missing-route warning/partial clear occurs.",
+      "p06_manifest_routes": [
+        {"name": "pqc.dataset.generate", "method": "post", "path": "/api/v1/business/pqc/v1/datasets/generate"},
+        {"name": "pqc.dataset.freeze", "method": "post", "path": "/api/v1/business/pqc/v1/datasets/{dataset_id}/freeze"},
+        {"name": "pqc.dataset.get", "method": "get", "path": "/api/v1/business/pqc/v1/datasets/{dataset_id}"},
+        {"name": "pqc.dataset.items", "method": "get", "path": "/api/v1/business/pqc/v1/datasets/{dataset_id}/items"},
+        {"name": "pqc.run.items", "method": "get", "path": "/api/v1/business/pqc/v1/runs/{run_id}/items"},
+        {"name": "pqc.run.list", "method": "get", "path": "/api/v1/business/pqc/v1/runs"},
+        {"name": "pqc.run.get", "method": "get", "path": "/api/v1/business/pqc/v1/runs/{run_id}"},
+        {"name": "pqc.run.result", "method": "get", "path": "/api/v1/business/pqc/v1/runs/{run_id}/result"},
+        {"name": "pqc.run.events", "method": "get", "path": "/api/v1/business/pqc/v1/runs/{run_id}/events"}
+      ],
+      "p07_worker_routes": [
+        {"name": "pqc.capability.list", "method": "get", "path": "/api/v1/business/pqc/v1/capabilities"},
+        {"name": "pqc.run.create", "method": "post", "path": "/api/v1/business/pqc/v1/runs"},
+        {"name": "pqc.run.cancel", "method": "post", "path": "/api/v1/business/pqc/v1/runs/{run_id}/cancel"},
+        {"name": "pqc.run.artifacts", "method": "get", "path": "/api/v1/business/pqc/v1/runs/{run_id}/artifacts"},
+        {"name": "pqc.run.artifact", "method": "get", "path": "/api/v1/business/pqc/v1/runs/{run_id}/artifacts/{artifact_id}"}
+      ],
+      "excluded_internal_routes": [
+        "pqc.bank.verify_packet",
+        "pqc.bank.packets"
+      ],
+      "excluded_reason": "Bank verification/acceptance routes are gateway trust-boundary routes with include_in_schema=False or internal credentials; they are never frontend API permissions or browser routes."
+    }
+  },
+  "minimal_shared_file_ledger": [
+    {
+      "path": "app/business/pqc/module.py",
+      "owner": "existing P06 business scope",
+      "reason": "Required to register the module init callback; current manifest route must remain intact."
+    },
+    {
+      "path": "web/src/router/elegant/imports.ts",
+      "owner": "P01 bootstrap shared framework file",
+      "reason": "Generated view-component imports must include both P08 page keys."
+    },
+    {
+      "path": "web/src/router/elegant/routes.ts",
+      "owner": "P01 bootstrap shared framework file",
+      "reason": "Generated route paths/components must include the PQC page/group routes used by backend menu JSON."
+    },
+    {
+      "path": "web/src/router/elegant/transform.ts",
+      "owner": "P01 bootstrap shared framework file",
+      "reason": "Generated RouteMap must resolve the new path/name pairs for route guards and typed navigation."
+    },
+    {
+      "path": "web/src/typings/elegant-router.d.ts",
+      "owner": "P01 bootstrap shared framework file",
+      "reason": "Generated RouteKey/RoutePath/LastLevelRouteKey must include the PQC routes."
+    },
+    {
+      "path": "web/src/locales/langs/zh-cn.ts",
+      "owner": "P01 bootstrap shared framework file",
+      "reason": "Add route.pqc, route.pqc_payment_workbench, route.pqc_dashboard_cockpit labels."
+    },
+    {
+      "path": "web/src/locales/langs/en-us.ts",
+      "owner": "P01 bootstrap shared framework file",
+      "reason": "Add the matching English route labels; the locale schemas are typed in parallel."
+    },
+    {
+      "path": "web/.env.test and the P08 frontend launch override in scripts/bootstrap/framework/manage.sh",
+      "owner": "P01 bootstrap/runtime shared files",
+      "reason": "The P08 frontend must send login/menu and P07 control requests to the same 20999 worker origin. Prefer a P08-specific override so the original P01 19999 service remains unchanged for its baseline."
+    },
+    {
+      "path": "web/build/config/proxy.ts",
+      "owner": "P01 bootstrap shared framework file; change only if target routing cannot use the current env-driven proxy",
+      "reason": "Current proxy is already target-generic and rewrites its configured proxy prefix. It need not change for a default VITE_SERVICE_BASE_URL target switch."
+    },
+    {
+      "path": "web/src/router/routes/index.ts and web/src/router/routes/builtin.ts",
+      "owner": "P01 bootstrap shared framework files; currently no change identified",
+      "reason": "routes/index.ts already consumes generatedRoutes and builtin.ts only defines root/not-found. Do not add duplicate manual PQC route definitions unless the Elegant Router generator cannot express the menu-backed group."
+    }
+  ],
+  "p08_owned_followups_not_shared": [
+    {
+      "path": "web/src/service/pqc/generated/contracts.ts and boundary.ts",
+      "reason": "Per schedule B1, mirror P02-generated files byte-for-byte. Current view imports should switch from the repository-root relative contract path to this canonical service module."
+    },
+    {
+      "path": "web/src/service/pqc/*",
+      "reason": "Create one API/request normalization boundary for authenticated P06/P07 endpoints; do not put the browser bank endpoints here."
+    }
+  ],
+  "route_and_locale_contract": {
+    "page_path_to_route_name": {
+      "web/src/views/pqc/payment/workbench.vue": "pqc_payment_workbench",
+      "web/src/views/pqc/dashboard/cockpit.vue": "pqc_dashboard_cockpit"
+    },
+    "route_path_rule": "Elegant Router converts nested view path segments to underscore route names and route paths; backend route_path and component must match the generated key exactly.",
+    "locale_keys": [
+      "route.pqc",
+      "route.pqc_payment_workbench",
+      "route.pqc_dashboard_cockpit"
+    ],
+    "router_files_not_to_hand_edit_first": [
+      "web/src/router/elegant/imports.ts",
+      "web/src/router/elegant/routes.ts",
+      "web/src/router/elegant/transform.ts",
+      "web/src/typings/elegant-router.d.ts"
+    ],
+    "generation_note": "web/build/plugins/router.ts configures the existing @elegant-router/vue/vite plugin. web/src/router/routes/index.ts consumes its generatedRoutes. The package script gen-route invokes a page scaffold command; do not confuse that scaffold with generated route/import/type outputs. Root should use the repository-approved route-generation workflow during P08-G06 and record idempotence there."
+  },
+  "proxy_and_auth_recommendation": {
+    "preferred_local_target": "http://127.0.0.1:20999/api/v1",
+    "routing_scope": "Use the P08 frontend's default authenticated service base for auth/login, system menu/route APIs, and PQC control APIs together; avoid splitting a 19999-issued bearer token from the isolated 20999 verifier/runtime.",
+    "no_new_service_key_needed_if": "The P08 frontend instance uses the existing default request client with an environment/launch override to 20999.",
+    "new_service_key_cost_if_chosen": [
+      "web/src/typings/app.d.ts OtherBaseURLKey union",
+      "web/src/typings/vite-env.d.ts for any new VITE_* variable",
+      "web/src/utils/service.ts / proxy environment map",
+      "a separate request client that preserves the existing Authorization and wrapper/error behavior"
+    ],
+    "production_note": "The checked nginx template has only internal bank gateway proxies to 20999; its generic browser API routing is not established here. P10 deployment work must make that decision and must use a consistent auth issuer/verifier."
+  },
+  "plan_revalidation": {
+    "repo_map_owners": {
+      "shared Elegant Router/locales/proxy/manager files": "bootstrap scope (P01)",
+      "app/business/pqc/module.py and new app/business/pqc/init_data.py": "business scope (P06); add the new init_data.py path to the mapped scope before hashing/verification",
+      "web/src/views/pqc and web/src/service/pqc": "frontend_pqc and frontend_pqc_api (P08)",
+      "worker/pqc and app/business/pqc/orchestration": "existing P07 scopes; no code change proposed here"
+    },
+    "required_order_after_any_shared_source_change": [
+      "Root records exact changed paths/owners and C08 impact in the shared freeze; do not shrink the P01 baseline scope.",
+      "If the bootstrap route/i18n/proxy/manager files change, regenerate the affected upstream evidence closure. The schedule's expected P08 shared-route closure is P01, P02, P03, P04, P05, P06, P07; its suggested one-time upstream operation is verify P07 --all-predecessors after final freeze.",
+      "If module.py/init_data.py changes, business/P06 snapshot and then dependent P07 evidence must be current; with global bootstrap edits, use the union closure P01-P07 once in topological order.",
+      "Release the P07 claim and confirm read-only routing reports current P07 PASS before formal P08.",
+      "Run the full P09-G01..G07 sequence after upstream repairs/shared freeze, then full P08-G01..G06 on the same unchanged upstream chain, as schedule B5 requires.",
+      "P10 is eligible only after P08 and P09 are both current PASS; this review changes no gate/evidence/claim and establishes no eligibility."
+    ],
+    "p08_gates_to_regress": [
+      "P08-G01 authenticated page creation/freeze/start using the 20999 app and exact API/ORM identities",
+      "P08-G02 refresh/cross-page/reopen/cancel lifecycle against that same 20999 run",
+      "P08-G03 dynamic capabilities and signature-only algorithm filtering",
+      "P08-G04 errors, UNKNOWN/null and late/cross-Run events",
+      "P08-G05 real result comparison and same-Run observation/evidence detail",
+      "P08-G06 route generation idempotence, mirrored contracts equality, typecheck/build and 1440x900/1280x720 browser interaction"
+    ]
+  },
+  "source_references": [
+    {"path": "Plan/P08_网页驾驶舱与联调.md", "lines": [9, 19, 23, 25, 35, 39, 43, 47, 51, 55, 71, 76]},
+    {"path": ".plan/reviews/P08-P09-root-execution-schedule.json", "lines": [44, 58, 91, 143, 150, 161, 171, 184, 195, 204, 211, 224, 484, 509, 597]},
+    {"path": "Plan/00_COMMON_EXECUTION_SPEC.md", "lines": [21, 23, 29, 31, 41, 56, 66, 72, 76, 90]},
+    {"path": "Plan/00_CONTRACT_BASELINE.md", "lines": [5, 36, 38, 54, 64, 143, 164, 198, 200]},
+    {"path": "Plan/plan_index.json", "lines": [159, 167, 181, 188, 194, 207]},
+    {"path": ".plan/repo-map.json", "lines": [8, 142, 146, 362, 364, 377, 537, 555, 557, 572, 575, 578, 589]},
+    {"path": ".plan/evidence/P07.json", "lines": [1, 4, 6]},
+    {"path": "app/business/pqc/module.py", "lines": [1, 8]},
+    {"path": "app/core/business.py", "lines": [24, 45, 124, 137]},
+    {"path": "app/core/autodiscover.py", "lines": [175, 181, 207, 219, 272, 303]},
+    {"path": "app/core/init_app.py", "lines": [138, 151]},
+    {"path": "app/__init__.py", "lines": [60, 70, 78, 90, 111, 115]},
+    {"path": "app/system/services/init_helper.py", "lines": [51, 78, 83, 112, 148, 169, 185, 196, 210, 229, 234, 264]},
+    {"path": "app/system/api/utils.py", "lines": [11, 15, 20, 28]},
+    {"path": "app/business/pqc/business/control.py", "lines": [16, 47, 52, 57, 62, 67, 72, 77, 82, 87]},
+    {"path": "app/business/pqc/orchestration/control.py", "lines": [19, 38, 47, 54]},
+    {"path": "app/business/pqc/orchestration/read_routes.py", "lines": [19, 36, 49]},
+    {"path": "app/business/pqc/orchestration/bank_routes.py", "lines": [23, 26]},
+    {"path": "worker/pqc/entrypoint.py", "lines": [1, 5, 7, 15]},
+    {"path": "deploy/pqfin-tls/bank_runtime.py", "lines": [95, 119, 120]},
+    {"path": "scripts/bootstrap/framework/manage.sh", "lines": [77, 307, 451, 464]},
+    {"path": "web/.env.test", "lines": [4, 5]},
+    {"path": "web/.env.prod", "lines": [2]},
+    {"path": "web/build/config/proxy.ts", "lines": [15, 21, 33, 51]},
+    {"path": "web/src/utils/service.ts", "lines": [8, 20, 28, 36, 50, 60]},
+    {"path": "web/src/service/request/index.ts", "lines": [11, 15, 26, 140, 152]},
+    {"path": "web/src/typings/app.d.ts", "lines": [1178, 1180, 1194, 1199]},
+    {"path": "web/src/typings/vite-env.d.ts", "lines": [34, 72]},
+    {"path": "web/build/plugins/router.ts", "lines": [1, 5, 18, 31, 47]},
+    {"path": "web/src/router/elegant/imports.ts", "lines": [3, 17]},
+    {"path": "web/src/router/elegant/routes.ts", "lines": [3, 8]},
+    {"path": "web/src/router/elegant/transform.ts", "lines": [163, 184, 191, 204]},
+    {"path": "web/src/router/routes/index.ts", "lines": [1, 2, 14, 19, 38, 39]},
+    {"path": "web/src/router/routes/builtin.ts", "lines": [5, 27, 29, 30]},
+    {"path": "web/src/typings/elegant-router.d.ts", "lines": [6, 17, 44, 91]},
+    {"path": "web/src/locales/langs/zh-cn.ts", "lines": [231, 252]},
+    {"path": "web/src/locales/langs/en-us.ts", "lines": [235, 256]},
+    {"path": "web/package.json", "lines": [27, 28, 29, 31, 35]},
+    {"path": "web/packages/scripts/src/commands/router.ts", "lines": [14, 18, 46, 84]},
+    {"path": "web/src/views/pqc/payment/workbench.vue", "lines": [5, 14, 16, 23, 37]},
+    {"path": "web/src/views/pqc/dashboard/cockpit.vue", "lines": [3, 15, 17]}
+  ],
+  "unverified": [
+    "No typecheck/build, route generation, test, service startup, browser, or performance command was run.",
+    "No source implementation, app permission/menu seed, generated router, environment, proxy, claim, evidence, or P08 gate was changed.",
+    "This document is a read-only integration review, not P08 implementation, P07 revalidation, or P08/P09 acceptance."
+  ]
+}

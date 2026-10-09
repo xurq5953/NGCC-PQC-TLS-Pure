@@ -1,0 +1,47 @@
+{
+  "plan_id": "P08",
+  "status": "PREP_ONLY_NOT_IMPLEMENTATION_OR_ACCEPTANCE",
+  "required_before_execution": "Current P07 full PASS, root-owned P08 claim, and final shared source freeze",
+  "root_expected_results": {
+    "P08-G01": {
+      "cases": ["UI100_GENERATE_FREEZE_START", "UI100_COMMITTED_COUNTS_OWNER_CORRELATION"],
+      "inputs": "Existing login/permissions; fixed synthetic actor; 100-payment Dataset; dynamically available signature and verified TLS Profile",
+      "required": "The page performs actual generate/freeze/create POSTs; continuous production worker completes the exact Run; browser counts, RunResult and owner-scoped ORM counts agree; database acceptance and genuine C/TLS references are retained",
+      "forbidden_substitute": "HTTP interception, fabricated signature/acceptance or invoking the bank directly from the browser"
+    },
+    "P08-G02": {
+      "cases": ["UI1000_REFRESH_SAME_RUN", "CROSS_PAGE_SAME_RUN", "CANCEL_ACTUAL_ACTIVE_RUN", "NO_DUPLICATE_CREATE_OR_POLL_LEAK"],
+      "required": "Real 1000-item active Run; URL reload and both pages reopen by GET; cancellation is an actual authorized POST for the same Run; final counts partition and exact-owned child cleanup hold; observed same-interface outstanding requests never exceed one and no prior-page polling continues after cleanup",
+      "forbidden_substitute": "Manually changing the displayed state or rerunning POST /runs during URL recovery"
+    },
+    "P08-G03": {
+      "cases": ["REAL_REGISTRY_UNBUILT_SIGNATURE_REFRESH", "UNAVAILABLE_REFUSAL", "KEM_EXCLUDED_FROM_SIGNATURE_PICKER"],
+      "required": "A fixed test-only backend bootstrap exposes an actual RegistryRunner with an isolated unbuilt declaration; actual control capabilities supplies the changed declaration/reason; unchanged browser bundle discovers it and disables selection; POST preflight refuses before business.create_run",
+      "fixture_boundary": "Only registry declaration loader/build root are isolated; no stub effective capability result, signature or bank decision"
+    },
+    "P08-G04": {
+      "cases": ["NULL_WITH_REASON", "UNKNOWN_IS_UNCONFIRMED", "HTTP_AND_WRAPPER_ERROR", "CROSS_RUN_AND_SAME_RUN_REQUEST_LATE_RESPONSE", "CAPABILITY_REFRESH_FAILURE_CLEARS_START_PERMISSION"],
+      "required": "Explicit synthetic error/projection fixtures are labelled; null stays unmeasured, UNKNOWN stays unconfirmed; HTTP 200/business 4400 is an error; late events and observation SHA work do not overwrite a new Run/request; failed capability refresh cannot retain stale availability",
+      "fixture_boundary": "Permitted injected display/error inputs and deferred promises test UI behaviour only; G01/G02/G05 remain real"
+    },
+    "P08-G05": {
+      "cases": ["REAL_CLASSICAL_AND_PQC_SAVED_COMPARISON", "EXACT_REQUEST_TECHNICAL_DETAILS"],
+      "required": "Two actual completed owner-scoped Runs; immutable workload/config/environment/build comparison and clear combination-change/difference warning; technical detail comes from exact public observation artifact bytes selected by run_id/packet_id/request_id; actual group and public certificate source are shown; unavailable actual dispatch/certificate-verify measurement remains null with reason"
+    },
+    "P08-G06": {
+      "cases": ["FROZEN_GENERATED_MIRRORS", "ROOT_JUST_TYPECHECK_BUILD", "BROWSER_1440_900", "BROWSER_1280_720", "NO_CONSOLE_ERROR_OR_MOCK_SOURCE"],
+      "required": "Byte-identical P02 contracts.ts/boundary.ts/errors.json/defs.json mirrors; stable Elegant Router generation before freeze; root Just typecheck frontend and build frontend in a project-shaped private copy; existing login and both actual pages at both viewports; core controls visible/operable, at most 50 table rows, no serious overlap or console/page error"
+    }
+  },
+  "runtime": {
+    "control_origin": "http://127.0.0.1:20999/api/v1",
+    "frontend": "Stage-owned project-shaped private copy and isolated storage prefix; existing env-driven Vite proxy",
+    "worker": "Exact-owned original worker.pqc.engine --serve, fixed argv/UID/PGID/start-time/command digest; graceful owned stop/reap after gate",
+    "browser": "workers=1, retries=0, stage-local tests; existing generic playwright config resets DB and disables Guard and is forbidden for these gates",
+    "authentication": "Guard remains enabled with existing limits; uniquely owned actor/password/credential files stay private; no shared seeded account password changes",
+    "measurement": "Root serializes P09, P08 and upstream formal runs; no concurrent compiler, UI run or microbenchmark",
+    "cleanup": "Only exact owned stage processes/workspaces/fixture identities; retained experiment business rows/evidence are not bulk-deleted"
+  },
+  "executed": false,
+  "plan_pass": false
+}

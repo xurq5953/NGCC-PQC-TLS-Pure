@@ -1,0 +1,99 @@
+{
+  "diagnostic_only": true,
+  "read_only": true,
+  "no_mutation": true,
+  "clocksource": "tsc",
+  "samples": [
+    {
+      "wall": 1791012647.304401,
+      "monotonic": 73859.715498332,
+      "monotonic_raw": 72336.426900984,
+      "boottime": 73859.715499878
+    },
+    {
+      "wall": 1791012647.8422337,
+      "monotonic": 73860.253332851,
+      "monotonic_raw": 72336.921823718,
+      "boottime": 73860.253341017
+    },
+    {
+      "wall": 1791012648.3857973,
+      "monotonic": 73860.79689584,
+      "monotonic_raw": 72337.422013556,
+      "boottime": 73860.796902231
+    },
+    {
+      "wall": 1791012648.9280896,
+      "monotonic": 73861.339188218,
+      "monotonic_raw": 72337.921033993,
+      "boottime": 73861.339193368
+    },
+    {
+      "wall": 1791012649.4689791,
+      "monotonic": 73861.880078792,
+      "monotonic_raw": 72338.41876559,
+      "boottime": 73861.880084856
+    },
+    {
+      "wall": 1791012650.011579,
+      "monotonic": 73862.422677626,
+      "monotonic_raw": 72338.918068,
+      "boottime": 73862.422682657
+    },
+    {
+      "wall": 1791012650.5551648,
+      "monotonic": 73862.966263967,
+      "monotonic_raw": 72339.418280612,
+      "boottime": 73862.966270706
+    },
+    {
+      "wall": 1791012651.0664592,
+      "monotonic": 73863.477558032,
+      "monotonic_raw": 72339.894321876,
+      "boottime": 73863.477564479
+    },
+    {
+      "wall": 1791012651.5899544,
+      "monotonic": 73864.001054704,
+      "monotonic_raw": 72340.394652946,
+      "boottime": 73864.001064076
+    },
+    {
+      "wall": 1791012652.1004438,
+      "monotonic": 73864.511562068,
+      "monotonic_raw": 72340.882565125,
+      "boottime": 73864.511568274
+    },
+    {
+      "wall": 1791012652.623829,
+      "monotonic": 73865.034928016,
+      "monotonic_raw": 72341.38276913,
+      "boottime": 73865.034934274
+    },
+    {
+      "wall": 1791012653.1470926,
+      "monotonic": 73865.55819144,
+      "monotonic_raw": 72341.882694649,
+      "boottime": 73865.558196264
+    },
+    {
+      "wall": 1791012653.6696928,
+      "monotonic": 73866.080791512,
+      "monotonic_raw": 72342.381974983,
+      "boottime": 73866.080798003
+    }
+  ],
+  "deltas": {
+    "wall": 6.3652918338775635,
+    "monotonic": 6.36529317998793,
+    "monotonic_raw": 5.955073998993612,
+    "boottime": 6.365298124990659
+  },
+  "loader_env_presence": {
+    "LD_PRELOAD": false,
+    "LD_LIBRARY_PATH": false,
+    "FAKETIME": false,
+    "FAKETIME_TIMESTAMP_FILE": false
+  },
+  "mapped_faketime_library_present": false
+}

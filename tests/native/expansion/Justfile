@@ -1,0 +1,28 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+preflight-kem:
+    cd ../../.. && ./.runtime/tools/uv run --no-project --offline --python /home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12 python -B tests/native/expansion/gates.py --preflight-kem
+
+preflight-registry:
+    cd ../../.. && ./.runtime/tools/uv run --no-project --offline --python /home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12 python -B tests/native/expansion/gates.py --preflight-registry
+
+verify-g01:
+    cd ../../.. && ./.runtime/tools/uv run --no-project --offline --python /home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12 python -B tests/native/expansion/gates.py --case P04-G01
+
+verify-g02:
+    cd ../../.. && ./.runtime/tools/uv run --no-project --offline --python /home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12 python -B tests/native/expansion/gates.py --case P04-G02
+
+verify-g03:
+    cd ../../.. && ./.runtime/tools/uv run --no-project --offline --python /home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12 python -B tests/native/expansion/gates.py --case P04-G03
+
+verify-g04:
+    cd ../../.. && ./.runtime/tools/uv run --no-project --offline --python /home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12 python -B tests/native/expansion/gates.py --case P04-G04
+
+verify-g05:
+    cd ../../.. && ./.runtime/tools/uv run --no-project --offline --python /home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12 python -B tests/native/expansion/gates.py --case P04-G05
+
+verify-g06:
+    cd ../../.. && ./.runtime/tools/uv run --no-project --offline --python /home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12 python -B tests/native/expansion/gates.py --case P04-G06
+
+verify-all:
+    cd ../../.. && ./.runtime/tools/uv run --no-project --offline --python /home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12 python -B tests/native/expansion/gates.py --case all

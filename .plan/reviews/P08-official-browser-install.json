@@ -1,0 +1,16 @@
+{
+  "status": "PINNED_BROWSER_READY_WITH_PROJECT_LOCAL_LIBRARY",
+  "version": "Google Chrome for Testing 147.0.7727.15",
+  "executable": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/p08-stage/browsers/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+  "executable_sha256": "22d72b589f908111fa29ff4e61ead8a0601e925177f59c70e2e851c22e9b1886",
+  "archive_sha256": "cf779cd5486f3fc5a18bea4ac606026a1667ae16efaee15af51bd3ad3ae01092",
+  "library_package": "libasound2t64=1.2.11-1ubuntu0.3",
+  "library_source_url": "https://archive.ubuntu.com/ubuntu/pool/main/a/alsa-lib/libasound2t64_1.2.11-1ubuntu0.3_amd64.deb",
+  "configured_apt_mirror": "mirrors.tuna.tsinghua.edu.cn",
+  "library_archive_sha256": "5d17bfb5683eb99f1be951fe48e1be5bf3c52391913b6b74a8aecf9b4f5e779f",
+  "library_sha256": "ff4c69ef420f2d0ab92c813d2222d097c6a7eafe3b13952aed069e2bb0204f55",
+  "library_directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/p08-stage/browser-libs/usr/lib/x86_64-linux-gnu",
+  "system_packages_modified": false,
+  "browser_only_loader_environment": true,
+  "actual_browser_launch": false
+}

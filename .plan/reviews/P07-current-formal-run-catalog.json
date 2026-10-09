@@ -1,0 +1,1187 @@
+{
+  "formal_evidence": ".plan/evidence/P07.json",
+  "tested_at": "2026-10-03T09:44:50.556045+00:00",
+  "formal_evidence_sha256": "e2c082a46c23d169c31b32066c8c57197017c09757ff25b25824bb5d04809432",
+  "metadata_only": true,
+  "no_mutation": true,
+  "no_resend": true,
+  "runs": [
+    {
+      "gate_id": "P07-G01",
+      "run_id": "2f4ff076-5ed4-4a49-8d7d-b9c318322742",
+      "dataset_id": "812abb73-c590-4425-b79f-6c04e4976b9f",
+      "dataset_digest": "801362ba6e8733a440f29a10e4bbf1b6f209c6de9a5e91cecba8f2ba7e7018de",
+      "state": "COMPLETED",
+      "algorithm": {
+        "algorithm_id": "ecdsa",
+        "parameter_set_id": "p256-sha256",
+        "implementation_id": "openssl-auto"
+      },
+      "tls_profile_id": "tls-classical-v1",
+      "packet_size": 100,
+      "counts": {
+        "accepted": 100,
+        "rejected": 0,
+        "not_sent": 0,
+        "unknown": 0,
+        "pending": 0,
+        "total": 100,
+        "duplicate_attempts": 0
+      },
+      "timings": {
+        "sign_compute_ns": 2650023,
+        "verify_compute_ns": 3749363,
+        "native_wall_ms": 256.259651,
+        "batch_elapsed_ms": 7957.79405,
+        "tls_phase_observed_ms": 3.328,
+        "reason_codes": {
+          "sign_compute_ns": null,
+          "verify_compute_ns": null,
+          "native_wall_ms": null,
+          "batch_elapsed_ms": null,
+          "tls_phase_observed_ms": null
+        }
+      },
+      "accepted_throughput": 12.566296560539914,
+      "error_code": null,
+      "runtime_directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs/2f4ff076-5ed4-4a49-8d7d-b9c318322742",
+      "public_artifacts": [
+        {
+          "name": "config.json",
+          "size_bytes": 1722,
+          "sha256": "46949a039d49e3d73edabd577d7cba47fe8970ecace06156d7b0406f6312c867"
+        },
+        {
+          "name": "result.json",
+          "size_bytes": 23199,
+          "sha256": "77207a04318b76b6ae3888d392e32bcee3984acda4b93c55b01284b3f65d9e97"
+        },
+        {
+          "name": "experiment.json",
+          "size_bytes": 1490,
+          "sha256": "e9e1c967092c3f9135fb7ccb77c6c546f751a7a6546e403ee17f34752da98af8"
+        },
+        {
+          "name": "context.json",
+          "size_bytes": 12095,
+          "sha256": "e290973fc11b7d4d57ea83014c33483373f0e4158b3d3ad7416be964056a2ccb"
+        },
+        {
+          "name": "keygen.json",
+          "size_bytes": 434,
+          "sha256": "71ae5a4613e9b974fd3deb85ba183c6d5c71369eace870d5acb0fed82d338249"
+        },
+        {
+          "name": "sign.json",
+          "size_bytes": 27160,
+          "sha256": "a05600d99b985d404224f2e6dfda5f5734bb9d093b0e702fe09a70dbf47c6b5b"
+        },
+        {
+          "name": "observations.json",
+          "size_bytes": 3787,
+          "sha256": "d3d0240e146af08ce9f79292ef9bdc1c58bc90dddcae6ee7f83926975e390f60"
+        }
+      ]
+    },
+    {
+      "gate_id": "P07-G01",
+      "run_id": "c33de7ef-5529-4258-b340-cfed48af64a5",
+      "dataset_id": "812abb73-c590-4425-b79f-6c04e4976b9f",
+      "dataset_digest": "801362ba6e8733a440f29a10e4bbf1b6f209c6de9a5e91cecba8f2ba7e7018de",
+      "state": "COMPLETED",
+      "algorithm": {
+        "algorithm_id": "ml-dsa",
+        "parameter_set_id": "65",
+        "implementation_id": "liboqs-auto"
+      },
+      "tls_profile_id": "tls-classical-v1",
+      "packet_size": 100,
+      "counts": {
+        "accepted": 100,
+        "rejected": 0,
+        "not_sent": 0,
+        "unknown": 0,
+        "pending": 0,
+        "total": 100,
+        "duplicate_attempts": 0
+      },
+      "timings": {
+        "sign_compute_ns": 7336332,
+        "verify_compute_ns": 2217214,
+        "native_wall_ms": 247.264832,
+        "batch_elapsed_ms": 7847.41261,
+        "tls_phase_observed_ms": 2.856,
+        "reason_codes": {
+          "sign_compute_ns": null,
+          "verify_compute_ns": null,
+          "native_wall_ms": null,
+          "batch_elapsed_ms": null,
+          "tls_phase_observed_ms": null
+        }
+      },
+      "accepted_throughput": 12.743053662371398,
+      "error_code": null,
+      "runtime_directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs/c33de7ef-5529-4258-b340-cfed48af64a5",
+      "public_artifacts": [
+        {
+          "name": "config.json",
+          "size_bytes": 1713,
+          "sha256": "e581eb137b15170be82fbcb9e3c20ca0751d0b5e3f656f6de500b605868a0518"
+        },
+        {
+          "name": "result.json",
+          "size_bytes": 23189,
+          "sha256": "d6ce5abb42640b8b7a081e4848e67f1a767fe917a155ea32b4935e4e72a09a22"
+        },
+        {
+          "name": "experiment.json",
+          "size_bytes": 1461,
+          "sha256": "edb1b5619c789dbd1ab212375d31a8533fee94e648acfcde148ec2aa9416d72f"
+        },
+        {
+          "name": "context.json",
+          "size_bytes": 12078,
+          "sha256": "325e735b8d38d6bd830896cd650cce2fa841b2ef901db7dc006bbd291bbd69d4"
+        },
+        {
+          "name": "keygen.json",
+          "size_bytes": 425,
+          "sha256": "6b42de5bb5210a6c0d63d850c3bb5a583be8f9621d586497a0e51e9969ad8839"
+        },
+        {
+          "name": "sign.json",
+          "size_bytes": 27564,
+          "sha256": "322cab29219b95222fd79e18eed9e94204c56fcd15e051dc7c8bddcc395ed8fb"
+        },
+        {
+          "name": "observations.json",
+          "size_bytes": 3787,
+          "sha256": "447a08bc49e8a21e263bb0174cbbabbcb3e05cc4f2b6111bb1f2b0ac2b158588"
+        }
+      ]
+    },
+    {
+      "gate_id": "P07-G01",
+      "run_id": "71c811a0-ba98-4b95-a9d5-ecff9452a07e",
+      "dataset_id": "812abb73-c590-4425-b79f-6c04e4976b9f",
+      "dataset_digest": "801362ba6e8733a440f29a10e4bbf1b6f209c6de9a5e91cecba8f2ba7e7018de",
+      "state": "COMPLETED",
+      "algorithm": {
+        "algorithm_id": "ml-dsa",
+        "parameter_set_id": "65",
+        "implementation_id": "liboqs-auto"
+      },
+      "tls_profile_id": "tls-hybrid-v1",
+      "packet_size": 100,
+      "counts": {
+        "accepted": 100,
+        "rejected": 0,
+        "not_sent": 0,
+        "unknown": 0,
+        "pending": 0,
+        "total": 100,
+        "duplicate_attempts": 0
+      },
+      "timings": {
+        "sign_compute_ns": 6751722,
+        "verify_compute_ns": 2138127,
+        "native_wall_ms": 242.05793300000002,
+        "batch_elapsed_ms": 7712.085278,
+        "tls_phase_observed_ms": 3.296,
+        "reason_codes": {
+          "sign_compute_ns": null,
+          "verify_compute_ns": null,
+          "native_wall_ms": null,
+          "batch_elapsed_ms": null,
+          "tls_phase_observed_ms": null
+        }
+      },
+      "accepted_throughput": 12.966661596088228,
+      "error_code": null,
+      "runtime_directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs/71c811a0-ba98-4b95-a9d5-ecff9452a07e",
+      "public_artifacts": [
+        {
+          "name": "config.json",
+          "size_bytes": 1712,
+          "sha256": "2ee974a7b8bdbe59e58401de7df4a90a5dd0fafa9699aae4a6f6a864dbe3c218"
+        },
+        {
+          "name": "result.json",
+          "size_bytes": 23198,
+          "sha256": "d7bb346ce152f03d976c6840cee82ffc6c34f77c227a8e5c67f4c384fd11de25"
+        },
+        {
+          "name": "experiment.json",
+          "size_bytes": 1461,
+          "sha256": "7551d3af4c7f6dcbb6264fa87e4b70244a4d957caf78f705a0d6c2bd8d13057e"
+        },
+        {
+          "name": "context.json",
+          "size_bytes": 12075,
+          "sha256": "93e9a3f6b0db9cc3716d0a89bdf8aa018f4212fea0bb3a833d70a23a44b94e61"
+        },
+        {
+          "name": "keygen.json",
+          "size_bytes": 425,
+          "sha256": "00a3a670ed0bc6ad363c3e1fbc6bac4ee4d19f12715644d39f35100901718df5"
+        },
+        {
+          "name": "sign.json",
+          "size_bytes": 27560,
+          "sha256": "ccb7450800ec6bb340786b2c812f027935e1e4d58ca74466a1c28a1d8a4fc973"
+        },
+        {
+          "name": "observations.json",
+          "size_bytes": 3808,
+          "sha256": "1c5fd16ce262c6be755af5578988e0d40c94405a5e97b5842883a1649d3a6859"
+        }
+      ]
+    },
+    {
+      "gate_id": "P07-G01",
+      "run_id": "a989fec9-a7bc-4227-af0f-b3f364db5324",
+      "dataset_id": "812abb73-c590-4425-b79f-6c04e4976b9f",
+      "dataset_digest": "801362ba6e8733a440f29a10e4bbf1b6f209c6de9a5e91cecba8f2ba7e7018de",
+      "state": "COMPLETED",
+      "algorithm": {
+        "algorithm_id": "aigis-sig",
+        "parameter_set_id": "mode2-sm3",
+        "implementation_id": "pqmagic-ref"
+      },
+      "tls_profile_id": "tls-hybrid-v1",
+      "packet_size": 100,
+      "counts": {
+        "accepted": 100,
+        "rejected": 0,
+        "not_sent": 0,
+        "unknown": 0,
+        "pending": 0,
+        "total": 100,
+        "duplicate_attempts": 0
+      },
+      "timings": {
+        "sign_compute_ns": 68195837,
+        "verify_compute_ns": 16326381,
+        "native_wall_ms": 332.17077500000005,
+        "batch_elapsed_ms": 8214.514241,
+        "tls_phase_observed_ms": 2.984,
+        "reason_codes": {
+          "sign_compute_ns": null,
+          "verify_compute_ns": null,
+          "native_wall_ms": null,
+          "batch_elapsed_ms": null,
+          "tls_phase_observed_ms": null
+        }
+      },
+      "accepted_throughput": 12.173574366805944,
+      "error_code": null,
+      "runtime_directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs/a989fec9-a7bc-4227-af0f-b3f364db5324",
+      "public_artifacts": [
+        {
+          "name": "config.json",
+          "size_bytes": 1722,
+          "sha256": "4d153724ab7ff76bc4da053abc9a745d39228e7ca7eb7d20d960a890700ddfca"
+        },
+        {
+          "name": "result.json",
+          "size_bytes": 23210,
+          "sha256": "019af100c36ca77297f8f94d3b81217cbff6b84205babe918db887028e17f801"
+        },
+        {
+          "name": "experiment.json",
+          "size_bytes": 1533,
+          "sha256": "9c376829ae96fd953c9f593a9e3a2a06a63ea4068420e26de2bc2998306d678e"
+        },
+        {
+          "name": "context.json",
+          "size_bytes": 12101,
+          "sha256": "e13525dd2eda0579570509f5b40e7d615a88202e9914bcb130eddec6532e8d32"
+        },
+        {
+          "name": "keygen.json",
+          "size_bytes": 435,
+          "sha256": "a87f86821199af23f3e80263126e35f23dfa6a17545decb9518b06be7f31891a"
+        },
+        {
+          "name": "sign.json",
+          "size_bytes": 27678,
+          "sha256": "1d6148c4480fefed9e78be45a22526416ebe2013306cf7e960ade24686267d9b"
+        },
+        {
+          "name": "observations.json",
+          "size_bytes": 3810,
+          "sha256": "8384f26a03816ea4500262d47ad0b0402ce96c0550cb9e54020e4a361cdb1f2e"
+        }
+      ]
+    },
+    {
+      "gate_id": "P07-G02",
+      "run_id": "876f7812-3283-486e-b1c3-685c6e560331",
+      "dataset_id": "befb18e8-62ae-4894-8d7a-5075db0dbec1",
+      "dataset_digest": "4e5629e417e70f52008e57d98b26ca47dce85176aff8bd5235d609d131501d1a",
+      "state": "COMPLETED",
+      "algorithm": {
+        "algorithm_id": "ml-dsa",
+        "parameter_set_id": "65",
+        "implementation_id": "liboqs-auto"
+      },
+      "tls_profile_id": "tls-hybrid-v1",
+      "packet_size": 100,
+      "counts": {
+        "accepted": 1000,
+        "rejected": 0,
+        "not_sent": 0,
+        "unknown": 0,
+        "pending": 0,
+        "total": 1000,
+        "duplicate_attempts": 0
+      },
+      "timings": {
+        "sign_compute_ns": 79754668,
+        "verify_compute_ns": 22418277,
+        "native_wall_ms": 2668.0823450000003,
+        "batch_elapsed_ms": 139991.051247,
+        "tls_phase_observed_ms": 30.381,
+        "reason_codes": {
+          "sign_compute_ns": null,
+          "verify_compute_ns": null,
+          "native_wall_ms": null,
+          "batch_elapsed_ms": null,
+          "tls_phase_observed_ms": null
+        }
+      },
+      "accepted_throughput": 7.14331374107336,
+      "error_code": null,
+      "runtime_directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs/876f7812-3283-486e-b1c3-685c6e560331",
+      "public_artifacts": [
+        {
+          "name": "config.json",
+          "size_bytes": 1712,
+          "sha256": "ce42001844fb2c67072219ac16e8506578a56e928b8eaf619fe51e4e53ebc962"
+        },
+        {
+          "name": "result.json",
+          "size_bytes": 208969,
+          "sha256": "e00f4490c7965ff92e776a1aef9345573f945dd9144ea016a623e827a92c7f6a"
+        },
+        {
+          "name": "experiment.json",
+          "size_bytes": 1461,
+          "sha256": "89c79d17cd592ccd0447de14680899c05b1c49c9dff359ba09dda0fe44ce41dd"
+        },
+        {
+          "name": "context.json",
+          "size_bytes": 115575,
+          "sha256": "48ae5b6f29cceea45645a0681e7a4d68af9a05bdfef23c1e26b11fc86b39fb59"
+        },
+        {
+          "name": "keygen.json",
+          "size_bytes": 425,
+          "sha256": "f7f266cac2a46c48bf68f243b6ea1f1ebbd0d920ba3510a1b372ad3eb241776c"
+        },
+        {
+          "name": "sign.json",
+          "size_bytes": 274380,
+          "sha256": "fa33b54fa8f7f43667259afdb8f5237eb83b7c8412b621a3699f2ce6cc4dc861"
+        },
+        {
+          "name": "observations.json",
+          "size_bytes": 38059,
+          "sha256": "f6ff3af5fde80be7f2e81a35b3f64abba298220611f008b98a8944d762ced535"
+        }
+      ]
+    },
+    {
+      "gate_id": "P07-G03",
+      "run_id": "7897eee4-56ae-48d6-9ab4-a1446f457857",
+      "dataset_id": "04676a74-a24d-4f11-9a23-f90348259e1b",
+      "dataset_digest": "808551531ae5199ca637fe19983e699d5248ebc66bf1241a7fa0f6251d3bc373",
+      "state": "COMPLETED_WITH_REJECTIONS",
+      "algorithm": {
+        "algorithm_id": "ml-dsa",
+        "parameter_set_id": "65",
+        "implementation_id": "liboqs-auto"
+      },
+      "tls_profile_id": "tls-classical-v1",
+      "packet_size": 100,
+      "counts": {
+        "accepted": 99,
+        "rejected": 1,
+        "not_sent": 0,
+        "unknown": 0,
+        "pending": 0,
+        "total": 100,
+        "duplicate_attempts": 0
+      },
+      "timings": {
+        "sign_compute_ns": 7902955,
+        "verify_compute_ns": 2215266,
+        "native_wall_ms": 255.374075,
+        "batch_elapsed_ms": 7708.336067,
+        "tls_phase_observed_ms": 2.749,
+        "reason_codes": {
+          "sign_compute_ns": null,
+          "verify_compute_ns": null,
+          "native_wall_ms": null,
+          "batch_elapsed_ms": null,
+          "tls_phase_observed_ms": null
+        }
+      },
+      "accepted_throughput": 12.843238688544844,
+      "error_code": null,
+      "runtime_directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs/7897eee4-56ae-48d6-9ab4-a1446f457857",
+      "public_artifacts": [
+        {
+          "name": "config.json",
+          "size_bytes": 1713,
+          "sha256": "1ed71d432f7ccf4571feb24e2f0ce794f14171eb965a4cb24de26d9b79ec8aac"
+        },
+        {
+          "name": "result.json",
+          "size_bytes": 23221,
+          "sha256": "a433b10c994b8e0b948fbe193855632aca1bc91127cb79b620e323eb15873ed2"
+        },
+        {
+          "name": "experiment.json",
+          "size_bytes": 1593,
+          "sha256": "a1930d1bfbefa7f3a1842b9c4e3285672662f5cdff3b5f11f3ca69d3cf172264"
+        },
+        {
+          "name": "context.json",
+          "size_bytes": 12078,
+          "sha256": "6e9cfeba5b0cbd2bce558be67520b958bfb106006f5324e1aa705447ff148518"
+        },
+        {
+          "name": "keygen.json",
+          "size_bytes": 425,
+          "sha256": "92b9af3f4c3009ebce4c327c485fed2ed76d408fff0368d75bd9f6b3f1155d86"
+        },
+        {
+          "name": "sign.json",
+          "size_bytes": 27569,
+          "sha256": "5670321c7aac7bb5a2a8c8c6a2ce705d195d7c74bf5d7d2d69b390d21fdbdc07"
+        },
+        {
+          "name": "observations.json",
+          "size_bytes": 3788,
+          "sha256": "72a3bb2c0a1ba09d20ed658cae2b9625339ff90570f444ec6ea33221a419062e"
+        }
+      ]
+    },
+    {
+      "gate_id": "P07-G04",
+      "run_id": "56d6b4a2-c04c-4d48-803b-0750416a8005",
+      "dataset_id": "eb2ff1d1-8bfa-4292-be17-6e7423b58d4e",
+      "dataset_digest": "22fd430fa341040d3a3c944d30853653c3aed915454605a057bc44c8f2059682",
+      "state": "COMPLETED",
+      "algorithm": {
+        "algorithm_id": "ml-dsa",
+        "parameter_set_id": "65",
+        "implementation_id": "liboqs-auto"
+      },
+      "tls_profile_id": "tls-hybrid-v1",
+      "packet_size": 100,
+      "counts": {
+        "accepted": 1000,
+        "rejected": 0,
+        "not_sent": 0,
+        "unknown": 0,
+        "pending": 0,
+        "total": 1000,
+        "duplicate_attempts": 1
+      },
+      "timings": {
+        "sign_compute_ns": 81460734,
+        "verify_compute_ns": 22332479,
+        "native_wall_ms": 2626.136114,
+        "batch_elapsed_ms": 146157.098408,
+        "tls_phase_observed_ms": 29.441,
+        "reason_codes": {
+          "sign_compute_ns": null,
+          "verify_compute_ns": null,
+          "native_wall_ms": null,
+          "batch_elapsed_ms": null,
+          "tls_phase_observed_ms": null
+        }
+      },
+      "accepted_throughput": 6.841953014204504,
+      "error_code": null,
+      "runtime_directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs/56d6b4a2-c04c-4d48-803b-0750416a8005",
+      "public_artifacts": [
+        {
+          "name": "config.json",
+          "size_bytes": 1712,
+          "sha256": "9a99d130006503db46e5985d386915bec2994c9f87d9ee618cf4b72e15202999"
+        },
+        {
+          "name": "result.json",
+          "size_bytes": 211051,
+          "sha256": "d621837411e851eb346b40fc8d951543cafa7c3a18d73a2efd0e30a34a7f04ec"
+        },
+        {
+          "name": "experiment.json",
+          "size_bytes": 1461,
+          "sha256": "40550fb655f6a3f0a8d3b6cce00364af7dd4812da50986428cdc9f728023ff9f"
+        },
+        {
+          "name": "context.json",
+          "size_bytes": 115575,
+          "sha256": "05000c14ccba933c6681cbcf8cf518337fda9b358d3048f62d2834e89b7a35b6"
+        },
+        {
+          "name": "keygen.json",
+          "size_bytes": 425,
+          "sha256": "cf9ce527e050eedad79c0ee41fbcca7db44f202b7b2a7e25d2d81a28a5d34462"
+        },
+        {
+          "name": "sign.json",
+          "size_bytes": 274394,
+          "sha256": "4ed2fd660ec5ae630f49026b9b21b298966b1e9095e9049745b591e578d41f36"
+        },
+        {
+          "name": "observations.json",
+          "size_bytes": 38066,
+          "sha256": "4a04a261f7440a62d4454120a2f557e8e8f99294c9295fc96a1603a7cb857cce"
+        }
+      ]
+    },
+    {
+      "gate_id": "P07-G05",
+      "run_id": "0cc43fe9-f8b1-46ec-bc99-fd87be5e4741",
+      "dataset_id": "933949e1-d42e-4221-a627-40d198ac0a2e",
+      "dataset_digest": "aa222055c2dfe71d5951e8aacca6362fe1cae6894df26042635faa228719536d",
+      "state": "CANCELLED",
+      "algorithm": {
+        "algorithm_id": "ml-dsa",
+        "parameter_set_id": "65",
+        "implementation_id": "liboqs-auto"
+      },
+      "tls_profile_id": "tls-classical-v1",
+      "packet_size": 100,
+      "counts": {
+        "accepted": 0,
+        "rejected": 0,
+        "not_sent": 100,
+        "unknown": 0,
+        "pending": 0,
+        "total": 100,
+        "duplicate_attempts": 0
+      },
+      "timings": {
+        "sign_compute_ns": null,
+        "verify_compute_ns": null,
+        "native_wall_ms": null,
+        "batch_elapsed_ms": null,
+        "tls_phase_observed_ms": null,
+        "reason_codes": {
+          "sign_compute_ns": "NOT_MEASURED",
+          "verify_compute_ns": "NOT_MEASURED",
+          "native_wall_ms": "NOT_MEASURED",
+          "batch_elapsed_ms": "NOT_MEASURED",
+          "tls_phase_observed_ms": "NOT_MEASURED"
+        }
+      },
+      "accepted_throughput": null,
+      "error_code": "CANCELLED",
+      "runtime_directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs/0cc43fe9-f8b1-46ec-bc99-fd87be5e4741",
+      "public_artifacts": [
+        {
+          "name": "config.json",
+          "size_bytes": 1713,
+          "sha256": "25313d9b617fadef5ea04949b93a6f6d1242be4657e80e1103bce2ef29a7436d"
+        },
+        {
+          "name": "result.json",
+          "size_bytes": 15628,
+          "sha256": "ba48553999bcca40a466264f89286246297f9bd6a470a8a1f068f554486dca48"
+        },
+        {
+          "name": "experiment.json",
+          "size_bytes": 1461,
+          "sha256": "171d7717ea65211905f782c123a4250ed79ad55ddc6a3e41341a252eee5e1ad9"
+        }
+      ]
+    },
+    {
+      "gate_id": "P07-G05",
+      "run_id": "7ba425c4-f20b-47d6-a8f3-858c8c80896e",
+      "dataset_id": "65babee0-7d42-4822-a3b9-d7b109695209",
+      "dataset_digest": "4b3cb50e015a017bc4fa4207f5f8a377604ac331c35972e5394ba25d3e7ae761",
+      "state": "CANCELLED",
+      "algorithm": {
+        "algorithm_id": "ml-dsa",
+        "parameter_set_id": "65",
+        "implementation_id": "liboqs-auto"
+      },
+      "tls_profile_id": "tls-hybrid-v1",
+      "packet_size": 100,
+      "counts": {
+        "accepted": 100,
+        "rejected": 0,
+        "not_sent": 0,
+        "unknown": 0,
+        "pending": 0,
+        "total": 100,
+        "duplicate_attempts": 0
+      },
+      "timings": {
+        "sign_compute_ns": 7151273,
+        "verify_compute_ns": null,
+        "native_wall_ms": null,
+        "batch_elapsed_ms": 7707.690954,
+        "tls_phase_observed_ms": null,
+        "reason_codes": {
+          "sign_compute_ns": null,
+          "verify_compute_ns": "NOT_MEASURED",
+          "native_wall_ms": "NOT_MEASURED",
+          "batch_elapsed_ms": null,
+          "tls_phase_observed_ms": "NOT_MEASURED"
+        }
+      },
+      "accepted_throughput": 12.974054174824406,
+      "error_code": "CANCELLED",
+      "runtime_directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs/7ba425c4-f20b-47d6-a8f3-858c8c80896e",
+      "public_artifacts": [
+        {
+          "name": "config.json",
+          "size_bytes": 1712,
+          "sha256": "55a62175862b8195b15d60b716ea72f1498f73e8112a15a03ea5645cbbca5a84"
+        },
+        {
+          "name": "result.json",
+          "size_bytes": 23320,
+          "sha256": "09c45a03c002c7f62152f8daea4fb8b42354411195456188ab0925f6854e3af7"
+        },
+        {
+          "name": "experiment.json",
+          "size_bytes": 1461,
+          "sha256": "173d788ef698d9177cfff629c3c24c847686b382fa7b3261c253fbdaf18885e9"
+        },
+        {
+          "name": "context.json",
+          "size_bytes": 12075,
+          "sha256": "27c0722e78f5ab547e4634810115f3aee2e12d358231497c09f7d343e08836dd"
+        },
+        {
+          "name": "keygen.json",
+          "size_bytes": 425,
+          "sha256": "34149b0748827facafe6e7fea37611424a911fd3169d132bdc0c596e7648aea6"
+        },
+        {
+          "name": "sign.json",
+          "size_bytes": 27568,
+          "sha256": "15e2c57146f181984a4ec8e37373d191d9f5cb5d42cc8eb8130a9135892d44e4"
+        },
+        {
+          "name": "observations.json",
+          "size_bytes": 2140,
+          "sha256": "e0e7599cf71cedc17880d912c9450503ef4f17ef07dd8974c7e58ecff07aa853"
+        }
+      ]
+    },
+    {
+      "gate_id": "P07-G05",
+      "run_id": "a10e3a98-ec66-4dd0-8c09-08205bdcfcb9",
+      "dataset_id": "fe7889b6-ebe0-4a7f-9e5c-357289d65017",
+      "dataset_digest": "d6ff737712977a0b2eae1c4c458636dd87432b5d69df9288823a1523248a4ede",
+      "state": "FAILED",
+      "algorithm": {
+        "algorithm_id": "ml-dsa",
+        "parameter_set_id": "65",
+        "implementation_id": "liboqs-auto"
+      },
+      "tls_profile_id": "tls-hybrid-v1",
+      "packet_size": 100,
+      "counts": {
+        "accepted": 100,
+        "rejected": 0,
+        "not_sent": 0,
+        "unknown": 0,
+        "pending": 0,
+        "total": 100,
+        "duplicate_attempts": 0
+      },
+      "timings": {
+        "sign_compute_ns": 7872456,
+        "verify_compute_ns": null,
+        "native_wall_ms": null,
+        "batch_elapsed_ms": 127745.465192,
+        "tls_phase_observed_ms": null,
+        "reason_codes": {
+          "sign_compute_ns": null,
+          "verify_compute_ns": "NOT_MEASURED",
+          "native_wall_ms": "NOT_MEASURED",
+          "batch_elapsed_ms": null,
+          "tls_phase_observed_ms": "NOT_MEASURED"
+        }
+      },
+      "accepted_throughput": 0.7828066526643519,
+      "error_code": "TLS_TRANSPORT_ERROR",
+      "runtime_directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs/a10e3a98-ec66-4dd0-8c09-08205bdcfcb9",
+      "public_artifacts": [
+        {
+          "name": "config.json",
+          "size_bytes": 1712,
+          "sha256": "f6e35fad345cd79e40a1c035c3d15c0b59c918b1b5890a65be2c3262d6d70f8f"
+        },
+        {
+          "name": "result.json",
+          "size_bytes": 23340,
+          "sha256": "5778e8e9497b8c29ed5e3205876545ef4f1a01cb2a7d043e3b4535e2bbde99a3"
+        },
+        {
+          "name": "experiment.json",
+          "size_bytes": 1461,
+          "sha256": "4b45861a6a7e75dd5f650938f0a8c5f9adc16d6068367bf49516fc3292ba6274"
+        },
+        {
+          "name": "context.json",
+          "size_bytes": 12075,
+          "sha256": "78cf94cca2503c3d872ecb5c98455497d9d221fac30b52e37d693830ab3c11fa"
+        },
+        {
+          "name": "keygen.json",
+          "size_bytes": 425,
+          "sha256": "1ec9f2e58e24fdee99cb0da7744d98e0445b6c78b5b9e741ae6aad04e27b5a6a"
+        },
+        {
+          "name": "sign.json",
+          "size_bytes": 27572,
+          "sha256": "63612a1cd3248f2776ff0407b3195fc80a50f6ba537d57f0fd5f570e4ae8bf14"
+        },
+        {
+          "name": "observations.json",
+          "size_bytes": 3804,
+          "sha256": "8a2266146ff15f09e8d9cee572da8dd99c12131c6641db8c1ddfc1979df9d264"
+        }
+      ]
+    },
+    {
+      "gate_id": "P07-G05",
+      "run_id": "6d532b08-dff8-4586-a523-49a6e98c60e7",
+      "dataset_id": "5067c49f-76bd-4f32-87df-3f743a86f04b",
+      "dataset_digest": "f5cd1562ff34d68dbb618920916700690363ae984c313fe22fefe9d314ff2de2",
+      "state": "FAILED",
+      "algorithm": {
+        "algorithm_id": "ml-dsa",
+        "parameter_set_id": "65",
+        "implementation_id": "liboqs-auto"
+      },
+      "tls_profile_id": "tls-classical-v1",
+      "packet_size": 100,
+      "counts": {
+        "accepted": 0,
+        "rejected": 0,
+        "not_sent": 1000,
+        "unknown": 0,
+        "pending": 0,
+        "total": 1000,
+        "duplicate_attempts": 0
+      },
+      "timings": {
+        "sign_compute_ns": null,
+        "verify_compute_ns": null,
+        "native_wall_ms": null,
+        "batch_elapsed_ms": 28089.329896,
+        "tls_phase_observed_ms": null,
+        "reason_codes": {
+          "sign_compute_ns": "NOT_MEASURED",
+          "verify_compute_ns": "NOT_MEASURED",
+          "native_wall_ms": "NOT_MEASURED",
+          "batch_elapsed_ms": null,
+          "tls_phase_observed_ms": "NOT_MEASURED"
+        }
+      },
+      "accepted_throughput": 0.0,
+      "error_code": "NATIVE_FAILURE",
+      "runtime_directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs/6d532b08-dff8-4586-a523-49a6e98c60e7",
+      "public_artifacts": [
+        {
+          "name": "config.json",
+          "size_bytes": 1713,
+          "sha256": "beb03c1e74fa792d44a099801316a1f384d87da22c0a4b4aad33eb19556ee9e5"
+        },
+        {
+          "name": "result.json",
+          "size_bytes": 137675,
+          "sha256": "834fc8bf8e2d15e66bf3354d9b1ebcf7e4b67ea722604dd47f6fd28997a844b6"
+        },
+        {
+          "name": "experiment.json",
+          "size_bytes": 1461,
+          "sha256": "e2ae854ed7b02771ae2c62c84c531c4fa31ca77b20dce02eb4b0d93bcb4bc450"
+        },
+        {
+          "name": "context.json",
+          "size_bytes": 115578,
+          "sha256": "5ee1df83442690c59c647af312007da55d89fdc3e483ceed3c1f65671bf5f3fc"
+        },
+        {
+          "name": "keygen.json",
+          "size_bytes": 425,
+          "sha256": "08b3b5d81a407900db6d78881c0a377f31aed70c4e1ffe1a36f6b9c1d56c57f2"
+        }
+      ]
+    },
+    {
+      "gate_id": "P07-G05",
+      "run_id": "f4c89ffe-2fe4-4a84-95da-f13bc34188b7",
+      "dataset_id": "486036c6-e014-40fd-a9c2-9d798528954a",
+      "dataset_digest": "4318123467c3248146f8f75459de626c2a47e2e6c1524e1ada209300eeb909c4",
+      "state": "RECOVERY_REQUIRED",
+      "algorithm": {
+        "algorithm_id": "ml-dsa",
+        "parameter_set_id": "65",
+        "implementation_id": "liboqs-auto"
+      },
+      "tls_profile_id": "tls-hybrid-v1",
+      "packet_size": 100,
+      "counts": {
+        "accepted": 100,
+        "rejected": 0,
+        "not_sent": 0,
+        "unknown": 0,
+        "pending": 0,
+        "total": 100,
+        "duplicate_attempts": 0
+      },
+      "timings": {
+        "sign_compute_ns": null,
+        "verify_compute_ns": null,
+        "native_wall_ms": null,
+        "batch_elapsed_ms": 11357.257369,
+        "tls_phase_observed_ms": null,
+        "reason_codes": {
+          "sign_compute_ns": "NOT_MEASURED",
+          "verify_compute_ns": "NOT_MEASURED",
+          "native_wall_ms": "NOT_MEASURED",
+          "batch_elapsed_ms": null,
+          "tls_phase_observed_ms": "NOT_MEASURED"
+        }
+      },
+      "accepted_throughput": 8.804942668020646,
+      "error_code": "RECOVERY_REQUIRED",
+      "runtime_directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs/f4c89ffe-2fe4-4a84-95da-f13bc34188b7",
+      "public_artifacts": [
+        {
+          "name": "config.json",
+          "size_bytes": 1712,
+          "sha256": "f0f7aa27c3cd020c0c5ca1395b1c39d973b097b3edcfb590ca8fbec7747698f4"
+        },
+        {
+          "name": "result.json",
+          "size_bytes": 23353,
+          "sha256": "8e5b6bca7b853092734954ef2ce3907740fb75bb6ea744cedd161a574cc74891"
+        },
+        {
+          "name": "experiment.json",
+          "size_bytes": 1461,
+          "sha256": "a640d56ac5434568d210c07e1e1c30a5bb9c3653fc3a39ae6b4fa6bbf913340f"
+        },
+        {
+          "name": "context.json",
+          "size_bytes": 12075,
+          "sha256": "4878437bc19db9acd34ab20c9f553302ab5888e030797144d98f1abdac723d09"
+        },
+        {
+          "name": "keygen.json",
+          "size_bytes": 425,
+          "sha256": "e57f60ca99665f84e3c3e98a7bb64fcf33a3dd43f7e36818a7c9571fd0dd577f"
+        },
+        {
+          "name": "sign.json",
+          "size_bytes": 27571,
+          "sha256": "e28562c09d80d76ab151e67163a4ccc8d246d9f1b79c23f90bd654ed3059c2a8"
+        }
+      ]
+    },
+    {
+      "gate_id": "P07-G05",
+      "run_id": "73faa71f-c316-4a80-93f4-79a959a2478c",
+      "dataset_id": "ce070794-391a-4f68-9eec-4a11909e40bb",
+      "dataset_digest": "beef561cca9daabf6ca2676eee1434eedb74146662d6b65b16a9443c8ad298d1",
+      "state": "RECOVERY_REQUIRED",
+      "algorithm": {
+        "algorithm_id": "ml-dsa",
+        "parameter_set_id": "65",
+        "implementation_id": "liboqs-auto"
+      },
+      "tls_profile_id": "tls-classical-v1",
+      "packet_size": 100,
+      "counts": {
+        "accepted": 0,
+        "rejected": 0,
+        "not_sent": 100,
+        "unknown": 0,
+        "pending": 0,
+        "total": 100,
+        "duplicate_attempts": 0
+      },
+      "timings": {
+        "sign_compute_ns": null,
+        "verify_compute_ns": null,
+        "native_wall_ms": null,
+        "batch_elapsed_ms": null,
+        "tls_phase_observed_ms": null,
+        "reason_codes": {
+          "sign_compute_ns": "NOT_MEASURED",
+          "verify_compute_ns": "NOT_MEASURED",
+          "native_wall_ms": "NOT_MEASURED",
+          "batch_elapsed_ms": "NOT_MEASURED",
+          "tls_phase_observed_ms": "NOT_MEASURED"
+        }
+      },
+      "accepted_throughput": null,
+      "error_code": "RECOVERY_REQUIRED",
+      "runtime_directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs/73faa71f-c316-4a80-93f4-79a959a2478c",
+      "public_artifacts": [
+        {
+          "name": "config.json",
+          "size_bytes": 1713,
+          "sha256": "88016165ab1db035747ce559a40e71a3c70525cc46ab03724799bdecef6842ca"
+        },
+        {
+          "name": "result.json",
+          "size_bytes": 16501,
+          "sha256": "229be8804e651bb013312b2b4fad96897dfb9e79b722fcf607871d890ef2410e"
+        },
+        {
+          "name": "experiment.json",
+          "size_bytes": 1461,
+          "sha256": "9796792c085226ec848b074b4c2ba44c835130c628e04aa4686a81ef402d71cf"
+        }
+      ]
+    },
+    {
+      "gate_id": "P07-G06",
+      "run_id": "597fde88-e3a9-4682-bb33-1bbf5b5ebbc1",
+      "dataset_id": "bc8d4ed7-0b09-4e2b-b4dd-5f7537294300",
+      "dataset_digest": "2e4e0c0ae2ac296fb8e1071b2a281605a89afd0ca8cc1cb64173fb15610ac317",
+      "state": "COMPLETED",
+      "algorithm": {
+        "algorithm_id": "ml-dsa",
+        "parameter_set_id": "65",
+        "implementation_id": "liboqs-auto"
+      },
+      "tls_profile_id": "tls-hybrid-v1",
+      "packet_size": 100,
+      "counts": {
+        "accepted": 100,
+        "rejected": 0,
+        "not_sent": 0,
+        "unknown": 0,
+        "pending": 0,
+        "total": 100,
+        "duplicate_attempts": 0
+      },
+      "timings": {
+        "sign_compute_ns": 8619466,
+        "verify_compute_ns": 2139384,
+        "native_wall_ms": 262.199956,
+        "batch_elapsed_ms": 8635.503602,
+        "tls_phase_observed_ms": 3.53,
+        "reason_codes": {
+          "sign_compute_ns": null,
+          "verify_compute_ns": null,
+          "native_wall_ms": null,
+          "batch_elapsed_ms": null,
+          "tls_phase_observed_ms": null
+        }
+      },
+      "accepted_throughput": 11.580100548720726,
+      "error_code": null,
+      "runtime_directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs/597fde88-e3a9-4682-bb33-1bbf5b5ebbc1",
+      "public_artifacts": [
+        {
+          "name": "config.json",
+          "size_bytes": 1712,
+          "sha256": "04c3b3c5dd083fed710d1d4b59986cb070e793ad7d9d7bc1c1f2dfa057392190"
+        },
+        {
+          "name": "result.json",
+          "size_bytes": 23189,
+          "sha256": "cbb2ef67e983addbcf3cbeb12da2267165f02e40367e1600eaaf6ba1d025943c"
+        },
+        {
+          "name": "experiment.json",
+          "size_bytes": 1461,
+          "sha256": "7e062e3720b301b2ffec514985adc29a5a1884580ed805618af0f90bad589cf2"
+        },
+        {
+          "name": "context.json",
+          "size_bytes": 12075,
+          "sha256": "5696bcb254cc5ffb6309ff4129d55d13ddd0a301f7bf817c2f8f7ff82c2dcb70"
+        },
+        {
+          "name": "keygen.json",
+          "size_bytes": 425,
+          "sha256": "f9de03cd09720d1b06f9541e14e5d9333a150e3c50aee7af88abb196bff3fc1a"
+        },
+        {
+          "name": "sign.json",
+          "size_bytes": 27578,
+          "sha256": "8b7aab3959cdf6dffb8380ec35d94fa055a8aa7e3a640adcca23704c00d0003b"
+        },
+        {
+          "name": "observations.json",
+          "size_bytes": 3806,
+          "sha256": "e4ceb3f6926ad4337788580eae7193811469b16838b0dccffb3a5656776d93cf"
+        }
+      ]
+    },
+    {
+      "gate_id": "P07-G07",
+      "run_id": "e7391996-624e-4f4f-8c2a-1e3bd0c4592a",
+      "dataset_id": "e11b55cc-8b65-445d-a808-4be98c51ab1f",
+      "dataset_digest": "c75bd62c43fa17a2dce8c138aaf9dff2e8e94ec538aeca72a6f49a2c69048386",
+      "state": "COMPLETED",
+      "algorithm": {
+        "algorithm_id": "ml-dsa",
+        "parameter_set_id": "65",
+        "implementation_id": "liboqs-auto"
+      },
+      "tls_profile_id": "tls-classical-v1",
+      "packet_size": 100,
+      "counts": {
+        "accepted": 1000,
+        "rejected": 0,
+        "not_sent": 0,
+        "unknown": 0,
+        "pending": 0,
+        "total": 1000,
+        "duplicate_attempts": 0
+      },
+      "timings": {
+        "sign_compute_ns": 77835031,
+        "verify_compute_ns": 22626168,
+        "native_wall_ms": 2656.808857,
+        "batch_elapsed_ms": 154579.479678,
+        "tls_phase_observed_ms": 29.869,
+        "reason_codes": {
+          "sign_compute_ns": null,
+          "verify_compute_ns": null,
+          "native_wall_ms": null,
+          "batch_elapsed_ms": null,
+          "tls_phase_observed_ms": null
+        }
+      },
+      "accepted_throughput": 6.469163967190669,
+      "error_code": null,
+      "runtime_directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs/e7391996-624e-4f4f-8c2a-1e3bd0c4592a",
+      "public_artifacts": [
+        {
+          "name": "config.json",
+          "size_bytes": 1713,
+          "sha256": "aa08db79ef257d5f7a41c4df67ac9fa4e3ad8b6ed7e47f1b6c94c0c9a6b8b39d"
+        },
+        {
+          "name": "result.json",
+          "size_bytes": 208963,
+          "sha256": "df91f7def4573fe616034a1bb1a2af8ce28ad0ce9281cd74d9332f1cc618de69"
+        },
+        {
+          "name": "experiment.json",
+          "size_bytes": 1461,
+          "sha256": "3d4364a9c11f21cece8bdf2c556380a8899aca1a2ec385ae75d239080beb4dfb"
+        },
+        {
+          "name": "context.json",
+          "size_bytes": 115578,
+          "sha256": "b239d22681cf57c3f90135d7c5895cf121bb4f98f514c963ba1d41f559d7057d"
+        },
+        {
+          "name": "keygen.json",
+          "size_bytes": 425,
+          "sha256": "7b2b6d64adbf772149f631430c09a4cdb9973002d4795a547be625b3935c826a"
+        },
+        {
+          "name": "sign.json",
+          "size_bytes": 274375,
+          "sha256": "ff664a41f72ae33634ae24fe92a36aeff8abbe888b8534ce9186655343ca22b8"
+        },
+        {
+          "name": "observations.json",
+          "size_bytes": 37869,
+          "sha256": "14ece29de03ac229fcb960e0aa2449cd2fd74741be011064a26230faa6c36c35"
+        }
+      ]
+    },
+    {
+      "gate_id": "P07-G07",
+      "run_id": "d99c6e2a-15a1-4d91-a3ed-79ea0fad40a3",
+      "dataset_id": "e11b55cc-8b65-445d-a808-4be98c51ab1f",
+      "dataset_digest": "c75bd62c43fa17a2dce8c138aaf9dff2e8e94ec538aeca72a6f49a2c69048386",
+      "state": "COMPLETED",
+      "algorithm": {
+        "algorithm_id": "ml-dsa",
+        "parameter_set_id": "65",
+        "implementation_id": "liboqs-auto"
+      },
+      "tls_profile_id": "tls-classical-v1",
+      "packet_size": 100,
+      "counts": {
+        "accepted": 1000,
+        "rejected": 0,
+        "not_sent": 0,
+        "unknown": 0,
+        "pending": 0,
+        "total": 1000,
+        "duplicate_attempts": 0
+      },
+      "timings": {
+        "sign_compute_ns": 86797804,
+        "verify_compute_ns": 23917297,
+        "native_wall_ms": 2726.821399,
+        "batch_elapsed_ms": 144937.401647,
+        "tls_phase_observed_ms": 27.885,
+        "reason_codes": {
+          "sign_compute_ns": null,
+          "verify_compute_ns": null,
+          "native_wall_ms": null,
+          "batch_elapsed_ms": null,
+          "tls_phase_observed_ms": null
+        }
+      },
+      "accepted_throughput": 6.899530339556757,
+      "error_code": null,
+      "runtime_directory": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/runs/d99c6e2a-15a1-4d91-a3ed-79ea0fad40a3",
+      "public_artifacts": [
+        {
+          "name": "config.json",
+          "size_bytes": 1713,
+          "sha256": "e94c03395e6e4027b9952d02755c9ec20cce847b71d7916b5ee2784cd10e1590"
+        },
+        {
+          "name": "result.json",
+          "size_bytes": 208962,
+          "sha256": "483ab30d2852bc8c91785020f38d504ac583d1488052e52a8a8c21ef28eb4f33"
+        },
+        {
+          "name": "experiment.json",
+          "size_bytes": 1461,
+          "sha256": "786a5a24ec4136f74d0bf3e4d1a023c168a1c7a7ee0e60ef6c5e8114cf6ed330"
+        },
+        {
+          "name": "context.json",
+          "size_bytes": 115578,
+          "sha256": "6a6068c4f55bcde7978616be8db0c9477bc35b9251b2185f6c4389a74259a6ea"
+        },
+        {
+          "name": "keygen.json",
+          "size_bytes": 425,
+          "sha256": "34558437507f4bf286d03b5eea07484d4e549a1f766d35ebf4f7f2a2f9524227"
+        },
+        {
+          "name": "sign.json",
+          "size_bytes": 274407,
+          "sha256": "5e6cdaf6aecf995b6d86ce9a73dde88d00a2ec3af3a80ff387400eeeeb0b7b41"
+        },
+        {
+          "name": "observations.json",
+          "size_bytes": 37867,
+          "sha256": "2f0ed890264495477558dc53e199dcefc7fcf8948c9e1953f8ab9a6d8f879aa3"
+        }
+      ]
+    }
+  ]
+}

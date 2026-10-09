@@ -1,0 +1,135 @@
+{
+  "review": "P07 Attempt timestamp precision impact",
+  "review_type": "read_only_source_review",
+  "source_state": "The current checkout already contains a dedicated _attempt_timestamp formatter; this review evaluates that implementation and its impact. No database, service, test, or build was run.",
+  "conclusion": {
+    "assessment": "The minimal strategy is correct: serialize AttemptRecord.started_at and ended_at at microsecond precision inside _attempt_dto, while leaving finish_attempt's exact instant comparison and terminal idempotency comparison unchanged.",
+    "implementation_observed": "_attempt_dto now calls _attempt_timestamp for both stored time fields. _attempt_timestamp keeps the existing timezone behavior and uses isoformat(timespec=\"microseconds\"). finish_attempt still compares the submitted start instant with the stored datetime through _timestamp_key; _same_attempt still compares both timestamps as normalized instants.",
+    "contract_effect": "No P02 schema change is needed. Timestamp remains an RFC 3339 date-time string, and the schema validator accepts fractional seconds. Existing offset normalization is preserved; timestamps are compared by instant, not text spelling."
+  },
+  "source_facts": [
+    {
+      "fact": "The generic _timestamp helper truncates to seconds. Its only remaining callers serialize RunMetadata.created_at and updated_at.",
+      "sources": [
+        {"path": "app/business/pqc/business/repository.py", "lines": [67, 71, 184, 185]}
+      ]
+    },
+    {
+      "fact": "AttemptRecord stores started_at and ended_at as DatetimeField values. _database_timestamp parses RFC 3339 input, converts aware values to the configured local timezone, removes tzinfo for database storage, and retains datetime microseconds. _attempt_timestamp restores those stored microseconds when producing Attempt DTOs.",
+      "sources": [
+        {"path": "app/business/pqc/domain/models.py", "lines": [82, 92, 93]},
+        {"path": "app/business/pqc/business/repository.py", "lines": [74, 79, 88, 92, 199, 208, 209]}
+      ]
+    },
+    {
+      "fact": "finish_attempt continues to reject a changed start instant, and _same_attempt continues to require the same terminal observation including exact started_at and ended_at instants.",
+      "sources": [
+        {"path": "app/business/pqc/business/repository.py", "lines": [215, 229, 579, 580, 585, 590, 594]}
+      ]
+    },
+    {
+      "fact": "P07 snapshot and immutable terminal-result comparison both call business._attempt_dto, so the precision-preserving DTO consistently feeds recovery and result persistence without a second serializer.",
+      "sources": [
+        {"path": "app/business/pqc/orchestration/repository.py", "lines": [92, 100, 179, 180]}
+      ]
+    },
+    {
+      "fact": "The worker creates the SENT Attempt with now(), then recovery closes persisted SENT rows by copying the Attempt DTO into an UNKNOWN terminal observation. Retaining microseconds in that DTO is necessary for the existing strict stored-start comparison to succeed after recovery.",
+      "sources": [
+        {"path": "worker/pqc/engine.py", "lines": [239, 244, 64, 65]},
+        {"path": "app/business/pqc/business/repository.py", "lines": [579, 580]}
+      ]
+    },
+    {
+      "fact": "P02 Timestamp is a string with format=date-time; microseconds are within the existing contract, not a schema extension.",
+      "sources": [
+        {"path": "contracts/v1/schema.json", "lines": [157, 159]},
+        {"path": "tools/contracts/schema_validation.py", "lines": [357, 358]},
+        {"path": "contracts/v1/generated/contracts.ts", "lines": [469]}
+      ]
+    }
+  ],
+  "plan_and_scope_impact": {
+    "minimal_source_scope": [
+      {"scope_key": "business", "path": "app/business/pqc/business/repository.py"},
+      {"scope_key": "business_tests", "path": "tests/business/pqc"}
+    ],
+    "consumer_scope": [
+      {"scope_key": "run_tests", "path": "tests/runs"},
+      {"scope_key": "orchestration", "path": "app/business/pqc/orchestration"}
+    ],
+    "affected_plans": [
+      {
+        "plan": "P06",
+        "reason": "The changed serializer is in P06 business scope; P06 provides the persisted Attempt repository lifecycle and its isolated business tests.",
+        "references": [
+          {"path": "Plan/P06_付款批次与受理业务.md", "lines": [23, 51, 55, 73, 76]},
+          {"path": ".plan/repo-map.json", "lines": [555, 561]}
+        ]
+      },
+      {
+        "plan": "P07",
+        "reason": "P07 consumes the P06 Attempt DTO for worker recovery and immutable RunResult persistence; P07 depends on P06 and requires all seven gates for formal acceptance.",
+        "references": [
+          {"path": "Plan/plan_index.json", "lines": [135, 141, 159, 165, 167, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179]},
+          {"path": "Plan/P07_批量执行与实验保存.md", "lines": [47, 51, 76, 79, 80, 83]},
+          {"path": ".plan/repo-map.json", "lines": [563, 566, 570]}
+        ]
+      }
+    ],
+    "not_affected": [
+      "P02 contract schema/version: no field or accepted value changed.",
+      "P03/P04/P05 source scopes: the repair changes only P06 Attempt serialization; P07 is the direct integration consumer.",
+      "Plan P07 timing metrics: batch_elapsed_ms, curl timing, and event elapsed_ms are separate measurements and are not serialized through _timestamp."
+    ]
+  },
+  "acceptance_review": {
+    "existing_P06_checks": [
+      {
+        "gate": "P06-G03",
+        "coverage": "record_attempt persists SENT; rejects a changed started_at; finish_attempt finalizes it; repeated identical finalization is idempotent.",
+        "gap": "The fixture uses whole-second timestamps and mutates started_at by two seconds, so it does not prove microsecond round-trip or reject a one-microsecond immutable-field change.",
+        "source": {"path": "tests/business/pqc/gates.py", "lines": [210, 237, 261, 265, 269]}
+      },
+      {
+        "gate": "P06-G06",
+        "coverage": "Duplicate CONFIRMED and UNKNOWN Attempt terminal observations are persisted and idempotent.",
+        "gap": "Both current ended_at examples are whole-second timestamps.",
+        "source": {"path": "tests/business/pqc/gates.py", "lines": [471, 490, 494, 498, 500]}
+      }
+    ],
+    "recommended_targeted_regression": "Extend the existing P06-G03 lifecycle case with nonzero fractional started_at/ended_at: record a SENT Attempt, verify the returned DTO preserves the exact stored instants, finalize from a copy of the returned DTO (the same shape recovery uses), replay the identical final observation successfully, and verify a start time changed by one microsecond is still CONTENT_CONFLICT. After terminal completion, verify an ended_at changed by one microsecond is still rejected by terminal idempotency comparison. Include a fractional UNKNOWN completion in P06-G06 if that is the most direct coverage for timeout state.",
+    "P07_integration_checks": [
+      {
+        "gate": "P07-G02",
+        "coverage": "The live 1000-item run reads persisted Attempt DTOs and correlates their time range with packet events and transport evidence.",
+        "gap": "The predicate parses fractional timestamps, but the end check currently floors ended_at to seconds and permits evidence time through the following second; this is not a precision-preservation assertion.",
+        "source": {"path": "tests/runs/gates.py", "lines": [811, 960, 962, 1027, 1029, 1090, 1113]}
+      },
+      {
+        "gate": "P07-G05",
+        "coverage": "Recovery, cancellation, and timeout checks require UNKNOWN Attempt status and no automatic resend; this is the end-to-end path that consumes the recovered DTO.",
+        "source": {"path": "tests/runs/gates.py", "lines": [1890, 1921, 1941, 1949, 2000, 2032, 2035, 2036, 2038]}
+      },
+      {
+        "gate": "P07-G06",
+        "coverage": "Validates measured Run timing outputs and artifact evidence; it has no direct Attempt timestamp precision assertion.",
+        "source": {"path": "tests/runs/gates.py", "lines": [2109, 2120, 2130]}
+      }
+    ],
+    "test_fixture_note": "tests/runs/test_gate_evidence.py builds microsecond event/transport times but deliberately floors Attempt.started_at and ended_at to seconds. Using full-precision Attempt fixture values would improve the predicate test, but it does not replace the P06 persistence/recovery regression.",
+    "revalidation_boundary": "A targeted P06-G03/G06 regression should establish the exact serializer behavior. Because repository.py is a P06 business-scope change, refresh P06's formal evidence by running its six required gates after the change; P07 consumes the DTO, so rerun its complete seven-gate suite for formal closure. Do not treat this read-only review or an isolated unit test as stage PASS.",
+    "formal_gate_counts": {"P06_required_gates": 6, "P07_required_gates": 7}
+  },
+  "other_timestamp_callers": {
+    "_timestamp_run_created_updated": "No necessary precision fix identified. These two fields are general Run metadata, not Attempt immutable identity/recovery inputs, and RFC 3339 whole-second strings remain contract-valid. Keep _timestamp unchanged to avoid broadening the repair.",
+    "_timestamp_key": "Do not change. It preserves fractional precision while normalizing aware timestamps to UTC, which is the strict instant comparison required by finish_attempt and _same_attempt.",
+    "_database_timestamp": "Do not change. It already preserves fractional seconds through datetime parsing and timezone conversion.",
+    "other_time_sources": "P07 event timestamps use datetime.isoformat directly, and transport evidence explicitly uses timespec=\"microseconds\"; neither goes through the truncating _timestamp helper."
+  },
+  "limitations": [
+    "No source files were edited by this review.",
+    "No tests, builds, services, or database access were performed.",
+    "The source contains the dedicated formatter, but this review does not establish that any gate currently passes."
+  ]
+}

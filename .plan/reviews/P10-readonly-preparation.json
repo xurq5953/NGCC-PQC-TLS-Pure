@@ -1,0 +1,31 @@
+{
+  "plan_id": "P10",
+  "kind": "readonly_prep_only",
+  "agent": "/root/p08_p09_plan_schedule",
+  "model": "gpt-6.1-sol",
+  "reasoning": "xhigh",
+  "required_before_execution": [
+    "P08 current PASS",
+    "P09 current PASS"
+  ],
+  "steps": [
+    "freeze evidence and runtime topology",
+    "controlled identity-backed start/stop/health",
+    "exact registered synthetic-data reset through ORM",
+    "allowlisted secret-free offline runtime manifest",
+    "real100/1000/classic/PQC/demo/replay evidence",
+    "restart and isolated clean runtime",
+    "support matrix and provenance",
+    "full gates and upstream revalidation"
+  ],
+  "gaps": [
+    "worker-serve has no PID registration/stop",
+    "gateway combinedstart chooses oldP05 entrypoint",
+    "hardcoded data/cache and P01 certificate fingerprints need controlledbinding for isolated clean runtime",
+    "NativeRunner validates compile sources/provenance: binary-onlybundle invalid",
+    "offlinefrontend package/external network isolation/resetdemo missing"
+  ],
+  "source_changes": false,
+  "runtime_operations": false,
+  "formal_gate_status": "NOT_RUN"
+}

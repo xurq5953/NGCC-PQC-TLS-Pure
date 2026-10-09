@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "profiles": [
+    {
+      "schema_version": "1.0.0",
+      "id": "tls-classical-v1",
+      "tls_version": "1.3",
+      "http_version": "1.1",
+      "expected_group": "X25519",
+      "cipher_policy": "TLS_AES_128_GCM_SHA256",
+      "ca_ref": "p01-test-ca",
+      "server_name": "localhost",
+      "endpoint_ref": "p05-gateway-classical-20443",
+      "expected_cert_public_key_type": "ECDSA P-256",
+      "verify_peer": true,
+      "verify_hostname": true,
+      "early_data": false,
+      "session_resumption": false,
+      "connection_policy": "fresh_per_packet",
+      "source_build_evidence": {
+        "source_commits": {
+          "openssl": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+          "liboqs": "5a1a854b0dc9f2141bdc771c555ee60c37950183",
+          "oqs_provider": "a635e341d6a4624d9bba36d158804762f316fe5e",
+          "curl": "4dacb79fcdd9364c1083e06f6a011d797a344f47",
+          "nginx": "9b958b000776c88036cd800c66e7e4ad39e6fd41"
+        },
+        "build_id": "p01-crypto-build-report",
+        "artifact_sha256": {
+          "openssl": "e492228bf5ad9762064422b31b25102b03792421229e17b588c759807bbfb13c",
+          "curl": "d7c0d494c14001d3a406a3fe7d7c0c5e67f1b4633b8d07771f7c6eb533a5dcb9",
+          "nginx": "acae865bebed6fa6caf0883a5a2c2ede70cf65cb8667f9482fa308d7f66ee243"
+        },
+        "evidence_ref": "p01-g04-tls",
+        "evidence_sha256": "a12c04b221f07096a280b3f1111f44120bfee969c581c96f8950dfd7136b5d97"
+      }
+    },
+    {
+      "schema_version": "1.0.0",
+      "id": "tls-hybrid-v1",
+      "tls_version": "1.3",
+      "http_version": "1.1",
+      "expected_group": "X25519MLKEM768",
+      "cipher_policy": "TLS_AES_128_GCM_SHA256",
+      "ca_ref": "p01-test-ca",
+      "server_name": "localhost",
+      "endpoint_ref": "p05-gateway-hybrid-21443",
+      "expected_cert_public_key_type": "ECDSA P-256",
+      "verify_peer": true,
+      "verify_hostname": true,
+      "early_data": false,
+      "session_resumption": false,
+      "connection_policy": "fresh_per_packet",
+      "source_build_evidence": {
+        "source_commits": {
+          "openssl": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+          "liboqs": "5a1a854b0dc9f2141bdc771c555ee60c37950183",
+          "oqs_provider": "a635e341d6a4624d9bba36d158804762f316fe5e",
+          "curl": "4dacb79fcdd9364c1083e06f6a011d797a344f47",
+          "nginx": "9b958b000776c88036cd800c66e7e4ad39e6fd41"
+        },
+        "build_id": "p01-crypto-build-report",
+        "artifact_sha256": {
+          "openssl": "e492228bf5ad9762064422b31b25102b03792421229e17b588c759807bbfb13c",
+          "curl": "d7c0d494c14001d3a406a3fe7d7c0c5e67f1b4633b8d07771f7c6eb533a5dcb9",
+          "nginx": "acae865bebed6fa6caf0883a5a2c2ede70cf65cb8667f9482fa308d7f66ee243"
+        },
+        "evidence_ref": "p01-g04-tls",
+        "evidence_sha256": "a12c04b221f07096a280b3f1111f44120bfee969c581c96f8950dfd7136b5d97"
+      }
+    }
+  ]
+}

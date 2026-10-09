@@ -1,0 +1,52 @@
+{
+  "status": "BUILD_DIAGNOSTIC_NOT_GATE_PASS",
+  "project_id": "75254d37-4d73-4381-a770-e906c23fa76c",
+  "checked_at": "2026-10-02T11:24:17.356988+00:00",
+  "issue": "oqs-provider 0.11 default registry references SPHINCS constants removed in liboqs 0.16; provider upstream guarantees liboqs 0.15 synchronization",
+  "scope": "registration glue only; mathematical algorithm implementations remain unchanged",
+  "recovery": "Generate only ML-DSA-65 and ML-KEM-768 registration code with upstream generator, record inputs/output changes, then perform real load/signature/TLS tests. If incompatible, choose a new traceable candidate combination.",
+  "references": [
+    {
+      "path": ".runtime/upstream/liboqs/RELEASE.md",
+      "sha256": "38acaa43d7eb9ec9c6a816a82d04c3b5dfc5fa2396def53e30fd45768796e356",
+      "matches": [
+        {
+          "line": 45,
+          "text": "SPHINCS+ was removed in 0.16.0."
+        }
+      ]
+    },
+    {
+      "path": ".runtime/upstream/oqs-provider/RELEASE.md",
+      "sha256": "0d2a0b629a6d09e347481c7e0afc9066fd242b42a6b78513f887d1d37e8437bf",
+      "matches": [
+        {
+          "line": 17,
+          "text": "This version 0.11.0 of oqs-provider which continues from the earlier 0.10.0 release. This release is fully tested to be used in conjunction with the main branch of [liboqs](https://github.com/open-quantum-safe/liboqs) and is guaranteed to be in sync with v0.15.0 of `liboqs`."
+        }
+      ]
+    },
+    {
+      "path": ".runtime/crypto/logs/failed-provider-0.11-liboqs-0.16.txt",
+      "sha256": "fcfe841e5fd44ccb70d3ef3858e1be86ba3c202e02d7ed3ce0a520269700c528",
+      "matches": [
+        {
+          "line": 6,
+          "text": "/tmp/ngcc-pqfin-75254d37-4d73-4381-a770-e906c23fa76c/build-crypto/sources/oqs-provider/oqsprov/oqsprov_keys.c:142:34: error: ‘OQS_SIG_alg_sphincs_sha2_128f_simple’ undeclared here (not in a function)"
+        },
+        {
+          "line": 7,
+          "text": "  142 |     {0, \"sphincssha2128fsimple\", OQS_SIG_alg_sphincs_sha2_128f_simple,"
+        },
+        {
+          "line": 9,
+          "text": "/tmp/ngcc-pqfin-75254d37-4d73-4381-a770-e906c23fa76c/build-crypto/sources/oqs-provider/oqsprov/oqsprov_keys.c:148:34: error: ‘OQS_SIG_alg_sphincs_sha2_128s_simple’ undeclared here (not in a function)"
+        },
+        {
+          "line": 10,
+          "text": "  148 |     {0, \"sphincssha2128ssimple\", OQS_SIG_alg_sphincs_sha2_128s_simple,"
+        }
+      ]
+    }
+  ]
+}

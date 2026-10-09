@@ -1,0 +1,28 @@
+{
+  "plan_id": "P07",
+  "review_type": "read-only final review of prepared native task root correction",
+  "status": "SOURCE_REVIEW_ACCEPTED_FULL_P07_RERUN_PENDING",
+  "repository": "C:/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "reviewed_files": [
+    "tests/runs/gates.py",
+    "tests/runs/sign_crash_worker.py",
+    "tests/runs/test_prepared_task_reader.py",
+    "tests/runs/test_sign_crash_worker.py",
+    "tests/runs/fixtures.py",
+    "native/core/launcher.py"
+  ],
+  "findings": [],
+  "checks": {
+    "import_scope": "_gate_g05 imports _read_child_task in the unconditional 1000-item native SIGKILL section before the prepared-window section. If that section cannot complete, its GateStop propagates after its marker finally block and the later prepared call is not reached. Thus the function-local import is bound whenever the prepared-window call executes.",
+    "prepared_descriptor_and_same_task_path": "The prepared object supplies the workspace descriptor to _read_child_task. The gate independently resolves that same descriptor into workspace, requires exactly one task-*.json, and computes expected_argv using that workspace's task_files[0]. The reader independently requires exactly one task file in the same workspace and validates that its basename matches the task UUID. With the one-file invariant, the task read and the argv hash refer to the same controlled file; the argv digest is still compared to the durable prepared command_sha256.",
+    "native_root_and_path_closure": "_read_child_task still requires workspace kind=native, absolute canonical path, no symlink, and workspace.parent == native.core.launcher.PRIVATE_ROOT; it then checks the directory is owned and mode 0700. It does not widen to the broader runtime_data_root or the sibling tls-payments tree.",
+    "task_and_file_closure": "The reader still requires one task file, opens it through fixtures._private_file with PRIVATE_ROOT, and keeps no-follow, canonical path, regular-file, current UID, nlink=1, mode 0600, and 1 MiB checks. Strict JSON rejects duplicate keys. The task must have the exact _TASK_KEYS field set, canonical UUID task_id, and the matching task-<UUID>.json filename.",
+    "unit_source_coverage": "The new two-case test covers a private native keygen prepared descriptor and rejects a same-mode task workspace under tls-payments/transport/calls. Existing test_sign_crash_worker source tests additionally cover outside-root and non-native kind, symlinked workspace/file, non-private modes, hardlink, size limit, duplicate JSON member, UUID/filename mismatch, and missing/multiple task files.",
+    "formal_boundary": "This source review does not execute the new tests or the real gate. It does not assert a fresh full P07 PASS; root must complete the full seven-gate verification on the frozen final source."
+  },
+  "execution": {
+    "source_or_test_changes_by_reviewer": false,
+    "tests_build_services_database_browser_performance_run_by_reviewer": false,
+    "only_written_file": ".plan/reviews/P07-prepared-native-task-root-final-review.json"
+  }
+}

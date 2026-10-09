@@ -1,0 +1,43 @@
+{
+  "gate_id": "P01-G01",
+  "command": [
+    "/usr/bin/python3",
+    "-B",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/scripts/bootstrap/p01_gates.py",
+    "P01-G01"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 120,
+  "started_at": "2026-10-02T12:20:37.309855+00:00",
+  "finished_at": "2026-10-02T12:20:38.569484+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "error": null,
+  "output_bytes": {
+    "stdout": 546,
+    "stderr": 0
+  },
+  "stdout": "{\"gate_id\": \"P01-G01\", \"status\": \"PASS\", \"assertions\": 53, \"skipped\": 0, \"artifacts\": [\".plan/evidence/raw/P01/framework-import-review.json\", \".plan/evidence/raw/P01/preflight.json\"], \"details\": {\"binding\": {\"repo\": \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS\", \"scope_count\": 26, \"initial_user_changes\": []}}, \"known_limits\": [\"Candidate versions must be built and tested before P01 PASS.\", \"oqs-demos has no root license file in the locked commit; it is a reference-only input, not a distributed runtime/build source component.\"]}\n",
+  "stderr": "",
+  "report": {
+    "gate_id": "P01-G01",
+    "status": "PASS",
+    "assertions": 53,
+    "skipped": 0,
+    "artifacts": [
+      ".plan/evidence/raw/P01/framework-import-review.json",
+      ".plan/evidence/raw/P01/preflight.json"
+    ],
+    "details": {
+      "binding": {
+        "repo": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+        "scope_count": 26,
+        "initial_user_changes": []
+      }
+    },
+    "known_limits": [
+      "Candidate versions must be built and tested before P01 PASS.",
+      "oqs-demos has no root license file in the locked commit; it is a reference-only input, not a distributed runtime/build source component."
+    ]
+  }
+}

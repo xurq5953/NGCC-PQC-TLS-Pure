@@ -1,0 +1,49 @@
+{
+  "plan_id": "P07",
+  "review_type": "independent read-only source review of native task boundary and G05 timeout monitor",
+  "reviewed_at": "2026-10-03",
+  "status": "SOURCE_REVIEW_ACCEPTED_RUNTIME_REVALIDATION_PENDING",
+  "scope": [
+    "tests/runs/gates.py",
+    "tests/runs/sign_crash_worker.py",
+    "tests/runs/test_sign_crash_worker.py",
+    "tests/runs/fixtures.py",
+    "app/business/pqc/orchestration/runtime_files.py",
+    "worker/pqc/lease.py",
+    "native/core/process_control.py",
+    "native/core/launcher.py",
+    ".plan/p07-curl-timeout-monitor.py",
+    ".plan/reviews/P07-timeout-second-failure-source-review.json"
+  ],
+  "gate_integration": {
+    "native_task_boundary": "The gate first checks that the owned native workspace contains exactly one task file, then reads it through sign_crash_worker._read_child_task(native_child). The gate has already matched the child to the requested registered executable, full lease identity, exact worker identity, and stopped process state. The helper requires a direct, canonical workspace under the fixed native PRIVATE_ROOT, owned mode 0700; exactly one task-*.json; and a private regular, single-link, bounded task file read without following symlinks. Strict JSON, exact task keys, canonical task_id, and task_id-to-basename equality are enforced. The gate then checks sign_batch with 1000 message and output references before sending SIGKILL to the exact owned group.",
+    "timeout_observer_marker": "G05 writes gate-timeout-observe.json with write_once in the generated timeout Run directory before starting that Run's worker. The separate cancellation Run has only its gate-delay marker and cannot satisfy the timeout observer marker check. The marker is only consumed by the diagnostic monitor; no production decision reads it.",
+    "acceptance_assertions": "The timeout still requires packet_timeout_s == 120, one Attempt and one observation, Attempt UNKNOWN, transport UNKNOWN, curl_exit_code == 28, FAILED Run, and 100 accepted rows with zero UNKNOWN count. The native-death case still requires FAILED, NOT_SENT == 1000, and zero Attempts. No gate expectation was weakened in the reviewed integration.",
+    "cleanup": "The native marker is created inside try/finally. Cleanup reads and compares the exact marker through runtime_files.read before unlinking the exact Run-local path; an unexpected or unsafe marker is not silently removed."
+  },
+  "timeout_monitor": {
+    "run_selection": "The monitor requires the fixed P07 measurement owner, derives the active Run from the private active-worker lease, requires the exact run-bound gate-timeout-observe marker and exact gate-delay marker created during that measurement, then requires exactly one curl child. An earlier cancellation Run without the timeout marker is retried rather than selected. Canonical Run directory validation and protected runtime file reads close the path boundary.",
+    "process_identity": "Worker and curl child identities are compared using all five persisted fields: PID, PGID, start_time, UID, and command_sha256. Identity is checked again before and after each sample to detect PID reuse or identity drift. Per root clarification, the existing identity helper may read /proc/PID/cmdline only in memory to compute command_sha256; the monitor never parses, prints, or persists raw argv. The diagnostic contains only the digest. No packet, request body, token, or credential file is read.",
+    "sample_content": "Samples contain sanitized wchan/state, a boolean for the fixed curl (28) diagnostic, stderr and write-out byte lengths and SHA256 digests, process age, and monotonic seconds since first observation. Raw stderr and write-out bytes are not persisted. File or identity read errors are reported as OBSERVATION_ERROR, IDENTITY_UNAVAILABLE, or OBSERVATION_FILE_MISSING; only a missing proc stat or an explicit zombie state is classified as gone/zombie.",
+    "clock_interpretation": "CLOCK_BOOTTIME minus /proc/PID/stat field 22 divided by SC_CLK_TCK is a Linux process age since boot, including suspend time on current Linux kernels. The monitor uses CLOCK_MONOTONIC for its observation deadline and elapsed-since-first-seen value. Its process_age_boot_s is not the curl --max-time timer age: curl startup occurs before its transfer timer is armed, so this is an early-boundary process-lifetime indicator, not a measurement of remaining transfer time. The 0.25-second sampling cadence now activates when either first-seen elapsed time or process age reaches 115 seconds, so late attachment does not restart a full 115-second low-frequency period.",
+    "clock_sources": [
+      "https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html",
+      "https://man7.org/linux/man-pages/man2/clock_gettime.2.html",
+      "https://github.com/torvalds/linux/blob/master/fs/proc/array.c"
+    ],
+    "privacy_and_fail_closed": "The monitor has no signal or mutation path. It emits only the Run ID, PID, five-field identity digest, bounded sanitized sample values, and safe error category. It does not read packet files or request/credential content. Unexpected marker, identity, or sampling failures stop observation without being reported as successful process exit."
+  },
+  "findings": [],
+  "verification": {
+    "source_review": "Completed read-only. The two diagnostic issues found during review (unreadable identity or missing output files being labeled as process exit; late-attach polling cadence based only on first_seen) are resolved in the current monitor source.",
+    "unit_tests": "Root reports 239 unit tests completed with zero skipped; this reviewer did not run them.",
+    "diagnostic_monitor": "NOT_RUN_BY_REVIEWER",
+    "real_g05_timeout_and_native_crash": "NOT_ASSERTED_BY_THIS_SOURCE_REVIEW; root must verify in the owned live G05/full P07 evidence.",
+    "formal_p07_status": "NOT_ASSERTED"
+  },
+  "execution": {
+    "source_or_test_edits_by_reviewer": false,
+    "tests_build_processes_services_databases_browser_performance": "NOT_RUN_BY_REVIEWER",
+    "review_artifact_only": true
+  }
+}

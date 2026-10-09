@@ -1,0 +1,78 @@
+{
+  "diagnostic_only": true,
+  "no_mutation": true,
+  "no_resend": true,
+  "gate_report": ".plan/evidence/raw/P07/20261003T054357-1474ed3ef8f9/P07-G05.json",
+  "run_id": "f68436e6-812b-452b-a0be-d4cc541b63b5",
+  "dataset_id": "095d678e-3327-4e0d-854d-1726458e68ac",
+  "state": "FAILED",
+  "counts": {
+    "accepted": 100,
+    "rejected": 0,
+    "not_sent": 0,
+    "unknown": 0,
+    "pending": 0,
+    "total": 100,
+    "duplicate_attempts": 0
+  },
+  "timings": {
+    "sign_compute_ns": 7447493,
+    "verify_compute_ns": null,
+    "native_wall_ms": null,
+    "batch_elapsed_ms": 128188.256815,
+    "tls_phase_observed_ms": null,
+    "reason_codes": {
+      "sign_compute_ns": null,
+      "verify_compute_ns": "NOT_MEASURED",
+      "native_wall_ms": "NOT_MEASURED",
+      "batch_elapsed_ms": null,
+      "tls_phase_observed_ms": "NOT_MEASURED"
+    }
+  },
+  "error_code": "TLS_TRANSPORT_ERROR",
+  "attempts": [
+    {
+      "attempt_id": "6496381d-5d92-49b0-b8e0-497efef42bfc",
+      "packet_id": "dae2c901-87ce-4146-bdaf-63b751551504",
+      "request_id": "83cf115c-3de1-439d-bb31-68f081e451b1",
+      "state": "UNKNOWN",
+      "http_status": null,
+      "reason_code": "TLS_TRANSPORT_ERROR",
+      "duplicate": false
+    }
+  ],
+  "observation": {
+    "run_id": "f68436e6-812b-452b-a0be-d4cc541b63b5",
+    "packet_id": "dae2c901-87ce-4146-bdaf-63b751551504",
+    "request_id": "83cf115c-3de1-439d-bb31-68f081e451b1",
+    "outcome": "UNKNOWN",
+    "http_status": null,
+    "reason_codes": {
+      "verify_compute_ns": "NOT_MEASURED",
+      "verify_native_wall_ms": "NOT_MEASURED",
+      "tls_phase_observed_ms": "NOT_MEASURED",
+      "gateway_context": "NOT_MEASURED",
+      "actual_implementation": "NOT_MEASURED",
+      "certificate_public_key_type": null,
+      "certificate_verify_algorithm": "NOT_MEASURED"
+    }
+  },
+  "transport": {
+    "outcome": "UNKNOWN",
+    "curl_exit_code": -15,
+    "http_status": null,
+    "curl_write_out": {
+      "sha256": null,
+      "parse_status": "unavailable_or_invalid"
+    },
+    "reason_codes": null
+  },
+  "transport_error_code": null,
+  "evidence_refs": [
+    {
+      "kind": "persistent_packet_evidence",
+      "controlled_ref": "p05-83cf115c-3de1-439d-bb31-68f081e451b1.json",
+      "sha256": "979abaf2d1abd67c171ae853c84efe5d75615e65848580dea5f3bd03afc89248"
+    }
+  ]
+}

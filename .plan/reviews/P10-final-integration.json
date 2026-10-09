@@ -1,0 +1,128 @@
+{
+  "schema": "P10_ROOT_FINAL_INTEGRATION_1",
+  "status": "CLOSED_BY_ACTUAL_SIX_GATE_PASS",
+  "formal_evidence": ".plan/evidence/P10.json",
+  "formal_evidence_sha256": "428903ce86bb342af568a1fc09ed318a4acd54dc81b4f9dca78d2090e642d30e",
+  "tested_at": "2026-10-03T23:26:33.353438+00:00",
+  "gates": [
+    {
+      "id": "P10-G01",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 21,
+      "log": ".plan/evidence/raw/P10/20261003T230716-402e796420d7/P10-G01.json"
+    },
+    {
+      "id": "P10-G02",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 22,
+      "log": ".plan/evidence/raw/P10/20261003T230716-402e796420d7/P10-G02.json"
+    },
+    {
+      "id": "P10-G03",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 11,
+      "log": ".plan/evidence/raw/P10/20261003T230716-402e796420d7/P10-G03.json"
+    },
+    {
+      "id": "P10-G04",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 25,
+      "log": ".plan/evidence/raw/P10/20261003T230716-402e796420d7/P10-G04.json"
+    },
+    {
+      "id": "P10-G05",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 12,
+      "log": ".plan/evidence/raw/P10/20261003T230716-402e796420d7/P10-G05.json"
+    },
+    {
+      "id": "P10-G06",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 700,
+      "log": ".plan/evidence/raw/P10/20261003T230716-402e796420d7/P10-G06.json"
+    }
+  ],
+  "earlier_reviews": [
+    {
+      "path": ".plan/reviews/P10-platform-integration.json",
+      "sha256": "207f5baff44de04688d2fb0c0a45290872d10005de9722c36e93aad90efd2038"
+    },
+    {
+      "path": ".plan/reviews/P10-startup-correction.json",
+      "sha256": "2309f1d3dfdf533e7ed4a79395939710bf29f96a895e7e1bbd7c2837f1c68105"
+    },
+    {
+      "path": ".plan/reviews/P10-health-contract-review.json",
+      "sha256": "09b539069c9bbc3817a4d7283dc777f0c7e2177a58e543ccc7b9b9689321d0c3"
+    },
+    {
+      "path": ".plan/reviews/P10-lifecycle-final-adapter-audit.json",
+      "sha256": "2e9cdfc07c5752463f4642b33c51cfd5ce84ef0338f929a67063d617090e43e3"
+    },
+    {
+      "path": ".plan/reviews/P10-user-steps-audit.json",
+      "sha256": "5f2e6deeb9dd1505e2ff208df2410dd2f68a66a18246cc9de27f93f1d3217fa4"
+    },
+    {
+      "path": ".plan/reviews/P10-browser-redis-correction.json",
+      "sha256": "fe18592a0c5fa5a8038695f68a55e04b7dfdb6e6ba04b4902d9f6175d09ab681"
+    },
+    {
+      "path": ".plan/reviews/P10-browser-budget-correction.json",
+      "sha256": "5ecb95716a0bfeb145d8eb38b55c4cc7f069deaa2053fd8cd8c2eb69d2e6afb3"
+    },
+    {
+      "path": ".plan/reviews/P10-finite-startup-proofs.json",
+      "sha256": "88466a501ccb5caecac4e1ab00848e34611ee4be6cb2e3b93ec3aac5588f7f8f"
+    },
+    {
+      "path": ".plan/reviews/P10-unstarted-verify-interruption.json",
+      "sha256": "1471423f3c54134befc9d7c41fc6209ce87c5a6f1a67f9d035cb2dd9ac71409f"
+    },
+    {
+      "path": ".plan/reviews/P10-finalization-audit.json",
+      "sha256": "a3a659db1b7b210940c5a256da1c50dbd922d20825c2980e2ae3d6fe778cef2a"
+    },
+    {
+      "path": ".plan/reviews/P10-runtime-policy-correction.json",
+      "sha256": "cb3af6b79eff721533f4b5ac2e88d04737e113450cca3d2286e67cb2dfb037cf"
+    },
+    {
+      "path": ".plan/reviews/P10-independent-audit-correction.json",
+      "sha256": "e42e71ec446724ac9019b1de9210d2e781289298a1cc94a7f29005d7186710a2"
+    },
+    {
+      "path": ".plan/reviews/P10-browser-dispatch-count-correction.json",
+      "sha256": "a596eb6bd378dc8b64ffcf45b4e9f520b6f5f47cdceb92367b75a7ecbea74cea"
+    },
+    {
+      "path": ".plan/reviews/P10-raw-deadline-correction.json",
+      "sha256": "eb1355b4afafae8887e95b9b9d034d094bcfc492edaf67ff04ec5f536ab0aca3"
+    }
+  ],
+  "resolved_user_steps": [
+    "Final deploy/phase1 Justfile contains all documented operational and gate recipes",
+    "OPERATIONS places the explicit reset before stop and states that reset requires an active manager"
+  ],
+  "resolved_browser_findings": [
+    "Real API dispatch pacing respects unchanged Guard budget",
+    "Historical result object is initialized before details are written",
+    "Bounded real-request quiet waits precede history and refresh assertions",
+    "Repeated reads observe the actual terminal RunResult GET endpoint",
+    "Outstanding counts observe actual route dispatch while idle waits retain queued requests"
+  ],
+  "resolved_adapter_finding": "Persisted fault policy is read through the existing runtime_files.policy API",
+  "resolved_independent_audit_findings": "Exact browser attempt selection, two repeated historical Run IDs, three-Run ORM audit and one bounded RAW audit deadline",
+  "resolved_clock_finding": "Validate the same fixed RAW deadline addition without subtractive floating-point equality; every timeout budget is unchanged",
+  "tests_added_for_closure": "none; mandatory P10 gates and defect-specific finite checks only",
+  "predecessor_suites_repeated_in_final_p10": false,
+  "claims_release_and_final_route": "performed after the handoff; authoritative final route is P10-final-route.json",
+  "known_limits": [],
+  "source_committed_or_pushed": false
+}

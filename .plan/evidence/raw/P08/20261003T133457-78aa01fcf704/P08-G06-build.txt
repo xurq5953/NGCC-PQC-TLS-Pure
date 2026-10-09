@@ -1,0 +1,8 @@
+just _build-frontend
+cd web && pnpm build
+$ vite build --mode prod
+
+
+
+Build successful. Please see dist directory
+

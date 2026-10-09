@@ -1,0 +1,202 @@
+{
+  "schema": "P08_BROWSER_OBSERVATION_1",
+  "gate": "P08-G05",
+  "status": "ERROR",
+  "formal_pass": false,
+  "assertions": [
+    {
+      "name": "fixed_playwright_1_59_1",
+      "passed": true,
+      "detail": "1.59.1"
+    },
+    {
+      "name": "real_login_form_completed",
+      "passed": true
+    },
+    {
+      "name": "one_real_create_run_post_per_start",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_real_run_completed",
+      "passed": true
+    },
+    {
+      "name": "one_real_create_run_post_per_start",
+      "passed": true
+    },
+    {
+      "name": "G05_pqc_real_run_completed",
+      "passed": true
+    },
+    {
+      "name": "G05_exactly_two_real_create_posts",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_hybrid_tls_group_from_observation",
+      "passed": true
+    },
+    {
+      "name": "G05_observation_bound_to_exact_run_packet_request",
+      "passed": true
+    },
+    {
+      "name": "G05_public_certificate_facts_present",
+      "passed": true
+    },
+    {
+      "name": "G05_real_saved_runs_show_comparison_caveat",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_classical_tls_group_from_observation",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_observation_bound_to_exact_run_packet_request",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_public_certificate_facts_present",
+      "passed": true
+    },
+    {
+      "name": "same_control_interface_has_at_most_one_uncompleted_request",
+      "passed": false
+    }
+  ],
+  "run_ids": [
+    "5097382c-3f37-4164-9963-73b483778bf7",
+    "e9ee4290-9cb7-43b3-a31d-97e33bd247e1"
+  ],
+  "dataset_ids": [
+    "c46522bd-fb43-493f-8528-b6d855ecc5d0"
+  ],
+  "screenshots": [
+    "g05-cockpit-real-comparison.png",
+    "failure-page.png"
+  ],
+  "request_counts": {
+    "GET /api/v1/business/pqc/v1/capabilities": 2,
+    "GET /api/v1/business/pqc/v1/runs": 8,
+    "GET /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f/result": 4,
+    "POST /api/v1/business/pqc/v1/datasets/generate": 1,
+    "GET /api/v1/business/pqc/v1/runs/cf0680fd-bd1d-4c28-80f8-55b1956cbfa4/result": 2,
+    "GET /api/v1/business/pqc/v1/datasets/c46522bd-fb43-493f-8528-b6d855ecc5d0/items": 1,
+    "POST /api/v1/business/pqc/v1/datasets/c46522bd-fb43-493f-8528-b6d855ecc5d0/freeze": 1,
+    "POST /api/v1/business/pqc/v1/runs": 2,
+    "GET /api/v1/business/pqc/v1/runs/5097382c-3f37-4164-9963-73b483778bf7/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/5097382c-3f37-4164-9963-73b483778bf7/events": 6,
+    "GET /api/v1/business/pqc/v1/runs/5097382c-3f37-4164-9963-73b483778bf7/result": 9,
+    "GET /api/v1/business/pqc/v1/runs/5097382c-3f37-4164-9963-73b483778bf7": 12,
+    "GET /api/v1/business/pqc/v1/runs/5097382c-3f37-4164-9963-73b483778bf7/artifacts": 2,
+    "GET /api/v1/business/pqc/v1/runs/5097382c-3f37-4164-9963-73b483778bf7/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/e9ee4290-9cb7-43b3-a31d-97e33bd247e1/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/e9ee4290-9cb7-43b3-a31d-97e33bd247e1/events": 7,
+    "GET /api/v1/business/pqc/v1/runs/e9ee4290-9cb7-43b3-a31d-97e33bd247e1/result": 8,
+    "GET /api/v1/business/pqc/v1/runs/e9ee4290-9cb7-43b3-a31d-97e33bd247e1": 13,
+    "GET /api/v1/business/pqc/v1/runs/e9ee4290-9cb7-43b3-a31d-97e33bd247e1/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/e9ee4290-9cb7-43b3-a31d-97e33bd247e1/artifacts/observations": 2
+  },
+  "max_outstanding_by_interface": {
+    "GET /api/v1/business/pqc/v1/capabilities": 1,
+    "GET /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f/result": 1,
+    "POST /api/v1/business/pqc/v1/datasets/generate": 1,
+    "GET /api/v1/business/pqc/v1/runs/cf0680fd-bd1d-4c28-80f8-55b1956cbfa4/result": 1,
+    "GET /api/v1/business/pqc/v1/datasets/c46522bd-fb43-493f-8528-b6d855ecc5d0/items": 1,
+    "POST /api/v1/business/pqc/v1/datasets/c46522bd-fb43-493f-8528-b6d855ecc5d0/freeze": 1,
+    "POST /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/5097382c-3f37-4164-9963-73b483778bf7/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/5097382c-3f37-4164-9963-73b483778bf7/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/5097382c-3f37-4164-9963-73b483778bf7/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/5097382c-3f37-4164-9963-73b483778bf7": 1,
+    "GET /api/v1/business/pqc/v1/runs/5097382c-3f37-4164-9963-73b483778bf7/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/5097382c-3f37-4164-9963-73b483778bf7/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/e9ee4290-9cb7-43b3-a31d-97e33bd247e1/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/e9ee4290-9cb7-43b3-a31d-97e33bd247e1/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/e9ee4290-9cb7-43b3-a31d-97e33bd247e1/result": 2,
+    "GET /api/v1/business/pqc/v1/runs/e9ee4290-9cb7-43b3-a31d-97e33bd247e1": 1,
+    "GET /api/v1/business/pqc/v1/runs/e9ee4290-9cb7-43b3-a31d-97e33bd247e1/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/e9ee4290-9cb7-43b3-a31d-97e33bd247e1/artifacts/observations": 1
+  },
+  "errors": [
+    {
+      "kind": "driver",
+      "message": "browser assertion failed: same_control_interface_has_at_most_one_uncompleted_request"
+    }
+  ],
+  "notes": [
+    "Observed through the normal authenticated browser session.",
+    "No request bodies, credentials, storage state, trace, or video are retained.",
+    "This browser output is evidence input; root owns formal gate evaluation."
+  ],
+  "required_external_evidence": [],
+  "playwright_version": "1.59.1",
+  "g05": {
+    "dataset_id": "c46522bd-fb43-493f-8528-b6d855ecc5d0",
+    "dataset_digest": "2deaff4fab75d004a132f72abe96864434d47f09f034eeaee4810c8665b5e5f6",
+    "classical_run_id": "5097382c-3f37-4164-9963-73b483778bf7",
+    "pqc_run_id": "e9ee4290-9cb7-43b3-a31d-97e33bd247e1",
+    "classical_algorithm": {
+      "algorithm_id": "ecdsa",
+      "parameter_set_id": "p256-sha256",
+      "implementation_id": "openssl-auto"
+    },
+    "pqc_algorithm": {
+      "algorithm_id": "ml-dsa",
+      "parameter_set_id": "65",
+      "implementation_id": "liboqs-auto"
+    },
+    "classical_profile": "tls-classical-v1",
+    "pqc_profile": "tls-hybrid-v1",
+    "classical_state": "COMPLETED",
+    "pqc_state": "COMPLETED",
+    "classical_ui_counts": {
+      "\u6307\u4ee4\u5df2\u53d7\u7406": "100",
+      "\u9a8c\u7b7e\u62d2\u7edd": "0",
+      "\u672a\u53d1\u9001": "0",
+      "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+      "\u5c1a\u5f85\u5904\u7406": "0"
+    },
+    "pqc_ui_counts": {
+      "\u6307\u4ee4\u5df2\u53d7\u7406": "100",
+      "\u9a8c\u7b7e\u62d2\u7edd": "0",
+      "\u672a\u53d1\u9001": "0",
+      "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+      "\u5c1a\u5f85\u5904\u7406": "0"
+    },
+    "actual_tls_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519MLKEM768",
+    "exact_observation_binding_visible": true,
+    "public_certificate_facts_visible": true,
+    "classical_actual_tls_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519",
+    "classical_observation_binding_visible": true,
+    "classical_public_certificate_facts_visible": true,
+    "comparison_visible": true,
+    "comparison_run_ids": [
+      "5097382c-3f37-4164-9963-73b483778bf7",
+      "e9ee4290-9cb7-43b3-a31d-97e33bd247e1"
+    ],
+    "workbench_path": "/pqc/payment/workbench",
+    "cockpit_path": "/pqc/dashboard/cockpit"
+  },
+  "failure_context": {
+    "url": "http://127.0.0.1:20527/pqc/dashboard/cockpit",
+    "pathname": "/pqc/dashboard/cockpit",
+    "public_menu_text": [
+      "\u6a21\u62df\u4ed8\u6b3e\u5b9e\u9a8c",
+      "\u6a21\u62df\u4ed8\u6b3e\u5de5\u4f5c\u53f0",
+      "\u5b9e\u9a8c\u9a7e\u9a76\u8231"
+    ],
+    "screenshot": "failure-page.png"
+  },
+  "frontend_identity": {
+    "pid": 1161175,
+    "pgid": 1161175,
+    "start_time": "10300367",
+    "uid": 1000,
+    "command_sha256": "0dce94a68f739feca96c71cd4b7518341545607049729d45a6f65032d58b742f"
+  },
+  "driver_exit_code": 1
+}

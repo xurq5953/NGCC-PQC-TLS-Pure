@@ -1,0 +1,55 @@
+{
+  "plan_id": "P07",
+  "status": "CURRENT_FULL_P07_REVALIDATION_PASS",
+  "scope": "run_tests only",
+  "problem": "The genuine 1000-message native sign_batch can finish before the gate's HTTP status polling and child discovery complete, preventing the required native SIGKILL stimulus from being observed.",
+  "source_review_only": true,
+  "change": "A fixed test-only worker first uses the production lease observer to persist the exact child identity, then pauses only the marked owned Run's registered 1000-message sign_batch child. The formal gate independently verifies the saved/live identity, stopped state, executable and task before its existing SIGKILL action.",
+  "files": [
+    "tests/runs/gates.py",
+    "tests/runs/sign_crash_worker.py",
+    "tests/runs/test_sign_crash_worker.py",
+    "tests/runs/test_worker_registration.py"
+  ],
+  "unchanged": [
+    "Production worker and native launcher",
+    "Registered native C binary and genuine cryptographic inputs/outputs",
+    "Run state machine and failure handling",
+    "TLS and transfer limits",
+    "Native crash FAILED/1000 NOT_SENT/zero Attempts assertions",
+    "Complete seven-gate P07 acceptance requirement"
+  ],
+  "required_revalidation": [
+    "Fixed private UV tests/runs unit suite",
+    "Independent source review",
+    "Complete genuine seven-gate P07 run"
+  ],
+  "production_behavior_changed": false,
+  "unit_validation": {
+    "command": "python .plan/wsl-run.py runs unit",
+    "passed": 267,
+    "skipped": 0,
+    "exit_code": 0
+  },
+  "format_validation": {
+    "command": "python .plan/wsl-run.py runs fmt",
+    "exit_code": 0,
+    "ruff_check": "PASS"
+  },
+  "unit_duration_seconds": 63.11,
+  "unit_source_files_sha256": {
+    "tests/runs/gates.py": "3dbf4363a0de6b0f520f35c636e81bb1298de08748a37a9ea9b9d157d5f6ddb9",
+    "tests/runs/sign_crash_worker.py": "413af22173edcb59142b4e86179a7adc123eec539a8db4e062c7b5909ffa778c",
+    "tests/runs/test_sign_crash_worker.py": "b5a03f8686107c4699c57b76645e30a1732d8abdcf4c0284333036fbe107479c",
+    "tests/runs/test_worker_registration.py": "16cef84594ed313085c9f0c139ca2a160bfbee384b0be78e309c01adcb18ee9a"
+  },
+  "target_execution": "Bounded strict private stdin contains only the gate-owned Run UUID and owner ID; test-only no-recovery flock lease rejects existing worker records and active Runs, then original set_state(PREFLIGHT) and engine.execute run that exact owner-scoped QUEUED target. No global FIFO claim or recovery of other Runs.",
+  "independent_review": ".plan/reviews/P07-native-crash-stimulus-final-review.json",
+  "boundary_and_monitor_review": ".plan/reviews/P07-native-boundary-and-timeout-monitor-review.json",
+  "p07_closure": {
+    "tested_at": "2026-10-03T09:44:50.556045+00:00",
+    "evidence": ".plan/evidence/P07.json",
+    "assertions": 539,
+    "skipped": 0
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "schema": "P08_BROWSER_OBSERVATION_1",
+  "gate": "P08-G02",
+  "status": "ERROR",
+  "formal_pass": false,
+  "assertions": [
+    {
+      "name": "fixed_playwright_1_59_1",
+      "passed": true,
+      "detail": "1.59.1"
+    },
+    {
+      "name": "real_login_form_completed",
+      "passed": true
+    },
+    {
+      "name": "one_real_create_run_post_per_start",
+      "passed": true
+    },
+    {
+      "name": "G02_created_run_is_in_url",
+      "passed": false
+    }
+  ],
+  "run_ids": [
+    "35505ddd-fa2a-4b7f-834e-2329a0c8a79d"
+  ],
+  "dataset_ids": [
+    "69ce0275-2f4c-4051-9ca6-9a46680f3910"
+  ],
+  "screenshots": [
+    "failure-page.png"
+  ],
+  "request_counts": {
+    "GET /api/v1/business/pqc/v1/capabilities": 1,
+    "GET /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/f22da8cd-5c5b-4aa1-9287-051dbcbbf4a0/result": 1,
+    "POST /api/v1/business/pqc/v1/datasets/generate": 1,
+    "GET /api/v1/business/pqc/v1/datasets/69ce0275-2f4c-4051-9ca6-9a46680f3910/items": 1,
+    "POST /api/v1/business/pqc/v1/datasets/69ce0275-2f4c-4051-9ca6-9a46680f3910/freeze": 1,
+    "POST /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/35505ddd-fa2a-4b7f-834e-2329a0c8a79d/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/35505ddd-fa2a-4b7f-834e-2329a0c8a79d/events": 1
+  },
+  "max_outstanding_by_interface": {
+    "GET /api/v1/business/pqc/v1/capabilities": 1,
+    "GET /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/f22da8cd-5c5b-4aa1-9287-051dbcbbf4a0/result": 1,
+    "POST /api/v1/business/pqc/v1/datasets/generate": 1,
+    "GET /api/v1/business/pqc/v1/datasets/69ce0275-2f4c-4051-9ca6-9a46680f3910/items": 1,
+    "POST /api/v1/business/pqc/v1/datasets/69ce0275-2f4c-4051-9ca6-9a46680f3910/freeze": 1,
+    "POST /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/35505ddd-fa2a-4b7f-834e-2329a0c8a79d/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/35505ddd-fa2a-4b7f-834e-2329a0c8a79d/events": 1
+  },
+  "errors": [
+    {
+      "kind": "driver",
+      "message": "browser assertion failed: G02_created_run_is_in_url"
+    }
+  ],
+  "notes": [
+    "Observed through the normal authenticated browser session.",
+    "No request bodies, credentials, storage state, trace, or video are retained.",
+    "This browser output is evidence input; root owns formal gate evaluation."
+  ],
+  "required_external_evidence": [],
+  "playwright_version": "1.59.1",
+  "failure_context": {
+    "url": "http://127.0.0.1:20527/pqc/payment/workbench",
+    "pathname": "/pqc/payment/workbench",
+    "public_menu_text": [
+      "\u6a21\u62df\u4ed8\u6b3e\u5b9e\u9a8c",
+      "\u6a21\u62df\u4ed8\u6b3e\u5de5\u4f5c\u53f0",
+      "\u5b9e\u9a8c\u9a7e\u9a76\u8231"
+    ],
+    "screenshot": "failure-page.png"
+  },
+  "frontend_identity": {
+    "pid": 988495,
+    "pgid": 988495,
+    "start_time": "9993122",
+    "uid": 1000,
+    "command_sha256": "0dce94a68f739feca96c71cd4b7518341545607049729d45a6f65032d58b742f"
+  },
+  "driver_exit_code": 1
+}

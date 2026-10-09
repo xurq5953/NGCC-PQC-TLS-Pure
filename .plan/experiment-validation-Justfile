@@ -1,0 +1,23 @@
+set shell := ["bash", "-eu", "-c"]
+repo := justfile_directory() / ".."
+
+quality:
+    @bash "{{repo}}/.plan/p10-startup-diagnostic.sh" experiment-quality
+recovery-tests:
+    @bash "{{repo}}/.plan/p10-startup-diagnostic.sh" experiment-recovery-tests
+cycle:
+    @"{{repo}}/experiment.sh" stop
+    @"{{repo}}/experiment.sh" status
+    @"{{repo}}/experiment.sh" start
+
+syntax:
+    @for source in "{{repo}}/experiment.sh" "{{repo}}/deploy/phase1/run.sh" "{{repo}}/scripts/bootstrap/framework/manage.sh"; do bash -n "$source"; done
+    @chmod +x "{{repo}}/experiment.sh"
+start:
+    @"{{repo}}/experiment.sh" start
+restart:
+    @"{{repo}}/experiment.sh" restart
+stop:
+    @"{{repo}}/experiment.sh" stop
+status:
+    @"{{repo}}/experiment.sh" status

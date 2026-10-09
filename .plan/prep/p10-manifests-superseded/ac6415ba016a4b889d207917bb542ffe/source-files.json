@@ -1,0 +1,4062 @@
+{
+  "files": [
+    {
+      "kind": "license",
+      "license_path": "LICENSE",
+      "path": "LICENSE",
+      "sha256": "75486ea0af9309140ca6e2c401d7e67bea8f4892344e5707f6394dc5e83dfc44"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "Plan/plan_index.json",
+      "sha256": "1501eb6ff8f90d1cb48c7099b1ec4b1c67d9306970c4da0b51a0e6489f4db760"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "Plan/tools/route_plan.py",
+      "sha256": "e75712486bff50b0e17cdd45c497ea41a392ceaecf3bc8fdc31351c9eca1ad0d"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "README.en.md",
+      "sha256": "9ca037e3b1afdb562fb8219daa1f1d7baf68bd8eec91dcb6cca001a587147fb2"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "README.md",
+      "sha256": "c06d66869660a601fd68fdb453542afd6716f071579f70186776b1fc54b45696"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/__init__.py",
+      "sha256": "ac6cf296809c95b6ef899e9547233b983cdd3cab5191a2d668005e555be815b4"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/__init__.py",
+      "sha256": "a2a838e98999f7890fcf27fa9873bc73b72d5f03018192e89f09e98865f2d3a0"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/__init__.py",
+      "sha256": "39e69b1fb78a4a96f320b2bc8b0b77049ee9a38c53644aaf69d692106f418eb7"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/bank_transport/__init__.py",
+      "sha256": "b0d651a3d2a7a3f9e4f4e0ea3046b83212a8f0aec76e5fd55097fa50a4f2c389"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/bank_transport/auth.py",
+      "sha256": "c57265488622b23d22dcaf9711f0d505058584349bc55c0373d720ac3f12db52"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/bank_transport/router.py",
+      "sha256": "4fc9e9ca85b71abc8701d0766408f0d3abe812967e76d56f6f7dd9d3f6d45311"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/bank_transport/service.py",
+      "sha256": "e76e24de6ec2bf95e4502649d8c094f3e081a3f2ad018eaf1ebb0cf9b63ecddc"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/bank_transport/storage.py",
+      "sha256": "b26f713868a1b4a29f956eae62e62c0cda472a5cf83628278572068f0493ff7e"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/business/__init__.py",
+      "sha256": "0a72b9a0e7b8c4e809de09101096f3fd51b20ad798b224c47793c4239cdb54a4"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/business/control.py",
+      "sha256": "db1f805cb03760afcd41f2d055e95bfacce7e1efa1d1b88212d90f9c1afabfa3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/business/interfaces.py",
+      "sha256": "5ea129f8fe3bc965926e3d963aa56e1c8969c7ae124dc3f4b0d7ccaecd88fa4a"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/business/migration_support.py",
+      "sha256": "548995462067395ad3552326dd75a300c06ea42f31be3809ca399a083f4bb8c1"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/business/migrations/0002_pqc_business.py",
+      "sha256": "16e32754c6cdffb9e82304857144bd27983d682f011a06bc3a048dd95cef0689"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/business/migrations/README.md",
+      "sha256": "8f23b328726b5686f3813a72a5adf8014501d8561abb06fc7c619a29da4232c1"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/business/migrations/__init__.py",
+      "sha256": "ef270b77915b3271f09030821ca4477a705555b5000bc6c38fc2a073722d2425"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/business/repository.py",
+      "sha256": "211f988bc934b0a61cd34b2ba1ee9f8afddec857f027a96929bce6a42daa9365"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/domain/__init__.py",
+      "sha256": "6359b4a3c964610a90024c375395442f26ecdf2f62550753952729403bc344f3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/domain/models.py",
+      "sha256": "4af2a6fccbac86347b82619f7ade44d9c5f9e53da4366bb7171ca8cb3e5e3889"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/domain/service.py",
+      "sha256": "fee66b6e538a161d791460ac7b3200cc3e18b37e1f613214eadfd07cba8b70ac"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/entrypoint.py",
+      "sha256": "068a1a5c956d8e195cb73069b83f54a72317a352f8d3de4b37afeb15e4f999b4"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/init_data.py",
+      "sha256": "62d9cf902ebbcd157ddb625150c6eee613ad83ebaebd001f518c85297e4aeb6a"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/models.py",
+      "sha256": "63f2c99c4587baefdff05fe01cdc758d9ed61b947e8ec0f7ef06063cde57033d"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/module.py",
+      "sha256": "c03ef978faa67f6289e8fdf3a10ed9e46865e5803215607b1bb8530a753edb04"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/orchestration/INTERFACES.md",
+      "sha256": "64a3a9363c8ffc6d9f703e6d06b6c1fd478ff6717f607871f413b66c7c094350"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/orchestration/__init__.py",
+      "sha256": "7cefe7fd0359cdd6d2092f2ef26640bd2d372bff485ebde78c3652b45d6a9a13"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/orchestration/artifacts.py",
+      "sha256": "349bed5e4f6e2ae04bbbd40ab934d779411aba5c4a6aecc11dc2f2aa6d29ff9b"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/orchestration/bank_routes.py",
+      "sha256": "9e634a550e41014f961fc7b2fa1600be7acb3816cc87501306a99019ce5932fc"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/orchestration/control.py",
+      "sha256": "df69d4e617b593f05e33e26735355018d46b44dfa75eeba67230c192a95cf24e"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/orchestration/observations.py",
+      "sha256": "bd094535e79b9e8d3a8d07ff1ca24e3c5f2691cec60a1d93f6f0f7245c55c2cf"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/orchestration/read_routes.py",
+      "sha256": "e7c49b3fcbc3abe939784e3372e1ff8248c94c4f35b33c61a292c6b7c6e717aa"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/orchestration/repository.py",
+      "sha256": "3214018d68244b80fb342f90102796234f3f1fc2457bd435a1a6fc281043be87"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/orchestration/runtime_files.py",
+      "sha256": "978d4f2e838bf97f86b44f7d2c77f07fd8d11d599730429e9bba06cafc1c27b3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/orchestration/service.py",
+      "sha256": "9b041e3f81fdc16a3417337e61fceecf829f3bce6a2f39824cfd594a5561f0d2"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/transport/README.md",
+      "sha256": "890ba0f91b1ef3655a0d25336afb6199e48ab5b090c7ebfa78e754c90bcc4cfd"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/transport/__init__.py",
+      "sha256": "0f1976124d818aac6098901cc183fa4f7817aa92cf314261a1a4d80830e67d19"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/transport/client.py",
+      "sha256": "584306d4df1f60af0b23aa20c9644c7f00285301d81b3aa4b7871328b9fec725"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/__init__.py",
+      "sha256": "afd879ce064a12494efb82aa9b6ce3f6edcbe8c57f4fa3b393377a46e3a7324b"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/__main__.py",
+      "sha256": "35c9e7fb58b58a78a425580dfeb28d718957452d975a16eae6355d02e92c194e"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/commands/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/commands/check_boundaries.py",
+      "sha256": "e04a9fb7bb661b0c94ce5728fdd3d93c7cbce1c1e2d70fac40a040f37b0cd6a2"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/commands/gen.py",
+      "sha256": "3f29ea8bbdc31d6ab326a71476217c446e8bdbbb081cd774e5be25d877726101"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/commands/gen_all.py",
+      "sha256": "03db06779f0eca81ccf72f6e053ee763163ac94237d81ebd04cf04947c979e94"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/commands/gen_web.py",
+      "sha256": "90cef8236829b890ccaeba2e8373587c644982e1d740d5ac3832b6cf217a3cec"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/commands/init.py",
+      "sha256": "1494825c048397c698235287e5e9f5b5b13c2ce325e1d10750341d438c79c881"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/commands/init_plan.py",
+      "sha256": "df58f6d64be085cfd536038d4ecaa26bf6527c371ffdf4a5e17d30d9099cabd6"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/commands/initdb.py",
+      "sha256": "e17e50f353046c569392148ee6f70c7fcb43523145bba666d725a6f258085b1c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/commands/module_list.py",
+      "sha256": "1f1bfd7248d07cc7ff505d544db30dc638fd3464e95ec2cdd07751b75df46d86"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/commands/undo.py",
+      "sha256": "ec0d7aa125dbb496530cedb8b8274fc6b390a6606c66a68b952a354ba5191a87"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/display.py",
+      "sha256": "8887323602ab3e71dcbfb5e6fb8a66f6540714ba87b90895918c148f2cfbb4bd"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/generator.py",
+      "sha256": "f369ed79a3d0f1aa8dca885f4ad5d28b5c500198f70243cccc9a0d0ecc821d9f"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/git_tools.py",
+      "sha256": "5fea1a49560fddf1274deebdc607acf6d88e437de62aed55c4fc2e0580b64eaa"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/options.py",
+      "sha256": "9d85bdab9fcaef4dc43069174b2feff71933806a6d4c16c6c58cffcb5d86a577"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/parser.py",
+      "sha256": "c5e9f2aae1384393fa99b2157a53c013be18a2edf523023baa7d451fbe3abcf2"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/prompts.py",
+      "sha256": "c8979f1738c6a101b03eb8ea659d7b7bd12b8bd269459c2d79f2ff889cec8e05"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/cli/web_generator.py",
+      "sha256": "3b4163ef6c13a8ea5ab022619f1a741df800892d55e7a4677f8615eabf8a0890"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/autodiscover.py",
+      "sha256": "5ff06a5f0d9e9d9a40f52e11931d28268beac3a09153aca0c3fb1d13ee75351c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/base_model.py",
+      "sha256": "b4eb9873e464220040d91d586a673aed3c8d81915958ecde288d57e291d7b0ad"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/base_schema.py",
+      "sha256": "48cbade2612507b5f8d700a884b7d4e9817dd589a06d748a4b93280d86ddfe98"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/bgtask.py",
+      "sha256": "479f71cf9bde270716f32e91f2b5a8ef62cce171123fe22694edd3f1e6d613d3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/business.py",
+      "sha256": "0f5f0bd725c5a3ede2378ce88cd487d6b6f5bdbfde9ef3e9d252392d0caf8435"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/cache.py",
+      "sha256": "1e37e30490ab2fb1a2e166a7ffc5d456fffc4cda06c63dcd7eb6ee9b94f289fb"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/code.py",
+      "sha256": "06f3bf1eda5ff917d39621cce0225722b0a8d7ad138521cde586f0ed7003b262"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/config.py",
+      "sha256": "61868f29bfe56a2f9429038cc6f5451f32231bf159deeb8a7d8d5060cc2af9a8"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/constants.py",
+      "sha256": "e64e28c55bd66ddcad635d01e2221cc327df4e8ede5ce1ed9e23dc2ed39b061c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/crud.py",
+      "sha256": "535ed808d908c258c2f4ecc86b23b5189910e3784c79cff878bead9f7bf5ad45"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/ctx.py",
+      "sha256": "04e82a03de3f41127df418ca420e0c6ff72b7e0b8ee00ad042161118cf1f6842"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/data_scope.py",
+      "sha256": "256ac2aad47f3f19c3a46ecc250f2113a55df16ada07b871d6ef19715edca2ea"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/dependency.py",
+      "sha256": "016f9ce1f23722712481132a6e4ccddb707209739ca6a991d390313c60c82c0a"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/events.py",
+      "sha256": "f93720fcdda9ef81000222e0c66d22c1b29fed2948eed10dd1c9371a9757182f"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/exceptions.py",
+      "sha256": "9a32e5ff0457decc42e935a9c891ecd5c2ec48439060eda622afb68caf665cf5"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/fields.py",
+      "sha256": "ccc8837a1c2258a225fa019bd5b0010f50737a34f58ebdc15e15998b2c017df7"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/init_app.py",
+      "sha256": "f5acd20179cbd9bf7bdd8457e5d5c0df682ead7e91443ec3cfcf5c5583e58698"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/log.py",
+      "sha256": "01c582551b6e99c07aa40704ada9848ad1b5f14c4f8b646671ccd7fc468dc0ff"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/middlewares.py",
+      "sha256": "9cfa19e1ac53968d1df2692a5b459052d42a096f3b83063c6281f22b3e565775"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/outbox.py",
+      "sha256": "9ec7f6519de143d406fde3e13e170bf11106bbbbd61b9e3a9443d57b610ec7ff"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/policy.py",
+      "sha256": "153d903dbb9d684ebc5daa6e192e7b2f9e26a983c7349b43acfc6a9eee0713de"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/redis.py",
+      "sha256": "b9d6524f3196e48c4098e0e142f25bc5e961c42035d6ca221fd92f24c6ddabb9"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/router.py",
+      "sha256": "2f39c39a7360fc1035949d8e44ba274f596845c607ea9c9cc6545b6a38608935"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/soft_delete.py",
+      "sha256": "2bf8b691971ebe26dd7907b42de945227aefc292c6952fb4b1855294522497e1"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/sqids.py",
+      "sha256": "c370088c1500d21685e833ed05e143a52a70c992accd784c23633a9ad800248b"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/state_machine.py",
+      "sha256": "c4e0aa72b85210a91eb1b664bf755da1bef5ffa76f5993dff31ea373a7648647"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/tasks.py",
+      "sha256": "1fd8bb41a296d27d12754b1c5116cab500fca15745c3d9bdde88c58d103a6e13"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/tools.py",
+      "sha256": "b5cea1de3eb3f5e9801b83a179d7da2a0c10a86313c3fc224d287f75dc2c9534"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/core/types.py",
+      "sha256": "3e3ca427b5f2e6251c46e2a29c199e2d6085e46aaef973110213866d106f3eab"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/api/__init__.py",
+      "sha256": "b37d7fc59fa11411421f7c67b8bf3838134d1256303ab7ef1fdaa337c6c1ec58"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/api/apis.py",
+      "sha256": "fed0ff2af8026371fbb97f505eca51720ceb0ae2f8f86479436e885243cb15c9"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/api/auth.py",
+      "sha256": "a1e0cc2075a850c9faf6556f655ed368f8d5acacf9d9bc662598032e63aaae30"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/api/dictionary.py",
+      "sha256": "2bc740f2d5837444464ab81c5edc8356524d2bde350d4d2a86df66356408c173"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/api/health.py",
+      "sha256": "7323556da1647e5a62a075857bb067c6590d2f0a196701017b4f881ca7ade673"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/api/menus.py",
+      "sha256": "53b30acec587a07f63f05cf96661e913b14b6a36d0dcd23c6073f1ba1a44d5d7"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/api/roles.py",
+      "sha256": "8588c388832b7bce2bdcf9485dffcb190641e9c3fe8efc463421d49ca6841503"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/api/route.py",
+      "sha256": "3bc9e59d401656484a1f7d895f57416a235c1192830c17c6a147db35bfeea006"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/api/users.py",
+      "sha256": "66bffd8d932d47c13af1010748edb28331f7b19a02ed73069e83e9eb85a5fe56"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/api/utils.py",
+      "sha256": "43ec7ae2acc2cba51fd3b959e179bb791f058e4b9e71aa7de57c821a2dfff38c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/controllers/__init__.py",
+      "sha256": "04e55c3e9a1141cbb9250ca7e26c79c6ef5115f8ce58ce1c6822ada0eba2fc3e"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/controllers/api.py",
+      "sha256": "6718b4297122c61b8ed75973de7f6d3cd22447231f192ea684d43860fab0e02a"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/controllers/dictionary.py",
+      "sha256": "5333fd274c67057f02bd303ff8d199e887e622b5335e045cc33d190f5d1a315e"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/controllers/menu.py",
+      "sha256": "9aea0471a2a76106f0b43fd1b2360b295a9a919e66fef330e9d857ce76eac7a0"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/controllers/role.py",
+      "sha256": "79154ac503a73d3c57b5afd857be3f046a346d70f0933d3765b45dd7350c0d9a"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/controllers/user.py",
+      "sha256": "e32d515fe8cb958848c24515b359f67137dab49682ad67ebb3d84d53880fc384"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/init_data.py",
+      "sha256": "0f3450d121fcbdbcdc7f250fb8b6a6927544342a8ae57c8460ed1d17a1e4287e"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/models/__init__.py",
+      "sha256": "a42cb955f4093a8c734c19ede8a7170caf91b5c9d8c48455c5db65c39989f9f8"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/models/admin.py",
+      "sha256": "2b1bd59a6ec659bd121820c19a69c970af86794a77d689ecd8a7b82b3eca0ae5"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/models/dictionary.py",
+      "sha256": "61d2b965d3b6fa0799aeb31b9d065d3d516b38f5a1a049c8e9aee9fcc648ed26"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/models/outbox.py",
+      "sha256": "c40b7be9d8663233cdbd590e851200a1516759e40594ede0ba588154c2d2c423"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/radar/__init__.py",
+      "sha256": "bdfad18b5c77fc28464f46f20e9c5b1dc30e1680021ed7f6aca9bb2017b94433"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/radar/api.py",
+      "sha256": "80d67dbb7132897da7fb5fc6dd1d30a3ab48e43e4e308b51f97d2fa379d86e30"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/radar/config.py",
+      "sha256": "84774d557f296978213dd853f301692b49fc5980b39c7f7721f23101080c851d"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/radar/ctx.py",
+      "sha256": "c42c17fa341c0488163001558b232a00c895f4f961c8dae585c3ebb555e64993"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/radar/db.py",
+      "sha256": "efe8f95abe380a2d0275d090e50da6ae577e946e7ad487f00a9fd17bfac988d3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/radar/developer.py",
+      "sha256": "d1b5cdcb9f31da1ea4d0d18a0763c78bcd1cc4596979f1ecb6525e30e5523f39"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/radar/exceptions.py",
+      "sha256": "496e650466a85e6ea9a73dd44b8c4d96c29977fcb3ae3b9e3900dd54b71ea1b2"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/radar/middleware.py",
+      "sha256": "cd144882a1ee7698116666086e468000be4f9cc1e1fe5d82ef7696a9db85a3fd"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/radar/models.py",
+      "sha256": "1a99a7743f75a6fac10e9a9cb46730265882090c68ce97a6dc29eb7c8bdb3979"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/radar/query_capture.py",
+      "sha256": "b9dace0dd46c7dac05329817163b67ee93e159767525e8aeef0e05e59d0fb4f7"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/radar/redaction.py",
+      "sha256": "05f941701b65a27a480e6b72eb39e7be508bf4a98537765a2232fd64f7828aa3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/schemas/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/schemas/admin.py",
+      "sha256": "7fc1b182298e1a914a197ee4d971a30c8969e21deadb0a6abc89aa9f750b4cf1"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/schemas/dictionary.py",
+      "sha256": "807c41660f3113781617e999136e2445e2c5b6bac2293153f8b078c244967a10"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/schemas/login.py",
+      "sha256": "c1be614b4a333ee243ce1da1dcb3c8cad70653a513a734f704e2216c601e3b3a"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/schemas/users.py",
+      "sha256": "3204f01b4c71aa6669754764d94ae57f2a1c2dbda6ed1e15afdbcb826d3575d8"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/security.py",
+      "sha256": "9ce283bce8999a0a4f610875729deb8ab80657820297fce04e0c538092f135fc"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/services/__init__.py",
+      "sha256": "3b0b6a850846d198118ce93c87f9dc7c521900011a52910605a1b09ee165c5e4"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/services/api.py",
+      "sha256": "7564d41ec2a622be4e4d62726b5fea066be2566833729a0f9d30ffa9be5b44d4"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/services/auth.py",
+      "sha256": "9d0c1723dbd6393ec7f16c64461a9af5116bd99e3e105402f941bfbf25d39a72"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/services/captcha.py",
+      "sha256": "3d4d926c1bfcb07bdaa3dc3b8b23a2563351db66e1199f34e967453c1a3f55a2"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/services/init_helper.py",
+      "sha256": "6d42b764c9e89621f37a143c05d685c4cdd0b75376299049ed34b8015d797442"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/services/monitor.py",
+      "sha256": "a4add8984ebaebfe4ad733ce0fccb204c8afdc4e11c76b92d61ec52c3d7282b3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/system/services/user.py",
+      "sha256": "7e7d7ff735ec6bc2fcf2bc52f4d09504f2a36205ea562e9d3e69bb24ae57d0e2"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/utils/__init__.py",
+      "sha256": "376ce8915535cee2c209082c98450c8a6217136c1ab07a2cba97565075bdee6e"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/INTERFACES.md",
+      "sha256": "9e8e3bed80b14a4560d903dfd51e841cfb3208b6a3ec4d8191c402cfb41ba8f1"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/README.md",
+      "sha256": "92e8c76fb743300120e3930c492aa269e350693c0aa724407c98a2c62e6e481c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/business-fragments.json",
+      "sha256": "f2220f438639f202ebf4b4c73128d1e3bfbe128f9fa28819e968bf8493809ada"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/capability-fragments.json",
+      "sha256": "42d709af66da0d7752ae4028fbeb5575fa906d64fa66b7c5184c137610c14390"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/contract.lock.json",
+      "sha256": "d89f4ba81b6d7a6968e2b6816c8792dc837f918abb802ca043160ed76a533131"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/control-api-map.json",
+      "sha256": "92dff8cfcbb0b1e6d9c305fb104dfe861e4482175401672a5bf66558c2969d6c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/crypto-fragments.json",
+      "sha256": "fba02670f681b28c9c1152109250f9a995f892ec02520fb0e10f8193b31e67b5"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/defs.json",
+      "sha256": "e0cc1df58945eb487e7575931e882ec2fbc160f4be3a92d2fffbdad7d2bed4a0"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/errors.json",
+      "sha256": "e7766f5542f02ee2dcd6dd6874f1090548db31797c8c1dce18b9fc1bdd5e8f7b"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/acceptance_result.json",
+      "sha256": "173240a0dd5ab954247cd1a4c1292bd831a90d4eb8ab470ec479140095f0c301"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/algorithm_manifest.json",
+      "sha256": "cd893256f7a906a02fc4f75da215b29ec2c5adc0e5bbfde305232003e501c4b7"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/crypto_result.json",
+      "sha256": "f47c44ed8a766de32b7ceb46ed537662dd121ef593513479a086855709d6638c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/crypto_task.json",
+      "sha256": "bcb35617289362c612a3704c9e757cddd7447a4032599a5132e20e8da1231ac2"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/dataset.json",
+      "sha256": "d43a7bddb67a99cbac19cf34cdf2310c801cf00ff326433059d42da791e2cde9"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/effective_capabilities.json",
+      "sha256": "0707cea2f30bb033008b3b3b7f046e91e6d11bcc8e4bdc445ca78d8506666e47"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/packet_result.json",
+      "sha256": "3b1971529f769499aafaa2ba6878cb94522c55b9e0f5c635b44c6f2f456a491a"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/payment_packet.json",
+      "sha256": "7cdd3e55068349588a8af85f21dc0b0cdf62b0878959b776423810adde25ff17"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/run_config.json",
+      "sha256": "bc130e2f8999ced6bf6d55128110a7b558eac0391fae4230b206ee0b66fe7cb4"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/run_context.json",
+      "sha256": "eb861aef494170d2b038d17d0f32b80d3261089c6b69d2d74654c6f4875a10d6"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/run_event.json",
+      "sha256": "54998482f0f387cb3d1394cf33143ea44c10ede21a024c79497c304bff310f1a"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/run_result.json",
+      "sha256": "f08d016d67c47ae4814e758f3ce48e92d777cf1d8b91b31deb52efb5cd62d2d7"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/tls_profile.json",
+      "sha256": "26574e0b08c7279c3ace3146334746576e26d8ca5a15856dbd22c1b97317fcda"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/generated/boundary-fixtures.json",
+      "sha256": "f20279edccb9b5a85281a33ae6bd7a7527d1bd2af4b5288a704fb1d3c6188baf"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/generated/boundary.ts",
+      "sha256": "b7da3f61e7f556384582d3c3ff987fb03532a2d217119016d268e8a011a12ada"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/generated/contracts.ts",
+      "sha256": "5119ac5cd3e885568374b0236fdc73397b9055ae5e32a0a24b319b9f8c7a3393"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/generated/field-map.json",
+      "sha256": "9dc2b4cba460f86e1931ea780818f7d25b72ee9f9560f9ee46c5c329fbd001aa"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/generated/models.py",
+      "sha256": "fd2c7edda1a579fba8e0ec6edf6da55f4e88044bce28bc21240d4a3265f35160"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/schema.json",
+      "sha256": "6d46909302fa66d259aa51f8ae944f9e8752bdec4e7232a2f9bf263edc37258e"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/vectors/ascii/fields.json",
+      "sha256": "78c3e87ab7485d3e15ab70cceba786d88fed76955bca9bc5c2d1178a3d395528"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/vectors/chinese/fields.json",
+      "sha256": "c18c765c0e2ba50544dd8ee84b6afc46d1a4fcd311c66940fb6fca381aaec39a"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/Justfile",
+      "sha256": "195aea463035cbdfbe049b002e7e779ebe83549f7b7de69ebff8a5d227fd1f5f"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/__init__.py",
+      "sha256": "146d26260317832127892af70b18be0a1bb3926503d85b327c6a84da14d3e2be"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/acceptance.py",
+      "sha256": "c68ae7753cfc49a0c574a08b18fdcb643236fd2e0befffb6124b88ae5bc465b2"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/acceptance_actions.py",
+      "sha256": "a9c3a5925e8d3ad762f5e17dc053d76b91d85b518aa080a6d90c536fe3d6228e"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/assets.py",
+      "sha256": "a2681e83698b5f6f6aa0437c4d7133051e0e3382b66f7905f3a43fe057d48af5"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/browser_driver.mjs",
+      "sha256": "fdc6e9cbf9a0b95cfb4665daeceb0702ca392ffe30b02084c19d62cf94151b22"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/cli.py",
+      "sha256": "245d3c4e3583f5fdc4a5a6de11b54f68ecb7db14039b44da04e720cc31593f28"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/config.py",
+      "sha256": "6fe96dc670d6824f20a0cc40b294f4ac6f5e8a5b59a796f5cd8917e591511065"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/entrypoint.py",
+      "sha256": "0dc9a4daf4fb3c72a19fc40d525390c8ec32ecbfc843b859daf96253e1b4b80c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/gates.py",
+      "sha256": "52f465de051a2e8660930f5377f90e080d86494b2a0006b517a3aa97383d76be"
+    },
+    {
+      "kind": "license",
+      "license_path": "deploy/phase1/licenses/pqmagic-LICENSE.txt",
+      "path": "deploy/phase1/licenses/pqmagic-LICENSE.txt",
+      "sha256": "8e5ff532fec98583b82c0c6e720dc4c706795f338d4cefffb0c322cce998958c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/lifecycle.py",
+      "sha256": "496a9fe7153df419e471ae68deb91424015f56a255ea99e59902b08bf118537f"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/manager.py",
+      "sha256": "be1824421ce18f35987dd21e434e4c4a4345bfa0091c844b96b6fca6da642cbb"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/namespace.py",
+      "sha256": "fe344619d12afad7a5083a0c68512b53cc415ee1edd2e416e96717733670837e"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/offline_demo.py",
+      "sha256": "b35c318979d77391ffea8ce9ffe59beaba7c79404601b569f8eb06a27941a5c9"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/package_material.py",
+      "sha256": "2a50322c374d5847acbe004b42d65ff5c60bdc0434211bc8161cdfea91c6620a"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/proc_inspection.py",
+      "sha256": "63285b2a208b29462493303e640ac2726638d4f0612e578de39013df6dc806e0"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/provision.py",
+      "sha256": "276185928755019aac0cdc87d0b0c30c906ac0550f0d5a184a2686f779ff1f86"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/reset.py",
+      "sha256": "3d2b10af968880dd4efb6aa615fc5c6c5d64a79d6c2e315cd0852657531bf396"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/run-proc-readonly.sh",
+      "sha256": "eb758d8f4ede950139d07f809c339d3c93b810884e1488b11c1f1715d97b82aa"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/run.sh",
+      "sha256": "e75d1420822f53b299f895e90b5961fca570f9cd5b82e9ecb80f63a3437879f9"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/runtime.py",
+      "sha256": "c9c92b39909df0a87e9db9f523d979e9c68250c303b33d90bf56ffbdaa65f657"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/web.conf.template",
+      "sha256": "2d97e582af49c0bbb4068acd75a732ceb82d4c473c1c8b4e1647bd2055d9cae8"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/worker.py",
+      "sha256": "b323f14feaa0d91cc59741f3fc5dea0d87894588949df93bf2e59929fb63e7a7"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/pqfin-base/crypto/README.md",
+      "sha256": "7ac8c176d2df83c30485f6416dd304fafd9b88840d1fa9cabe9ee7f0cc161f2e"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/pqfin-base/crypto/env.sh",
+      "sha256": "488d6a2422af7afd4cc1e93a0e2645df567ea5d48bb6a943b2fc2dd3694b6303"
+    },
+    {
+      "kind": "license",
+      "license_path": "deploy/pqfin-base/licenses/curl-COPYING",
+      "path": "deploy/pqfin-base/licenses/curl-COPYING",
+      "sha256": "e18f1989333b70044b2adfb7dc2f905d0119dbdcac3bc9f4bc9d540e3a29de5b"
+    },
+    {
+      "kind": "license",
+      "license_path": "deploy/pqfin-base/licenses/just-LICENSE",
+      "path": "deploy/pqfin-base/licenses/just-LICENSE",
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+    },
+    {
+      "kind": "license",
+      "license_path": "deploy/pqfin-base/licenses/liboqs-LICENSE.txt",
+      "path": "deploy/pqfin-base/licenses/liboqs-LICENSE.txt",
+      "sha256": "dc8b08cba0e7165454d0154c736e9901d8a85166554af92b470a1ee8dc8f3e60"
+    },
+    {
+      "kind": "license",
+      "license_path": "deploy/pqfin-base/licenses/nginx-LICENSE",
+      "path": "deploy/pqfin-base/licenses/nginx-LICENSE",
+      "sha256": "77c01620abf36ed747b7eca4bd271e49023fe3a8e2b3525bcf4b09c8e3aa28e4"
+    },
+    {
+      "kind": "license",
+      "license_path": "deploy/pqfin-base/licenses/node-LICENSE",
+      "path": "deploy/pqfin-base/licenses/node-LICENSE",
+      "sha256": "4573185d56580da2b890ba34a85a409257640f1c5632eade4300137266194d18"
+    },
+    {
+      "kind": "license",
+      "license_path": "deploy/pqfin-base/licenses/openssl-LICENSE.txt",
+      "path": "deploy/pqfin-base/licenses/openssl-LICENSE.txt",
+      "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+    },
+    {
+      "kind": "license",
+      "license_path": "deploy/pqfin-base/licenses/oqs-provider-LICENSE.txt",
+      "path": "deploy/pqfin-base/licenses/oqs-provider-LICENSE.txt",
+      "sha256": "9cd8dfb313b96f069a4aee7d292b57038678eeee80b2eab03b977857bbb66826"
+    },
+    {
+      "kind": "license",
+      "license_path": "deploy/pqfin-base/licenses/pnpm-LICENSE",
+      "path": "deploy/pqfin-base/licenses/pnpm-LICENSE",
+      "sha256": "4b8e2a57502758b2d034ece9cabf19dd098c5609003ed8dbdafd085274f25bd9"
+    },
+    {
+      "kind": "license",
+      "license_path": "deploy/pqfin-base/licenses/python-LICENSE.txt",
+      "path": "deploy/pqfin-base/licenses/python-LICENSE.txt",
+      "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf"
+    },
+    {
+      "kind": "license",
+      "license_path": "deploy/pqfin-base/licenses/redis-COPYING",
+      "path": "deploy/pqfin-base/licenses/redis-COPYING",
+      "sha256": "97f0a15b7bbae580d2609dad2e11f1956ae167be296ab60f4691ab9c30ee9828"
+    },
+    {
+      "kind": "license",
+      "license_path": "deploy/pqfin-base/licenses/uv-LICENSE-APACHE",
+      "path": "deploy/pqfin-base/licenses/uv-LICENSE-APACHE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "kind": "license",
+      "license_path": "deploy/pqfin-base/licenses/uv-LICENSE-MIT",
+      "path": "deploy/pqfin-base/licenses/uv-LICENSE-MIT",
+      "sha256": "860e3d7a86b84e6a7012c7a635fc64df475cebc6cce34dfeb73a5982ec58176c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/pqfin-base/tls/nginx.conf.template",
+      "sha256": "af36b667a336b63684f34f67af614e25ce86e61e66a709b7a4b41f1d4d90e194"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/pqfin-tls/Justfile",
+      "sha256": "7a3ee1fb1af4bbfea94394528e6196e7349d93d2b14d6f3ddd5b8a925a4f5f2b"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/pqfin-tls/bank_runtime.py",
+      "sha256": "826db4ecb37325f1a68d1eb5d7c5c457eca993b4fb9f5fc74c04f4f39186e3c3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/pqfin-tls/nginx.conf.template",
+      "sha256": "eb8514f2c28d5ca743b8221068dab8db02e8e2c4060c06ea018741c73b409312"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/pqfin-tls/run.sh",
+      "sha256": "6efe4e1f9d6ac051798419a0c03b89df79e475ba18abf7b52bbd7db2a212fa38"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "justfile",
+      "sha256": "0ab9d481a9bb58954c94f242d71b023976fcec546369110dfa6641d416f2c64c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/CMakeLists.txt",
+      "sha256": "8680b64849da03578b2a95f6d1dafc7b2c78cce7f488e58865d35f7696357bf1"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/baseline/liboqs/README.md",
+      "sha256": "3c593a89e2e790fd44ccfb802503ee6879341aef9eb8bd9066b28642440afc42"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/baseline/liboqs/adapter.c",
+      "sha256": "d66789fc814e142a6cf90dd0822940670bd7a997c9069608a8d220fb1a0837b6"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/baseline/openssl/README.md",
+      "sha256": "1a4bb6ee7421dc27b2543ea3505b708613d39fdc6385a70fbd7d21fefc9d3cb8"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/baseline/openssl/adapter.c",
+      "sha256": "5223a3ac84bdd8c9ff499441fc67a6514776532dee6129243946cfc7bd5a45ba"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/baseline/registrations.json",
+      "sha256": "15bcb1f7163aa17be345bbea60e665398222b5110a39fb63b59448ff3ed2abdd"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/core/README.md",
+      "sha256": "70555130a89390a45f39f6a8f85c90294ffadf009f7dd3bc8bf9c1708f35195f"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/core/build.py",
+      "sha256": "4a8bc95c9641d66bda556d74e974bea9974969b40ba0a3d015eb90cefbc8b0f9"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/core/common.c",
+      "sha256": "acd4d950ffd68dee7a908e5012f8c1fbe5cb59650fe0d5ea2e3b193ba453b5bb"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/core/files.c",
+      "sha256": "9d5915b3c077304541931ddba5022a4c48770cfedd5ae2d9c42dd10b2e31e481"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/core/files.h",
+      "sha256": "1fb0a3bb8aa61d1b702c05a0feaaa52c124b064c7bf8cc77c702c4840018b978"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/core/include/pqfin.h",
+      "sha256": "11e0c0adfe76ba6a1b159a1db5e5d0d13509afdf1bc70d582e4ad23a31ca7c36"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/core/launcher.py",
+      "sha256": "cb6908f177667bef75df4bf00450a38a611534ff936b0e9e5b74fd260008152e"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/core/main.c",
+      "sha256": "b12602980db0bc614e3c1017d504b69271b6550b1ef48bfe5a9b971a40358ade"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/core/process_control.py",
+      "sha256": "bf660d3534e462e0e8e67511fd912769f8658b0335ed509d94fb3d685217f2b6"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/core/registry.c",
+      "sha256": "7fa7e887b73c014ed8c98444527ff775c0f0c87ef92190450e71c6d88a643f2c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/core/task.c",
+      "sha256": "0050902b50bd05c4588260c837f0f27b26c5f0310ad2e177827cefd00fee4b8d"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/external/extension-diff.md",
+      "sha256": "0e97c29ca1e5f3b86726d56f2349b6fb71a55d8f686e42c8431b678c3d553093"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/external/pqmagic-aigis-sig/CMakeLists.txt",
+      "sha256": "b68a022b495bf3bcdd8b775fc70a2babe3b965d935cf0937bca3e39416e538c9"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/external/pqmagic-aigis-sig/README.md",
+      "sha256": "4fec83c5d98291728b053ce4c77087956992038fe94daf11b2f227707ac8b03c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/external/pqmagic-aigis-sig/adapter.c",
+      "sha256": "9398a26baa62d0735d01937eff57797830d4427e3f36233ebd77ae73a84b3535"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/external/pqmagic-aigis-sig/registrations.json",
+      "sha256": "41b7e6a40e814ab7976a3f0cd1cbd3122275d2026309bef5a3a1bb849d3c3471"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/external/pqmagic-aigis-sig/registry.c",
+      "sha256": "6e2f9a1ed075d8774e1bf9e87490d61e021db60b9314dc2f10ab053464dd3785"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/external/pqmagic-aigis-sig/runtime_shim.c",
+      "sha256": "e817750a98ae4b76b7ee85571c558ee1b6297a51bba26533a23d4c2402fc4da7"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/external/registry.py",
+      "sha256": "f93151548ce6c3c50f1dfe970efb1b682273d1ca7085a2803de2e5c45d91e1d3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/kem/CMakeLists.txt",
+      "sha256": "cb0be7b622f483ed040f381302ceb41476463f14a3869d45a53dcbb7d26b9432"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/kem/README.md",
+      "sha256": "48e81fd8acc09ae5a997ef204cdc26dfa1261b9500aefc4fdf20f8b6371f81b8"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/kem/adapter.c",
+      "sha256": "7425242e98e9a01b086c2f5d85654ccdc58fa86be55331214f6c1adf5610bab0"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/kem/include/pqfin_kem.h",
+      "sha256": "105d21045d53b4adae189b40a2740917d987f9aa1e89cc39cb99f7c00da050a2"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/kem/main.c",
+      "sha256": "a33cfcd9758b16dbdb95ab04b4c218618e842edeba64af04fa0689bcff5abf86"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "native/kem/registrations.json",
+      "sha256": "f5bc864698b56e67a16c9a778d481895d6e485dfb5254c7d9b2d6204c5b8ff2f"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "profiles/tls/README.md",
+      "sha256": "a2cecf667c3ae57b95a0d93311a84d482631c38bfdc4e1ec6c4c75c9d93dd076"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "profiles/tls/__init__.py",
+      "sha256": "c49e1f8eb9c58ddf8a3b273f80c9e09cccfb2fce14d29979ee3fdfa72fee5b62"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "profiles/tls/gateway.py",
+      "sha256": "cff9e959a5f65660e1c59dc8c89b29048e88e7b3e9e66ff136c7113899b59eb5"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "profiles/tls/interface.md",
+      "sha256": "8dc820037e31b23c86eb38f4a202adeb7f76487242bb6651f246d251e6279628"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "profiles/tls/profiles.json",
+      "sha256": "537b55fcb9ee32286d42efabb531dae7803fb1b456c8633c4844ebdfaf307c7d"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "pyproject.toml",
+      "sha256": "c9a19c948e299712658a95917cea42ea76fb42ba5dcf2ea617a5b37eacc1b386"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "run.py",
+      "sha256": "6ff52113e4315d88c918c71839e84274ce7bb11b96aa639460b9458463dd0fae"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "scripts/bootstrap/README.md",
+      "sha256": "32262c269960f68763db1ab7ef7c2f093179ade79745f816e8ba3dbbc9399309"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "scripts/bootstrap/crypto/build.sh",
+      "sha256": "1bf14688845188d7977820b5cc36fe09c3cab2635ba4439bb30c5cfa58fc6a77"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "scripts/bootstrap/crypto/example_signature.c",
+      "sha256": "7018eb32bb9ea76f9ada18c0e4248d32a756796c5e9c84b67f76cdcbbf097c27"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "scripts/bootstrap/crypto/prepare_provider.py",
+      "sha256": "ddcf5a4d49c1f8efa5542fe4c78ff09d8d6e23fa9535cb1692b80620b539b4db"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "scripts/bootstrap/framework/Justfile",
+      "sha256": "d326bccc5539848a48e1951cac8966d47c2cd2aa355d9a51e09b626f7e6ab20f"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "scripts/bootstrap/framework/common.sh",
+      "sha256": "cee4fd933c7a2f24150f3e0b56a1e6e03f84036736e46e7d3793a9bf0372a447"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "scripts/bootstrap/framework/http_probe.py",
+      "sha256": "5a51a21b7b1d8ea3b42ee17bba5cb5163e2aadc8ddb666acbb5ce291d6b97751"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "scripts/bootstrap/framework/install.sh",
+      "sha256": "4dd9f65590b688d20b7c1181b1fb2fa5507def58ea30fe1289c128db2f200a3a"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "scripts/bootstrap/framework/manage.sh",
+      "sha256": "d68856bad2d271300284733197d86486ac370f89355430d40755c7d992cc4fa4"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "scripts/bootstrap/p01_gates.py",
+      "sha256": "706222c4dd791560566b8aa97368a8cf22eff0d3a9b7ca6d3aaae7b9c6ad9860"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "scripts/bootstrap/tls_base.py",
+      "sha256": "aab2605d4a46ffc57eaf3a32ef69b22389d5be23882d14c2a69d63dc5ed8f233"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/core/Justfile",
+      "sha256": "0a00adff0ddc05e2c5ee9d9eea115270d5d34bbe7372f5e2b46549896f87759b"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/core/gates.py",
+      "sha256": "49d0540d5c552d10e027d31ba5a0c1fb3dc93592ffa32527b249fde5452b0355"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/core/liboqs/run.sh",
+      "sha256": "e25c37f93c6fadc3fea2839e0ca997e4596d8b99fe44cbe134bb79f4b597f929"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/core/liboqs/test_adapter.c",
+      "sha256": "ea3f2b029ac253c432f2e05a2dc0d27084a65bd08f3332b6dc3cc04ebabc187b"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/core/openssl/run.sh",
+      "sha256": "b50767ed2a1e9d43a0a326b49863b562b4111ed294d107985983df8c87a85829"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/core/openssl/test_adapter.c",
+      "sha256": "9d28f6b0279a97a0c4becdf88c1b48b638d3683b85394cafbb278876fdc349b0"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/core/review.md",
+      "sha256": "b4d6c53b839f5880353a40198795d656444f67e95335bf77e25fe08d6cdd5751"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/core/run.sh",
+      "sha256": "ce3d4cd39e574885fd10e39bb96513cb7871b498356033563067d41004fba282"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/core/test_faults.c",
+      "sha256": "5683277359b45f673c62400fcf7b7ea6402ae1751d5abc08e9ded9e6b5ce6134"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/core/test_parser.c",
+      "sha256": "d85282ca2840191465c9f0adb3b5f25b3ca7b2a0f7e09fa308895fd10d3beab3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/expansion/Justfile",
+      "sha256": "761f97b898a732f98e0ef340fd56de6c1b83f51774ae566fd7b3320b8c4d073b"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/expansion/README.md",
+      "sha256": "6421694db68d6d94032b08a10eeeb52dc37a9541ed6e9b9ca6556d84db516113"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/expansion/aigis/run.sh",
+      "sha256": "8f2810f593b6e7f9a03f8202cb8fa41ea1156abf5950c1ef8df38c4fd9c5f7da"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/expansion/aigis/test_adapter.c",
+      "sha256": "988b900222b6c0fcc8928e8c622cb745d5c76cd4caf62a9a54efefd68eb56129"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/expansion/gates.py",
+      "sha256": "3f3084bcb980c1a12d686377f3d17d5992911022cc4dd22590134e59df29c9da"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/expansion/kem/run.sh",
+      "sha256": "13542f9d65a477c9f14fe9e100e3de2b60feac03d7643f1403894aa8a0b9ab66"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/expansion/kem/test_adapter.c",
+      "sha256": "9ade8b4c6aedf1062dbf482ebdba382a57b8f9d97df69f132efb94aef9f5958c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/expansion/review.json",
+      "sha256": "cd2258d10bac56dd2790d950989ce5f8ff1a760eaf7b9542acd9c454b9f465f5"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/native/expansion/run.sh",
+      "sha256": "238df3b3fc1f3d1acdb5b2a23e7adcf1790fa8f79b7f70046f058d83fdb838c0"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/ui/pqc/__init__.py",
+      "sha256": "fa87ef6839806a787ffe453620120b55819dd69366c0407d12704cd9cb4c71dd"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/ui/pqc/browser_fonts.py",
+      "sha256": "e544a5670f8a8fda848fece63978af1837815db3c8895a290163e2be08d7d4bc"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/ui/pqc/runtime.py",
+      "sha256": "2718b37c221deb26a58c0d8ff2510cdacb9bd397fda5c5f2f036c99996ec5e99"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/__init__.py",
+      "sha256": "9001f116caf47ae65b90764b93cb849151cd9b890ce4d96d10363cca1763022c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/assemble_schema.py",
+      "sha256": "89bd27d2d466027e7f985cf92b89e260d4a7643edfdccd74cbc762642d90f7f3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/boundary.py",
+      "sha256": "08c99a51aa9c6f75ad6385b7bd8348f4c43a383b4e8d7f2bb8f2aaaaebd401dd"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/business_validation.py",
+      "sha256": "24eb6825b8e831fecc4fc6fe91c2c40bbbcba464d45a59043aebf0c18b2e0da0"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/canonical_encoding.py",
+      "sha256": "b18a6b99bd476110cb29de222efa80d03f5920a8a1e8c78d1151c20f79594fd1"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/capabilities.py",
+      "sha256": "0bd380155ab10abc20f09298657889aaba57d0fa2a350dae3c033656264404eb"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/define_common.py",
+      "sha256": "18cddd5f232746f2a7509690526d910a82f82f01271a722e967a25fe3d930766"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/define_crypto.py",
+      "sha256": "bac6e4ffbefb6edc8bf801686d263c2ba9de26ebcf0103669dd17851a59f56c3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/errors.py",
+      "sha256": "bafb409a1a1c99f1b88e5f1aec5799c9826131b665c390726beb4a40be1eb3c3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/freeze.py",
+      "sha256": "b0a9103c8b7dc3a4df17beba004956b70be32e8cafeb127499e336c0756f84a9"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/generate_types.py",
+      "sha256": "68773bd6e0dacb7c3759dad3742d121f5fe472b65b5bfe20db6808e113c643d9"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/schema_validation.py",
+      "sha256": "d90c2638d2afa83cd83cbf3c28486fb96e63de259bcbb22c7e547ac9017c89ef"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/test_compiled_schema.py",
+      "sha256": "b93f2467f50e1e5f46cd9b2fe8dbf9e125e74ade51b69fbf2125a30f17843e27"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/test_compiled_schema_equivalence.py",
+      "sha256": "8bbf5dd1ab3119194585f2be775efb8ea4e12887d65ce5f83201c5774d1f5bb3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/test_contracts.py",
+      "sha256": "bdbc0591e2644eb4d119658c6dde84324b25a729fb729b6cbb6e3e47bc0d5dda"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/validate.py",
+      "sha256": "c54c712f27805dc3abf91c3b96e66d6d3d57ce4934a7440f77ff5a2608b3d2c4"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/verified.py",
+      "sha256": "562ea0ee0828c3a1fc6efe478adc9cb97bd4586892c10eabfba9336eeec8af67"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/write_vectors.py",
+      "sha256": "6319a0f77534decbfa229a2ab07a7dd277872462a27dbc1e7bb6c2bcb0abfe14"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/planctl.py",
+      "sha256": "c212cd453760bd1fe98a0367e144d3967a7a9959aeaeb1596d5f8807bbd3eac8"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "uv.lock",
+      "sha256": "d685ef7b2a060cc4b32d413458319fcb98572e7fc41db5958b3c680a35d2c1e4"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "uv.toml",
+      "sha256": "c17295800a880fdf93f83fb79ed6889e95f4c8797bde7a58eaaf897f51cdee5c"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/.editorconfig",
+      "sha256": "520c98f48220469247bee734f73bb4be1388c034ba78a4f571a72b26db75b1d5"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/.oxfmtrc.json",
+      "sha256": "bc35bac38c0733eecf5b580f9a081d760a1d72ae6166854492aba5f638ac7cd6"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/.oxlintrc.json",
+      "sha256": "9097548ababb23176e07d708cd829bf316eb3ab2aa3656eba85799fc6e3b74c1"
+    },
+    {
+      "kind": "license",
+      "license_path": "web/LICENSE",
+      "path": "web/LICENSE",
+      "sha256": "a79a57b906af5b6e51b0adcf3c8f5a88ea6e72191304daf45fd3f4173775ee23"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/README.en_US.md",
+      "sha256": "fa8d154933687b00342ccb3e7b3536800f72ccc9a8d104dc01ef8992872ee81a"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/README.md",
+      "sha256": "d6cfc6c6982ec3257facced46ebf87450fbfb9557ebecfcf15da0946ae673bd3"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/build/config/index.ts",
+      "sha256": "d21c75cb7972d51da3e6434c2a75c2e04773dc4025bde745fef6ff0ecf1dfaaa"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/build/config/proxy.ts",
+      "sha256": "2c12d88c55b19f89e121d3e52ae8230e6f899a658bb22e6e200f8214e7ba4175"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/build/config/time.ts",
+      "sha256": "e4e154f1d584bf0c2bf8952f46bba6627865c26e6c47bdc09de6ee5754315c30"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/build/plugins/devtools.ts",
+      "sha256": "ada1339a391eb187120dbc0751e3c8d77af811ed06d283ac6771cd3ed520a6f4"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/build/plugins/html.ts",
+      "sha256": "10cae38fe6bcdb8788ca8307b897e45e1fde9c07ee7b907849250ce07c952cf9"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/build/plugins/index.ts",
+      "sha256": "f360baa87f46c5d2835f5a318d9cb0d95207280aa69895348e402fa6ca3dbec0"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/build/plugins/router.ts",
+      "sha256": "51fc9e7a78a7f58d66fa4b030151885eda38681eebf1bf64ca5493f4af2d1296"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/build/plugins/unocss.ts",
+      "sha256": "bdab7cf4317ce9c50a477e61014329844583a8075ae0d114c7776220fc95e73c"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/build/plugins/unplugin.ts",
+      "sha256": "661526d593afc5ef97c4c579303f86972350383c73c94df6cdd7dba9b8603d8d"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/eslint.config.js",
+      "sha256": "3defd82bcdeb7e92d58cb8085087768e9b8a6d53ceec1fdedb33c2c7fe0156ba"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/index.html",
+      "sha256": "3d898242ac435e6309472281d19ba877e46affab1feb41b85914353021d99b9b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/package.json",
+      "sha256": "904544068cf8f1384a0585604755c562d46e9f9f8760ebb20ec84ca4d4d786ca"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/alova/package.json",
+      "sha256": "3cd6dd3567ed87ec77b28248bce1d0e83a80ba80962794f8165f81b9022b9548"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/alova/src/client.ts",
+      "sha256": "8a7fdadfacb17960557015b563b94f20e041d374f05b839d5b10d647afa0cc60"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/alova/src/constant.ts",
+      "sha256": "36de6c8ea41b6ee11548dac0a70284a638e4ec2bad87b411185211c1029ea8f2"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/alova/src/fetch.ts",
+      "sha256": "996db37ad7eadf9cf37fa7b5a424d6d3c44b9b3e4382e7f21b151c9ec2eda89a"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/alova/src/index.ts",
+      "sha256": "7a3e4089a66ef8480f52753437ae96899fbec26cea5a56232f1b2567478bc5d9"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/alova/src/mock.ts",
+      "sha256": "949f6bd7a5453ceef8ab3ad332753593633b03335b894fe0c21614e703b5e325"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/alova/src/type.ts",
+      "sha256": "5326f02c9d7a91a17704039471446e8f810071d4acabe3123ea170a98c5fa2fb"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/alova/tsconfig.json",
+      "sha256": "4006fa00b01dc63029c836abe47f7491c8d4b0547670d5c17f062885ae80a56b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/axios/package.json",
+      "sha256": "7fb8889bc2b5c0424212ee678ee3ee42f71fef0759a77ab693e48378bdcd3b9a"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/axios/src/constant.ts",
+      "sha256": "19744cae55b93830f31c7116c6378a1e7c39b50d8e099ed303345318e9be1b25"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/axios/src/index.ts",
+      "sha256": "f88207b12ce271d14f9ed01263fe3db042e1b1844de5bcdfe99c3cccb9b9f91d"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/axios/src/options.ts",
+      "sha256": "f55353b7ecda686f6e3e3348a2e62d4a0572134c440903b7eec8d26e5c44c17a"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/axios/src/shared.ts",
+      "sha256": "8e68a69cbe374b0dea77d1b46f9ff1963a0c61c9a621184113191897887fe19a"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/axios/src/type.ts",
+      "sha256": "8a620db9a8cebf9f31e318a6a99ddb99b594b8e18e4b7dadee7a8178b244e0b8"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/axios/tsconfig.json",
+      "sha256": "4006fa00b01dc63029c836abe47f7491c8d4b0547670d5c17f062885ae80a56b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/color/package.json",
+      "sha256": "f9a85c3127af9aa41a604fb929705c82e91b548634bb5c51bb842745bab337b6"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/color/src/constant/index.ts",
+      "sha256": "08cf31e6be1b1951e2a5b1013b12d8d414df15df8da15876d0cdc916ae888ab1"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/color/src/constant/name.ts",
+      "sha256": "46bc14cc75ec8cc1723c4358f9b91d429a85a193b45efb71f291c881f1b08a3d"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/color/src/constant/palette.ts",
+      "sha256": "45527020a5c8444a19ffe899c2219efa782546c411ff4332ef9fc3cf828ac495"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/color/src/index.ts",
+      "sha256": "3d367b3a40917e2a2761abe34df44717061d3d42a65c118aa310c66235f49c35"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/color/src/palette/antd.ts",
+      "sha256": "9da20999482db691e082b1ff19e15215a77a7fe6f13c72a2ecdb08c27ff9581d"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/color/src/palette/index.ts",
+      "sha256": "9eedcfa88f85c2fb552dbb73121a44c2f41f37919c89eda4b5be6ba5c537183a"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/color/src/palette/recommend.ts",
+      "sha256": "aeb298c529a47bd8603213827a690d9bf4a8fab11aaf29005350bb31ffa258be"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/color/src/shared/colord.ts",
+      "sha256": "03ee9a337db840c19d0d1af1c98fdd4013764515ea6647cf85c2976ec6d8ec13"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/color/src/shared/index.ts",
+      "sha256": "2faa6e4580e982b365b10ae6269eb60d52d8d8e413731d46baf04f782ebdbc7f"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/color/src/shared/name.ts",
+      "sha256": "26ebc6bb07987b9430d3ba60bfb81dee297dc80e47ff8e9fa3c86ba06eb507da"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/color/src/types/index.ts",
+      "sha256": "bcf13a648751cf942d72eafa88108e1ab2bd9f3dd023b57b094fafebbde689b0"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/color/tsconfig.json",
+      "sha256": "4006fa00b01dc63029c836abe47f7491c8d4b0547670d5c17f062885ae80a56b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/hooks/package.json",
+      "sha256": "85dda3f49a945b5c6caa958e39cda63250315f3bef5ded6d5025143a268ea127"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/hooks/src/index.ts",
+      "sha256": "0711f1b37abfafe4cf4c739db76e04649ad60f8de7ac59729de5a76a288f9d7d"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/hooks/src/use-boolean.ts",
+      "sha256": "8fc9a619c98a2d0ce04d167d869edd7fbe628de9da9035438c6d1a29641c65c9"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/hooks/src/use-context.ts",
+      "sha256": "6ea2effb6db547de7e50fe1aed1a4ea94f2e979ab321fff9e1ed42e4db47959e"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/hooks/src/use-count-down.ts",
+      "sha256": "41de8aee864439eac367d2b6ddc6674a9333727b794144b24823da5d37a2f491"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/hooks/src/use-loading.ts",
+      "sha256": "852d6c8815d30ae2c7cf54f958b92cee33bc675625556b206f70023acb775a38"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/hooks/src/use-request.ts",
+      "sha256": "4bf7f9945f06b95f258c0681ada116e068693435d9972fcb11f89e8f6b5f9858"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/hooks/src/use-svg-icon-render.ts",
+      "sha256": "baffcce81d479444f65ad9c8295e20874b506af6bddbcb792316ccc4ba4cbbd2"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/hooks/src/use-table.ts",
+      "sha256": "af7dd555128cd757018556c5403f20bc60a50235a36dbe792c7bdd20d0de0df5"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/hooks/tsconfig.json",
+      "sha256": "4006fa00b01dc63029c836abe47f7491c8d4b0547670d5c17f062885ae80a56b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/package.json",
+      "sha256": "a730db4f941e021be512c8c99a34ca530937229532e246ddf7ff9066872345ac"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/index.ts",
+      "sha256": "319dd726edccc4cc8d0e129a116b2297ca202542faf08e76183a8c1574946c2b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/libs/admin-layout/index.module.css",
+      "sha256": "e0f04ee45b78734b6d0023a8f46d9193ff07befdc3636c61d776b29c4d0b6774"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/libs/admin-layout/index.module.css.d.ts",
+      "sha256": "20690d27481388a9655409e333f0cd16162179125a97b66eb6d6ea6abf897515"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/libs/admin-layout/index.ts",
+      "sha256": "c6f6619bf8d1378cdd38865a952a87335e3f03db2e0ecc0e9c2eb034f57561de"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/libs/admin-layout/index.vue",
+      "sha256": "29fc0e135272cc75addd324f982ec6fc5dc9808a3f41358ab21546f617b83a76"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/libs/admin-layout/shared.ts",
+      "sha256": "7aab996810e603f21a9ff7e1638f5c53a132d43225c592430ac20473fcf768ea"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/libs/page-tab/button-tab.vue",
+      "sha256": "9c066c71ceba2364da763d7484eae38923ffde7312b1aabbcb1d44cf24d56927"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/libs/page-tab/chrome-tab-bg.vue",
+      "sha256": "8db7394cc0f2806ff9fe209e37b6f35a6f7fab8dfe16f1cf223cc092351ef9a6"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/libs/page-tab/chrome-tab.vue",
+      "sha256": "4bb73d211a62fc209f868f1c78c338227d56621a4482f0cba35f176132da7028"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/libs/page-tab/index.module.css",
+      "sha256": "f470550abf8bf6d4751ba55a06ed9712120a1b3ed14c82038167d648f0f70031"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/libs/page-tab/index.module.css.d.ts",
+      "sha256": "eb9e9d3f2b589d4750d68535c64ce6a9f793b2afac4bc558dbd56c090ead180d"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/libs/page-tab/index.ts",
+      "sha256": "a5952e22e2dd30e7c3bb61f0217012a4360b7efe4567f8faf971f6b90bb9416a"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/libs/page-tab/index.vue",
+      "sha256": "a90ddec22b4eb121f1ece9ad84a143ce6b45d0065fff4f49b76f27a28449baad"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/libs/page-tab/shared.ts",
+      "sha256": "a4ffa31f282d2597808ddded2e62b34e2d39f6289b85e31fadb68c7bcf4d7efd"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/libs/page-tab/slider-tab.vue",
+      "sha256": "4d959c1523b9f96f3af6d6962d4605bbd1245b0755e3e8554caa0eb05ad258b8"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/libs/page-tab/svg-close.vue",
+      "sha256": "673f0a7d45b9e11dc950a43dddbfd35658535b0946167029ca069b506ed3f4af"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/libs/simple-scrollbar/index.ts",
+      "sha256": "ef0a5ccf2c95a68a7f2cd9e226a4a4020db7ce1aaab242c84b6b1f6aacbc4d9e"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/libs/simple-scrollbar/index.vue",
+      "sha256": "d6c655c778dfe6c73eecbac33bbf1f960957ae707946faf8d329db657008db48"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/src/types/index.ts",
+      "sha256": "8f82ed23313f41ca35f7550523ecc319848aee98ea1011e05d6c43bd75766eac"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/materials/tsconfig.json",
+      "sha256": "4006fa00b01dc63029c836abe47f7491c8d4b0547670d5c17f062885ae80a56b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/scripts/bin.ts",
+      "sha256": "944fc002e9594402441d1ef82acdd89f0c083653e8c2c1b7cee1b372b69a5f05"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/scripts/package.json",
+      "sha256": "1bb37f08e237b64d26e1fb85b1f36decef68fe5c602ef6cb4f17ae3d0eb00223"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/scripts/src/commands/changelog.ts",
+      "sha256": "ee421f8635bc2bd112fc4415e0b34bd9069e043e85c06fd95d1fd7bc6f2abc34"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/scripts/src/commands/cleanup.ts",
+      "sha256": "ea004b63ee62058deb9adad1e29faebe8972743198da6a76718ee95e4514c281"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/scripts/src/commands/git-commit.ts",
+      "sha256": "db1efef41eafb3437c78ae25712b804949b59082a58bcac09ec0fca8b694331a"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/scripts/src/commands/index.ts",
+      "sha256": "404c2458c62bbfdf1a9abf21f76b35a4846c01f515a69ba04bdd560b1fa50cfa"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/scripts/src/commands/release.ts",
+      "sha256": "9f5e930e308fd06561d08af6df0252ae02c474f963aeb74b791933671a839e26"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/scripts/src/commands/router.ts",
+      "sha256": "7c6287cb4da722ce4f21f7f809f916c8765e11588e033e2d7cfa7a8e553b8937"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/scripts/src/commands/update-pkg.ts",
+      "sha256": "7897655230114aabcf359b9ba31391a3156c721006dc69b062361295c76a3f8e"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/scripts/src/config/index.ts",
+      "sha256": "b7a1f17d23fafadad76ae270166ecf975d54b58c4392c175f7f64533c9327964"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/scripts/src/index.ts",
+      "sha256": "cf8d5035d287fa09d24c2239be1d5278856061075d2b753932e78b7a65e8a8e2"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/scripts/src/locales/index.ts",
+      "sha256": "681e06716c008ba555074cf0c33015e486b6a53440303856925220ac1a56df89"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/scripts/src/shared/index.ts",
+      "sha256": "c510cb03c36680ae8e8f64703ed131549aa37ced87f6fdd0368bcbfb45eae3f7"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/scripts/src/types/index.ts",
+      "sha256": "3d97eee88dd1f3ede87b92bb3b8d6472bc0d5c51c803a838ffbc79011aa96117"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/scripts/tsconfig.json",
+      "sha256": "1d0b3eeb86f8abb1321b515e645d8435afe3fa78fcd3566fcad4e5a4349a1690"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/uno-preset/package.json",
+      "sha256": "ee13c20debd469caff4ac0e8fd7ca62d8e971c2530967455f34bfb5acf95318f"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/uno-preset/src/index.ts",
+      "sha256": "c26dd245fdc10f3f93eedb1184635d5913f6baafdd0aaa9bcdb3ce98a2471552"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/uno-preset/tsconfig.json",
+      "sha256": "4006fa00b01dc63029c836abe47f7491c8d4b0547670d5c17f062885ae80a56b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/utils/package.json",
+      "sha256": "e53bfc8acb9fc6ff0cc46822e47326133550a3e9007e241a511467e77b1a38c5"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/utils/src/crypto.ts",
+      "sha256": "d5af0a7065908df7e0e1c8e1f2242e4a295fa0fc12fb747f9607e0a5f27fcaaf"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/utils/src/index.ts",
+      "sha256": "ea83435cbce4257703326a101691589129a41694aa376b137a0e43e04e54df9a"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/utils/src/klona.ts",
+      "sha256": "c6003d14c1076b0e3123858781c97a4f3f2d65b90297f0ee02e10d3cb47b3fe5"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/utils/src/nanoid.ts",
+      "sha256": "a05506284e264ee1846c9827feba9528e8f7d788bdb68c65673763cf4ed685d9"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/utils/src/storage.ts",
+      "sha256": "0269f2d6786fc4d0022d6a029acc1e19385066a977a3437d3adca72bfefddcd0"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/packages/utils/tsconfig.json",
+      "sha256": "4006fa00b01dc63029c836abe47f7491c8d4b0547670d5c17f062885ae80a56b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/pnpm-lock.yaml",
+      "sha256": "e1bb2a6b89fb41d6b687a0af5a828993c47eb5e636d135ec45d11347ed1b5298"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/pnpm-workspace.yaml",
+      "sha256": "3e4c55bdf5b277789428158ef9f4aac8f96e0d45a9b831578e5e21e2a1ef6624"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/public/favicon.svg",
+      "sha256": "14920ecaa5876b845b3fc0e0ffce05c74528aec0630f48c5486226ee1d3dd09d"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/App.vue",
+      "sha256": "4dde9c0c876f5bf0e481fb812dd43a08d957d313103bb73d49d37d0789f675fc"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/imgs/soybean.jpg",
+      "sha256": "e2af83ee5fcee6a7615ad559152c05c25b57aea3a5d23673cb5553777110b245"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/activity.svg",
+      "sha256": "702964f4cbcb3a55597f9655b10317b77fa240841cc7c32b4d098fb1297a6edb"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/alova.svg",
+      "sha256": "b9e0e3c462e9e4d42cc5a6cce4e4ac3b1ea7cf3514ff1380d3b9f028549f322e"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/at-sign.svg",
+      "sha256": "3ff078da7ce900b1403c836b838c11e2703664d92289566e3114a4c69b60b06f"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/avatar.svg",
+      "sha256": "5d472afd420ec84d0208c42661e778b2cbe6cac6cd8104c8b9267ba9ce050906"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/banner.svg",
+      "sha256": "6c602e623d4330798e61088038ce2531905ca55061236a6410a73ce781e0a705"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/cast.svg",
+      "sha256": "19a586c1e1159b705fce6409ec52342d25b331649ef35c3a231cb871284f9d5f"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/chrome.svg",
+      "sha256": "d1631ab365de00ed1190eea2e05fc79f9a2698108d07984a0fcaad62b47a7b83"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/copy.svg",
+      "sha256": "9588db86a614ddde1733c557782b7de3bc30dbd214345bcb764dfbef0b51300b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/custom-icon.svg",
+      "sha256": "5bb821630183a5e45399ec4e905a174124ce537beb95c66df273f0667d5f81a8"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/empty-data.svg",
+      "sha256": "4766251cb7835dbfcc5e2c130a14d265d4cfa21564c5f93fba4cbc40df714adf"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/expectation.svg",
+      "sha256": "6a434701b34c684f8ca15b937bf30717318b22ecb9f07c1729f244f5af758e23"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/heart.svg",
+      "sha256": "3832322f474fc390678a6e71d0bd76ac1e2143d1532f6c3640c9566410b6956c"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/logo.svg",
+      "sha256": "02acf7a1f36ae7105f0dcc35b33cf756bcd1621ac8941848b18bbdf2b735a53e"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/network-error.svg",
+      "sha256": "2117fe1eb3eafaa574650488fa640e045b4ba756e980c3ad7b84d8e51fc087a5"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/no-icon.svg",
+      "sha256": "711e346bc2a72b88a00928ab46a26b98d5eff975d437d524eddde572e3f023c5"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/no-permission.svg",
+      "sha256": "fd656792a64f22f9da10348ed840db093e054e17c2c3ac47173e4487c7671929"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/not-found.svg",
+      "sha256": "301609186ca91ea23ae4b1e2266bef8418f011a62983f4fd93c523bbe98da731"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/service-error.svg",
+      "sha256": "83fe2f984446da9860b69278475c0f78546de5176210d9b61cfcac2072688f53"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/visactor.svg",
+      "sha256": "8dc8a4b908b4e2f71dd370b1b3fa4ee9a298071a48447466079fa99b66f8e9cc"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/assets/svg-icon/wind.svg",
+      "sha256": "69a68bbc186388e56bfc8bce63f31a0714a5caffaba94fb12b03a24c89857bd4"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/advanced/table-column-setting.vue",
+      "sha256": "4f18d96ee434f29afb9e3ddc53bfa57f21116937236012772ecc1a2391a7b86f"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/advanced/table-header-operation.vue",
+      "sha256": "5d31cbe91127201b787eee70fafc3930ee2251b722c5d9e7732b2b478395e394"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/common/ansi-traceback.vue",
+      "sha256": "f513c54235c165359d079170ed37717a709872a7d499042d9e81d484b5bac7c0"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/common/app-provider.vue",
+      "sha256": "b016865ee926bd059d20aa7e3f559d117a20c524ca13914f15d92fa4026af1ad"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/common/dark-mode-container.vue",
+      "sha256": "65b45e09f3b2661709f46ec6b2a94b2bc293f65cee2e25f4e14362c6a8573877"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/common/exception-base.vue",
+      "sha256": "7493149d187e5e1d63179a10d35c7a87b241f6f5fe3a76069d98bc92b4b213ec"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/common/full-screen.vue",
+      "sha256": "c2d5080c6f47b542e32388e75b52986b1b87dc7f21ed5383efb9957b54816798"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/common/icon-tooltip.vue",
+      "sha256": "ec480b1d3a970b888a054194f4532b2f899983b6284b549d1e6028bb25ca2281"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/common/lang-switch.vue",
+      "sha256": "7b1e5aad188b38d5dc75556ebcf80ea5587274a9ca69edd77bc96751a1b06022"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/common/menu-toggler.vue",
+      "sha256": "4479694d43dab910f2c302c002bd953fd1edf558316c67b652e0523b82e5f947"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/common/pin-toggler.vue",
+      "sha256": "d1b58ef1c6a29a0d354ddf2fc38f71e1a64c03ec8b8e93845f37448189c5ec89"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/common/reload-button.vue",
+      "sha256": "b03f369dabcf763ec4d5dbd74c04c2e9b16b82422b7bab0054bfcad61fedf3a3"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/common/system-logo.vue",
+      "sha256": "3d00ce0a7b0b71f768f4c0a7b385b1f9f8c1e047095776dd51dfa49900b954b4"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/common/theme-schema-switch.vue",
+      "sha256": "b9f6470caa67d6fab60b7451bb2892dfd06f4d0602ddf4fde246a3ea083dec44"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/custom/better-scroll.vue",
+      "sha256": "5e7b10c39160b05960c7bc3eb4d271243fd5dc78080acd7437cc3931313a2601"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/custom/button-icon.vue",
+      "sha256": "d23e138b9d8bab8af1bfca2ce00c796998ae9771dd269786e2235632b76f11e6"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/custom/count-to.vue",
+      "sha256": "dff6d046985c8a5cf868e7e83f6d7694e0a9ce83f73c31d754638d4192b83b35"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/custom/custom-icon-select.vue",
+      "sha256": "59c5690b9583e481054689a32cc5408e795952a8fe9685c0de90b0b4fa2cb527"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/custom/github-link.vue",
+      "sha256": "f019158f77b48885048960a3f80b4bc8e1c0ded69c862c9b6c64c75f17e83c51"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/custom/look-forward.vue",
+      "sha256": "5539c4f4dd684e7f3b006b8edeee4920f5d835c469bf52433a08989ddf94fb1a"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/custom/soybean-avatar.vue",
+      "sha256": "d9d601c2f6fcbcf3cbecc6ae2b947c48ff07ef39eebb98253096004f6e788e3c"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/custom/svg-icon.vue",
+      "sha256": "f0ad85da5924a94b91c2d8ac99d229bdf959f22d1807bf39b414dcd0de1b6b1b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/custom/wave-bg.vue",
+      "sha256": "c189f286acd731f08e930f8f6306ecc6422a326749388467df7600b8221dfd50"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/components/custom/web-site-link.vue",
+      "sha256": "d6158c5009472784f287a0305d5c4049e7b61b30590a929e104fe6efd19cc498"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/constants/app.ts",
+      "sha256": "0d36974b6266d018960ef8253d47264e692ccf2364ba808b060e6a3dadc9f2f9"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/constants/business.ts",
+      "sha256": "8453f72da77667145d4039972f6d78acbcbb35c45372c565dfb79fc03689abfd"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/constants/common.ts",
+      "sha256": "c4dbf393dd4c6273c38587b61937fed1aaed08b98043e810c8040d1b76ec771d"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/constants/map-sdk.ts",
+      "sha256": "948f471c53742ffbe5783bf890546c0fb3668870c8079cd272b201fc6167ab48"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/constants/reg.ts",
+      "sha256": "70c051fb17412c8e3eba53c6f6b83e151b30c0a762450acb0a7b2b0a9c660a68"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/enum/index.ts",
+      "sha256": "f344eb80a2c07e1efcb957dd0c8b2bba28fd3ba63684223be1d13f4853926987"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/hooks/business/auth.ts",
+      "sha256": "febe07ce6c710eb620463be6fb6bd60819226b4c29f8482a7a0f83842683036b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/hooks/business/captcha.ts",
+      "sha256": "91584ee29a4c009fe49f40604d48ec7590aed346c88638854173e8a35ce17ef9"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/hooks/common/echarts.ts",
+      "sha256": "04348b9fe1bde0e2e37bdd702a64554d9c55c553397eb80464afc3753152d253"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/hooks/common/form.ts",
+      "sha256": "1a34d2734f470dcd2b92c6a1daa800faf598e792d397996118fb85a5434429db"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/hooks/common/icon.ts",
+      "sha256": "8715164e8514bfbec0ebba9cb6973d53b38a338aded706caa2125c6b7281ea2e"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/hooks/common/polling.ts",
+      "sha256": "6dfb9f0975829bba12f9013300426cc08700119ad269d91c8d0d12f279998f37"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/hooks/common/router.ts",
+      "sha256": "2ac89807353cc12203f1b420c93019e1ee4a1f0037b83688eba6b07df51e3af4"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/hooks/common/table.ts",
+      "sha256": "d1564f59abcf177be1af2e3f08bac8ece28680269d3c2c1be49e0862e2f1bd73"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/hooks/common/vchart.ts",
+      "sha256": "e20d88422d5742f5cb467fcf6e6ec3f605a65ab4edf61d27cf22f81a54f2ddf2"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/base-layout/index.vue",
+      "sha256": "1a46629b7452acf5c6b86f0cf77f18ba0c86ffdf9bf779134819eb5498456a9d"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/blank-layout/index.vue",
+      "sha256": "6ee4071cff76cd4c2095683b7005bfd70e6c2d6c6d672c2ad2e485c106d69d4b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-breadcrumb/index.vue",
+      "sha256": "a89b077c31d3775c3d9bae0d265d6142e74a1819e0436f7932f30165587fe319"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-content/index.vue",
+      "sha256": "31278d7e77ad4ae371c5210bbe2bb4fd5eba0670cc33146ec1a6e3ae2fff36f2"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-footer/index.vue",
+      "sha256": "dedde88b0a95146759085a985146b15644a64f61c4997f069c7e1a0dfa9144f1"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-header/components/theme-button.vue",
+      "sha256": "a13ce80d24a077899f168f622c7a54a7dcd2fe77de46fe1a3ebf89bc37cc7c8d"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-header/components/user-avatar.vue",
+      "sha256": "80a10a4c420542bf703a9fe4edd82f6a2156c4b3e593f477c6c47c8f1cbc0e7c"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-header/index.vue",
+      "sha256": "8a53cfb92ecf9dbe3e0a2f2493177e8d2cfd55a75fb597ce18f13bbc8c8afd73"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-logo/index.vue",
+      "sha256": "d9f15dc925db780a0d4c299c21068023b5ee4b878ebf3d19c61505c7a625c503"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-menu/components/first-level-menu.vue",
+      "sha256": "4865ded4fb73bbeeea4db6f049a45571c58da52fdb509c2089b7487055d863bf"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-menu/context/index.ts",
+      "sha256": "01ee8fb2a9a0dede8d7e0e5b75db6110b94fc8f263946e5e15b6ddbc138acf05"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-menu/index.vue",
+      "sha256": "2c639de81e83aea83ebc6476df60d411fa7fc5272e6ecbae8669682a310e7b56"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-menu/modules/horizontal-menu.vue",
+      "sha256": "1833877adf9d087a2e157ab1d03a26f6d0a6e14021aa0b91bcb81897bde5230f"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-menu/modules/top-hybrid-header-first.vue",
+      "sha256": "0294b18973d6679911a3f4096bc03bc31c4dee0dca2d4ad3ed187d62d0783810"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-menu/modules/top-hybrid-sidebar-first.vue",
+      "sha256": "322a8f6c2153cf7188541c2384f820e1819bb5ed9a7afe04c35b38525f3804d6"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-menu/modules/vertical-hybrid-header-first.vue",
+      "sha256": "7d9d3108b2f293a282cea0f5936b436145de5b167edcff008fdaf88b73b74f47"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-menu/modules/vertical-menu.vue",
+      "sha256": "c46e7b1b133544c906b7f6abe3f0dcddc35755007c6b251cedfae6a84d1454d0"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-menu/modules/vertical-mix-menu.vue",
+      "sha256": "40925f2259ff0eb8279079eca2ecd22e655f33485d85cc4125d54edbe84f9881"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-search/components/search-footer.vue",
+      "sha256": "0e7e994d725401f95902b14910b348bc07b879b995ad14389a47f2d9d612558b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-search/components/search-modal.vue",
+      "sha256": "a979f09a3ce1e2b38d79496da2112e29f65f8b923863e5dc21973b1e402e8263"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-search/components/search-result.vue",
+      "sha256": "026cfb44928aac8675ed4c1d9b285796a90e02b144b951b20f8e6b17899ac6ff"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-search/index.vue",
+      "sha256": "d0378b38be307e85f50dcf55a682d60365fbe3015809a1bd6b5433f405a3b3c3"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-sider/index.vue",
+      "sha256": "57ce494d6edb1d58c1014d65c70f90f8b4ffa34d318377b93d1a38db98ae5db3"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-tab/context-menu.vue",
+      "sha256": "a01d5309a823196a145bd97d721f66e812ab6a32eb04add102870cc80b7c97c7"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/global-tab/index.vue",
+      "sha256": "73f32108860a390feb052aa2d0bbdc6cdb4c72aa9eace4bf8ea63c930e554294"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/components/layout-mode-card.vue",
+      "sha256": "0939b187140ff7767d197428f707f18404a7919b5413750e436b3ca2e640aa72"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/components/setting-item.vue",
+      "sha256": "0bc320a557108f5a660c822be322ec83cdd41059de26eaf86c238e7f21a65776"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/index.vue",
+      "sha256": "869cdb16421055ba1afa65aaafb91f520c92de02bf216739ff6923cd36adccc5"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/modules/appearance/index.vue",
+      "sha256": "23118ce840de59c38653b5dcb51c0aca3b411d5642409ee84a0e441623289799"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/modules/appearance/modules/theme-color.vue",
+      "sha256": "ec8145ad0084fc332b82d3cfd251fa483e9dcfb510f0f831622f14b9bea2a0b5"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/modules/appearance/modules/theme-radius.vue",
+      "sha256": "af593598a800b29ffa6d0fea41d237378923a1bbf844f8437f9002fcc4b27f11"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/modules/appearance/modules/theme-schema.vue",
+      "sha256": "bb84d8ed61f0de5dc936574694fbb8176f914f50fc18c00e1e5d1eebd1c0a708"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/modules/config-operation.vue",
+      "sha256": "2ab8ad9d14c0c17d9b1ab10e523d84528238dd5995b8578c83dbf2ae83ee0eac"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/modules/general/index.vue",
+      "sha256": "4b57e5400802a2d5e6e46f1e11245547e56f1d45bbfb178d33bad88e65dbb2f5"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/modules/general/modules/global-settings.vue",
+      "sha256": "4e0505d4ec2013bb8e016e2f43d94127729173f5ea5e9fdd3ab4797aec6efa77"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/modules/general/modules/watermark-settings.vue",
+      "sha256": "a4b37aa406e3e7ce7d6070d62cbed844c5cc0c7bf1e7be9b2074f0900202d0f3"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/modules/layout/index.vue",
+      "sha256": "c33e002829442ca2b7a7da9432627132eefa0215254b0e89727cb17af8395f2c"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/modules/layout/modules/content-settings.vue",
+      "sha256": "854196117c5a0afc7456a818e758c4b08268e07f3cff340b9cf05976cd7b95a4"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/modules/layout/modules/footer-settings.vue",
+      "sha256": "1e2c43f600178e447c41fb3a2ad3b5372596eeeaf8a1665754c78c1411d35e72"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/modules/layout/modules/header-settings.vue",
+      "sha256": "ec255f4d2568f344ff8a18bc1297c95ba74c42263ac9b89747642a7e705c6025"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/modules/layout/modules/layout-mode.vue",
+      "sha256": "dd3f4f985eb26dd2bcf9eac61b88e5a7f1f78c38b1155f46133ff85af5be5ef3"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/modules/layout/modules/sider-settings.vue",
+      "sha256": "31a96334896c61ff6333a07d46d08ffe4fd04ae4e51cc589ee89547e96a9abbf"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/modules/layout/modules/tab-settings.vue",
+      "sha256": "8727fe87892d933c37991c7f5c06954cdc22149caf61f1c1c77019aab68b5971"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/modules/preset/index.vue",
+      "sha256": "83d7e09ce8511712aec8584cce87490804d469d42d7d884953481b8faa7d766d"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/layouts/modules/theme-drawer/modules/preset/modules/theme-preset.vue",
+      "sha256": "2a22e87cec0bc804b84a15845426f10723d2765a0507a0800bca5ea8b27271b0"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/locales/dayjs.ts",
+      "sha256": "d2f00b73da4aae4059a6d67c5bfe5fbd74a4f6db6f8dfd853333a484cadec1df"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/locales/index.ts",
+      "sha256": "c1968bb9f9cf0f6d1e85fec9871b4a8b5d817d8f89f33ca7c33bd0b8b0749803"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/locales/langs/en-us.ts",
+      "sha256": "ed304fefdf057adb5a1d7a07c0165682ec81ca9cb11f91c602e64c50c4d53f26"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/locales/langs/zh-cn.ts",
+      "sha256": "c5affe72ea6807a1d982cdb634fd9b8226c84e1fbe33171255d5d3b239ac437a"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/locales/locale.ts",
+      "sha256": "97072a929a27187cf8ecb138108525cc9f778c47614d8e2cfceb88209e0ea211"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/locales/naive.ts",
+      "sha256": "1071393dccc606638305e63140661138e6e49002c173424640824e621aff092c"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/main.ts",
+      "sha256": "aacbfd1b8059c7afe9b63bcb21e518a63b03d0079d6b7d127482e4e3c8101110"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/plugins/app.ts",
+      "sha256": "8d0cb437882636c32ef0a116d0731a28f3b3bcd5a28e915355efe387da89e36f"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/plugins/assets.ts",
+      "sha256": "68c79c1d5cd6e635726d8e785e748f74273781bce6c3a7a836b94cd1c4fbded6"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/plugins/components.ts",
+      "sha256": "95080810af408922ffde73e806687a3eed027d69241ab71163aa58f27735ba36"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/plugins/dayjs.ts",
+      "sha256": "14e0cd4d09ac95f503b9832d27c5bbb13e9504d5802a837e7068921643632564"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/plugins/iconify.ts",
+      "sha256": "1692ab853c4a4a39f4ca3b47ff3c377d36a345c0277adc6f3c6bb1766581c10c"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/plugins/index.ts",
+      "sha256": "52a97126b76ee3f045679c789c883bb66a1d3abe71cd1342359f8212f13e4670"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/plugins/loading.ts",
+      "sha256": "3b02f4879af993c115b9297329727a0c5e06a63490ca8279ce0bd5b8788ec6b8"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/plugins/nprogress.ts",
+      "sha256": "d8f552f6d49d4d3d1c18be7f9a9eae212f5913e599cdc5a2f77e96bca186eb3c"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/router/elegant/imports.ts",
+      "sha256": "a49438b03aeec5f26810c6fbdbbcb43e67e9542cd2807177379985545cd5f5d9"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/router/elegant/routes.ts",
+      "sha256": "c08b3980d2666bc7c4062265776fcead01b63f717f073f028d20b147958f6944"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/router/elegant/transform.ts",
+      "sha256": "6782555bdbcfe6848b52e8f039adc341c825029a45418129ab800a0d7d526aba"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/router/guard/index.ts",
+      "sha256": "ed423e361c5c22ef623a5598521ac5c1b6a03205215e1fcea665ebe582723c0b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/router/guard/progress.ts",
+      "sha256": "fffe64490a6dd4f4a57db912f3017b7fd58f47f0f874388b7fc8aa69fd1a9114"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/router/guard/route.ts",
+      "sha256": "54978b9572ce81b5e41a98dc80fb27fa15c05c1757155a5e3140e90d3cf248ce"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/router/guard/title.ts",
+      "sha256": "a1516596a8b99f20e63b89ed066269183b0830b48785c1ce5448a357fb3535c0"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/router/index.ts",
+      "sha256": "e1c955b04cc770c3a542a9971460f5df5c62ca611e2ece955eed14437591d2fd"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/router/routes/builtin.ts",
+      "sha256": "f7f7ee58adabd2bcbaf9a80b45a9994882db6dfb114abcc637eb55506b99d7ce"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/router/routes/index.ts",
+      "sha256": "cbb6763bbd441d29baf8375b0e425ba6fcce97f94c0579774c552411df53e4e3"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service-alova/api/auth.ts",
+      "sha256": "893a83d36b0b0ecc618a634cf492e32688edeb489e1d3f278d8228040e193ff1"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service-alova/api/index.ts",
+      "sha256": "4d3c2ac4795d39e434ea558d585636cf0dfcb555351a48e62e0d2c5ec68f9c6d"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service-alova/api/route.ts",
+      "sha256": "c9640ffc2913de4657a51bd76c854f2651a7a19985ea8aacb09da3da58b06ef5"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service-alova/api/system-manage.ts",
+      "sha256": "9971af8e95334fc1edb3481d56eec1e6f4f53f576cd514820e6e1b6eac04c40e"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service-alova/mocks/feature-users-20241014.ts",
+      "sha256": "e20a918c7b5dfc49bff0521da32352c60237aa04718642281906aaa52d46f68e"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service-alova/request/index.ts",
+      "sha256": "2d46deb431a8238893eec12d68079421dcb1be5e3ca54ac196dbcdf80954edcc"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service-alova/request/shared.ts",
+      "sha256": "f77e77a21f291eb5b10bff6697c5aec104e12ce0808f49b21f5e5887a102ec52"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service-alova/request/type.ts",
+      "sha256": "684e92c846f30882e17356cf8064620cd0b32fc822f04899a1b81065a537951e"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/api/__tests__/cleanParams.test.ts",
+      "sha256": "e13586c9944f05d373b4a182c6167e4878833edb2eead33479f1f7ff7dcc8e62"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/api/__tests__/radar.test.ts",
+      "sha256": "fe6292fab47fe94f8e3e7747013a1fbcf16a6a57db41e9156f1ef7b476e95af5"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/api/auth.ts",
+      "sha256": "a5e8523782ffb18e02fa1f7faab73d4f4b4967e543a1bac3b711e4204edb31b0"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/api/index.ts",
+      "sha256": "65d41e47c418620fae17fd209efa3902f05ff857e667bc5ca37b333bd8c50fa4"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/api/radar.ts",
+      "sha256": "48ce551550da99c58c932111e1d03f4f0013cc05aa29340bd3e0a42b58dbdcc2"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/api/route.ts",
+      "sha256": "71b5197776e1bf750423fc7adb487b5089a1a86d1be38baf8f8cf9d954236713"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/api/system-manage.ts",
+      "sha256": "17cba377a624924bbd865f420b05efd58d327b34151eb3fa8b6765cb293bcd28"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/pqc/api.ts",
+      "sha256": "1af073798da60fc420afc93d5562799ba1ab83b4e0704050e8cf1bb10aabe493"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/pqc/generated/boundary.ts",
+      "sha256": "b7da3f61e7f556384582d3c3ff987fb03532a2d217119016d268e8a011a12ada"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/pqc/generated/contracts.ts",
+      "sha256": "5119ac5cd3e885568374b0236fdc73397b9055ae5e32a0a24b319b9f8c7a3393"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/pqc/generated/defs.json",
+      "sha256": "e0cc1df58945eb487e7575931e882ec2fbc160f4be3a92d2fffbdad7d2bed4a0"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/pqc/generated/errors.json",
+      "sha256": "e7766f5542f02ee2dcd6dd6874f1090548db31797c8c1dce18b9fc1bdd5e8f7b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/pqc/observations.ts",
+      "sha256": "73c842675811d6c64991d1d661ff8316373624fa339752bb377495ea5e8e3c84"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/pqc/store.ts",
+      "sha256": "bd5577e8c0e346fe416963d7960c43d888b7e28e2955f57613e281bd653f99d5"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/pqc/types.ts",
+      "sha256": "094d3298b7234ec09c05f8e6708aae49a46435652c7ebb42b77e9725159ed111"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/pqc/view-types.ts",
+      "sha256": "cde0042cf164d8ee93c4c1586d2c4fd027826d0d69c03d9987939a7d955b07ac"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/request/index.ts",
+      "sha256": "e6ccb7a4600dd0bb95938038b1e1443434f454e218a68b888c12a0a218c3cae0"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/request/shared.ts",
+      "sha256": "63a49bc407b146b542a194b4e242e82096d77d31724538e6d1fe9deded1cf661"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/request/type.ts",
+      "sha256": "cb0cd9fed434a45f320c9c7f122a22e6cd51ee6dc25696d168453ff25be53efd"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/store/index.ts",
+      "sha256": "8c2663e3780ae00b0eeb38bed5f6e6c71bbf4d7e963ec4897281e5d703a3a3b5"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/store/modules/app/index.ts",
+      "sha256": "b04e52d1038990a27cddfe9f986293db1fe4dcfd3a28aeff4a46ac218f39198e"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/store/modules/auth/index.ts",
+      "sha256": "a8319c201351e2e6cd6e96303517a8b85f43531b312a14dda7f102a236a73626"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/store/modules/auth/shared.ts",
+      "sha256": "d666cebd4a8ce69bb128ed59df50f0ea6620b7a4be211a38d8223a1beb33d837"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/store/modules/route/index.ts",
+      "sha256": "b19896729608fa188697d592432e2f38b16e76d169b2b9c6f56e3cfdfac4a38e"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/store/modules/route/shared.ts",
+      "sha256": "871cfeaab36b9de3f994bd6fad8873ce2abaa9e9542be85cb0abe2a4b8301d05"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/store/modules/tab/index.ts",
+      "sha256": "085812660f2121c13353192292994eea9c877abe99e55a5294122fb101edb9e2"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/store/modules/tab/shared.ts",
+      "sha256": "44155222e2f75b5a217259a675635ddca9d2f07080e4c16ee41b0cc0d80b6630"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/store/modules/theme/index.ts",
+      "sha256": "8a065ae71e492a8b92335283f9d3bf9f6571047457720568836e15d37319188d"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/store/modules/theme/shared.ts",
+      "sha256": "2d7b90701458e789dde299db674f3f19b0e7523413ced6b9bb26ece07be8454b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/store/plugins/index.ts",
+      "sha256": "90164609d9e3ba131fe2cde0037ba34e1d6374ac74a7bafca323ceb760b09dd4"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/styles/css/global.css",
+      "sha256": "68f4632104d6019a1ce63a998c0304e8b0312cdf74ea65733ff415499de1ae58"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/styles/css/nprogress.css",
+      "sha256": "dff95f1ab80a6d9ac55ae3a43350d12cdd80c951d1d3fc1ae98c7931faf061d0"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/styles/css/reset.css",
+      "sha256": "88891a0495361ef74476c2aaabd548250e702edcccf608ca586c00eca0d12899"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/styles/css/transition.css",
+      "sha256": "85f8139c97c2713b8fe946f07619d5898720aa62e89ca2d961c91462bd794070"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/styles/scss/global.scss",
+      "sha256": "fc790edcc393ed04793f5ef4a813849991803314b4e71f1a9f526ee297ed709c"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/styles/scss/scrollbar.scss",
+      "sha256": "3b703332f6147cf00fee84abfe06e3101942ca7e5bc0de4c479af1fa2d05b011"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/theme/preset/azir.json",
+      "sha256": "b3bd32f157145fc83482b929ff935982e354e8a5be840acfadd5c82126a6fa0f"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/theme/preset/compact.json",
+      "sha256": "eacf80f1fee2212b1178e3e5a54149d4c5137741d8a51d8097f4b5fb14dab484"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/theme/preset/dark.json",
+      "sha256": "b8e265a2925b033ccfcf16c0307379fb74925d9ce7987ab05c15e57f4b25a74a"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/theme/preset/default.json",
+      "sha256": "3c01d354b9c5d5b0a7bae055159fe0d4d4db3b6c706e290b5c2072335f814b40"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/theme/settings.ts",
+      "sha256": "4dab25c71ce71ba117e0bf95d13a646dd6ad411f617fcd5986d8fb93225a7e40"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/theme/vars.ts",
+      "sha256": "ffee3850149a3533d283b251949fa3e5536dda7577dd0ad6abd877611bdc1519"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/typings/api/auth.d.ts",
+      "sha256": "cdbe243c539b9667f57f167793859f8a2aa44249160dba659520160671bc99d0"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/typings/api/common.d.ts",
+      "sha256": "5c67d8744491dfebd6a00d4b5021206d980e08d8d6bfc5799bffa27b8b9cb1b0"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/typings/api/radar.d.ts",
+      "sha256": "8a69f4cd40fdc9c5dd0d0cdc32190821fce849211eb5a53ac368f5c2de6c9c09"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/typings/api/route.d.ts",
+      "sha256": "323ae1eb09c4a8510dddedc0685a57f7047ed45821cfe779e6cc4774a8e769ce"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/typings/api/system-manage.d.ts",
+      "sha256": "0750989f3faf90a5a1f926cff8966d9703fec6bf21c8503f3a67f7aa204200cc"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/typings/app.d.ts",
+      "sha256": "32eec079cf088b336847ffd2042cd78ce1d8183a8618e74e06fd2b353f9f3edb"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/typings/common.d.ts",
+      "sha256": "cdc5f9ba8b4c0afee28cd17f1ca8d4fc7558b8b3c8eaaa888face36983aaa8d6"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/typings/components.d.ts",
+      "sha256": "725185a211ff7addee7a3dfac40295527d215c6cfa1d7d1de8cba57e39024ce8"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/typings/elegant-router.d.ts",
+      "sha256": "bd5b36b006f1f08659f9d744f40cddf97ec523d7ace6bf40234b45864010e90a"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/typings/global.d.ts",
+      "sha256": "eda360badae7b86e40f0617c68f9f0772425d83afcd1a336b8f479762aa7ff94"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/typings/naive-ui.d.ts",
+      "sha256": "f64e47d5ef5b6ed70c8eb1c7f490d8e266b627194cd8df736d23b405a4475468"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/typings/package.d.ts",
+      "sha256": "e8beeb277b4e44e68feeac10da64dd571abcd5793d656aa5de7e8a8859775452"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/typings/router.d.ts",
+      "sha256": "2337139ad83d96329a5dd0f0d5bebef7ccd39d666de089e1175265677ab5e608"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/typings/storage.d.ts",
+      "sha256": "49515ca42da660c64f95c9a4615e78b5f7c627719e21d0b2674cb7461e264e70"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/typings/union-key.d.ts",
+      "sha256": "cc103de2ebfd943d408796d4f89204d111c82b9bc816ea3bd2c4813f10b22ee4"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/typings/vite-env.d.ts",
+      "sha256": "4f96b2828b0f0862f60dda6ea69d3362471e9e8155275bb8caac3b5334b74996"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/utils/agent.ts",
+      "sha256": "f67c99de3b0dd9a04e55ecb4780b61827621cd0b7f56d02e91416358b2457820"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/utils/common.ts",
+      "sha256": "f0256ce1e13b8f3df3eed245af64b7b84fe15e099fe7e249c75eba819d6069a0"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/utils/icon.ts",
+      "sha256": "0ca6c3e1a0b7dd196dea501d904b3d05bc0559ed2367b0e6fbd4c4cedd0ef9cb"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/utils/service.ts",
+      "sha256": "11bc3657b8dc73ad88eb2de185572699674ab5fefaa1f1362ba6be7e3137da88"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/utils/storage.ts",
+      "sha256": "e14baee73fe47fe94a18bec63648065b6442cba2814bc3ee0a1db8403a30430a"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/_builtin/403/index.vue",
+      "sha256": "b5832f74f54c023ea2c5ed89f5a4f6cc25348f6f84c6d658ba018f34817bd3b7"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/_builtin/404/index.vue",
+      "sha256": "80e4a965b5cbb7f72ca2d30ab285b246a6c282ae5ca3f537ec856b8dd05f1f84"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/_builtin/500/index.vue",
+      "sha256": "629a2be847e3b21bb51aabf3e079bc34dc094c93f6b7d8228a16e6dc87c66ca3"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/_builtin/login/index.vue",
+      "sha256": "7b02d8ffb6fea189c843fb7901fffbccc87d2780689908b847b3aa3e3a7e9f83"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/_builtin/login/modules/bind-wechat.vue",
+      "sha256": "40106c8d778887503be68f8b133c3fd9eeffbdf2cbec1c917f8bf428d42dd941"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/_builtin/login/modules/code-login.vue",
+      "sha256": "62941a27bf30430a2c0a6e7d142b30a02ce6fa8e80279fb2d820c6188af63fb0"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/_builtin/login/modules/pwd-login.vue",
+      "sha256": "8a003f1c2ec5b1e8c550fc407c5194138a2694a291c518e04aeb99842c828dfd"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/_builtin/login/modules/register.vue",
+      "sha256": "6b1465dd106d6b34d3055a73e3447d2c2ace787d7fe97c28190775c4ce9f301b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/_builtin/login/modules/reset-pwd.vue",
+      "sha256": "ff16de83c353a024bf6abe72311152fbb979273e555c6e1f6ef2534ced464b17"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/home/index.vue",
+      "sha256": "0a689a1d6dd19945047b4ac493d4664d3ce2d296eef8d0608f3c1e57155b1c1a"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/home/modules/card-data.vue",
+      "sha256": "6c03dd03e011fec038c0190002d1959d7b6aef22f643dcbbfad67bfc9e653087"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/home/modules/creativity-banner.vue",
+      "sha256": "48f16f39eed5611f824a27c6f732a7201f806ad57987354112ff39a7e63afef1"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/home/modules/header-banner.vue",
+      "sha256": "6e1a91ce4d5c41aa48304e5862ec9944472749d02eaa45d0977340ccd5516f58"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/home/modules/line-chart.vue",
+      "sha256": "d206f81c9860ed10c1581351f8e08ebe4282efb6573cfda188998496ca29a4f4"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/home/modules/pie-chart.vue",
+      "sha256": "f136809342b9bdce25ded9a9215c6a3d255d0a5668880c9eba57b41957ccd486"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/home/modules/project-news.vue",
+      "sha256": "d9a40c4287e52065e64f6888f17a8eb17d4c95efeecfa2573035559fed692d23"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/api/index.vue",
+      "sha256": "d4a9876e52678a44bff15156ced9cb83c851607c29f5de32a4e216a0b94655a8"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/api/modules/api-search.vue",
+      "sha256": "5ad1b6d8fee8e82412ed4a800c9beb950f47c2ae68924a41140262f4b3117a41"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/codegen/index.vue",
+      "sha256": "4adeef4a967b3a61acea041113f838ce74ae9ed141d0fa81f6724fca9ee4e464"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/menu/index.vue",
+      "sha256": "75006f1ca9aa8cdb15d3f0e81ffa49c195e3ec2c3f32dc966d99e09b13000a6b"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/menu/modules/menu-operate-modal.vue",
+      "sha256": "4ea389ef6ca619884c8221bffb016c2207a16da2f48e239caba0e29c8288cd5a"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/menu/modules/shared.ts",
+      "sha256": "e8f6a3182216225bed708b5a1a1e5072b964e83db9ac403fb6e1c3b98efcde5a"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/radar/exceptions/index.vue",
+      "sha256": "d85abcf2d5ce013510a1570733ce6f13e0322bea9c95003006d1e9f4af5bffd2"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/radar/monitor/index.vue",
+      "sha256": "0d33a1d3326568b6aabee2200e5ab829825db1aec170cb192e6e17ef8ebc348e"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/radar/monitor/modules/basic-info.vue",
+      "sha256": "c7a17ac2a1c647ef85a301b535390a3c537d37229e32226e85dad9a259654f7f"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/radar/monitor/modules/network-trend.vue",
+      "sha256": "5c21d7af91105120e06b63f04e0cd8adc5464bbe318172b40d7c58f1e47309f0"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/radar/monitor/modules/process-table.vue",
+      "sha256": "0bafc51a93eee28cb0c40dc407a1ec88b6b2035c3e3341d1e36359b8e87e0b8d"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/radar/monitor/modules/system-cards.vue",
+      "sha256": "f6f8fce5aecb804ada1527e0c0d84f8978733aea453bdf9f1916e496fe0582cb"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/radar/monitor/modules/system-status.vue",
+      "sha256": "096b892af160d7724905ca3ba732736228b710d1af64e408806424b8373295d5"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/radar/overview/index.vue",
+      "sha256": "e9493c5c39b1883152328afc36fc2a511d88db3b66101ca848053be19d7b1927"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/radar/queries/index.vue",
+      "sha256": "49cfc787075dc328b559490eef2bc20209d4a5da8bf20ba6675a6b6043b84852"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/radar/requests/index.vue",
+      "sha256": "cee6268fc09068fdb74fd4001aa9c43ca1194509d6ec74fd12d506d90af1a3ef"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/radar/requests/modules/request-detail-drawer.vue",
+      "sha256": "74b314424f52e8bf623dfa6a3e56292b396f9b7591ed705384fa5a30f2e0e4e2"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/role/index.vue",
+      "sha256": "9a2dcf16423a82a1a351d6f86aa40790be181e71b332d2e0e0b901d12359da26"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/role/modules/api-auth-modal.vue",
+      "sha256": "45fecd732ea94bccbf2ddac98242de8835bbff67f37f76ce83015414ea3a7b31"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/role/modules/button-auth-modal.vue",
+      "sha256": "bb408b24fa5fd4a7c78c101c0b31d529f65f13eab27a8e676798d3defce7bee7"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/role/modules/menu-auth-modal.vue",
+      "sha256": "4266338571af827f53eb6f972eba1807d8d1870a7cbef1fee746318c62e2c02f"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/role/modules/role-operate-drawer.vue",
+      "sha256": "2b0c46893427f81a3ea46bdb073e2733214d889d98aef9f8b49d7b696548a3c4"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/role/modules/role-search.vue",
+      "sha256": "6b7ace3be79551d7b158fb900c74ed078a97194e2e55d520fcf09d2bef88873f"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/role/modules/shared.ts",
+      "sha256": "ec286546494962245cd05cbb8ac7d544203d6247cb297cf301e448dead5a7ae4"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/user-detail/[id].vue",
+      "sha256": "d25491d59612b83260696797634b644b7fbef466324c1b7b1f431df010e28731"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/user/index.vue",
+      "sha256": "2c15b828cdfb0a75cad50f876d06c8da0d947a5334e1cc01017728edeaf9b074"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/user/modules/user-operate-drawer.vue",
+      "sha256": "220f5c86c6090d20e02924720117a5490ac28b96aa30706d46e63f70744ce39d"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/manage/user/modules/user-search.vue",
+      "sha256": "1a1537b4cc331095e928dcd53b9557b82abf3b7eaad46cfce44307c011a58bb5"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/pqc/dashboard/cockpit.vue",
+      "sha256": "11e36ee7ef03055cd73b488e1ad62ac177de328e30570984e84e8f1bcdbe7caa"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/pqc/dashboard/cockpit/index.vue",
+      "sha256": "b80d8f579d50fdf77e648158397ccd92b3f74b362762f9018929447a63392f81"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/pqc/dashboard/modules/acceptance-curve.vue",
+      "sha256": "a80c0e5c23579e097acbac489214eebeef8185e0369cfed52354675914848ee0"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/pqc/dashboard/modules/cockpit-panel.vue",
+      "sha256": "3ef07ac7ba34b6194be972c76645d1c82d53e61f381f37474ab9773bb5ee6498"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/pqc/dashboard/modules/comparison-panel.vue",
+      "sha256": "7938e90bca63c27a440858cd8004454fdf626fa7b0398c26a5529fee77dbb154"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/pqc/dashboard/modules/processing-chain.vue",
+      "sha256": "759ab0e4fea03e143f003aa992be884a56e5c65817834b4ee781b5f649d002b6"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/pqc/payment/modules/workbench-panel.vue",
+      "sha256": "e41a0e3fcd974bccdc3983136aa0422c6f075e26cb9e102848f4a4407aec8617"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/pqc/payment/workbench.vue",
+      "sha256": "6e40aeee35d352ce1b915158e0cc87abe6cb0a6be57b6d1354d6197ff8565e10"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/pqc/payment/workbench/index.vue",
+      "sha256": "02c8f039e6d1751ef258481fe4fb981ccf2693e93c7c04139f42e38ac8235675"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/user-center/index.vue",
+      "sha256": "f286f15aa6af576b8dbe4f83d6ef0f1637f17940d3dfaa687dafcece15bc530f"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/tsconfig.json",
+      "sha256": "e66d44f7b7bbac386d344be8fd9221db136dc7123a031de620481f19ada2311e"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/uno.config.ts",
+      "sha256": "31c62e6b670677a1e244a8a47ca017b88fa09c6f9cfcaaf2ff53916f0ffe3f38"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/vite.config.ts",
+      "sha256": "9bf64e00cba7bace8ca87f51e4b409e8c194934a1d22a725bb32298a861cddc0"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "worker/pqc/Justfile",
+      "sha256": "a0fbd1148a6cb43dadf1f65dee659ff92f2a0622c9d54720dc4fd666a996260e"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "worker/pqc/README.md",
+      "sha256": "6f48ab3f99c01a98228a143794b2b1d7f33daca80cbe57f9c85d0cf75c0712dc"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "worker/pqc/__init__.py",
+      "sha256": "12fdb9ce0a08c1d0125502bea2fede78649d955a1cd2026b8939f576582d3e62"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "worker/pqc/cli.py",
+      "sha256": "4bd9ed6b035254260599694d13084873afd979a76708733f5867dc2689378e01"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "worker/pqc/engine.py",
+      "sha256": "65455c52172b1f80da61dcfb642ad2a1177c9d1a8de7ab7f464ada46dafbf3f0"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "worker/pqc/entrypoint.py",
+      "sha256": "3293b9252e0b982fb7b28a162e4af6fec393f277aa339104ff9f3750a8bcb11c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "worker/pqc/lease.py",
+      "sha256": "a74bd5adc0ad24fe11dcbb11c4678f808b4833c61ad5199fa54dd5b0d471ebd3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "worker/pqc/run.sh",
+      "sha256": "b6e80018d57db0729a867312df3213d44bf43b652c14d904fbc2ebfab273c4f8"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "worker/pqc/runtime.py",
+      "sha256": "467234709d9ef8ceed05c124047b19a4c07bf2af404933ca7e0f828386d682bf"
+    }
+  ],
+  "project_id": "75254d37-4d73-4381-a770-e906c23fa76c",
+  "schema_version": "1.0.0"
+}

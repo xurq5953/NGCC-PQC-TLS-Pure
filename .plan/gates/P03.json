@@ -1,0 +1,84 @@
+{
+  "plan_id": "P03",
+  "pack_version": "1.0.0",
+  "gates": [
+    {
+      "id": "P03-G01",
+      "command": [
+        "{repo}/.runtime/tools/just",
+        "--justfile",
+        "{repo}/tests/native/core/Justfile",
+        "verify",
+        "--case",
+        "P03-G01"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 120
+    },
+    {
+      "id": "P03-G02",
+      "command": [
+        "{repo}/.runtime/tools/just",
+        "--justfile",
+        "{repo}/tests/native/core/Justfile",
+        "verify",
+        "--case",
+        "P03-G02"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 120
+    },
+    {
+      "id": "P03-G03",
+      "command": [
+        "{repo}/.runtime/tools/just",
+        "--justfile",
+        "{repo}/tests/native/core/Justfile",
+        "verify",
+        "--case",
+        "P03-G03"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 120
+    },
+    {
+      "id": "P03-G04",
+      "command": [
+        "{repo}/.runtime/tools/just",
+        "--justfile",
+        "{repo}/tests/native/core/Justfile",
+        "verify",
+        "--case",
+        "P03-G04"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 120
+    },
+    {
+      "id": "P03-G05",
+      "command": [
+        "{repo}/.runtime/tools/just",
+        "--justfile",
+        "{repo}/tests/native/core/Justfile",
+        "verify",
+        "--case",
+        "P03-G05"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 120
+    },
+    {
+      "id": "P03-G06",
+      "command": [
+        "{repo}/.runtime/tools/just",
+        "--justfile",
+        "{repo}/tests/native/core/Justfile",
+        "verify",
+        "--case",
+        "P03-G06"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 120
+    }
+  ]
+}

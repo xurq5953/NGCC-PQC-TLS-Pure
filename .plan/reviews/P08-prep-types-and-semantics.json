@@ -1,0 +1,77 @@
+{
+  "plan_id": "P08",
+  "reviewed_at": "2026-10-03T04:44:00Z",
+  "review_type": "read-only prep interface and semantics review",
+  "scope": [
+    ".plan/prep/p08-view-types.ts",
+    ".plan/prep/p08/payment/workbench.vue",
+    ".plan/prep/p08/dashboard/cockpit.vue",
+    ".plan/prep/p08/dashboard/modules/acceptance-curve.vue",
+    ".plan/prep/p08/dashboard/modules/comparison-panel.vue",
+    ".plan/prep/p08/dashboard/modules/processing-chain.vue",
+    ".plan/prep/p08/dashboard/modules/observed-run-details.ts",
+    "contracts/v1/generated/contracts.ts",
+    "contracts/v1/control-api-map.json",
+    "app/business/pqc/business/control.py",
+    "app/business/pqc/business/repository.py",
+    "app/business/pqc/orchestration/control.py",
+    "app/business/pqc/orchestration/observations.py"
+  ],
+  "status": "PREP_BLOCKERS_FOUND",
+  "blockers": [
+    {
+      "id": "P08-PREP-HISTORY-CANCEL",
+      "severity": "high",
+      "location": [
+        ".plan/prep/p08/dashboard/cockpit.vue:51-54",
+        ".plan/prep/p08/dashboard/cockpit.vue:137-142"
+      ],
+      "issue": "isCancellable checks only Run state. A RunView displayed with displayMode='history' can still show an enabled cancel action when its saved summary is active, and cancelCurrentRun emits the mutating request.",
+      "root_fix": "Require displayMode === 'realtime' in isCancellable and guard cancelCurrentRun with the same condition. Keep historical views read-only."
+    },
+    {
+      "id": "P08-PREP-DATASET-RESULT-JOIN",
+      "severity": "high",
+      "location": [
+        ".plan/prep/p08/payment/workbench.vue:121-128",
+        "app/business/pqc/domain/service.py:123-129"
+      ],
+      "issue": "The table joins RunView.items to the currently supplied payments by payment_id without checking that the selected Run belongs to the current Dataset. The generator reuses payment IDs such as payment-000001 across different Datasets, so after selecting or generating another Dataset old Run outcomes can be shown against its rows.",
+      "root_fix": "Build the result map only when runView.summary.dataset_id and dataset_id match and their dataset_digest values match. Keep the Run/Dataset binding explicit when loading item pages."
+    },
+    {
+      "id": "P08-PREP-TLS-COMPARISON-IDENTITY",
+      "severity": "high",
+      "location": [
+        ".plan/prep/p08/dashboard/modules/comparison-panel.vue:41-55",
+        "contracts/v1/generated/contracts.ts:276-293",
+        "contracts/v1/generated/contracts.ts:362-379"
+      ],
+      "issue": "TLS change detection compares only tls_profile_id and tls_profile.id. RunConfig stores the full frozen TlsProfile, so two historical snapshots may have the same ID but different actual policy/build/endpoint facts. The panel would still mark them comparable and omit TLS from changedDimensions/combinedChange.",
+      "root_fix": "Compare the saved full TlsProfile snapshots (or a stable canonical digest of them) when deriving tlsChanged, changedDimensions, and combinedChange. Include the frozen-profile match in comparability checks so same-ID policy changes cannot silently pass."
+    },
+    {
+      "id": "P08-PREP-FALSE-CONFIRMED-PROGRESS",
+      "severity": "medium",
+      "location": [
+        ".plan/prep/p08/payment/workbench.vue:140-148",
+        ".plan/prep/p08/payment/workbench.vue:523-528"
+      ],
+      "issue": "completedCount includes UNKNOWN and NOT_SENT but the progress label says '已确认项目'. UNKNOWN is unresolved and NOT_SENT was never submitted, so this presents an unconfirmed partition as confirmed work.",
+      "root_fix": "Use a label that describes a closed/processed partition and keep UNKNOWN and NOT_SENT visibly distinct, or compute a confirmed-only numerator from accepted/rejected states. Keep the denominator and caption consistent with that definition."
+    }
+  ],
+  "contract_and_data_findings": {
+    "typescript_members": "The imported contract names and RunView.items: ItemResult[] agree with contracts/v1/generated/contracts.ts. GET /runs/{id}/items returns a page envelope; P08's API adapter must extract data.items for the current page.",
+    "generated_import_path": "The drafts import @/service/pqc/generated/contracts, but that path does not currently exist under web/src. P08-S02 must generate/copy the canonical types to this path or adjust the import before typecheck; do not hand-maintain a second contract.",
+    "capabilities_and_create": "CapabilityEntry matches the actual capabilities response shape (manifest, capability); StartSelection fields match CreateRequest after the canonical snake/camel adapter. Unavailable signatures are disabled and retain reason_code.",
+    "observation_projection": "The details type is a UI projection, not the observations.json top-level DTO. Certificate facts must be read from observation.transport.tls.certificate_public_facts. GatewayContext and evidence_refs are direct observation fields.",
+    "actual_implementation": "observations.py currently persists actual_implementation=null with NOT_MEASURED because P05 bank journals do not contain dispatch proof. ProcessingChain correctly renders unavailable; the store must not substitute the requested implementation ID.",
+    "display_modes": "RunResult.mode and UI displayMode are kept separate in the draft, which is necessary because history/realtime is presentation context."
+  },
+  "execution": {
+    "tests_or_typecheck": "NOT_RUN; source-only review per instruction.",
+    "browser_or_services": "NOT_RUN.",
+    "formal_p08_status": "NOT_ASSERTED; P08 full acceptance remains behind P07 PASS."
+  }
+}

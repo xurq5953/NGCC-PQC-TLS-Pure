@@ -1,0 +1,180 @@
+{
+  "plan_id": "P07",
+  "review_type": "read-only curl transfer-clock and parent-watchdog boundary review",
+  "reviewed_at": "2026-10-03",
+  "status": "SOURCE_CLOCK_OFFSET_CONFIRMED_RUNTIME_CAUSALITY_UNPROVEN",
+  "scope": [
+    ".plan/reviews/P07-timeout-second-failure-source-review.json",
+    ".plan/reviews/P07-G05-timeout-second-actual-diagnostic.json",
+    ".plan/reviews/P07-G05-focused-timeout-actual-diagnostic.json",
+    ".plan/reviews/P07-curl-timeout-process-observation.json",
+    "app/business/pqc/transport/client.py",
+    "native/core/process_control.py",
+    "worker/pqc/lease.py",
+    ".runtime/upstream/curl/src/tool_getparam.c",
+    ".runtime/upstream/curl/src/config2setopts.c",
+    ".runtime/upstream/curl/src/tool_main.c",
+    ".runtime/upstream/curl/src/tool_operate.c",
+    ".runtime/upstream/curl/lib/easy.c",
+    ".runtime/upstream/curl/lib/multi.c",
+    ".runtime/upstream/curl/lib/vtls/vtls.c",
+    ".runtime/upstream/curl/lib/vtls/openssl.c"
+  ],
+  "execution": {
+    "source_edits": false,
+    "tests_build_processes_services_databases_browser_network": "NOT_RUN",
+    "formal_gate_pass_claimed": false
+  },
+  "observed_evidence": {
+    "supplied_run_pattern": "Two complete P07-G05 runs were stopped by the parent 125-second watchdog with SIGTERM and curl exit -15. Two focused single-item G05 runs completed naturally with curl exit 28.",
+    "second_full_failure": {
+      "artifact": ".plan/reviews/P07-G05-timeout-second-actual-diagnostic.json",
+      "run_id": "f68436e6-812b-452b-a0be-d4cc541b63b5",
+      "curl_exit_code": -15,
+      "curl_write_out_parse_status": "unavailable_or_invalid",
+      "batch_elapsed_ms": 128188.256815,
+      "attempt_state": "UNKNOWN",
+      "transport_outcome": "UNKNOWN"
+    },
+    "focused_failure_artifact": {
+      "artifact": ".plan/reviews/P07-G05-focused-timeout-actual-diagnostic.json",
+      "run_id": "b65756ec-4c89-4f89-981a-29988bb5a143",
+      "curl_exit_code": 28,
+      "curl_write_out_parse_status": "valid",
+      "batch_elapsed_ms": 127039.570548,
+      "attempt_state": "UNKNOWN",
+      "transport_outcome": "UNKNOWN",
+      "gate_status_caveat": "The accompanying raw full-gate run later failed on PRIVATE_FILE_PATH after the timeout conjunct; this is not a formal G05 PASS."
+    },
+    "latest_read_only_process_observation": {
+      "artifact": ".plan/reviews/P07-curl-timeout-process-observation.json",
+      "started_at_utc": "2026-10-03T06:33:52.104834+00:00",
+      "sample_count": 93,
+      "first_sample": {
+        "seconds_from_first_seen": 0.0,
+        "process_age_s": 0.18,
+        "wchan": "__x64_sys_poll",
+        "state": "S",
+        "stderr_size": 0,
+        "writeout_size": 0,
+        "timeout_28_message_present": false
+      },
+      "last_sample": {
+        "seconds_from_first_seen": 124.549,
+        "process_age_s": 124.729,
+        "wchan": "__x64_sys_poll",
+        "state": "S",
+        "stderr_size": 0,
+        "writeout_size": 0,
+        "timeout_28_message_present": false
+      },
+      "next_observation": "The supplied monitor reports that a sample roughly 0.25 seconds later found the process exited and the gate recorded natural curl 28.",
+      "limitations": [
+        "The artifact records no PID or lease identity, syscall number/arguments, poll timeout, Popen/observer-callback timestamps, parent deadline timestamp, or exact timeout-message/exit timestamp.",
+        "wchan=__x64_sys_poll identifies a kernel wait site only; it does not identify the curl userspace caller, syscall timeout, readiness set, or whether the wait is for the transfer socket.",
+        "The first sample being in poll at process age 0.18 seconds does not establish that curl global initialization/provider loading had completed or that the 120-second transfer timer had started."
+      ]
+    }
+  },
+  "source_facts": [
+    {
+      "id": "S1_PARENT_DEADLINE_ORIGIN",
+      "fact": "wait_process invokes the started observer and only afterwards computes deadline = time.monotonic() + timeout. Popen has already returned, and the child runs concurrently during the observer callback.",
+      "evidence": [
+        "native/core/process_control.py:112-127",
+        "app/business/pqc/transport/client.py:1133-1148"
+      ]
+    },
+    {
+      "id": "S2_PARENT_TERMINATION_PATH",
+      "fact": "When that parent deadline expires, wait_process raises TimeoutExpired and its BaseException path calls stop_group. stop_group sends SIGTERM to the owned process group, waits up to five seconds and may then send SIGKILL. The client's TimeoutExpired handler also calls the stop_group-backed _terminate_and_wait. This is a concrete source path compatible with a live curl child ending with exit -15 at the parent watchdog.",
+      "evidence": [
+        "native/core/process_control.py:121-136",
+        "native/core/process_control.py:65-108",
+        "app/business/pqc/transport/client.py:1068-1069,1146-1151"
+      ]
+    },
+    {
+      "id": "S3_TRANSFER_TIMER_ORIGIN",
+      "fact": "The client fixes --max-time at 120 seconds. curl parses it to milliseconds and installs CURLOPT_TIMEOUT_MS. In the multi state machine, MSTATE_INIT calls Curl_pretransfer and then starts TIMER_STARTOP; MSTATE_SETUP schedules the configured total timeout. Thus the curl operation clock begins after process startup/global initialization, rather than at Popen or at the parent's 125-second clock origin.",
+      "evidence": [
+        "app/business/pqc/transport/client.py:38-42,1019-1048,1135-1148",
+        ".runtime/upstream/curl/src/tool_getparam.c:2797-2800",
+        ".runtime/upstream/curl/src/config2setopts.c:856-861",
+        ".runtime/upstream/curl/lib/multi.c:2305-2327"
+      ]
+    },
+    {
+      "id": "S4_CORRECT_DEADLINE_ARITHMETIC",
+      "fact": "Let t_parent be completion of the started-observer callback, which is the parent wait deadline's base, and t_transfer be TIMER_STARTOP. The parent deadline is t_parent + 125s and the curl deadline is t_transfer + 120s. Therefore the post-curl-deadline margin is (t_parent + 125) - (t_transfer + 120) = 5 - (t_transfer - t_parent) seconds. It is not 125 - (t_transfer - t_parent). If transfer start is after the parent base, that delay subtracts from five seconds; if it began during the callback, the signed offset can instead increase the margin. Neither offset is measured by the reviewed artifacts.",
+      "evidence": [
+        "native/core/process_control.py:120-126",
+        ".runtime/upstream/curl/lib/multi.c:2305-2327"
+      ]
+    },
+    {
+      "id": "S5_NORMAL_POLL_TIMEOUT_SCHEDULING",
+      "fact": "The CLI active multi loop calls curl_multi_poll with a caller timeout of 1000ms and then calls curl_multi_perform. multi_wait obtains libcurl's internal next timeout after collecting sockets and clamps the requested wait to the shorter timeout before Curl_poll. This source path is a bounded poll loop that normally returns to perform/check timers; the reviewed source does not establish an inherent unbounded wait that suppresses the configured 120-second timer.",
+      "evidence": [
+        ".runtime/upstream/curl/src/tool_operate.c:1868-1890",
+        ".runtime/upstream/curl/lib/multi.c:1314-1335",
+        ".runtime/upstream/curl/lib/easy.c:704-710",
+        ".runtime/upstream/curl/lib/multi.c:1627-1670"
+      ]
+    },
+    {
+      "id": "S6_STARTUP_PRECEDES_TRANSFER_CLOCK",
+      "fact": "curl main initialization calls curl_global_init before operate. libcurl global initialization invokes Curl_ssl_init, whose OpenSSL backend calls OPENSSL_init_ssl with OPENSSL_INIT_LOAD_CONFIG. The client sets OPENSSL_CONF and OPENSSL_MODULES before Popen. This establishes ordering, not elapsed provider-load time or that the first observed poll was reached after initialization.",
+      "evidence": [
+        "app/business/pqc/transport/client.py:470-487,1135-1148",
+        ".runtime/upstream/curl/src/tool_main.c:152-175,275-285",
+        ".runtime/upstream/curl/lib/easy.c:164-174",
+        ".runtime/upstream/curl/lib/vtls/vtls.c:426-435",
+        ".runtime/upstream/curl/lib/vtls/openssl.c:1794-1808"
+      ]
+    },
+    {
+      "id": "S7_REGISTERED_IDENTITY_AND_EVENT_LIMITS",
+      "fact": "The process observer notification contains PID, PGID, phase and monotonic_ns. The worker lease registers the exact started child identity. But lease.observe persists the identity and handles prepared/started/reaped phases; it does not retain event monotonic_ns or sigterm_sent in the durable record.",
+      "evidence": [
+        "native/core/process_control.py:49-51,82-96",
+        "worker/pqc/lease.py:231-257"
+      ]
+    },
+    {
+      "id": "S8_SHUTDOWN_CLAIM",
+      "fact": "This review does not attribute the failure to a standard HTTPS two-second SSL shutdown. The comment in client.py:39-41 is not runtime evidence for such a path and must not be used as the timeout diagnosis.",
+      "evidence": [
+        "app/business/pqc/transport/client.py:38-42",
+        ".plan/reviews/P07-timeout-second-failure-source-review.json:source_findings[F2]"
+      ]
+    }
+  ],
+  "assessment": {
+    "source_confirmed": "The parent and curl clocks have different origins; the arithmetic margin is 5 - (t_transfer - t_parent). A parent SIGTERM can therefore win if the parent deadline arrives while curl is still alive, and the source implements that signal path.",
+    "runtime_consistent_but_unproven": "The last live focused sample at process age 124.729s had no timeout diagnostic/write-out and was in poll; the next roughly 0.25-second observation recorded natural curl 28. This is consistent with a close race between curl's timer and the parent watchdog, but the lack of synchronized timer, observer and exit timestamps prevents attributing either complete-run SIGTERM to startup offset or any other specific delay.",
+    "poll_interpretation": "Repeated wchan samples do not reveal poll's timeout argument. Source shows curl's active CLI loop normally limits each wait to the shorter of 1000ms and libcurl's scheduled timer. Current evidence does not establish a failure to schedule or service that timer.",
+    "cleanup_interpretation": "The focused sample sequence does not show a long post-timeout cleanup; its exact diagnostic-to-exit interval is not captured. No standard HTTPS two-second SSL-shutdown explanation is asserted.",
+    "root_cause": "UNPROVEN; collect synchronized per-child metadata before proposing a timing change."
+  },
+  "bounded_nonsecret_metadata_to_distinguish_causes": [
+    {
+      "capture": "Use only the already lease-registered curl child's PID plus identity/start-time token; record monotonic_ns at Popen return, started-observer callback entry/return, parent-deadline calculation, SIGTERM notification, sanitized timeout-marker write, write-out completion, and child exit/reap.",
+      "discriminates": "Directly computes the true clock offset and shows whether parent SIGTERM preceded curl's own timeout diagnostic or followed it. The existing observer emits PID/PGID/phase/monotonic_ns, but the lease currently does not persist those event times/phases."
+    },
+    {
+      "capture": "For that exact PID only, take short bounded near-deadline samples of /proc/<pid>/wchan, state, and /proc/<pid>/syscall. If syscall is poll(2), record its numeric timeout_msecs argument; for another syscall record only its number and safe timeout metadata. Repeat samples to observe wakeup cadence rather than relying on a single value.",
+      "discriminates": "Shows whether the child is in the expected bounded poll and the current wait timeout, or in a different blocking syscall. It still does not identify libcurl's state-machine state by itself. Do not collect argv, environment, fd contents, request/response data, headers or payloads."
+    },
+    {
+      "capture": "Record only curl exit code/time, private stderr size and a boolean for the fixed timeout-28 diagnostic, plus write-out size/parse-valid boolean/hash and completion time.",
+      "discriminates": "Separates parent termination before curl reports timeout from curl reporting timeout and then taking measurable time to exit without copying unrestricted stderr or response material."
+    }
+  ],
+  "do_not_change_or_claim": [
+    "Do not treat wchan=__x64_sys_poll as proof of a stuck TLS shutdown or a missed timeout.",
+    "Do not state that provider loading caused the full-run failures; only its ordering before transfer start is source-confirmed.",
+    "Do not claim a standard HTTPS two-second SSL shutdown path from the client comment.",
+    "Do not blindly add parent grace or shorten/change the actual 120-second curl network timeout before measuring the exact child clocks and timeout-to-exit interval."
+  ]
+}

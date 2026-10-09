@@ -1,0 +1,98 @@
+{
+  "observed_at": "2026-10-02T11:04:41.226728+00:00",
+  "project_id": "75254d37-4d73-4381-a770-e906c23fa76c",
+  "starting_head": "7bcb1e83f37ed6a21832c206355b2a37da5e2148",
+  "starting_status_short": "",
+  "starting_source_inventory": "Only the 20 tracked Plan-pack files; no app/web/native implementation or stage evidence.",
+  "user_authorization": "New repository, build from zero; download needed GitHub open-source dependencies; autonomous Git management/worktrees.",
+  "commands": [
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "--show-toplevel"
+      ],
+      "exit_code": 0,
+      "stdout": "C:/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "7bcb1e83f37ed6a21832c206355b2a37da5e2148\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "branch",
+        "--show-current"
+      ],
+      "exit_code": 0,
+      "stdout": "codex/phase1-baseline\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.quotepath=false",
+        "ls-files"
+      ],
+      "exit_code": 0,
+      "stdout": "Plan/00_COMMON_EXECUTION_SPEC.md\nPlan/00_CONTRACT_BASELINE.md\nPlan/00_START_HERE.md\nPlan/11_AMBIGUITY_AUDIT.md\nPlan/12_SOURCE_NOTES.md\nPlan/P01_工程基线与依赖冻结.md\nPlan/P02_统一契约与能力模型.md\nPlan/P03_原生密码执行层.md\nPlan/P04_异构算法与KEM扩展.md\nPlan/P05_TLS与单笔真实链路.md\nPlan/P06_付款批次与受理业务.md\nPlan/P07_批量执行与实验保存.md\nPlan/P08_网页驾驶舱与联调.md\nPlan/P09_跨层异常与扩展回归.md\nPlan/P10_部署固化与最终验收.md\nPlan/SHA256SUMS.txt\nPlan/VALIDATION_REPORT.txt\nPlan/plan_index.json\nPlan/repo_binding.local.example.json\nPlan/tests/test_route_plan.py\nPlan/tools/route_plan.py\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "HEAD",
+        "--",
+        "Plan"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "remote",
+        "-v"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "branch": "codex/phase1-baseline",
+  "selected_plan": "P01",
+  "source_phase": "S01-S03 complete; S04 preparing and not yet verified",
+  "gates_completed": [],
+  "subagents_requested": [
+    {
+      "task": "p01_readonly_audit",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "xhigh",
+      "mode": "read_only"
+    },
+    {
+      "task": "p01_framework",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "xhigh",
+      "mode": "write scripts/bootstrap/framework only"
+    },
+    {
+      "task": "p01_crypto",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "xhigh",
+      "mode": "write scripts/bootstrap/crypto and deploy/pqfin-base/crypto only"
+    }
+  ]
+}

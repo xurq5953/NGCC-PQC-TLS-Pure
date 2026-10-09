@@ -1,0 +1,28 @@
+{
+  "review_id": "P07-test-worker-registration-source-review",
+  "reviewed_at": "2026-10-03",
+  "scope": [
+    "tests/runs/gates.py: worker launch registration and cleanup paths",
+    "tests/runs/fixtures.py: safe_proc_identity",
+    "tests/runs/test_sign_crash_worker.py: source-level coverage review"
+  ],
+  "method": "Read-only source and evidence review. No tests, builds, services, processes, database access, or network operations were run by this reviewer.",
+  "findings": [],
+  "source_assessment": {
+    "registration": "_start_worker, _start_prepared_window_worker, and _start_native_crash_worker route through _register_launched_worker. _register_fixed_worker waits for the prepared argv digest, checks PID/PGID/start-time/UID stability, and requires a second complete safe_proc_identity sample to equal the first before registering the worker. The empty/transitional cmdline digest that safe_proc_identity may return cannot satisfy the prepared argv digest check.",
+    "native_target_boundary": "_start_native_crash_worker verifies the gate-owned canonical Run ID, positive owner ID, and exclusive queued-run metadata before launch. It writes the bounded {run_id, owner_id} input only after the helper has been fully registered.",
+    "failed_registration": "_register_launched_worker closes the helper stdin and retains its process handle plus expected command digest when identity registration fails. Cleanup performs only a bounded wait for unregistered helpers; it does not signal them or use them to authorize lease recovery. Unknown/foreign active lease owners make cleanup fail closed. Unregistered-worker PID/digest lineage remains available in the blocked marker until all cleanup checks are clear.",
+    "result": "No source-level blocker remains in the reviewed registration and cleanup paths. The prior actual identity mismatch is not proven to have been caused by an exec-time or empty-cmdline sampling race."
+  },
+  "actual_evidence": {
+    "previous_gate": ".plan/evidence/raw/P07/20261003T063636-7cee830661d3/P07-G05.json recorded 86 assertions and failures for exact owned-worker identity plus cleanup. It does not record the sampled identity fields or establish the root cause.",
+    "cleanup_diagnostic": ".plan/reviews/P07-native-worker-identity-actual.json records the affected Run as CANCELLED, with no active lease and no nonterminal Runs at diagnostic time.",
+    "stderr_observation": "The prior G05 stderr also contained an asyncio BaseSubprocessTransport finalizer warning after the event loop closed. This review did not establish that warning as the cause of the gate failures or as evidence of an active worker."
+  },
+  "verification_status": {
+    "reviewer_ran_tests": false,
+    "root_reported_unit_result": "251 passed, 0 skipped, 62.68 seconds",
+    "root_reported_format_result": "39 files unchanged",
+    "formal_p07": "Not verified by this review. A complete real seven-gate rerun remains required; this report does not claim PASS."
+  }
+}

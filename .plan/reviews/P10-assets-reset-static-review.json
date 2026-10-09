@@ -1,0 +1,48 @@
+{
+  "review": "P10 assets and reset static review",
+  "status": "STATIC_REVIEW_ONLY",
+  "formal_tests_or_builds_run": false,
+  "findings": [
+    {
+      "priority": "P1",
+      "file": ".plan/prep/p10-manager/assets.py",
+      "line": 43,
+      "actual": "_read_manifest validates the project/schema and the hashes of dist and iconify only. prepare records frontend_lock_sha256, environment_lock_sha256, node_sha256, build settings, and the icon prefix list, but does not compare those values with current inputs. It also records no staged frontend/build-source fingerprint. Because prepare calls runtime.sync_sources before the existing-assets branch, source or lock changes can be present while an older dist is accepted as PREPARED.",
+      "required": "A prepared release must remain bound to the exact frontend/build inputs and locked toolchain that produced it; stale assets must fail closed.",
+      "minimal_root_remedy": "Record a deterministic hash for the staged frontend sources and relevant build entry/config inputs. In _read_manifest, compare that hash and the existing lock/tool/build metadata against the current frozen inputs, including the exact icon prefix list; reject any mismatch and require a deliberate new build."
+    },
+    {
+      "priority": "P2",
+      "file": ".plan/prep/p10-manager/assets.py",
+      "line": 57,
+      "actual": "prepare creates ASSETS before the build and writes build.log there. Any later failure (Just build failure/timeout, dist copy, icon extraction, or manifest write) leaves ASSETS present without a valid complete manifest. Every retry enters the existing-assets branch and calls _read_manifest, which fails on the absent/partial manifest instead of recovering; the private output directory is permanently wedged until manual intervention.",
+      "required": "An interrupted explicit preparation must either resume from validated state or fail in a recoverable way without weakening the private path boundary.",
+      "minimal_root_remedy": "Build into a unique private staging directory under the fixed runtime boundary, write and fsync the complete manifest there, then atomically publish it as ASSETS. On failure, retain a clearly named diagnostic stage or remove only that invocation's verified private stage; never treat an incomplete ASSETS directory as prepared."
+    },
+    {
+      "priority": "P2",
+      "file": ".plan/prep/p10-reset/reset.py",
+      "line": 430,
+      "actual": "The reset selects actor-owned rows with the production GENERATOR_VERSION and checks payment IDs, payer/payee naming, currency, amount range, purpose pattern, count, and frozen-byte consistency. The production generator in app/business/pqc/domain/service.py:123-134 derives amount_fen and purpose from Random(seed), but reset does not recompute those seeded values. A row set with the marker and valid-looking shape but altered field values can therefore pass and be deleted as generated fixture data.",
+      "required": "Only rows that match the actual deterministic fixture produced for the persisted seed and item count may be removed as generated demo data.",
+      "minimal_root_remedy": "Compare each candidate against the exact deterministic generated fixture for its seed and item count, preferably through the same pure fixture-building routine used by generate(), then retain the existing owner/version/state/digest checks and abort on any mismatch."
+    },
+    {
+      "priority": "P1",
+      "file": ".plan/prep/p10-manager/manager.py",
+      "line": 64,
+      "actual": "_run_action dispatches every action except provision to deploy.phase1.acceptance; reset-demo is therefore sent to acceptance with the --yes-test-data argument rather than to the prepared deploy.phase1.reset command. The reset draft requires that the manager first cancel owned nonterminal Runs via the real API, wait for terminal persistence, stop/reap the exact API and worker, and invoke reset while retaining the deployment lock/marker. The current reset-demo handler at line 254 directly calls _run_action and contains no such lifecycle sequence; reset.py itself correctly refuses to proceed while the worker/application is live.",
+      "required": "The manager-owned reset action must run the reviewed reset implementation only after authenticated cancellation and explicit terminal-state polling, followed by identity-checked service shutdown under the still-held profile lock and marker.",
+      "minimal_root_remedy": "Add a dedicated reset-demo lifecycle branch that performs the documented cancel/poll/stop/reap sequence, invokes deploy.phase1.reset --yes-test-data, and keeps the lock/marker until success. Do not route reset-demo through the generic acceptance action."
+    }
+  ],
+  "confirmed_static_checks": [
+    "Reset fixture field names, generator_version, payer ID, CNY currency, item ID/payee patterns, uint32 seed, and 1..1000 item count align with the production generator; the missing check is equality to the deterministic per-seed values.",
+    "The reset's FK deletion sequence RunEventRecord, AttemptRecord, Acceptance, RunContextRecord, actor-owned RunMetadata, PaymentItem, Dataset matches the current RESTRICT relationships in app/business/pqc/domain/models.py.",
+    "The reset command itself does not cancel Runs; its integration draft assigns cancellation and polling to the manager and the reset preflight refuses a live application/worker."
+  ],
+  "limitations": [
+    "No tests, build, service, database, network, or runtime operation was run for this review.",
+    "No PASS or formal P10 gate conclusion is claimed."
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "plan_id": "P10",
+  "formal_pass": false,
+  "review_kind": "INDEPENDENT_STATIC_REVIEW_WITH_ROOT_ACTUAL_RECOVERY",
+  "independent_agents": ["GPT-6-luna-xhigh:p07_artifact_final_acceptance", "GPT-6-luna-xhigh:p07_native_task_boundary_tests", "GPT-6-luna-xhigh:p08_ui_contract_audit"],
+  "root_repairs": [
+    "Await reset sentinel seed directly within its existing asyncio event loop",
+    "Pause the actual profile worker around reset boundary probes and restore it in finally",
+    "Require successful sentinel seeding and negative probes before positive reset",
+    "Capture the full old manager identity before stop reaps it; inspect actual cleanup rather than a nonexistent stop response field",
+    "Use independent AUTH and PING RESP arrays in the isolated Redis probe",
+    "For protected same-UID processes inspect actual current proc metadata through a fixed bounded read-only root helper; reject unavailable, changed, or private references",
+    "Include every fixed application/native root in both cwd and open-reference checks",
+    "Bind isolated child to its kernel parent and private full-identity marker; recheck complete parent identity outside userns before launch, report acceptance and marker release",
+    "Require exact main owner before G05 stop and restore main after a failed clean switch when no unknown owner remains",
+    "Retain capabilities only inside the new user/network namespace so the UID1000 child can actually bring its own loopback up",
+    "Use the actual canonical /usr/bin/ip binary rather than rejecting the distribution's /usr/sbin/ip alias",
+    "Derive launcher identity's private Python from gateway.RUNTIME.parent, exactly matching its Popen argv; retain bounded complete-identity readiness checks"
+  ],
+  "actual_recovery_records": [
+    ".plan/changes/P10-obsolete-namespace-marker.json",
+    ".plan/changes/P10-native-recovery-inspection.json",
+    ".plan/changes/P10-native-recovery-completed.json",
+    ".plan/reviews/P10-closed-env-proc-proof.json",
+    ".plan/changes/P10-current-namespace-recovery.json",
+    ".plan/reviews/P10-cross-userns-parent-binding-proof.json",
+    ".plan/reviews/P10-isolated-launch-caps-proof.json",
+    ".plan/changes/P10-bootstrap2-namespace-recovery.json"
+  ],
+  "actual_recovery": {
+    "obsolete_marker_bytes_preserved": true,
+    "old_native_task_directories_archived": 15,
+    "native_contents_and_hashes_preserved": true,
+    "protected_proc_closed_child_environment_observed": true,
+    "proc_helper_file_writes_or_signals": false
+  },
+  "source_closure": ["deploy/phase1/proc_inspection.py", "deploy/phase1/run-proc-readonly.sh", "deploy/phase1/Justfile"],
+  "checks": {"p10_fmt_and_static_checks": "PASS", "extra_unit_suites": "NOT_RUN", "full_formal_p10": "PENDING"},
+  "production_scope": ["deploy/phase1", "docs/phase1"]
+}

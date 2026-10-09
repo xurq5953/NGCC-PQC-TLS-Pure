@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0.0",
+  "source": "independent B05 specification construction; no signature success claim",
+  "context": {
+    "run_id": "11111111-1111-4111-8111-111111111111",
+    "dataset_id": "22222222-2222-4222-8222-222222222222",
+    "dataset_digest": "5b85c2ed6219b031a3e0895b331cc9cc0421a76cabfdefc3ab0a954d2cb0b7f1",
+    "algorithm_id": "ecdsa",
+    "parameter_set_id": "p256-sha256",
+    "key_id": "test-key-01",
+    "tls_profile_id": "tls-classical-v1"
+  },
+  "items": [
+    {
+      "payment_id": "pay-0001",
+      "payer_id": "enterprise-test",
+      "payee_id": "recipient-test",
+      "amount_fen": 12345,
+      "currency": "CNY",
+      "purpose": "Test invoice A"
+    }
+  ],
+  "selected_payment": {
+    "payment_id": "pay-0001",
+    "payer_id": "enterprise-test",
+    "payee_id": "recipient-test",
+    "amount_fen": 12345,
+    "currency": "CNY",
+    "purpose": "Test invoice A"
+  },
+  "dataset": {
+    "length": 103,
+    "sha256": "5b85c2ed6219b031a3e0895b331cc9cc0421a76cabfdefc3ab0a954d2cb0b7f1",
+    "hex": "505146494e2d444154415345542d56310000000001000000087061792d303030310000000f656e74657270726973652d746573740000000e726563697069656e742d74657374000000000000303900000003434e590000000e5465737420696e766f6963652041"
+  },
+  "payload": {
+    "length": 302,
+    "sha256": "7b4f6b2bd42dd0aa612800be1033c8030c54a5027a2c9682da3c1e16c512c211",
+    "hex": "505146494e2d5041592d5631000000002431313131313131312d313131312d343131312d383131312d3131313131313131313131310000002432323232323232322d323232322d343232322d383232322d32323232323232323232323200000040356238356332656436323139623033316133653038393562333331636339636330343231613736636162666465666333616230613935346432636230623766310000000565636473610000000b703235362d7368613235360000000b746573742d6b65792d303100000010746c732d636c6173736963616c2d7631000000087061792d303030310000000f656e74657270726973652d746573740000000e726563697069656e742d74657374000000000000303900000003434e590000000e5465737420696e766f6963652041",
+    "segments": [
+      {
+        "field": "domain",
+        "offset": 0,
+        "length": 13,
+        "utf8_byte_length": 0,
+        "hex": "505146494e2d5041592d563100"
+      },
+      {
+        "field": "run_id",
+        "offset": 13,
+        "length": 40,
+        "utf8_byte_length": 36,
+        "hex": "0000002431313131313131312d313131312d343131312d383131312d313131313131313131313131"
+      },
+      {
+        "field": "dataset_id",
+        "offset": 53,
+        "length": 40,
+        "utf8_byte_length": 36,
+        "hex": "0000002432323232323232322d323232322d343232322d383232322d323232323232323232323232"
+      },
+      {
+        "field": "dataset_digest",
+        "offset": 93,
+        "length": 68,
+        "utf8_byte_length": 64,
+        "hex": "0000004035623835633265643632313962303331613365303839356233333163633963633034323161373663616266646566633361623061393534643263623062376631"
+      },
+      {
+        "field": "algorithm_id",
+        "offset": 161,
+        "length": 9,
+        "utf8_byte_length": 5,
+        "hex": "000000056563647361"
+      },
+      {
+        "field": "parameter_set_id",
+        "offset": 170,
+        "length": 15,
+        "utf8_byte_length": 11,
+        "hex": "0000000b703235362d736861323536"
+      },
+      {
+        "field": "key_id",
+        "offset": 185,
+        "length": 15,
+        "utf8_byte_length": 11,
+        "hex": "0000000b746573742d6b65792d3031"
+      },
+      {
+        "field": "tls_profile_id",
+        "offset": 200,
+        "length": 20,
+        "utf8_byte_length": 16,
+        "hex": "00000010746c732d636c6173736963616c2d7631"
+      },
+      {
+        "field": "payment_id",
+        "offset": 220,
+        "length": 12,
+        "utf8_byte_length": 8,
+        "hex": "000000087061792d30303031"
+      },
+      {
+        "field": "payer_id",
+        "offset": 232,
+        "length": 19,
+        "utf8_byte_length": 15,
+        "hex": "0000000f656e74657270726973652d74657374"
+      },
+      {
+        "field": "payee_id",
+        "offset": 251,
+        "length": 18,
+        "utf8_byte_length": 14,
+        "hex": "0000000e726563697069656e742d74657374"
+      },
+      {
+        "field": "amount_fen",
+        "offset": 269,
+        "length": 8,
+        "utf8_byte_length": 8,
+        "hex": "0000000000003039"
+      },
+      {
+        "field": "currency",
+        "offset": 277,
+        "length": 7,
+        "utf8_byte_length": 3,
+        "hex": "00000003434e59"
+      },
+      {
+        "field": "purpose",
+        "offset": 284,
+        "length": 18,
+        "utf8_byte_length": 14,
+        "hex": "0000000e5465737420696e766f6963652041"
+      }
+    ]
+  }
+}

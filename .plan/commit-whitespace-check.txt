@@ -1,0 +1,189 @@
+.plan/evidence/raw/P01/provider-registry.patch:165: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:288: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:290: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:332: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:340: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:345: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:347: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:358: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:360: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:1912: trailing whitespace.
++-      # CROSS variants rsdp-256-balanced and rsdp-256-fast are missing because 
+.plan/evidence/raw/P01/provider-registry.patch:1913: trailing whitespace.
++-      # they produce certificates that are larger than the maximum size allowed 
+.plan/evidence/raw/P01/provider-registry.patch:2651: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:2731: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:2735: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:2738: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:2744: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:2771: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:2774: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:2795: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:3272: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:3277: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:3522: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:3914: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:3923: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:3938: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:4478: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:4482: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:4585: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:4587: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:4590: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:4592: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:4624: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:5306: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:5308: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:6312: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:6391: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:6402: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:6425: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:6434: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:6518: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:6520: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:6521: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:6659: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:6660: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:6914: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:6916: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:6917: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:7352: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:7364: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:7443: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:7445: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:7562: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:7569: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:7571: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:7792: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:7794: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:7905: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:7976: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:7981: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:8113: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:8139: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:8142: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:8179: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:8249: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:8254: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:8324: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:8347: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:8413: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:8689: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:8691: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:8843: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:8850: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:8852: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:8864: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:8867: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:8930: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:9014: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:9042: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:9048: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:9086: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:9088: trailing whitespace.
++ 
+.plan/evidence/raw/P01/provider-registry.patch:9108: trailing whitespace.
++ 
+.plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G06-build.txt:8: new blank line at EOF.
+.plan/evidence/raw/P08/20261003T142510-db701d59ed5e/P08-G06-build.txt:8: new blank line at EOF.
+.plan/evidence/raw/P08/20261003T143727-c1d69794ae46/P08-G06-build.txt:8: new blank line at EOF.
+.plan/evidence/raw/P08/20261003T150854-1139261ee412/P08-G06-build.txt:8: new blank line at EOF.
+.plan/evidence/raw/P08/20261003T152456-bbb55e205eeb/P08-G06-build.txt:8: new blank line at EOF.
+.plan/prep/p10-config/worker.py:29: new blank line at EOF.
+.plan/prep/p10-manager/assets.py:84: trailing whitespace.
++        "fs.writeFileSync(p.join(process.argv[1],prefix+'.json'),JSON.stringify(value),{mode:0o600,flag:'wx'});}" 
+contracts/v1/generated/boundary.ts:109: new blank line at EOF.
+deploy/pqfin-base/licenses/node-LICENSE:362: space before tab in indent.
++    	http://www.apache.org/licenses/LICENSE-2.0
+tests/ui/pqc/Justfile:25: trailing whitespace.
++typecheck: 
+tests/ui/pqc/Justfile:28: trailing whitespace.
++build: 
+tests/ui/pqc/Justfile:31: trailing whitespace.
++tool-inspect: 
+web/README.en_US.md:231: space before tab in indent.
++  	<p>QQ Group</p>
+web/README.md:256: space before tab in indent.
++  	<p>QQ交流群</p>
+web/src/typings/elegant-router.d.ts:189: trailing whitespace.
++  
+web/src/typings/elegant-router.d.ts:212: trailing whitespace.
++  

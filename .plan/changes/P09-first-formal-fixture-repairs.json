@@ -1,0 +1,22 @@
+{
+  "plan_id": "P09",
+  "recorded_at": "2026-10-03T13:04:48.433445+00:00",
+  "status": "FORMAL_PASS",
+  "failed_run": ".plan/evidence/raw/P09/20261003T125407-be55ed38cb54",
+  "actual_diagnostic": ".plan/reviews/P09-current-failure-metadata-diagnostic.json",
+  "scope": [
+    "tests/phase1/cases_a.py",
+    "tests/phase1/cases_b.py"
+  ],
+  "repairs": {
+    "G01": "Require absence of untrusted correlation headers when semantic packet validation refuses cross-Run before parsing completes; retain exact409/RUN_CONTEXT_MISMATCH and actual TLS/profile checks",
+    "G03": "Retire only the completed owned two-request race marker before the separate validly signed conflict probe; preserve completed proof",
+    "G04": "Expect parser refusal before result publication for task traversal, matching the existing P03 syntax contract",
+    "G07": "Scan actual nonempty actor JWTs and gateway secrets; exclude the absent denied actor token, and require all mandatory secrets nonempty",
+    "G03_response_loss_observer": "Keep packet_timeout_s=120; observe/reap worker with the existing P07 175-second acceptance bound, then poll terminal state for20 seconds. Production timeouts and unknown/no-resend decisions unchanged."
+  },
+  "production_source_contract_auth_TLS_changed": false,
+  "formal_evidence": ".plan/evidence/P09.json",
+  "formal_tested_at": "2026-10-03T13:29:58.207665+00:00",
+  "formal_assertions": 549
+}

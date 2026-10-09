@@ -1,0 +1,50 @@
+{
+  "recorded_at": "2026-10-03T08:46:44.704503+00:00",
+  "run_id": "cce7ca18-5e87-4aef-a23b-404a0f9805e8",
+  "raw": ".plan/evidence/raw/P07/20261003T081726-d9cdf8e07e66/P07-G05.json",
+  "marker": {
+    "schema_version": "1.0.0",
+    "gate_id": "P07-G05",
+    "run_ids": [
+      "91a69b69-fb62-4901-a7bf-dd0adf8f8d53",
+      "aacd720a-44eb-481d-884c-ed304fc2c8a0",
+      "b3129c34-f28c-47da-a99c-10341341920c",
+      "cce7ca18-5e87-4aef-a23b-404a0f9805e8",
+      "f587e860-45ca-469e-ab42-28d22329c3e8"
+    ],
+    "actor": {
+      "user_id": 87,
+      "user_name": "p07u88f52f10f95c",
+      "token_file": "p07-88f52f10f95c.jwt"
+    },
+    "blocked_reasons": [
+      "P07-CLEANUP-BLOCKED owned-run-recovery-ContractError at tests/runs/gates.py:1531,worker/pqc/engine.py:102,worker/pqc/engine.py:65,app/business/pqc/business/repository.py:573 run_id=91a69b69-fb62-4901-a7bf-dd0adf8f8d53"
+    ],
+    "unregistered_workers": []
+  },
+  "marker_sha256": "163621729632c3d425078b4d1673a8d9cb95eaca499c2fff67514fa31f0d277c",
+  "recovery_entrypoint": "SingleWorkerLease + engine.recover",
+  "run_state": "RECOVERY_REQUIRED",
+  "counts": {
+    "accepted": 100,
+    "rejected": 0,
+    "not_sent": 0,
+    "unknown": 0,
+    "pending": 0,
+    "total": 100,
+    "duplicate_attempts": 0
+  },
+  "accepted_partition_unchanged": {
+    "ACCEPTED": 100
+  },
+  "attempt_count_before_and_after": 1,
+  "attempt_state": "UNKNOWN",
+  "no_resend": true,
+  "no_nonterminal_runs": true,
+  "no_active_lease": true,
+  "no_live_controlled_workspace_processes": true,
+  "recorded_owned_workspaces_cleaned": true,
+  "marker_removed": true,
+  "actor_and_dataset_and_run_retained": true,
+  "no_direct_sql_or_business_row_deletion": true
+}

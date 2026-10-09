@@ -1,0 +1,10 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+default:
+    @just --list --justfile {{justfile()}}
+
+gate gate_id:
+    bash "{{justfile_directory()}}/run.sh" "{{gate_id}}"
+
+all:
+    for gate in P05-G01 P05-G02 P05-G03 P05-G04 P05-G05 P05-G06; do bash "{{justfile_directory()}}/run.sh" "$gate" || exit $?; done

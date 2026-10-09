@@ -1,0 +1,137 @@
+{
+  "plan_id": "P08",
+  "recorded_at": "2026-10-03T10:00:12.160682+00:00",
+  "status": "IMPLEMENTATION_UPSTREAM_REVALIDATION_PENDING",
+  "affected_plans": [
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P07",
+    "P08",
+    "P09"
+  ],
+  "shared_files": [
+    "app/business/pqc/module.py",
+    "app/business/pqc/init_data.py",
+    "web/src/router/elegant/imports.ts",
+    "web/src/router/elegant/routes.ts",
+    "web/src/router/elegant/transform.ts",
+    "web/src/typings/elegant-router.d.ts",
+    "web/src/locales/langs/zh-cn.ts",
+    "web/src/locales/langs/en-us.ts"
+  ],
+  "schema_version": "1.0.0",
+  "schema_changes": [],
+  "migration_changes": [],
+  "authorization": ".plan/changes/P08-RBAC-user-authorization.json",
+  "TLS_reference_refresh": ".plan/prep/P08-P01-TLS-revalidation-provenance.json",
+  "revalidation_order": [
+    "P01",
+    "exact new P01-G04 report SHA refresh in three P05 references",
+    "P02",
+    "P03",
+    "P06",
+    "P04",
+    "P05",
+    "P07",
+    "P09",
+    "P08"
+  ],
+  "revalidation": {
+    "P01": {
+      "evidence": ".plan/evidence/P01.json",
+      "tested_at": "2026-10-03T11:26:10.010146+00:00",
+      "assertions": 442
+    },
+    "P02": {
+      "evidence": ".plan/evidence/P02.json",
+      "tested_at": "2026-10-03T11:30:12.539838+00:00",
+      "assertions": 689
+    },
+    "P03": {
+      "evidence": ".plan/evidence/P03.json",
+      "tested_at": "2026-10-03T11:39:47.511338+00:00",
+      "assertions": 21186
+    },
+    "P06": {
+      "evidence": ".plan/evidence/P06.json",
+      "tested_at": "2026-10-03T11:44:17.114399+00:00",
+      "assertions": 138
+    },
+    "P04": {
+      "evidence": ".plan/evidence/P04.json",
+      "tested_at": "2026-10-03T11:49:04.125407+00:00",
+      "assertions": 23159
+    },
+    "P05": {
+      "evidence": ".plan/evidence/P05.json",
+      "tested_at": "2026-10-03T11:57:55.855997+00:00",
+      "assertions": 87
+    },
+    "P07": {
+      "evidence": ".plan/evidence/P07.json",
+      "tested_at": "2026-10-03T12:48:18.547747+00:00",
+      "assertions": 539
+    },
+    "P09": {
+      "evidence": ".plan/evidence/P09.json",
+      "tested_at": "2026-10-03T13:29:58.207665+00:00",
+      "assertions": 549
+    },
+    "P08": {
+      "evidence": ".plan/evidence/P08.json",
+      "tested_at": "2026-10-03T15:32:19.558778+00:00",
+      "assertions": 510
+    }
+  },
+  "TLS_exact_report_refresh": {
+    "refreshed_at": "2026-10-03T11:28:24.408713+00:00",
+    "old_sha256": "0b1007c897687f7c9d70ab79c8130662583ec524fc4c085ed51ffba6be31aeb1",
+    "new_sha256": "a12c04b221f07096a280b3f1111f44120bfee969c581c96f8950dfd7136b5d97",
+    "genuine_artifact": ".plan/evidence/raw/P01/20261003T112416-6e16d3d147f4/P01-G04-tls.json",
+    "CA_certificates_and_native_binaries_changed": false,
+    "TLS_policy_changed": false
+  },
+  "additional_shared_fix": {
+    "file": "scripts/bootstrap/framework/manage.sh",
+    "reason": "Actual P01-G06 restart exposed missing tools import for discovered business modules",
+    "change": "Explicit bound workspace and staged-project PYTHONPATH, matching the original bank runtime pattern",
+    "auth_and_TLS_guards_changed": false
+  },
+  "P09_G05_fixture_realization": {
+    "first_run_items": 100,
+    "second_run_items": 1,
+    "reason": "Existing reviewed P07 bank response-hold and wait helper both require exactly 100 accepted items",
+    "scope": "Preserve fixed stimulus and all serial/lease/cancellation requirements; no P07 helper source change"
+  },
+  "bank_current_proof_restart": {
+    "failed_run": ".plan/evidence/raw/P05/20261003T115245-128b6af5fb65",
+    "observed": "CONFIRMED HTTP403 UNAUTHORIZED from stale cached gateway evidence pin",
+    "resolution": "Exact owned worker/pqc bank-stop then fixed production bank-start; no source, TLS/auth policy, credential, certificate or business data change",
+    "restored_pid": 666260,
+    "followup_evidence": ".plan/evidence/P05.json"
+  },
+  "P07_test_token_time_fix": {
+    "recorded_at": "2026-10-03T12:27:15.541894+00:00",
+    "failed_run": ".plan/evidence/raw/P07/20261003T120335-64844fe57bdd",
+    "diagnostic": ".plan/reviews/P07-current-auth-exception-diagnostic.json",
+    "review": ".plan/reviews/P07-test-jwt-issued-time-review.json",
+    "scope": [
+      "tests/runs/fixtures.py",
+      "tests/runs/test_fixture_tokens.py"
+    ],
+    "change": "Backdate only owned test actor iat by 5 seconds; expiry remains mint time plus 60 minutes",
+    "targeted_validation": {
+      "command": "python -X utf8 .plan/wsl-run.py p07 fixture-token-check",
+      "exit_code": 0,
+      "passed": 2,
+      "real_verifier_accepts_fixture": true,
+      "real_verifier_rejects_future_iat": true
+    },
+    "production_verifier_or_policy_changed": false,
+    "actual_clock_offset_measured": false
+  }
+}

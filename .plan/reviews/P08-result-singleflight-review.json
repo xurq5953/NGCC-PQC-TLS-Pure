@@ -1,0 +1,20 @@
+{
+  "review": "P08 result single-flight source review",
+  "scope": [
+    "web/src/service/pqc/store.ts",
+    "web/src/service/pqc/api.ts",
+    "tests/ui/pqc/unit/store-projection.test.ts"
+  ],
+  "findings": [],
+  "assessment": {
+    "request_sharing": "readRunResultOnce is keyed by the canonical Run UUID and shares the in-flight promise between finishTerminal and refreshRecentRuns. The map entry is removed in an identity-checked finally block, so a later refresh can issue a fresh GET and an older completion cannot delete a newer flight.",
+    "cancellation_and_scope": "A waiter reuses a response only while the owning signal remains active. If the owner was aborted, the waiter discards either its response or abort rejection and loops; an aborted waiter then fails at the loop guard instead of issuing another GET. The API passes the supplied AbortSignal into the shared request config. Both consumers retain their generation/scope checks before applying state, and releaseView/beginRunScope abort their controllers, preventing stale scope results from updating the view.",
+    "error_and_null_behavior": "A non-abort error from the shared request propagates to each active consumer, which follows its existing error path. A null result is shared only for the current flight; subsequent explicit refreshes can retry. No path converts null or UNKNOWN into a successful result.",
+    "regression_test": "The deferred-response test starts terminal loading, waits until the result GET is in flight, starts recent-history comparison for the same Run, and asserts one API call and maximum outstanding concurrency of one while both projections receive the committed result. The prior independent-call behavior would start a second mocked request and fail the call-count/concurrency assertions, so this test reproduces the reported defect."
+  },
+  "verification": {
+    "performed_by_reviewer": "Read-only source inspection; no tests, build, service, database, or browser was run.",
+    "reported_by_root": "Root reported the updated unit suite passed 23 cases; this review did not independently execute it.",
+    "remaining_limit": "The added regression directly covers overlapping successful reads. Cancellation/retry and shared-error behavior were source-reviewed but are not exercised by this specific regression test."
+  }
+}

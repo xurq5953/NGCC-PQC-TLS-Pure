@@ -1,0 +1,127 @@
+{
+  "kind": "readonly_p08_observation_binding_source_review",
+  "plan_id": "P08",
+  "status": "PREP_ONLY_REVIEW_NOT_ACCEPTANCE",
+  "repository": "C:/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "written_file": ".plan/prep/P08-observation-binding-source-review.json",
+  "scope": {
+    "reviewed": [
+      ".plan/prep/p08/observations.ts",
+      ".plan/prep/p08/store.ts",
+      ".plan/prep/p08/types.ts",
+      ".plan/prep/p08-view-types.ts",
+      "app/business/pqc/orchestration/observations.py",
+      "app/business/pqc/orchestration/artifacts.py",
+      "app/business/pqc/orchestration/read_routes.py",
+      "app/business/pqc/transport/client.py",
+      "profiles/tls/gateway.py",
+      "contracts/v1/defs.json",
+      "contracts/v1/schema.json",
+      "contracts/v1/generated/contracts.ts",
+      "contracts/v1/examples/run_result.json"
+    ],
+    "source_code_modified": false,
+    "prep_sources_modified": false,
+    "tests_build_services_database_browser_run": false,
+    "only_write_authorized_for_this_task": ".plan/prep/P08-observation-binding-source-review.json"
+  },
+  "summary": "The exact-byte artifact checks and the principal observation field paths agree with the current P07 producer. The prep projection is not connected to the store, and its packet lookup is not bound to the selected Attempt request_id; those are the main integration corrections before relying on technical details.",
+  "findings": [
+    {
+      "id": "P08-OBSERVATION-PROJECTION-UNWIRED",
+      "severity": "BLOCKING_FOR_OBSERVATION_UI",
+      "confidence": "confirmed_by_static_reference_search",
+      "evidence": [
+        {
+          "file": ".plan/prep/p08/observations.ts",
+          "lines": [24, 29],
+          "observation": "The exact-byte projection helper is defined, but no prep module imports or calls it."
+        },
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "lines": [21, 33, 796, 815],
+          "observation": "The store holds observed detail state but downloads generic artifacts only into downloadedArtifact; it never projects observations into details."
+        },
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "lines": [753, 758],
+          "observation": "setObservedRunDetails is a passive setter with no caller in the prep tree. The processing-chain view reads runView.details, so the real observation panel remains empty."
+        },
+        {
+          "file": ".plan/prep/p08/dashboard/modules/processing-chain.vue",
+          "lines": [13, 20],
+          "observation": "The detail view returns no selected observation unless the store has already populated details and detailsPacketId."
+        }
+      ],
+      "impact": "A real observations.json artifact can be downloaded, but this prep draft currently has no path that verifies it with observationDetails and displays its projection. A populated type/interface alone does not provide the P08 technical-detail behavior.",
+      "minimal_fix": "Add one store action for the selected RunPacket: obtain the matching observations manifest entry, call downloadAvailableArtifact and observationDetails, then set details only after rechecking the captured Run generation and selected packet/request identity. Keep unavailable observations as absent details rather than inferred values."
+    },
+    {
+      "id": "P08-OBSERVATION-MISSING-REQUEST-BINDING",
+      "severity": "HIGH_WRONG_PACKET_OBSERVATION_RISK",
+      "confidence": "confirmed_by_contract_and_producer_identity_rules",
+      "evidence": [
+        {
+          "file": ".plan/prep/p08/observations.ts",
+          "lines": [24, 29, 51, 54],
+          "observation": "packetId is optional; without it the helper chooses the first record for the Run. With it, selection still matches packet_id only and returns the first match without checking uniqueness or request_id."
+        },
+        {
+          "file": "contracts/v1/generated/contracts.ts",
+          "lines": [102, 114],
+          "observation": "The P02 Attempt identity includes run_id, packet_id, and request_id, so a selected packet attempt has a request identity available for precise binding."
+        },
+        {
+          "file": "app/business/pqc/orchestration/observations.py",
+          "lines": [248, 256],
+          "observation": "Observation publication treats the pair (packet_id, request_id) as its immutable/idempotent key and does not prohibit multiple request observations with one packet_id."
+        },
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "lines": [753, 758],
+          "observation": "The store setter validates run_id and packet_id only; it has no selected request_id or per-packet generation guard."
+        }
+      ],
+      "impact": "An omitted packetId can show the first packet's observations for any selected packet. A reused packet_id with different request_id values can also resolve to the wrong HTTP Attempt; an older same-Run digest completion could overwrite a newer packet selection.",
+      "minimal_fix": "Require an explicit RunPacket binding containing run_id, packet_id, and request_id. Match all three and require exactly one observation. Track the selected binding or a detail-request generation in the store and reject a completed digest if that binding has changed."
+    },
+    {
+      "id": "P08-OBSERVATION-UNCHECKED-RUNTIME-PROJECTION",
+      "severity": "MEDIUM_RUNTIME_TYPE_SAFETY",
+      "confidence": "confirmed_by_static_parser_implementation",
+      "evidence": [
+        {
+          "file": ".plan/prep/p08/observations.ts",
+          "lines": [49, 68],
+          "observation": "After JSON.parse, the helper only requires an array and loosely filters packet/request IDs. reason(), Implementation, GatewayContext, certificate facts, and other projected properties are accepted through unchecked string checks or TypeScript casts. The frozen contract JSON has no Observation schema, so the generated contracts do not validate this artifact shape."
+        },
+        {
+          "file": ".plan/prep/p08-view-types.ts",
+          "lines": [44, 75],
+          "observation": "The UI-facing projection declares exact ReasonCode, Implementation, GatewayContext, and certificate shapes that the parser does not establish at runtime."
+        }
+      ],
+      "impact": "Malformed or unexpected observation JSON can become a value typed as a valid GatewayContext/Implementation/ReasonCode while containing missing or unsupported fields. Hash agreement proves byte consistency with the manifest, not schema validity.",
+      "minimal_fix": "Add a small runtime validator for the projected observation and gateway/certificate fields, validate reason strings against the generated ReasonCode values and implementations against the four-value union, and reject malformed projection data instead of asserting its type. Do not add or alter the frozen contract schema as part of this prep review."
+    }
+  ],
+  "confirmed_compatible": [
+    {
+      "area": "artifact envelope, SHA-256, and base64",
+      "observation": "ArtifactManifestEntry and ArtifactContent fields match list_public_artifacts and run_artifact: artifact_id/name/size_bytes/sha256 and run_id/artifact_id/name/encoding/content_b64/size_bytes/sha256. The helper checks same-Run content, observations id/name, base64 encoding, matching lower-case SHA-256, bounded safe size and manifest size equality; it checks canonical base64 by decode/re-encode and hashes the exact decoded bytes before UTF-8 JSON parsing. The backend emits standard ASCII base64 and lowercase hashlib.hexdigest values and caps reads at 16 MiB."
+    },
+    {
+      "area": "observation field mapping",
+      "observation": "The backend copies P05 TLS data into observation.transport.tls; the prep helper reads tls.certificate_public_facts there. It maps the top-level certificate_public_key_type and certificate_verify_algorithm reason buckets to the corresponding display fields. gateway_context and evidence_refs are top-level observation values. The producer correctly leaves actual_implementation null with NOT_MEASURED because P05 transport evidence does not prove the C runner's selected implementation; the prep helper does not infer one."
+    },
+    {
+      "area": "Run-scope cancellation",
+      "observation": "beginRunScope increments runGeneration, aborts/replaces the shared Run controller, and clears detail, artifact, and manifest state. releaseView also increments the generation and aborts requests. downloadAvailableArtifact captures the generation, uses the Run AbortSignal, and rechecks generation and returned Run/artifact identity after the request. These guards protect the fetch phase against Run switching and unmount. The missing store action means the later asynchronous crypto.subtle.digest phase has no captured-generation recheck yet."
+    }
+  ],
+  "limitations": [
+    "This is a static prep review. No P08 build/typecheck, tests, Browser, services, database, or P07 gate was run.",
+    "P08 prep files remain uncompiled and unwired into web/src; no P08 acceptance is claimed.",
+    "P07 is not currently established as PASS in this review context. The P07 producer was read statically only; no business database or saved Run data was accessed."
+  ]
+}

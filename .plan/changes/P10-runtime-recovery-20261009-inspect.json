@@ -1,0 +1,250 @@
+{
+  "schema": "P10_DEAD_RUNTIME_INSPECTION_1",
+  "read_only": true,
+  "project_id": "75254d37-4d73-4381-a770-e906c23fa76c",
+  "records": [
+    {
+      "name": "manager",
+      "path": "p10-active-profile.json",
+      "device": 2080,
+      "inode": 72746,
+      "size": 482,
+      "mode": 384,
+      "uid": 1000,
+      "mtime_ns": 1791069869387408243,
+      "sha256": "a9aa8ec386db9c142349c77adb8f8c76ee666839cedebd9585870a2ab9289168",
+      "keys": [
+        "owner_identity",
+        "profile_id",
+        "project_id",
+        "schema_version"
+      ],
+      "pid": 1903056,
+      "pid_absent": true
+    },
+    {
+      "name": "socket",
+      "path": "p10-control/ipc.sock",
+      "device": 2080,
+      "inode": 185454,
+      "size": 0,
+      "mode": 384,
+      "uid": 1000,
+      "mtime_ns": 1791069881689883486
+    },
+    {
+      "name": "tls",
+      "path": "process.json",
+      "device": 2080,
+      "inode": 72772,
+      "size": 475,
+      "mode": 384,
+      "uid": 1000,
+      "mtime_ns": 1791069876075408121,
+      "sha256": "27bf79ee4b954569da5c123b68980212fa34dd345b16ea5fd7005d9c2326ff74",
+      "keys": [
+        "command",
+        "exe",
+        "pgid",
+        "pid",
+        "session",
+        "starttime"
+      ],
+      "pid": 1903077,
+      "pid_absent": true
+    },
+    {
+      "name": "tls-pid",
+      "path": "nginx.pid",
+      "device": 2080,
+      "inode": 72747,
+      "size": 8,
+      "mode": 384,
+      "uid": 1000,
+      "mtime_ns": 1791069876075408121,
+      "sha256": "7e75a322305a55aaba913861c8f684799ec7599862bd114478481611f6385f1b",
+      "pid": 1903077,
+      "pid_absent": true
+    },
+    {
+      "name": "main-api",
+      "path": "p10-main/services/api.owner.json",
+      "device": 2080,
+      "inode": 183956,
+      "size": 409,
+      "mode": 384,
+      "uid": 1000,
+      "mtime_ns": 1791069880259865089,
+      "sha256": "91cb4fdc5b5e56b2914aace7150d943dae2339930d4ccfdf0ee02cf3a8d6278d",
+      "keys": [
+        "command_sha256",
+        "cwd",
+        "executable",
+        "netns_inode",
+        "pgid",
+        "pid",
+        "session",
+        "start_time",
+        "uid"
+      ],
+      "pid": 1903085,
+      "pid_absent": true
+    },
+    {
+      "name": "main-application",
+      "path": "application-p10-main/process.json",
+      "device": 2080,
+      "inode": 184025,
+      "size": 366,
+      "mode": 384,
+      "uid": 1000,
+      "mtime_ns": 1791069880259865089,
+      "sha256": "683ed8896ae9b5593440801cc1b5335e8997d8c7be53e75392ed81cfc67ea88f",
+      "keys": [
+        "command_sha256",
+        "cwd",
+        "executable",
+        "pgid",
+        "pid",
+        "start_time",
+        "uid"
+      ],
+      "pid": 1903085,
+      "pid_absent": true
+    },
+    {
+      "name": "main-worker",
+      "path": "p10-main/services/serial-worker.owner.json",
+      "device": 2080,
+      "inode": 184328,
+      "size": 643,
+      "mode": 384,
+      "uid": 1000,
+      "mtime_ns": 1791069881364879306,
+      "sha256": "6222465ffcd1e66d1536fe760f65134ef80fdaf0004f2ab5e30ae0cc2ff633ee",
+      "keys": [
+        "instance_id",
+        "owner",
+        "process",
+        "resource_sha256",
+        "role",
+        "schema_version"
+      ],
+      "pid": 1903212,
+      "pid_absent": true
+    },
+    {
+      "name": "main-ui",
+      "path": "p10-main/services/static-ui.owner.json",
+      "device": 2080,
+      "inode": 185422,
+      "size": 549,
+      "mode": 384,
+      "uid": 1000,
+      "mtime_ns": 1791069881679050011,
+      "sha256": "691cc3f1fc4f80c7155528641291ef8f0605f8f49c292d56a6f8360ed72dfd44",
+      "keys": [
+        "instance_id",
+        "owner",
+        "process",
+        "resource_sha256",
+        "role",
+        "schema_version"
+      ],
+      "pid": 1903218,
+      "pid_absent": true
+    },
+    {
+      "name": "main-ui-pid",
+      "path": "p10-main/services/static-ui/nginx.pid",
+      "device": 2080,
+      "inode": 184368,
+      "size": 8,
+      "mode": 384,
+      "uid": 1000,
+      "mtime_ns": 1791069881559881814,
+      "sha256": "173e1efc8e3618d26784b105e71ecc467342d2b2cf61b1764af436f910f68b61",
+      "pid": 1903218,
+      "pid_absent": true
+    }
+  ],
+  "locks": [
+    {
+      "path": "p10-control/deployment.lock",
+      "free": true,
+      "device": 2080,
+      "inode": 453346,
+      "size": 0,
+      "mode": 384,
+      "uid": 1000,
+      "mtime_ns": 1791042780044982462
+    },
+    {
+      "path": "p10-main/services/serial-worker.lifecycle.lock",
+      "free": true,
+      "device": 2080,
+      "inode": 453553,
+      "size": 0,
+      "mode": 384,
+      "uid": 1000,
+      "mtime_ns": 1791047308677097269
+    },
+    {
+      "path": "p10-main/services/static-ui.lifecycle.lock",
+      "free": true,
+      "device": 2080,
+      "inode": 453556,
+      "size": 0,
+      "mode": 384,
+      "uid": 1000,
+      "mtime_ns": 1791047309527097078
+    },
+    {
+      "path": "runs-p10-main/worker.lock",
+      "free": true,
+      "device": 2080,
+      "inode": 453573,
+      "size": 0,
+      "mode": 384,
+      "uid": 1000,
+      "mtime_ns": 1791047905664224135
+    },
+    {
+      "path": "p10-clean/services/serial-worker.lifecycle.lock",
+      "free": true,
+      "device": 2080,
+      "inode": 453692,
+      "size": 0,
+      "mode": 384,
+      "uid": 1000,
+      "mtime_ns": 1791049937735515180
+    },
+    {
+      "path": "p10-clean/services/static-ui.lifecycle.lock",
+      "free": true,
+      "device": 2080,
+      "inode": 453701,
+      "size": 0,
+      "mode": 384,
+      "uid": 1000,
+      "mtime_ns": 1791049938515585057
+    },
+    {
+      "path": "runs-p10-clean/worker.lock",
+      "free": true,
+      "device": 2080,
+      "inode": 453714,
+      "size": 0,
+      "mode": 384,
+      "uid": 1000,
+      "mtime_ns": 1791049940628274304
+    }
+  ],
+  "control_socket_in_kernel": false,
+  "listeners": [],
+  "live_recorded_groups": [],
+  "live_project_processes": [],
+  "blockers": [],
+  "safe_to_archive": true,
+  "business_data_read": false
+}

@@ -1,0 +1,8 @@
+{
+  "status": "CURRENT_BINDING_OBSERVED",
+  "formal_p10_pass": false,
+  "child_marker_and_live_parent_binding": true,
+  "parent_full_identity_before_and_after": true,
+  "parent_full_child_identity_observed": true,
+  "services_or_business_data_touched": false
+}

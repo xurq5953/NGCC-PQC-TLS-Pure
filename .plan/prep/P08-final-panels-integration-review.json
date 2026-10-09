@@ -1,0 +1,153 @@
+{
+  "review": "P08 prep final panels and integration, static read-only review",
+  "status": "PREP_ONLY_NOT_COMPILED_NOT_BROWSER_ACCEPTED",
+  "repository": "C:/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "reviewed_inputs": [
+    "AGENTS.md",
+    "Plan/P08_网页驾驶舱与联调.md",
+    "Plan/00_COMMON_EXECUTION_SPEC.md",
+    "Plan/00_CONTRACT_BASELINE.md",
+    "Plan/plan_index.json",
+    ".plan/prep/p08/payment/workbench.vue",
+    ".plan/prep/p08/dashboard/cockpit.vue",
+    ".plan/prep/p08/dashboard/modules/acceptance-curve.vue",
+    ".plan/prep/p08/dashboard/modules/comparison-panel.vue",
+    ".plan/prep/p08/dashboard/modules/processing-chain.vue",
+    ".plan/prep/p08/types.ts",
+    ".plan/prep/p08-view-types.ts",
+    ".plan/prep/p08/store.ts",
+    ".plan/prep/p08/api.ts",
+    ".plan/prep/p08/observations.ts",
+    ".plan/prep/p08-init_data.py",
+    ".plan/prep/p08-module-init.patch",
+    "contracts/v1/generated/contracts.ts",
+    "app/business/pqc/business/control.py",
+    "app/business/pqc/orchestration/control.py",
+    "app/business/pqc/orchestration/read_routes.py",
+    "app/business/pqc/orchestration/service.py",
+    "app/business/pqc/orchestration/observations.py",
+    "app/business/pqc/business/repository.py",
+    "app/business/pqc/module.py",
+    "worker/pqc/entrypoint.py",
+    "app/system/services/init_helper.py",
+    "web/src/router/elegant/imports.ts",
+    "web/src/router/elegant/transform.ts",
+    "web/src/views/pqc/payment/workbench.vue",
+    "web/src/views/pqc/dashboard/cockpit.vue",
+    ".plan/prep/P08-router-seed-integration-review.json",
+    ".plan/prep/P08-api-store-integration-review.json"
+  ],
+  "scope": {
+    "only_write_authorized_for_this_task": ".plan/prep/P08-final-panels-integration-review.json",
+    "source_or_test_files_modified": false,
+    "tests_build_services_database_browser_network_performance_run": false,
+    "source_review_only": true
+  },
+  "findings": [
+    {
+      "id": "P08-PANEL-GENERATION-PRESET-ONE-MISSING",
+      "priority": "P1",
+      "file": ".plan/prep/p08/payment/workbench.vue",
+      "line": 39,
+      "actual": "The generation selector and ref type expose only 100 and 1000. P08 requires the 1, 100 and 1000 presets; the mounted generate endpoint accepts n in 1..1000.",
+      "required": "Offer all three required preset sizes while retaining 100 as the default if desired.",
+      "minimal_root_remedy": "Change generationCount to 1 | 100 | 1000 and add the 1-item NRadioButton beside the existing 100/1000 choices (template lines 359-362). Keep the emitted count routed to generateDataset(n, seed)."
+    },
+    {
+      "id": "P08-WORKBENCH-RUN-AND-DATASET-PAGES-CAN-DIVERGE",
+      "priority": "P1",
+      "file": ".plan/prep/p08/payment/workbench.vue",
+      "line": 135,
+      "actual": "The table joins current Dataset rows to only RunView.items (the store's independent current Run API page) by payment_id. The table's single page event only emits a page number at line 150. The store exposes independent setDatasetPage and setRunPage methods and separate page-number state. If only the Dataset page changes, the table displays '暂无本轮结果' for records whose outcomes are on another Run page; this conflates an unloaded page with an actual absence of outcome.",
+      "required": "Keep Dataset page N and Run item page N synchronized, or represent their pages separately and explicitly show that Run outcomes for this page are still loading. Preserve the existing Run/dataset ID and digest guard.",
+      "minimal_root_remedy": "In the page wrapper, handle the table page event by awaiting store.setDatasetPage(N) and store.setRunPage(N) under the same selected Run/Dataset scope; alternatively pass separate page props and guard rendering until both pages match. Add a focused page-2 integration assertion during P08-G01/G02."
+    },
+    {
+      "id": "P08-WORKBENCH-CAPABILITY-PROPS-NEED-EXPLICIT-STORE-MAPPING",
+      "priority": "P1",
+      "file": ".plan/prep/p08/payment/workbench.vue",
+      "line": 16,
+      "actual": "The panel requires capabilities: CapabilityEntry[], profiles: TlsProfile[] and capabilityLoading: boolean. The Pinia store exposes capabilities as CapabilitiesResponse | null (with algorithms and tls_profiles), and does not expose a capability-loading ref in its return object. Directly binding store.capabilities to this prop is a type mismatch; no returned state directly satisfies capabilityLoading.",
+      "required": "Map the composite API response to the two list props and provide a loading value without allowing stale/unavailable capabilities to enable Start.",
+      "minimal_root_remedy": "In the route wrapper bind capabilities to store.capabilities?.algorithms ?? [], profiles to store.capabilities?.tls_profiles ?? [], and add a wrapper loading ref around loadCapabilities() or expose the existing in-flight capability state from the store. Keep the panel's exact available-signature check and server-side start revalidation."
+    },
+    {
+      "id": "P08-HISTORY-WORKBENCH-DOES-NOT-HYDRATE-RUN-DATASET",
+      "priority": "P1",
+      "file": ".plan/prep/p08/store.ts",
+      "line": 655,
+      "actual": "openRunFromUrl loads the Run summary/items/events/result but does not load the Run's summary.dataset_id. The workbench suppresses all item-result joins unless its separately selected Dataset is FROZEN and matches both Run dataset_id and digest (workbench.vue lines 125-143). Opening a historical Run from the cockpit or a refreshed workbench URL can therefore leave the workbench on a different or empty Dataset and show no historical row outcomes.",
+      "required": "When restoring a Run in the workbench, load the frozen Dataset referenced by that Run and verify its ID/digest before displaying joined outcomes; never infer historical rows from the currently selected Dataset.",
+      "minimal_root_remedy": "Have the workbench route wrapper await openRunFromUrl(run_id), then loadDataset(store.summary.dataset_id), reset both pages to 1, and retain the existing digest guard. Do not make the dashboard fetch a Dataset unless it needs the table."
+    },
+    {
+      "id": "P08-MENU-COMPONENTS-LACK-STORE-BACKED-ROUTE-WRAPPERS",
+      "priority": "P1",
+      "classification": "implementation_todo_not_menu_seed_defect",
+      "file": ".plan/prep/p08-init_data.py",
+      "line": 39,
+      "actual": "The checked-in Elegant Router views map currently lacks the two proposed PQC leaf keys, and current web/src pages are presentational components rather than store-backed route wrappers. The prep panels and service boundary are not yet wired into web/src. This is the expected unimplemented P08 integration state, not a defect in the proposed menu names: `layout.base` parent `pqc` with leaf `pqc_payment_workbench` and `pqc_dashboard_cockpit` matches the existing two-level `manage` route-tree pattern; no intermediate `payment` or `dashboard` menu is required.",
+      "required": "During P08-S03/S07, each menu component key must resolve through generated Elegant Router outputs to an actual wrapper that owns the shared Pinia store, maps panel props/events, and coordinates Run restoration and teardown.",
+      "minimal_root_remedy": "As planned, create/adapt the two actual web/src/views/pqc route wrappers and run the existing Elegant Router generation workflow so imports/routes/route-map/types include `pqc`, `pqc_payment_workbench`, and `pqc_dashboard_cockpit`; add the locale keys. On mount restore URL run_id with GET-only openRunFromUrl; wire panel events to store methods; update navigation state for open-run and call releaseView on unmount. Keep both views on the same Pinia store and the 20999 auth/control origin."
+    },
+    {
+      "id": "P08-OBSERVED-TLS-EVIDENCE-IS-NOT-LABELED-BY-PACKET",
+      "priority": "P2",
+      "file": ".plan/prep/p08/dashboard/modules/processing-chain.vue",
+      "line": 93,
+      "actual": "The store chooses result.attempts[0] for observed details, while a RunResult can contain multiple packet attempts. This panel renders that packet's actual TLS group and certificate facts as current Run details but never displays detailsPacketId or request_id; the evidence-reference heading only says '此 Run / packet'. The underlying parser correctly binds Run, packet and request, but the visible evidence cannot identify which packet supports the displayed actual group/certificate facts.",
+      "required": "Make clear that these are facts observed for a particular attempt and expose its packet/request identity, or let the user select an attempt before loading its observation.",
+      "minimal_root_remedy": "Display runView.detailsPacketId (and the matched request ID if retained in ObservedRunDetails) beside the evidence heading and label the TLS/certificate fields as that packet's observation. Keep the strict Run/packet binding in observations.ts."
+    },
+    {
+      "id": "P08-RBAC-SEED-REQUIRES-EXPLICIT-APPROVAL",
+      "priority": "P1",
+      "file": ".plan/prep/p08-init_data.py",
+      "line": 25,
+      "actual": "This proposal adds a menu subtree and R_PQC_OPERATOR role with self data scope and a 14-route API grant; AGENTS.md explicitly requires user confirmation before applying menu/role seed changes. The route deferral remains fail-closed: when the live routes are the exact 9 P06 routes, apis=None preserves the existing API relation; unexpected missing/mismatched route keys now produce a warning and still pass apis=None.",
+      "required": "Obtain the required explicit approval for the exact menu, role, scope, API grants, and module init wiring before applying this proposal. Do not assign the role to a user without separate authorization.",
+      "minimal_root_remedy": "Present the exact seed changes for approval, then apply only within the authorized scope. Before formal P08, confirm the P07 worker route inventory resolves all 14 declared name/method/path tuples; preserve the current None behavior for the known P01 9-route partial registry."
+    }
+  ],
+  "resolved_prep_adjustments": [
+    {
+      "id": "P08-RBAC-API-DEFER-DRIFT-TELEMETRY",
+      "status": "RESOLVED_IN_PREP_DRAFT_STATIC_RECHECK_NOT_APPLIED_OR_TESTED",
+      "file": ".plan/prep/p08-init_data.py",
+      "line": 63,
+      "observation": "The proposal now defines the exact 9 P06 route keys and distinguishes that known partial registry by checking both key set and each method/path tuple. That expected case keeps apis=None with debug deferral. Any other incomplete or mismatched route inventory logs the specific unresolved keys at warning level and still passes apis=None, preserving grants fail-closed.",
+      "remaining_verification": "The prep proposal is not imported by the application; runtime route inventories and warning behavior remain untested."
+    }
+  ],
+  "checked_without_confirmed_defect": [
+    {
+      "area": "P02 response fields and API route inventory",
+      "observation": "The view projections align structurally with generated P02 RunResult, ItemResult, RunEvent, Counts, TlsProfile, and Dataset fields. The prep API uses the mounted camelCase control wrapper plus the generated normalizeControl boundary; page_size=50, events after_seq/limit=200, nullable RunResult, and Run create/cancel response projections match inspected route contracts. The P07 worker entrypoint adds orchestration control/read routes to the existing P06 application on the worker path."
+    },
+    {
+      "area": "null, UNKNOWN, history, and curve semantics",
+      "observation": "The panels preserve null measurements with reason text, show UNKNOWN as result pending, keep UI history/realtime distinct from saved RunResult.mode, and derive live curve points only from real ITEM_RESULT/ACCEPTED events with non-null elapsed_ms and unique payment IDs. No random/mock metric or null-to-zero substitution was found in the reviewed panels."
+    },
+    {
+      "area": "comparison safety",
+      "observation": "The comparison panel requires two complete RunResults and marks data digest, generator, packet size, TLS frozen snapshot, connection policy, threads, timing policy, environment digest and build IDs. It warns on mismatches and on simultaneous signature/TLS changes; it does not compare summary-only records."
+    },
+    {
+      "area": "TLS and certificate fields",
+      "observation": "The processing-chain panel separates payment signing from TLS, distinguishes configured expected group from observed negotiated group, and displays public certificate facts and controlled evidence references. The observation projection checks exact Run/packet/request identity and hashes before yielding those fields."
+    },
+    {
+      "area": "RBAC route map and least privilege",
+      "observation": "The proposed 14 API route tuples match the inspected 9 P06 plus 5 P07 browser-control/artifact route definitions. The internal bank routes are excluded. R_PQC_OPERATOR is self-scoped and the proposal does not assign it to a user. In the known P01-only partial registry, apis=None correctly preserves existing grants instead of partially replacing them. The revised warning branch is fail-closed; see resolved_prep_adjustments for its untested status."
+    },
+    {
+      "area": "responsive source layout",
+      "observation": "Static CSS collapses the workbench at 1080/680px and the cockpit grids at 760px, with flexible/min-width-zero containers and overflow wrapping for long identifiers. No definite source-level horizontal overflow was established for 1440x900 or 1280x720; these dimensions still require the real browser check."
+    }
+  ],
+  "limitations_and_pending_acceptance": [
+    "All findings are from static source inspection. No typecheck, route generation, build, test, service, database, browser, screenshot, or performance command was run.",
+    "The reviewed P08 files are prep drafts under .plan/prep, not the actual web/src implementation. No P08 gate or P07 formal status was asserted or modified.",
+    "Before formal P08, resolve the listed panel/wrapper/route and RBAC approval items, then verify P07 is current PASS and run P08-G01..G06; P08-G06 must include typecheck/build, interaction, and 1440x900 plus 1280x720 browser checks."
+  ]
+}

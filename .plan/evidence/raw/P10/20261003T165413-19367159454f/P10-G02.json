@@ -1,0 +1,35 @@
+{
+  "gate_id": "P10-G02",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/deploy/phase1/Justfile",
+    "gate",
+    "P10-G02"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 1800,
+  "started_at": "2026-10-03T16:57:52.180937+00:00",
+  "finished_at": "2026-10-03T16:59:30.286849+00:00",
+  "exit_code": 1,
+  "status": "FAIL",
+  "error": "gate failed, has zero assertions, skipped requirements, or an invalid report identity",
+  "output_bytes": {
+    "stdout": 254,
+    "stderr": 55
+  },
+  "stdout": "{\"artifacts\":[\".plan/evidence/raw/P10/20261003T165413-19367159454f/P10-G02-diagnostics.json\"],\"assertions\":4,\"failures\":[\"the real owned start/health/cancel/stop/restart sequence completed without error\"],\"gate_id\":\"P10-G02\",\"skipped\":0,\"status\":\"FAIL\"}\n",
+  "stderr": "error: recipe `gate` failed on line 5 with exit code 1\n",
+  "report": {
+    "artifacts": [
+      ".plan/evidence/raw/P10/20261003T165413-19367159454f/P10-G02-diagnostics.json"
+    ],
+    "assertions": 4,
+    "failures": [
+      "the real owned start/health/cancel/stop/restart sequence completed without error"
+    ],
+    "gate_id": "P10-G02",
+    "skipped": 0,
+    "status": "FAIL"
+  }
+}

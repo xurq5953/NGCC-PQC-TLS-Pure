@@ -1,0 +1,99 @@
+{
+  "plan_id": "P07",
+  "change_id": "P07-C08-validation-cost",
+  "reason": "Formal genuine1000 Run HTTP504 with accepted64 unknown36 not_sent900; per business primitive revalidates entire schema bundle",
+  "raw_evidence": ".plan/evidence/raw/P07/20261003T031853-b0588c6f2812",
+  "scope_keys": [
+    "contract_tools",
+    "run_tests"
+  ],
+  "planned_files": [
+    "tools/contracts/schema_validation.py",
+    "tools/contracts/business_validation.py",
+    "tools/contracts/test_compiled_schema.py",
+    "tests/runs/gates.py",
+    "tools/contracts/test_compiled_schema_equivalence.py",
+    "tools/contracts/test_contracts.py",
+    "tests/runs/test_event_reads.py"
+  ],
+  "contract_version": "1.0.0",
+  "schema_wire_bytes_changed": false,
+  "preserved": [
+    "Full RunContext allowed_records validation on each acceptance",
+    "Full frozen Dataset bytes and digest validation on each acceptance",
+    "Independent per-item transaction/CAS",
+    "VerifiedInstruction seal authority",
+    "Guard enabled",
+    "TLS and packet120/run600 timeouts",
+    "No UNKNOWN resend"
+  ],
+  "required_revalidation": [
+    "P02",
+    "P03",
+    "P06",
+    "P04",
+    "P05",
+    "P07"
+  ],
+  "status": "CURRENT_FULL_P07_REVALIDATION_PASS",
+  "synthetic_diagnostic": {
+    "records": 1000,
+    "baseline_ms": 1760.4380899938405,
+    "after_ms": 14.470660004008096,
+    "diagnostic_only": true,
+    "same_full_instance_validation": true
+  },
+  "implementation": "Each outer business validator deep-copies, validates and freezes one schema snapshot; primitive checks and nested validators reuse only immutable schema metadata. No repository, instance, transaction or frozen-data integrity checks removed.",
+  "independent_review": {
+    "agent": "/root/p07_gate_final_review",
+    "model": "gpt-6-luna",
+    "reasoning_effort": "xhigh",
+    "result": "No instance/frozen/CAS bypass; explicit envelope and strict default loader issues corrected"
+  },
+  "unit": {
+    "passed": 123,
+    "skipped": 0,
+    "seconds": 61.95,
+    "exit_code": 0,
+    "command": "python .plan/wsl-run.py c08 unit"
+  },
+  "strict_loader_and_formal_negative_checks": 82,
+  "upstream_revalidation": {
+    "P02": {
+      "status": "PASS",
+      "tested_at": "2026-10-03T03:55:53.429261+00:00",
+      "assertions": 689,
+      "evidence": ".plan/evidence/P02.json"
+    },
+    "P03": {
+      "status": "PASS",
+      "tested_at": "2026-10-03T03:59:56.978815+00:00",
+      "assertions": 21186,
+      "evidence": ".plan/evidence/P03.json"
+    },
+    "P06": {
+      "status": "PASS",
+      "tested_at": "2026-10-03T04:03:56.175851+00:00",
+      "assertions": 138,
+      "evidence": ".plan/evidence/P06.json"
+    },
+    "P04": {
+      "status": "PASS",
+      "tested_at": "2026-10-03T04:09:03.720595+00:00",
+      "assertions": 23148,
+      "evidence": ".plan/evidence/P04.json"
+    },
+    "P05": {
+      "status": "PASS",
+      "tested_at": "2026-10-03T05:02:05.201027+00:00",
+      "assertions": 87,
+      "evidence": ".plan/evidence/P05.json"
+    }
+  },
+  "p07_closure": {
+    "tested_at": "2026-10-03T09:44:50.556045+00:00",
+    "evidence": ".plan/evidence/P07.json",
+    "assertions": 539,
+    "skipped": 0
+  }
+}

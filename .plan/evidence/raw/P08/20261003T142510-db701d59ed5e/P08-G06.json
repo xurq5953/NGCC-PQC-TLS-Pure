@@ -1,0 +1,43 @@
+{
+  "gate_id": "P08-G06",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/ui/pqc/Justfile",
+    "gate",
+    "P08-G06"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 1800,
+  "started_at": "2026-10-03T14:28:37.415379+00:00",
+  "finished_at": "2026-10-03T14:29:22.631029+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "error": null,
+  "output_bytes": {
+    "stdout": 944,
+    "stderr": 0
+  },
+  "stdout": "{\"artifacts\":[\".plan/evidence/raw/P08/20261003T142510-db701d59ed5e/P08-G06-browser/browser-observation.json\",\".plan/evidence/raw/P08/20261003T142510-db701d59ed5e/P08-G06-browser/cockpit-1280x720.png\",\".plan/evidence/raw/P08/20261003T142510-db701d59ed5e/P08-G06-browser/cockpit-1440x900.png\",\".plan/evidence/raw/P08/20261003T142510-db701d59ed5e/P08-G06-browser/workbench-1280x720.png\",\".plan/evidence/raw/P08/20261003T142510-db701d59ed5e/P08-G06-browser/workbench-1440x900.png\",\".plan/evidence/raw/P08/20261003T142510-db701d59ed5e/P08-G06-build.txt\",\".plan/evidence/raw/P08/20261003T142510-db701d59ed5e/P08-G06-typecheck.txt\"],\"assertions\":58,\"failures\":[],\"gate_id\":\"P08-G06\",\"known_limits\":[\"Dataset generate/freeze/restore returns one bounded full DTO; high-frequency item rendering is paginated at 50.\",\"Browser controls experiments; actual payment TLS is performed by fixed OQS curl, with ECDSA certificates.\"],\"skipped\":0,\"status\":\"PASS\"}\n",
+  "stderr": "",
+  "report": {
+    "artifacts": [
+      ".plan/evidence/raw/P08/20261003T142510-db701d59ed5e/P08-G06-browser/browser-observation.json",
+      ".plan/evidence/raw/P08/20261003T142510-db701d59ed5e/P08-G06-browser/cockpit-1280x720.png",
+      ".plan/evidence/raw/P08/20261003T142510-db701d59ed5e/P08-G06-browser/cockpit-1440x900.png",
+      ".plan/evidence/raw/P08/20261003T142510-db701d59ed5e/P08-G06-browser/workbench-1280x720.png",
+      ".plan/evidence/raw/P08/20261003T142510-db701d59ed5e/P08-G06-browser/workbench-1440x900.png",
+      ".plan/evidence/raw/P08/20261003T142510-db701d59ed5e/P08-G06-build.txt",
+      ".plan/evidence/raw/P08/20261003T142510-db701d59ed5e/P08-G06-typecheck.txt"
+    ],
+    "assertions": 58,
+    "failures": [],
+    "gate_id": "P08-G06",
+    "known_limits": [
+      "Dataset generate/freeze/restore returns one bounded full DTO; high-frequency item rendering is paginated at 50.",
+      "Browser controls experiments; actual payment TLS is performed by fixed OQS curl, with ECDSA certificates."
+    ],
+    "skipped": 0,
+    "status": "PASS"
+  }
+}

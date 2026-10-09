@@ -1,0 +1,9 @@
+--- a/app/business/pqc/module.py
++++ b/app/business/pqc/module.py
+@@
+ from .business.control import router
++from .init_data import init
+@@
+     routers=[BusinessRouter(router=router, prefix='/v1', auth='permission')],
++    init=init,
+ )

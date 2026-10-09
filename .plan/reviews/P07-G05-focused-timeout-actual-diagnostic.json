@@ -1,0 +1,83 @@
+{
+  "diagnostic_only": true,
+  "no_mutation": true,
+  "no_resend": true,
+  "gate_report": ".plan/evidence/raw/P07/20261003T061020-c72c009acc0b/P07-G05.json",
+  "run_id": "b65756ec-4c89-4f89-981a-29988bb5a143",
+  "dataset_id": "289067f9-6f36-4cfa-b5e1-6555a50bf0d6",
+  "state": "FAILED",
+  "counts": {
+    "accepted": 100,
+    "rejected": 0,
+    "not_sent": 0,
+    "unknown": 0,
+    "pending": 0,
+    "total": 100,
+    "duplicate_attempts": 0
+  },
+  "timings": {
+    "sign_compute_ns": 6955551,
+    "verify_compute_ns": null,
+    "native_wall_ms": null,
+    "batch_elapsed_ms": 127039.570548,
+    "tls_phase_observed_ms": null,
+    "reason_codes": {
+      "sign_compute_ns": null,
+      "verify_compute_ns": "NOT_MEASURED",
+      "native_wall_ms": "NOT_MEASURED",
+      "batch_elapsed_ms": null,
+      "tls_phase_observed_ms": "NOT_MEASURED"
+    }
+  },
+  "error_code": "TLS_TRANSPORT_ERROR",
+  "attempts": [
+    {
+      "attempt_id": "6058b565-b27c-4a92-a186-e32ca5abf856",
+      "packet_id": "569ffae7-72e6-43a8-9601-4aa1231a5cd0",
+      "request_id": "db8b59f9-1ada-46de-b1a7-ad24e40575d5",
+      "state": "UNKNOWN",
+      "http_status": 200,
+      "reason_code": "TLS_TRANSPORT_ERROR",
+      "duplicate": false
+    }
+  ],
+  "observation": {
+    "run_id": "b65756ec-4c89-4f89-981a-29988bb5a143",
+    "packet_id": "569ffae7-72e6-43a8-9601-4aa1231a5cd0",
+    "request_id": "db8b59f9-1ada-46de-b1a7-ad24e40575d5",
+    "outcome": "UNKNOWN",
+    "http_status": 200,
+    "reason_codes": {
+      "verify_compute_ns": null,
+      "verify_native_wall_ms": null,
+      "tls_phase_observed_ms": null,
+      "gateway_context": null,
+      "actual_implementation": "NOT_MEASURED",
+      "certificate_public_key_type": null,
+      "certificate_verify_algorithm": "NOT_MEASURED"
+    }
+  },
+  "transport": {
+    "outcome": "UNKNOWN",
+    "curl_exit_code": 28,
+    "http_status": 200,
+    "curl_write_out": {
+      "sha256": "7abd37468cae0754ca04e68a8201b7a7459aaed775e73b1714fe8d85ad6df18a",
+      "parse_status": "valid"
+    },
+    "reason_codes": null
+  },
+  "transport_error_code": null,
+  "evidence_refs": [
+    {
+      "kind": "persistent_packet_evidence",
+      "controlled_ref": "bank-verify-a88cab13b3ab3f3cb7ef255c5e50e13a.json",
+      "sha256": "d173052c751e65ede65994af74461d756063c14affee853a34ed56fc6974720a"
+    },
+    {
+      "kind": "native_bank_journal",
+      "controlled_ref": "bank-verify-a88cab13b3ab3f3cb7ef255c5e50e13a",
+      "sha256": "416e862fe11b4db25b9c119cc6f0b6b679a6f786cf49fa66c629f93160605ef7"
+    }
+  ]
+}

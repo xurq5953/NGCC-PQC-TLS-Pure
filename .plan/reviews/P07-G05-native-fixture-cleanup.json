@@ -1,0 +1,49 @@
+{
+  "gate_id": "P07-G05",
+  "raw": ".plan/evidence/raw/P07/20261003T063636-7cee830661d3/P07-G05.json",
+  "marker": {
+    "schema_version": "1.0.0",
+    "gate_id": "P07-G05",
+    "run_ids": [
+      "1d7b3613-a187-40ce-8d91-a009d211c3f9",
+      "3dd21c10-b3c0-4120-b7ae-432a81d66772",
+      "523855b9-e361-415b-acfe-8f0d9cfc28c1",
+      "973113f6-d21f-4101-86a8-94920c0ea675"
+    ],
+    "actor": {
+      "user_id": 62,
+      "user_name": "p07uf1bc5a672f8c",
+      "token_file": "p07-f1bc5a672f8c.jwt"
+    },
+    "blocked_reasons": [
+      "P07-CLEANUP-BLOCKED owned-worker-cleanup",
+      "P07-CLEANUP-BLOCKED foreign-worker-recovery-record run_id=973113f6-d21f-4101-86a8-94920c0ea675"
+    ]
+  },
+  "marker_sha256": "d9d175ec57483db373bae58740b2b4fcd10efec425cbc92d4c11b5b68337c488",
+  "runs": [
+    {
+      "run_id": "523855b9-e361-415b-acfe-8f0d9cfc28c1",
+      "state": "CANCELLED"
+    },
+    {
+      "run_id": "3dd21c10-b3c0-4120-b7ae-432a81d66772",
+      "state": "CANCELLED"
+    },
+    {
+      "run_id": "973113f6-d21f-4101-86a8-94920c0ea675",
+      "state": "CANCELLED"
+    },
+    {
+      "run_id": "1d7b3613-a187-40ce-8d91-a009d211c3f9",
+      "state": "FAILED"
+    }
+  ],
+  "no_nonterminal_runs": true,
+  "no_active_lease": true,
+  "worker_lock_free": true,
+  "no_live_controlled_workspace_processes": true,
+  "actor_and_dataset_and_run_retained": true,
+  "no_signals_or_resend_or_database_change": true,
+  "action": "archive then remove only this exact obsolete cleanup marker"
+}

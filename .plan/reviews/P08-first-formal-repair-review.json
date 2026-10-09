@@ -1,0 +1,162 @@
+{
+  "review_id": "P08-first-formal-repair-review",
+  "review_type": "read_only_source_and_evidence_review",
+  "formal_run_id": "20261003T133457-78aa01fcf704",
+  "formal_status": "BLOCKED",
+  "followup_single_gate_attempts": [
+    {
+      "gate_id": "P08-G01",
+      "run_id": "20261003T134945-84a0f90d3209",
+      "status": "FAIL",
+      "failure": "original serving engine holds its exact registered lease before browser startup",
+      "evidence_file": ".plan/evidence/raw/P08/20261003T134945-84a0f90d3209/P08-G01.json",
+      "interpretation": "This follow-up stopped before browser startup. The readiness check at that time expected active-worker.json, but SingleWorkerLease.begin(run_id) publishes that file only when a Run begins; an idle --serve worker has no such record."
+    }
+  ],
+  "gate_statuses": {
+    "P08-G01": "FAIL",
+    "P08-G02": "FAIL",
+    "P08-G03": "FAIL",
+    "P08-G04": "FAIL",
+    "P08-G05": "FAIL",
+    "P08-G06": "FAIL"
+  },
+  "reviewed_files": [
+    "tests/ui/pqc/browser_runtime.py",
+    "tests/ui/pqc/frontend.py",
+    "tests/ui/pqc/gates.py",
+    "tests/ui/pqc/browser/driver.mjs",
+    "tests/ui/pqc/unit/panel-display.test.ts",
+    "tests/runs/gates.py",
+    "web/src/views/pqc/payment/modules/workbench-panel.vue",
+    ".plan/reviews/P08-first-formal-exact-recovery.json",
+    ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G01.json",
+    ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G02.json",
+    ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G03.json",
+    ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G04.json",
+    ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G04-unit-results.json",
+    ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G05.json",
+    ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G06.json",
+    ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G06-build.txt",
+    ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G06-typecheck.txt"
+  ],
+  "findings": [
+    {
+      "id": "P08-FORMAL-REPORT-01",
+      "priority": "P1",
+      "status": "primary_missing-report-mask_fixed_remaining_credential-read_edge",
+      "file": "tests/ui/pqc/browser_runtime.py",
+      "line": 62,
+      "actual": "The first formal G01 report failed with FileNotFoundError in observe() and listed a failure screenshot but no browser observation. Current source now writes the bounded diagnostic and raises a fixed RuntimeError immediately when browser-observation.json is absent, so the missing-report re-read is fixed. The fallback still reads and parses actor.json without handling FileNotFoundError or malformed JSON; an unavailable credential file can therefore mask the driver failure before diagnostic output is written.",
+      "evidence": [
+        ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G01.json: FileNotFoundError in the observe() path; failure-page.png is the only listed artifact.",
+        "tests/ui/pqc/browser_runtime.py:46-62"
+      ],
+      "minimal_remedy": "Keep the fixed missing-observation RuntimeError. Guard actor.json loading; if actor credentials cannot be read, write only the exit code and a fixed diagnostic-unavailable reason, with no raw stdout/stderr persisted.",
+      "causal_limit": "The first formal traceback reports the exception class and source path, not the missing pathname. The current missing-observation reread has been fixed in source, but the first G01 failure does not prove the credential-read edge caused it. The 20261003T134945 follow-up failed earlier at worker readiness and did not exercise this diagnostic path."
+    },
+    {
+      "id": "P08-FORMAL-SSR-02",
+      "priority": "P2",
+      "status": "current_test_adjustment_present_formal_rerun_required",
+      "file": "tests/ui/pqc/unit/panel-display.test.ts",
+      "line": 203,
+      "actual": "The recorded G04 unit run had 21 passed, 1 failed, 0 pending; the failing assertion was the rendered current-state heading check. The failure is tied to the SSR HTML selector/serialization assertion, not evidence that UNKNOWN was displayed as success. The component maps RECOVERY_REQUIRED to '结果待确认', places that value in the h2 data-testid, and the remaining test assertions check the UNKNOWN payment row and exclude accepted/rejected labels. The current source extracts the h2 with an attribute-order-tolerant regex before asserting its text.",
+      "evidence": [
+        ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G04-unit-results.json: 22 total, 21 passed, 1 failed, 0 pending; failure at the rendered state assertion.",
+        "web/src/views/pqc/payment/modules/workbench-panel.vue:280-294, 526-531",
+        "tests/ui/pqc/unit/panel-display.test.ts:191-209"
+      ],
+      "minimal_remedy": "Keep the assertion semantic: extract the state text from the rendered h2, then assert '结果待确认'; do not require one exact SSR attribute/text byte sequence. Rerun G04 to confirm the current selector and UNKNOWN assertions pass.",
+      "causal_limit": "The captured unit JSON came from the earlier staged test snapshot. The current local regex is an apparent selector fix but has not been verified by a subsequent G04 run."
+    },
+    {
+      "id": "P08-FORMAL-PROBE-03",
+      "priority": "P2",
+      "status": "failure_observed_cause_unproven",
+      "file": "tests/ui/pqc/frontend.py",
+      "line": 28,
+      "actual": "G02 recorded OSError in the private frontend startup path at the socket preflight. The current preflight sets SO_REUSEADDR before binding the fixed 127.0.0.1:20527 probe. The report does not include errno, socket state, or a listener identity, so TIME_WAIT is only a hypothesis; an active listener or another bind error is not excluded.",
+      "evidence": [
+        ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G02.json: OSError in frontend startup, with no errno or socket-state details.",
+        "tests/ui/pqc/frontend.py:26-29"
+      ],
+      "minimal_remedy": "Retain the fixed-port, fail-closed preflight. On the next authorized run, record only the sanitized errno/category and whether a fixed-port listener exists; if TIME_WAIT is confirmed, keep the narrow SO_REUSEADDR treatment. Never switch to an arbitrary port or terminate an unidentified listener.",
+      "causal_limit": "No current evidence proves TIME_WAIT caused the formal OSError; the current SO_REUSEADDR change has not been formally revalidated."
+    },
+    {
+      "id": "P08-FORMAL-CAPABILITY-04",
+      "priority": "P2",
+      "status": "mitigation_present_actual_cause_unproven",
+      "file": "tests/ui/pqc/browser/driver.mjs",
+      "line": 68,
+      "actual": "The current code attaches a rejection handler to capabilityReady immediately, preventing an unhandled rejection from terminating the process; explicit waitCapabilities() still observes and propagates the original rejection to entry(), whose finally block writes the sanitized outcome. The G01 FileNotFoundError does not identify a capability response failure, so this mechanism is not established as the first-run cause.",
+      "evidence": [
+        "tests/ui/pqc/browser/driver.mjs:62-68, 240-250, 916-935",
+        ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G01.json"
+      ],
+      "minimal_remedy": "Keep the attached rejection handler and explicit rejection propagation. Ensure missing output handling in browser_runtime.py preserves the driver's sanitized failure instead of replacing it.",
+      "causal_limit": "The formal report has no capabilities response status/body or driver error payload, so the proposed capabilityReady path is a risk addressed in source, not a proven cause."
+    },
+    {
+      "id": "P08-FORMAL-WORKER-05",
+      "priority": "P1",
+      "status": "readiness_check_corrected_source_only_formal_rerun_required",
+      "file": "tests/ui/pqc/gates.py",
+      "line": 238,
+      "actual": "The first formal G02 report records that the fixed CLI worker did not return its expected exit code and owned cleanup was blocked; it does not record -15 or signal timing. The exact-recovery report later shows the setup marker was retired with zero active Runs, no active worker, a free execution lock, and no listening browser port. The later G01 follow-up failed before browser startup because it waited for active-worker.json, but lease.begin(run_id) creates that record only after a Run starts, so it is not a valid idle --serve readiness signal. Current source instead waits for the exact registered worker PID to catch SIGTERM and SIGINT and for its fdinfo to show FLOCK on the fixed worker.lock. Cleanup signals only the exact registered owned test worker and verifies its expected exit code; this is authorized bounded fixture cleanup, not an authorization defect. If readiness is false, the gate assertion fails before browser actions, so no active Run is created by this path.",
+      "evidence": [
+        ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G02.json: unexpected worker exit-code assertion and P07-CLEANUP-BLOCKED.",
+        ".plan/reviews/P08-first-formal-exact-recovery.json: active_runs=0, active_worker=false, execution_lock_free=true, browser_port_listening=false, no run IDs or unregistered workers.",
+        ".plan/evidence/raw/P08/20261003T134945-84a0f90d3209/P08-G01.json: lease-readiness assertion failed before browser startup.",
+        "worker/pqc/lease.py:224-229: active-worker.json is published only by begin(run_id).",
+        "tests/ui/pqc/gates.py:149-176, 248-258",
+        "tests/runs/gates.py:361-412, 1728-1795"
+      ],
+      "minimal_remedy": "The current SigCgt plus exact worker.lock FLOCK readiness check corrects the impossible idle-worker active-worker.json precondition. Keep it tied to the stable full process identity, and rerun G01. Do not treat an authorized TERM to this exact registered test child as a permission violation; preserve the nonzero exit/readiness assertion and cleanup-blocked behavior if it does not stop cleanly.",
+      "causal_limit": "The raw G02 evidence does not prove -15 or that TERM preceded handler installation. The new /proc readiness check has not yet been exercised by a successful browser gate. No current evidence indicates a lost Run or false normal-exit claim."
+    },
+    {
+      "id": "P08-FORMAL-GATES-06",
+      "priority": "P1",
+      "status": "formal_reverification_required",
+      "file": ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704",
+      "line": null,
+      "actual": "All six raw formal gate reports are FAIL. G03, G05, and G06 were blocked by the prior P07 cleanup precondition before their requested browser/UI acceptance completed. G04 independently contains one failed display assertion. G06's separate build and typecheck logs both show successful completion, but the combined gate still failed its later precondition. The exact-recovery record confirms the earlier empty setup marker was safely retired and no active worker/run remained at that inspection point.",
+      "evidence": [
+        ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G01.json through P08-G06.json",
+        ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G06-build.txt",
+        ".plan/evidence/raw/P08/20261003T133457-78aa01fcf704/P08-G06-typecheck.txt",
+        ".plan/reviews/P08-first-formal-exact-recovery.json"
+      ],
+      "minimal_remedy": "Apply only the bounded report/cleanup corrections, then rerun the required formal sequence. A single G01 diagnostic rerun can identify report-path behavior but cannot establish P08 acceptance; the complete six-gate formal run remains required.",
+      "causal_limit": "This review did not run tests, builds, services, database queries, or browser actions. No code change or isolated successful artifact upgrades the failed formal gate set to PASS."
+    }
+  ],
+  "diagnostic_redaction_assessment": {
+    "actor_schema_source": "tests/ui/pqc/actor.py:56-59",
+    "actual_actor_keys": ["user_id", "user_name", "password", "role_id"],
+    "stdout_stderr_redaction": {
+      "user_name": "exact value redacted",
+      "password": "exact value redacted",
+      "bearer_token": "generic Bearer pattern redacted",
+      "jwt": "JWT-shaped value redacted",
+      "user_id": "not redacted; a numeric identifier, not an authentication secret, and the browser driver does not emit it",
+      "role_id": "not redacted; a numeric identifier, not an authentication secret, and the browser driver does not emit it",
+      "token_key": "not present in actor.json; token-like output is covered by Bearer/JWT patterns"
+    },
+    "assessment": "No current actor credential secret is omitted from the redaction set. The actor metadata IDs are not credentials and are not used in emitted driver output. If the diagnostic policy is broadened to suppress all actor identifiers, redact user_id and role_id too; current source does not establish a leak."
+  },
+  "addendum": {
+    "latest_actual_observation": "P08-G01 follow-up 20261003T134945-84a0f90d3209 failed at the then-active-worker.json readiness assertion and never reached browser startup.",
+    "current_source_status": "The lease readiness precondition has been replaced by exact-process /proc SigCgt checks for SIGTERM/SIGINT and fdinfo FLOCK on the fixed worker.lock. browser_runtime.py now raises a fixed RuntimeError after writing the no-observation diagnostic instead of trying to open the absent browser-observation.json.",
+    "not_verified": "Neither updated source path has yet been exercised by a browser run; the P08 formal run remains BLOCKED."
+  },
+  "review_execution": {
+    "tests_run": false,
+    "builds_run": false,
+    "services_started": false,
+    "database_accessed": false,
+    "browser_used": false
+  }
+}

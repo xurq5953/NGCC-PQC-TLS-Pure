@@ -1,0 +1,58 @@
+{
+  "plan_id": "P07",
+  "review_type": "independent read-only native-crash stimulus source review",
+  "reviewed_at": "2026-10-03",
+  "status": "SOURCE_REVIEW_ACCEPTED_RUNTIME_REVALIDATION_PENDING",
+  "scope": [
+    "Plan/00_START_HERE.md",
+    "Plan/00_COMMON_EXECUTION_SPEC.md",
+    "Plan/00_CONTRACT_BASELINE.md",
+    "Plan/plan_index.json",
+    "Plan/P07_批量执行与实验保存.md",
+    "tests/runs/gates.py",
+    "tests/runs/sign_crash_worker.py",
+    "tests/runs/test_sign_crash_worker.py",
+    "tests/runs/fixtures.py",
+    "app/business/pqc/orchestration/runtime_files.py",
+    "app/business/pqc/orchestration/repository.py",
+    "worker/pqc/engine.py",
+    "worker/pqc/lease.py",
+    "native/core/process_control.py",
+    "native/core/launcher.py"
+  ],
+  "checks": {
+    "exact_run_selection": "The fixed helper accepts only a bounded strict-JSON stdin request with exactly canonical run_id and positive integer owner_id. Under its no-recovery lease it refuses any existing active-worker record or another active Run, rechecks the exact target row by Run ID, owner, and QUEUED state, then uses the production set_state(PREFLIGHT) transition and production engine.execute for that one Run. It does not use global claim_next/FIFO, so a concurrently queued different Run is not claimed by this stimulus. The gate preflight also checks the unique queued/active target before launching the fixed no-CLI module.",
+    "no_recovery_lease": "The test-only lease subclass acquires the existing worker.lock using the production path and ownership/mode/link checks, then refuses an existing active-worker record while still under flock. It does not read, recover, signal, clean, or rewrite another worker's lease. It inherits the original lease begin/observe/clear/exit methods for the selected Run.",
+    "observer_order_and_race": "The observer invokes the original durable observer first. Only after that record does it inspect a native started event for the fixed target Run. An already gone/zombie process without a durable child record is ignored; a still-live unregistered process fails closed. A recorded short non-target child may exit during task inspection without aborting the gate. A target that exits before the final identity check is not recorded as triggered, so the gate cannot mistake it for the held target.",
+    "marker_and_task_closure": "The observer binds lease Run ID, expected Run ID, and exact stop policy marker. Marker reads use runtime_files.read protections. The child task is read only from a direct workspace under the fixed native PRIVATE_ROOT after checking workspace type/path/owner/mode; the unique task file is read through _private_file, which enforces no-follow, regular file, owner, mode, single-link, and size bounds. Strict JSON, exact task keys, canonical UUID task_id, and matching task filename are required. Only sign_batch with exactly 1000 non-empty message refs and 1000 output refs qualifies.",
+    "process_identity_and_one_shot": "The target PID, PGID, start time, UID, and command hash must be present in the single durable child record and match current identity before and after task inspection. The helper issues at most one SIGSTOP for the exact target Run. The gate separately verifies the paused child is the registered binary in the helper worker's lease, confirms T state and real sign_batch task, checks that the process group contains only the exact recorded identity, and then SIGKILLs that group.",
+    "gate_assertions_unchanged": "The native case still requires Run FAILED, counts.not_sent == 1000, and zero Attempts after native process death. The G05 network timeout remains tied to the unchanged real curl exit-code 28 assertion, and the cancellation, bank acceptance, worker-crash/restart, recovery, and prepared-window checks remain present. No required gate, expected result, or failure classification was relaxed in the reviewed changes.",
+    "marker_cleanup": "The native marker is created inside the guarded try/finally path. Cleanup reads and compares the exact marker contents through the protected runtime file reader before unlinking that exact Run-local path; a mismatching or unsafe file is not removed silently."
+  },
+  "unit_test_source_review": {
+    "file": "tests/runs/test_sign_crash_worker.py",
+    "coverage_seen": [
+      "durable observer call order and single target signal",
+      "unmarked/other Run and unrelated event isolation",
+      "malformed target task arrays and non-target keygen/selftest handling",
+      "full process identity and process-group mismatch rejection",
+      "short-child and target-exit race handling",
+      "strict bounded stdin parsing",
+      "no-recovery refusal for stale worker records and busy flock",
+      "exact owner/Run selection without global FIFO claim",
+      "active or in-memory lease state and target metadata mismatch refusal"
+    ],
+    "execution": "Source inspected only. Unit tests were not run by this reviewer. The unit helpers stub private marker/task readers in observer cases; actual P07-G05 remains necessary to exercise the production filesystem reader against the real native task."
+  },
+  "findings": [],
+  "revalidation": {
+    "unit_tests": "NOT_RUN_BY_REVIEWER; root execution pending.",
+    "live_native_crash_stimulus": "NOT_RUN_BY_REVIEWER; must be observed in the real P07-G05 gate.",
+    "full_p07": "NOT_ASSERTED. The changed gate/helper source requires the complete seven-gate P07 rerun and fresh evidence; the prior blocked G05 evidence does not validate this source."
+  },
+  "execution": {
+    "source_or_test_edits_by_reviewer": false,
+    "tests_build_services_wsl_browser_performance": "NOT_RUN",
+    "formal_status": "NOT_ASSERTED"
+  }
+}

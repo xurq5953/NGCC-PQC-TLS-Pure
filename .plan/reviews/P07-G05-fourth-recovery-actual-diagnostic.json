@@ -1,0 +1,131 @@
+{
+  "raw": ".plan/evidence/raw/P07/20261003T081726-d9cdf8e07e66/P07-G05.json",
+  "diagnostic_only": true,
+  "metadata_only": true,
+  "no_mutation": true,
+  "no_resend": true,
+  "actor_id": 87,
+  "marker_sha256": "163621729632c3d425078b4d1673a8d9cb95eaca499c2fff67514fa31f0d277c",
+  "marker": {
+    "schema_version": "1.0.0",
+    "gate_id": "P07-G05",
+    "run_ids": [
+      "91a69b69-fb62-4901-a7bf-dd0adf8f8d53",
+      "aacd720a-44eb-481d-884c-ed304fc2c8a0",
+      "b3129c34-f28c-47da-a99c-10341341920c",
+      "cce7ca18-5e87-4aef-a23b-404a0f9805e8",
+      "f587e860-45ca-469e-ab42-28d22329c3e8"
+    ],
+    "actor": {
+      "user_id": 87,
+      "user_name": "p07u88f52f10f95c",
+      "token_file": "p07-88f52f10f95c.jwt"
+    },
+    "blocked_reasons": [
+      "P07-CLEANUP-BLOCKED owned-run-recovery-ContractError at tests/runs/gates.py:1531,worker/pqc/engine.py:102,worker/pqc/engine.py:65,app/business/pqc/business/repository.py:573 run_id=91a69b69-fb62-4901-a7bf-dd0adf8f8d53"
+    ],
+    "unregistered_workers": []
+  },
+  "run_id": "cce7ca18-5e87-4aef-a23b-404a0f9805e8",
+  "state": "RUNNING",
+  "attempt_id": "99978d56-64ee-4c8e-b1e9-b90cf5d5fdbb",
+  "attempt_state": "SENT",
+  "stored_timestamp_has_microseconds": true,
+  "projected_started_at": "2026-10-03T16:28:42+08:00",
+  "stored_started_at": "2026-10-03T08:28:42.221805+00:00",
+  "timestamp_delta_microseconds": 221805,
+  "timestamp_equal": false,
+  "other_immutable_fields_equal": true,
+  "nonterminal_runs": [
+    {
+      "run_id": "cce7ca18-5e87-4aef-a23b-404a0f9805e8",
+      "owner_id": "87",
+      "state": "RUNNING"
+    }
+  ],
+  "active_lease": {
+    "worker": {
+      "pid": 447070,
+      "pgid": 447070,
+      "start_time": "7746988",
+      "uid": 1000,
+      "command_sha256": "a2d21e30fbb43e3752cc1f9dde2de42783bd775b6885a41e720f487f7f4329cb"
+    },
+    "run_id": "cce7ca18-5e87-4aef-a23b-404a0f9805e8",
+    "children": [
+      {
+        "identity": {
+          "pid": 448006,
+          "pgid": 448006,
+          "start_time": "7747727",
+          "uid": 1000,
+          "command_sha256": "29b51897ada377227f101fed0d36ca77e69b7d7c98af88a439696e68681ff633"
+        },
+        "workspace": {
+          "kind": "curl",
+          "path": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/transport/calls/9ebcaa38366a4db59f50769251370da9"
+        }
+      }
+    ],
+    "workspaces": [
+      {
+        "kind": "native",
+        "path": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native/task-153a1c7cba7d4ce8aad0b1db8d525abe"
+      },
+      {
+        "kind": "native",
+        "path": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native/task-41e4399964db4e5cab7a9b8805bc684e"
+      },
+      {
+        "kind": "native",
+        "path": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native/task-d8605af3f8994d279fac74457c17294c"
+      },
+      {
+        "kind": "native",
+        "path": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native/task-b179929675fc476fb05b3e622a6185cf"
+      },
+      {
+        "kind": "native",
+        "path": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native/task-3ebec5387d694412aec0b6d2e8bd3263"
+      },
+      {
+        "kind": "native",
+        "path": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native/task-edfa6ba8c61d4db68b37f9108c4de308"
+      },
+      {
+        "kind": "native",
+        "path": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native/task-1739c4cc0b4a4feba686e2f72eb0963d"
+      },
+      {
+        "kind": "native",
+        "path": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native/task-7d1df7a1ca2744af8f2b6800bf2e639a"
+      },
+      {
+        "kind": "native",
+        "path": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native/task-82f44f7d236a4825a88dab964f7b1125"
+      },
+      {
+        "kind": "native",
+        "path": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native/task-e90101266940420eb535352d562b5815"
+      },
+      {
+        "kind": "native",
+        "path": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native/task-3e98d84b14094a9d9b733472391f43e5"
+      },
+      {
+        "kind": "native",
+        "path": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native/task-308055bb99fc40d2b09df8c4e57cea02"
+      },
+      {
+        "kind": "native",
+        "path": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native/task-b67ce488ccda437783dcb4b30fe41387"
+      },
+      {
+        "kind": "curl",
+        "path": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/transport/calls/9ebcaa38366a4db59f50769251370da9"
+      }
+    ],
+    "pending_launches": []
+  },
+  "unregistered_workers": []
+}

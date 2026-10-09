@@ -1,0 +1,72 @@
+{
+  "plan_id": "P02",
+  "pack_version": "1.0.0",
+  "gates": [
+    {
+      "id": "P02-G01",
+      "command": [
+        "{python}",
+        "-B",
+        "{repo}/tools/contracts/test_contracts.py",
+        "P02-G01"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 120
+    },
+    {
+      "id": "P02-G02",
+      "command": [
+        "{python}",
+        "-B",
+        "{repo}/tools/contracts/test_contracts.py",
+        "P02-G02"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 120
+    },
+    {
+      "id": "P02-G03",
+      "command": [
+        "{python}",
+        "-B",
+        "{repo}/tools/contracts/test_contracts.py",
+        "P02-G03"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 120
+    },
+    {
+      "id": "P02-G04",
+      "command": [
+        "{python}",
+        "-B",
+        "{repo}/tools/contracts/test_contracts.py",
+        "P02-G04"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 120
+    },
+    {
+      "id": "P02-G05",
+      "command": [
+        "{python}",
+        "-B",
+        "{repo}/tools/contracts/test_contracts.py",
+        "P02-G05"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 120
+    },
+    {
+      "id": "P02-G06",
+      "command": [
+        "{python}",
+        "-B",
+        "{repo}/tools/contracts/test_contracts.py",
+        "P02-G06"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 180
+    }
+  ]
+}

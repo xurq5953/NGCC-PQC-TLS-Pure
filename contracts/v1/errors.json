@@ -1,0 +1,237 @@
+{
+  "INVALID_JSON": {
+    "bank_http_status": 422,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "DUPLICATE_JSON_KEY": {
+    "bank_http_status": 422,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "SCHEMA_INVALID": {
+    "bank_http_status": 422,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "UNKNOWN_FIELD": {
+    "bank_http_status": 422,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "INVALID_ENCODING": {
+    "bank_http_status": 422,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "INVALID_BASE64": {
+    "bank_http_status": 422,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "INVALID_ID": {
+    "bank_http_status": 422,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "INVALID_AMOUNT": {
+    "bank_http_status": 422,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "INVALID_PURPOSE": {
+    "bank_http_status": 422,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "LIMIT_EXCEEDED": {
+    "bank_http_status": 413,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "TRAILING_BYTES": {
+    "bank_http_status": 422,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "KEY_REF_INVALID": {
+    "bank_http_status": 422,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "DATASET_NOT_FROZEN": {
+    "bank_http_status": 409,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "DATASET_CONFLICT": {
+    "bank_http_status": 409,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "CONTENT_CONFLICT": {
+    "bank_http_status": 409,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "RUN_CONTEXT_MISMATCH": {
+    "bank_http_status": 409,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "RUN_NOT_FOUND": {
+    "bank_http_status": 409,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "UNAUTHORIZED": {
+    "bank_http_status": 403,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "PROFILE_MISMATCH": {
+    "bank_http_status": 409,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "PROFILE_UNVERIFIED": {
+    "bank_http_status": 409,
+    "native_exit_code": 3,
+    "control_wrapper_code": "4400"
+  },
+  "TLS_CERTIFICATE_ERROR": {
+    "bank_http_status": 502,
+    "native_exit_code": 4,
+    "control_wrapper_code": "4400"
+  },
+  "TLS_HANDSHAKE_FAILED": {
+    "bank_http_status": 502,
+    "native_exit_code": 4,
+    "control_wrapper_code": "4400"
+  },
+  "TLS_TRANSPORT_ERROR": {
+    "bank_http_status": 502,
+    "native_exit_code": 4,
+    "control_wrapper_code": "4400"
+  },
+  "NATIVE_INPUT_INVALID": {
+    "bank_http_status": 422,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "NATIVE_UNAVAILABLE": {
+    "bank_http_status": 409,
+    "native_exit_code": 3,
+    "control_wrapper_code": "4400"
+  },
+  "NATIVE_FAILURE": {
+    "bank_http_status": 500,
+    "native_exit_code": 4,
+    "control_wrapper_code": "4400"
+  },
+  "NATIVE_TIMEOUT": {
+    "bank_http_status": 504,
+    "native_exit_code": 4,
+    "control_wrapper_code": "4400"
+  },
+  "IMPLEMENTATION_UNAVAILABLE": {
+    "bank_http_status": 409,
+    "native_exit_code": 3,
+    "control_wrapper_code": "4400"
+  },
+  "IMPLEMENTATION_UNVERIFIED": {
+    "bank_http_status": 409,
+    "native_exit_code": 3,
+    "control_wrapper_code": "4400"
+  },
+  "CPU_INCOMPATIBLE": {
+    "bank_http_status": 409,
+    "native_exit_code": 3,
+    "control_wrapper_code": "4400"
+  },
+  "UNKNOWN_IMPLEMENTATION": {
+    "bank_http_status": 422,
+    "native_exit_code": 3,
+    "control_wrapper_code": "4400"
+  },
+  "NOT_BUILT": {
+    "bank_http_status": 409,
+    "native_exit_code": 3,
+    "control_wrapper_code": "4400"
+  },
+  "NOT_DECLARED": {
+    "bank_http_status": 409,
+    "native_exit_code": 3,
+    "control_wrapper_code": "4400"
+  },
+  "SELFTEST_FAILED": {
+    "bank_http_status": 409,
+    "native_exit_code": 3,
+    "control_wrapper_code": "4400"
+  },
+  "SOURCE_UNVERIFIED": {
+    "bank_http_status": 409,
+    "native_exit_code": 3,
+    "control_wrapper_code": "4400"
+  },
+  "NOT_MEASURED": {
+    "bank_http_status": 200,
+    "native_exit_code": 0,
+    "control_wrapper_code": "0000"
+  },
+  "CANCELLED": {
+    "bank_http_status": 200,
+    "native_exit_code": 0,
+    "control_wrapper_code": "0000"
+  },
+  "RECOVERY_REQUIRED": {
+    "bank_http_status": 409,
+    "native_exit_code": 4,
+    "control_wrapper_code": "4400"
+  },
+  "HTTP_ERROR": {
+    "bank_http_status": 502,
+    "native_exit_code": 4,
+    "control_wrapper_code": "4400"
+  },
+  "CONTROL_API_ERROR": {
+    "bank_http_status": 400,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "RESULT_INCOMPLETE": {
+    "bank_http_status": 502,
+    "native_exit_code": 4,
+    "control_wrapper_code": "4400"
+  },
+  "INVALID_STATE_TRANSITION": {
+    "bank_http_status": 409,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "RUN_ALREADY_ACTIVE": {
+    "bank_http_status": 409,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "SIGNATURE_INVALID": {
+    "bank_http_status": 200,
+    "native_exit_code": 0,
+    "control_wrapper_code": "0000"
+  },
+  "PACKET_SYNTAX_INVALID": {
+    "bank_http_status": 422,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "INTERNAL_ERROR": {
+    "bank_http_status": 500,
+    "native_exit_code": 4,
+    "control_wrapper_code": "4400"
+  },
+  "DB_UNAVAILABLE": {
+    "bank_http_status": 503,
+    "native_exit_code": 4,
+    "control_wrapper_code": "4400"
+  }
+}

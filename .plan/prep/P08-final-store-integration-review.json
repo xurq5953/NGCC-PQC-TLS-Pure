@@ -1,0 +1,260 @@
+{
+  "review": "P08 prep-only API/store/observation integration review",
+  "scope": {
+    "mode": "read-only source review",
+    "drafts": [
+      ".plan/prep/p08/api.ts",
+      ".plan/prep/p08/types.ts",
+      ".plan/prep/p08/store.ts",
+      ".plan/prep/p08/observations.ts",
+      ".plan/prep/p08/payment/workbench.vue",
+      ".plan/prep/p08/dashboard/cockpit.vue",
+      ".plan/prep/p08/dashboard/modules/comparison-panel.vue",
+      ".plan/prep/p08/dashboard/modules/acceptance-curve.vue"
+    ],
+    "production_sources_read": [
+      "Plan/P08_网页驾驶舱与联调.md",
+      "Plan/00_COMMON_EXECUTION_SPEC.md",
+      "Plan/00_CONTRACT_BASELINE.md",
+      "Plan/plan_index.json",
+      "AGENTS.md",
+      "contracts/v1/generated/contracts.ts",
+      "contracts/v1/generated/boundary.ts",
+      "contracts/v1/control-api-map.json",
+      "app/business/pqc/business/control.py",
+      "app/business/pqc/business/repository.py",
+      "app/business/pqc/orchestration/control.py",
+      "app/business/pqc/orchestration/read_routes.py",
+      "app/business/pqc/orchestration/artifacts.py",
+      "app/business/pqc/orchestration/observations.py",
+      "web/src/service/request/index.ts",
+      "web/packages/axios/src/index.ts"
+    ],
+    "actions_not_taken": [
+      "No source, tests, claims, or evidence were changed.",
+      "No tests, build, service, database, browser, network, or performance actions were run."
+    ]
+  },
+  "findings": [
+    {
+      "id": "P08-STORE-URL-DATASET",
+      "priority": "P1",
+      "status": "source-confirmed",
+      "title": "URL Run recovery does not restore the Run's Dataset",
+      "evidence": [
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "line": 655,
+          "fact": "openRunFromUrl begins recovery from a run_id and fetches its summary."
+        },
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "line": 663,
+          "fact": "Recovery loads Run items and, for active Runs, events; it never calls loadDataset(summary.dataset_id)."
+        },
+        {
+          "file": ".plan/prep/p08/payment/workbench.vue",
+          "line": 125,
+          "fact": "The payment table only binds Run outcomes when the supplied Dataset matches the Run summary's dataset_id and dataset_digest."
+        },
+        {
+          "file": ".plan/prep/p08/payment/workbench.vue",
+          "line": 140,
+          "fact": "Visible payment rows come from the separately supplied paged payments prop."
+        }
+      ],
+      "current_behavior": "A page reload or direct URL open can recover Run summary/items/events/result while leaving dataset and datasetItemsPage empty (or retaining an unrelated Dataset in an existing SPA session). The workbench then cannot show the matching payment instructions or join outcomes to them.",
+      "minimum_fix": "After accepting the recovered summary, load its dataset_id through the Dataset detail plus page-size-50 items path. Guard completion against both the Dataset request generation and the still-current Run generation/id so a late recovery cannot bind rows to a different selected Run. Do not POST /runs during URL recovery.",
+      "classification": "The missing Dataset fetch is directly visible in the draft. Whether the Dashboard alone needs payment rows is view-dependent; the Workbench draft explicitly does."
+    },
+    {
+      "id": "P08-STORE-TERMINAL-REFRESH",
+      "priority": "P1",
+      "status": "source-confirmed",
+      "title": "Manual refresh does not retry terminal result and artifact reads",
+      "evidence": [
+        {
+          "file": ".plan/prep/p08/api.ts",
+          "line": 120,
+          "fact": "The adapter documents null as a valid RunResult response until a committed result is available."
+        },
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "line": 619,
+          "fact": "finishTerminal accepts a matching committed result; otherwise it leaves result null and falls back to paged Run items."
+        },
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "line": 637,
+          "fact": "The terminal manifest and observation details are loaded only from finishTerminal."
+        },
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "line": 805,
+          "fact": "refreshCurrentView only polls summary for active Runs, catches up events, then refreshes recent summaries; it does not re-run terminal result/manifest loading."
+        }
+      ],
+      "current_behavior": "If a terminal Run's initial result is null or the result/manifest request fails transiently, the normal Refresh action does not retry those reads. Null is not surfaced as an error, so a committed result that becomes available later can remain absent from the selected view until the URL is reopened or another lifecycle path happens to load it.",
+      "minimum_fix": "For a selected terminal Run, have manual refresh invoke the idempotent terminal-read path (or a result/manifest refresh helper) after checking the current Run generation. Keep the existing null-as-not-yet-committed semantics and report rejected reads; do not synthesize a RunResult.",
+      "classification": "The nullable result contract and the missing terminal refresh call are both source-confirmed. The exact server delay between terminal summary and result commit was not exercised."
+    },
+    {
+      "id": "P08-STORE-CANCEL-SUMMARY-RACE",
+      "priority": "P2",
+      "status": "source-confirmed-race-window",
+      "title": "An older summary poll can overwrite the cancel response",
+      "evidence": [
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "line": 513,
+          "fact": "readAndApplySummary applies a response when Run generation/id match; it has no per-summary request revision or state freshness check."
+        },
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "line": 782,
+          "fact": "cancelSelectedRun can issue the cancellation POST while an already-started summary GET remains in flight."
+        },
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "line": 788,
+          "fact": "The cancellation response is applied directly to summary."
+        },
+        {
+          "file": "app/business/pqc/orchestration/control.py",
+          "line": 58,
+          "fact": "The cancel route requests cancellation and returns the current Run summary; it can therefore report a state newer than a concurrent earlier GET."
+        }
+      ],
+      "current_behavior": "If the cancellation response is terminal and an older GET that observed an active state resolves afterward, readAndApplySummary can replace the terminal summary with that active projection. That can briefly restore active presentation/cancel affordance and schedule another poll while terminal loading is underway.",
+      "minimum_fix": "Track a summary-read revision or invalidate earlier summary GETs when the cancel response is accepted; only apply responses from the newest authorized read. Preserve the server's legitimate active response when cancellation has merely been requested and is still in progress.",
+      "classification": "The concurrent call paths and absent freshness guard are source-confirmed. The exact scheduling interleaving is a race condition and was not runtime-tested."
+    },
+    {
+      "id": "P08-STORE-COMPARISON-SELECTION",
+      "priority": "P2",
+      "status": "source-confirmed-product-mismatch",
+      "title": "Comparison selection can show fewer than the two latest committed results",
+      "evidence": [
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "line": 571,
+          "fact": "refreshRecentRuns only asks for results from summaries.slice(0, 2)."
+        },
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "line": 582,
+          "fact": "Rejected reads and null/mismatched results are silently omitted from comparisons."
+        },
+        {
+          "file": ".plan/prep/p08/dashboard/modules/comparison-panel.vue",
+          "line": 92,
+          "fact": "The panel is explicitly titled '最近两轮对照'."
+        },
+        {
+          "file": ".plan/prep/p08/dashboard/modules/comparison-panel.vue",
+          "line": 143,
+          "fact": "The panel requires two complete RunResult objects to render a pair."
+        },
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "line": 552,
+          "fact": "A later refresh joins any existing recentFlight, even if that flight began before the current Run committed its result."
+        },
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "line": 645,
+          "fact": "finishTerminal refreshes recent runs, but that refresh can join a pre-terminal in-flight recent request."
+        }
+      ],
+      "current_behavior": "When one of the newest two summaries is active or has no committed result, the store omits it without scanning older summaries, so an older committed result is not used to complete the pair. Transient result failures also look identical to a genuine absence. If terminal completion happens while the initial recent request remains in flight, the terminal refresh can join that stale request and keep the just-committed result out of the pair.",
+      "minimum_fix": "Interpret 'recent two rounds' as the two newest committed RunResults, consistent with the panel requiring complete results: scan the bounded recent-summary response (limit 20) until two matching committed results are found. Surface non-abort read failures separately from null results, and ensure terminal completion invalidates or supersedes a recent-result flight that began before commit. If product intent instead means exactly the newest two Run summaries even when incomplete, label the partial pair explicitly; current wording does not explain that behavior.",
+      "classification": "The current bounded selection and flight deduplication are source-confirmed. The expected 'two newest committed results' interpretation follows the P08 Dashboard requirement for a two-round comparison and the panel's complete-result guard; the Plan does not separately spell out a fallback rule for incomplete newest Runs."
+    },
+    {
+      "id": "P08-CURVE-EMPTY-REASON",
+      "priority": "P2",
+      "status": "source-confirmed-ui-gap",
+      "title": "Empty acceptance curve always falls back to a generic missing-reason message",
+      "evidence": [
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "line": 169,
+          "fact": "The RunView projection always supplies acceptanceCurveReasonCode: null."
+        },
+        {
+          "file": ".plan/prep/p08/dashboard/modules/acceptance-curve.vue",
+          "line": 91,
+          "fact": "An empty curve renders the supplied reason, or the literal fallback '原因未提供'."
+        },
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "line": 57,
+          "fact": "Live points are derived only from real, unique ACCEPTED ITEM_RESULT events with elapsed_ms and payment_id."
+        }
+      ],
+      "current_behavior": "A valid empty live or saved curve has no curve-specific reason in RunResult or RunEvent, so the page displays '暂无曲线观测 · 原因未提供'. The data is not fabricated, but the empty state does not explain whether it is waiting for accepted events or whether the completed Run had no qualifying points.",
+      "minimum_fix": "Keep the curve sourced only from RunResult or eligible events. Give the empty state truthful presentation copy based on current state (for example, waiting for qualifying accepted events while active, and no qualifying observation after completion), or pass an explicitly UI-derived explanation separate from the generated ReasonCode. Do not invent a backend reason code or alter the contract without the required contract phase.",
+      "classification": "The null assignment and displayed fallback are directly visible. No dedicated curve reason field exists in the generated RunResult/RunEvent contract; a reason-code mapping cannot be asserted from current sources."
+    }
+  ],
+  "verified_no_new_finding": [
+    {
+      "topic": "Request wrapper, HTTP status, and authentication",
+      "evidence": [
+        "web/src/service/request/index.ts:13-34 creates the shared flat request, attaches Authorization (or null), unwraps response.data.data for flat.data, and retains raw Axios response for callers.",
+        "web/packages/axios/src/index.ts:148-166 returns transformed data plus raw response on success and retains error.response on HTTP failures.",
+        ".plan/prep/p08/api.ts:39-65 reads raw response status/body and calls normalizeControl exactly once; it does not normalize flat.data a second time.",
+        "web/src/service/request/index.ts:83-94 retains the framework expired-token refresh/retry path."
+      ],
+      "conclusion": "No double-unwrapping or missing Bearer/401-refresh defect was found in the draft API adapter. It calls only the control-plane routes and has no browser call to the internal bank endpoint. Runtime token/401 behavior was not exercised."
+    },
+    {
+      "topic": "API response shape and pagination",
+      "evidence": [
+        "app/business/pqc/business/control.py routes dataset and business Run endpoints through control_response; list/detail are RunSummary projections, events return a direct array, and items endpoints return paged objects.",
+        "app/business/pqc/orchestration/control.py:47-50 and :54-66 show create/cancel returning RunSummary projections.",
+        "app/business/pqc/orchestration/read_routes.py and app/business/pqc/orchestration/artifacts.py define the public manifest and base64 artifact response used by the draft.",
+        ".plan/prep/p08/api.ts:84-88, :101-117, :120-127, and :130-147 use page_size 50, direct RunEvent[], nullable RunResult, and artifact JSON envelopes respectively."
+      ],
+      "conclusion": "The draft distinguishes RunSummary from RunResult and uses the mounted endpoint shapes reviewed. No actual response-field mismatch was found in these calls."
+    },
+    {
+      "topic": "Observation provenance and same-Run binding",
+      "evidence": [
+        ".plan/prep/p08/store.ts:758-779 requires a current saved Attempt binding and checks detailGeneration plus Run generation around artifact fetch and observation digest projection.",
+        ".plan/prep/p08/observations.ts:77-110 checks artifact name/id/size/SHA, parses the exact-byte observations artifact, and requires one exact run_id/packet_id/request_id match.",
+        ".plan/prep/p08/observations.ts:113-137 reads transport.tls.certificate_public_facts and evidence_refs from that observation record; no certificate_identity_source field is invented.",
+        "app/business/pqc/orchestration/observations.py supplies these TLS transport facts/evidence references; actual_implementation may be null with its reason."
+      ],
+      "conclusion": "No stale same-Run packet/request projection or guessed certificate-identity source was found in the current observation path. It has source-level guards; no async race was runtime-tested."
+    },
+    {
+      "topic": "Display mode and cancellation boundary",
+      "evidence": [
+        ".plan/prep/p08/view-types.ts:17-18 defines UI ViewDisplayMode separately from generated RunResult.mode.",
+        ".plan/prep/p08/dashboard/modules/comparison-panel.vue:116 displays both presentation displayMode and persisted result.mode.",
+        ".plan/prep/p08/store.ts:135-143 requires realtime presentation and an active matching Run for canCancel; dashboard cancellation handler repeats realtime/active checks at lines 111-115."
+      ],
+      "conclusion": "The draft does not conflate presentation history/realtime with the persisted result mode, and history presentation is guarded from cancel."
+    }
+  ],
+  "known_integration_followups_not_classified_as_draft_defects": [
+    {
+      "topic": "Generated files and view type placement",
+      "detail": "Per parent integration plan, S02 will byte-mirror contracts/v1/generated/contracts.ts, boundary.ts, errors.json, and defs.json into web/src/service/pqc/generated; place .plan/prep/p08-view-types.ts at web/src/service/pqc/view-types.ts; and change the two view-type imports in prep types.ts from ../p08-view-types to ./view-types. Draft alias paths are therefore planned integration work, not a current production defect."
+    },
+    {
+      "topic": "Frontend proxy target",
+      "detail": "The draft API assumes the shared base URL ends at /api/v1 and appends /business/pqc/v1. P08 integration must route that frontend control path to the P07 worker entrypoint on port 20999; the generic FastSoy development fallback at 9999 is not evidence that the PQC worker routes are reachable. This is a shared integration follow-up, not an API-adapter defect."
+    },
+    {
+      "topic": "Page lifecycle wrapper",
+      "detail": "Per parent plan, the page wrapper will call releaseView once across onBeforeRouteLeave/onDeactivated/onBeforeUnmount, avoiding repeated release from multiple hooks. URL watching remains GET-only; no duplicate POST /runs is required by the current store recovery method."
+    }
+  ],
+  "not_verified": [
+    "No TypeScript/Vue compiler or build validation was run; this review does not claim that the draft compiles.",
+    "No browser lifecycle, token refresh, HTTP error, concurrency, or live P07 response was exercised.",
+    "No P08 source integration, route registration, S02/S03 completion, P08 gate, or acceptance status is claimed."
+  ]
+}

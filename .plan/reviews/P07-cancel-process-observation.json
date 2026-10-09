@@ -1,0 +1,50 @@
+{
+  "diagnostic_only": true,
+  "read_only": true,
+  "no_signals": true,
+  "started_at": "2026-10-03T06:07:39.186048+00:00",
+  "samples": [
+    {
+      "seconds_from_first_seen": 0.0,
+      "wchan": "__x64_sys_poll",
+      "state": "S",
+      "stderr_timeout28_present": false,
+      "stderr_size": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "writeout_size": 0,
+      "writeout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "seconds_from_first_seen": 2.001,
+      "wchan": "__x64_sys_poll",
+      "state": "S",
+      "stderr_timeout28_present": false,
+      "stderr_size": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "writeout_size": 0,
+      "writeout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "seconds_from_first_seen": 4.002,
+      "wchan": "__x64_sys_poll",
+      "state": "S",
+      "stderr_timeout28_present": false,
+      "stderr_size": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "writeout_size": 0,
+      "writeout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "run_id": "8669926e-423f-42d8-bde1-ece52e23c223",
+  "pid": 300991,
+  "identity": {
+    "pid": 300991,
+    "pgid": 300991,
+    "start_time": "6886417",
+    "uid": 1000,
+    "command_sha256": "3ec61e2d27622a00c14cd33983cdd989557cd7a79e07bf21ce1d0f420ad903b5"
+  },
+  "status": "OWNED_CHILD_NO_LONGER_LIVE",
+  "gone_seconds_from_first_seen": 6.004,
+  "finished_at": "2026-10-03T06:10:51.895782+00:00"
+}

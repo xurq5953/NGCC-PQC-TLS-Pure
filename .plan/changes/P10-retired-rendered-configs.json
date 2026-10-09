@@ -1,0 +1,16 @@
+{
+  "status": "EXACT_OWNED_RENDERED_CONFIGS_RETAINED",
+  "profiles_stopped": true,
+  "files": [
+    {
+      "profile": "main",
+      "sha256": "f0dc158d539cf6ed5c98c35ec8c73868d84652b33f7416d65edd68f52d8ded2e",
+      "retained_path": "p10-config-history/7d9d37482bcc47619fc68672b1f41612/main.conf"
+    },
+    {
+      "profile": "clean",
+      "sha256": "27ad386b03cb990b6e0ea05cb4ab015743f096b10aba7c6ab5f34bf8ef786c74",
+      "retained_path": "p10-config-history/7d9d37482bcc47619fc68672b1f41612/clean.conf"
+    }
+  ]
+}

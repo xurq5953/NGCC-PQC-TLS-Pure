@@ -1,0 +1,23 @@
+{
+  "marker": {
+    "schema_version": "1.0.0",
+    "gate_id": "P07-G01",
+    "run_ids": [],
+    "actor": {
+      "user_id": 5,
+      "user_name": "p07uf8198fd081db",
+      "token_file": "p07-f8198fd081db.jwt"
+    },
+    "blocked_reasons": [
+      "P07-CLEANUP-BLOCKED actor-cleanup-AttributeError"
+    ]
+  },
+  "retained_actor_exists": true,
+  "owned_datasets": [],
+  "nonterminal_runs": [],
+  "recovery": {
+    "exact_nonce_rows_removed": true,
+    "no_nonterminal_runs": true,
+    "marker_removed": true
+  }
+}

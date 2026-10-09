@@ -1,0 +1,43 @@
+{
+  "plan_id": "P07",
+  "status": "CURRENT_FULL_P07_REVALIDATION_PASS",
+  "recorded_at": "2026-10-03T09:14:31.711725+00:00",
+  "responsible_plan": "P07",
+  "affected_plans": [
+    "P07"
+  ],
+  "files": [
+    "tests/runs/gates.py",
+    "tests/runs/test_prepared_task_reader.py",
+    "tests/runs/sign_crash_worker.py",
+    "tests/runs/fixtures.py"
+  ],
+  "change": "Prepared-window G05 reuses the existing native _read_child_task(prepared) validator instead of reading a native task with the sibling TLS runtime boundary. No boundary or assertion is relaxed.",
+  "source_diagnosis": ".plan/reviews/P07-prepared-native-task-root-source-review.json",
+  "failed_raw": ".plan/evidence/raw/P07/20261003T085347-10f5c1eb1421/P07-G05.json",
+  "schema_version": "1.0.0",
+  "schema_changes": [],
+  "production_source_changes": [],
+  "upstream_revalidation": "None required: only P07 tests change; current P01-P06 snapshots remain valid.",
+  "unit_validation": {
+    "command": "python .plan/wsl-run.py runs unit",
+    "passed": 267,
+    "skipped": 0,
+    "exit_code": 0,
+    "duration_seconds": 63.11,
+    "recorded_at": "2026-10-03T09:22:49.844660+00:00"
+  },
+  "unit_source_files_sha256": {
+    "tests/runs/gates.py": "3dbf4363a0de6b0f520f35c636e81bb1298de08748a37a9ea9b9d157d5f6ddb9",
+    "tests/runs/test_prepared_task_reader.py": "bae7bf51771126bb76bb8c1a81c2e85a91f33c8a128595b3a03b0bfef90a7af0",
+    "tests/runs/sign_crash_worker.py": "413af22173edcb59142b4e86179a7adc123eec539a8db4e062c7b5909ffa778c",
+    "tests/runs/fixtures.py": "24d0242db5241d8f629ea147290360f002763c5466b1347e7d1a391a08852530"
+  },
+  "independent_review": ".plan/reviews/P07-prepared-native-task-root-final-review.json",
+  "p07_closure": {
+    "tested_at": "2026-10-03T09:44:50.556045+00:00",
+    "evidence": ".plan/evidence/P07.json",
+    "assertions": 539,
+    "skipped": 0
+  }
+}

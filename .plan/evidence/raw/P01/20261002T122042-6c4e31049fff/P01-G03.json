@@ -1,0 +1,58 @@
+{
+  "gate_id": "P01-G03",
+  "command": [
+    "/usr/bin/python3",
+    "-B",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/scripts/bootstrap/p01_gates.py",
+    "P01-G03"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 120,
+  "started_at": "2026-10-02T12:20:42.302707+00:00",
+  "finished_at": "2026-10-02T12:20:42.811546+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "error": null,
+  "output_bytes": {
+    "stdout": 2837,
+    "stderr": 0
+  },
+  "stdout": "{\"gate_id\": \"P01-G03\", \"status\": \"PASS\", \"assertions\": 34, \"skipped\": 0, \"artifacts\": [\".runtime/crypto/build-report.json\"], \"details\": {\"native\": {\"fresh_example\": {\"liboqs_version\": \"0.16.0\", \"algorithm\": \"ML-DSA-65\", \"provider_load\": \"PASS\", \"keygen\": \"PASS\", \"sign\": \"PASS\", \"verify\": \"PASS\", \"negative_verify\": \"PASS\", \"signature_length\": 3309, \"signature_capacity\": 3309, \"assertions\": 9, \"rng\": \"liboqs-default-openssl-rand-bytes\"}, \"openssl\": \"OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)\", \"providers\": \"Providers:\\n  default\\n    name: OpenSSL Default Provider\\n    version: 3.5.9\\n    status: active\\n    build info: 3.5.9\\n    gettable provider parameters:\\n      name: pointer to a UTF8 encoded string (arbitrary size)\\n      version: pointer to a UTF8 encoded string (arbitrary size)\\n      buildinfo: pointer to a UTF8 encoded string (arbitrary size)\\n      status: integer (arbitrary size)\\n  oqsprovider\\n    name: OpenSSL OQS Provider\\n    version: 0.11.0\\n    status: active\\n    build info: OQS Provider v.0.11.0 () based on liboqs v.0.16.0\\n    gettable provider parameters:\\n      name: pointer to a UTF8 encoded string (arbitrary size)\\n      version: pointer to a UTF8 encoded string (arbitrary size)\\n      buildinfo: pointer to a UTF8 encoded string (arbitrary size)\\n      status: integer (arbitrary size)\\n\", \"linkage\": {\".runtime/crypto/install/bin/curl\": \"\\tlinux-vdso.so.1 (0x00007ffe78fbe000)\\n\\tlibcurl.so.4 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcurl.so.4 (0x00007f0a6ea2a000)\\n\\tlibz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007f0a6ea05000)\\n\\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f0a6e7f2000)\\n\\tlibssl.so.3 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libssl.so.3 (0x00007f0a6e6e1000)\\n\\tlibcrypto.so.3 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcrypto.so.3 (0x00007f0a6e0b7000)\\n\\t/lib64/ld-linux-x86-64.so.2 (0x00007f0a6eb26000)\\n\", \".runtime/crypto/install/nginx/sbin/nginx\": \"\\tlinux-vdso.so.1 (0x00007ffccc7be000)\\n\\tlibcrypt.so.1 => /lib/x86_64-linux-gnu/libcrypt.so.1 (0x00007fdfbee72000)\\n\\tlibssl.so.3 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libssl.so.3 (0x00007fdfbed61000)\\n\\tlibcrypto.so.3 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcrypto.so.3 (0x00007fdfbe737000)\\n\\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fdfbe524000)\\n\\t/lib64/ld-linux-x86-64.so.2 (0x00007fdfbefbd000)\\n\"}}}, \"known_limits\": [\"Candidate versions must be built and tested before P01 PASS.\", \"oqs-demos has no root license file in the locked commit; it is a reference-only input, not a distributed runtime/build source component.\"]}\n",
+  "stderr": "",
+  "report": {
+    "gate_id": "P01-G03",
+    "status": "PASS",
+    "assertions": 34,
+    "skipped": 0,
+    "artifacts": [
+      ".runtime/crypto/build-report.json"
+    ],
+    "details": {
+      "native": {
+        "fresh_example": {
+          "liboqs_version": "0.16.0",
+          "algorithm": "ML-DSA-65",
+          "provider_load": "PASS",
+          "keygen": "PASS",
+          "sign": "PASS",
+          "verify": "PASS",
+          "negative_verify": "PASS",
+          "signature_length": 3309,
+          "signature_capacity": 3309,
+          "assertions": 9,
+          "rng": "liboqs-default-openssl-rand-bytes"
+        },
+        "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+        "providers": "Providers:\n  default\n    name: OpenSSL Default Provider\n    version: 3.5.9\n    status: active\n    build info: 3.5.9\n    gettable provider parameters:\n      name: pointer to a UTF8 encoded string (arbitrary size)\n      version: pointer to a UTF8 encoded string (arbitrary size)\n      buildinfo: pointer to a UTF8 encoded string (arbitrary size)\n      status: integer (arbitrary size)\n  oqsprovider\n    name: OpenSSL OQS Provider\n    version: 0.11.0\n    status: active\n    build info: OQS Provider v.0.11.0 () based on liboqs v.0.16.0\n    gettable provider parameters:\n      name: pointer to a UTF8 encoded string (arbitrary size)\n      version: pointer to a UTF8 encoded string (arbitrary size)\n      buildinfo: pointer to a UTF8 encoded string (arbitrary size)\n      status: integer (arbitrary size)\n",
+        "linkage": {
+          ".runtime/crypto/install/bin/curl": "\tlinux-vdso.so.1 (0x00007ffe78fbe000)\n\tlibcurl.so.4 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcurl.so.4 (0x00007f0a6ea2a000)\n\tlibz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007f0a6ea05000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f0a6e7f2000)\n\tlibssl.so.3 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libssl.so.3 (0x00007f0a6e6e1000)\n\tlibcrypto.so.3 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcrypto.so.3 (0x00007f0a6e0b7000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f0a6eb26000)\n",
+          ".runtime/crypto/install/nginx/sbin/nginx": "\tlinux-vdso.so.1 (0x00007ffccc7be000)\n\tlibcrypt.so.1 => /lib/x86_64-linux-gnu/libcrypt.so.1 (0x00007fdfbee72000)\n\tlibssl.so.3 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libssl.so.3 (0x00007fdfbed61000)\n\tlibcrypto.so.3 => /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/crypto/install/lib/libcrypto.so.3 (0x00007fdfbe737000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fdfbe524000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007fdfbefbd000)\n"
+        }
+      }
+    },
+    "known_limits": [
+      "Candidate versions must be built and tested before P01 PASS.",
+      "oqs-demos has no root license file in the locked commit; it is a reference-only input, not a distributed runtime/build source component."
+    ]
+  }
+}

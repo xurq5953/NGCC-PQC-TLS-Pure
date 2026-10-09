@@ -1,0 +1,95 @@
+{
+  "kind": "static_independent_integration_review",
+  "plan": "P09",
+  "status": "STATIC_REVIEW_NO_REMAINING_SOURCE_FINDINGS_FORMAL_PENDING",
+  "observed_at_utc": "2026-10-03T12:04:45Z",
+  "git_head": "7bcb1e83f37ed6a21832c206355b2a37da5e2148",
+  "source_snapshot": {
+    "composite_sha256": "05fe25bceb7f929d975d032d6bfc56c36d7aca17c7919eaced6783cbad575012",
+    "method": "SHA-256 over sorted UTF-8 lines of repository-relative path:individual-file-sha256, each newline-terminated.",
+    "files": [
+      [".plan/gates/P09.json", "b7928d596e19f2a582db74ab3e5763a73b721aac9d5f70cc613aed9bcd1dce90"],
+      ["AGENTS.md", "40ccd3860d67602e8e5305ee805f618f6c4a9d6eb3a0e87ed4d26b5ce0a4479a"],
+      ["app/business/pqc/orchestration/artifacts.py", "349bed5e4f6e2ae04bbbd40ab934d779411aba5c4a6aecc11dc2f2aa6d29ff9b"],
+      ["app/business/pqc/orchestration/read_routes.py", "e7c49b3fcbc3abe939784e3372e1ff8248c94c4f35b33c61a292c6b7c6e717aa"],
+      ["Plan/00_COMMON_EXECUTION_SPEC.md", "a7e1d1016c405fb6b97fbc266860798ad70297cd48a71995ae0e05ba19eed288"],
+      ["Plan/00_CONTRACT_BASELINE.md", "d6583c508aca8f574524179f001a31723e6d5e47cac9dc0f92bb7d8b3b2522ac"],
+      ["Plan/00_START_HERE.md", "d23fc4814740bb274c764e1eb395676dfb0f63d241dec53ca0e1bdbc4b85f2b1"],
+      ["Plan/P09_跨层异常与扩展回归.md", "a07029c816d3f92ca85c99a19f21f1fb4c5bb7da80d334832566b2d51919e29f"],
+      ["Plan/plan_index.json", "1501eb6ff8f90d1cb48c7099b1ec4b1c67d9306970c4da0b51a0e6489f4db760"],
+      ["tests/phase1/bank_runtime.py", "05107a4458a809939c344ba75f7f73ee0895d684a9d5f5205cc2f66070266522"],
+      ["tests/phase1/cases_a.py", "e6c6602afd33558ebaa0681d1db55b8301bd96464f1462fc2f397dedd0026d89"],
+      ["tests/phase1/cases_b.py", "9205c0b3129beaf8cf8fa27051822e4edae5c69160486a20c5387df392931989"],
+      ["tests/phase1/fixtures_b.py", "9c4c5d1ac80c91ed76259d70fb7390a8b2da3b12fe578cd00a169318978859f3"],
+      ["tests/phase1/fixtures.py", "1ae7de640333a4a261cae759ca0d06879abd18602ef0cede40e5ead0dc5367e0"],
+      ["tests/phase1/gates.py", "445af25abf18bf963b249ab54342b499442c466083440a386b564616d45d7569"],
+      ["tests/phase1/Justfile", "5382e4440348f897f88d66f8c8b57cbefdeb13d37bb936dfe58ac2d9dfa2266a"],
+      ["tests/phase1/run.sh", "dec013e0e4ab5ba0a2ff95a558ac0b8c6ab30c08f25cc516da585816b4648c11"],
+      ["tests/runs/fixtures.py", "24d0242db5241d8f629ea147290360f002763c5466b1347e7d1a391a08852530"],
+      ["tests/runs/test_artifact_resources.py", "5b6be02d76eabfa34075c1994ede3ea8bd71f1b6c38cc0dba3ef30391632b274"]
+    ]
+  },
+  "reviewed_scope": [
+    "Plan/00_START_HERE.md, 00_COMMON_EXECUTION_SPEC.md, 00_CONTRACT_BASELINE.md, plan_index.json, Plan/P09_跨层异常与扩展回归.md, .plan/gates/P09.json, and AGENTS.md.",
+    "tests/phase1/gates.py, fixtures.py, bank_runtime.py, cases_a.py, cases_b.py, fixtures_b.py, run.sh, and Justfile; supporting actor/error helpers and artifact route/unit expectations."
+  ],
+  "findings": [
+    {
+      "id": "P09-FINAL-01",
+      "severity": "GATE_ASSERTION_TOO_WEAK",
+      "priority": 2,
+      "area": "P09-G07_private_and_traversal_artifact_rejection_layer",
+      "status": "RESOLVED_IN_CURRENT_SOURCE",
+      "evidence": [
+        {
+          "file": "tests/phase1/cases_a.py",
+          "lines": "800-809",
+          "detail": "The updated private-key probe requires a non-5xx, non-success control code and SCHEMA_INVALID, then asserts field=artifact_id. The encoded traversal probe accepts only HTTP 400/404 or a non-5xx SCHEMA_INVALID control response; unrelated 5xx/control errors fail."
+        },
+        {
+          "file": "app/business/pqc/orchestration/artifacts.py",
+          "lines": "176-180",
+          "detail": "The closed public-ID allowlist rejects an unknown/private artifact identifier with ContractError SCHEMA_INVALID and field artifact_id; the direct private-key URL should exercise this expected rejection."
+        },
+        {
+          "file": "tests/runs/test_artifact_resources.py",
+          "lines": "340-386",
+          "detail": "The route unit contract already asserts SCHEMA_INVALID for private and encoded-traversal IDs without opening files."
+        }
+      ],
+      "actual": "The source-level false-positive path is closed: private-key must reach the closed artifact-ID error boundary, and traversal must be rejected by that boundary or routing. This confirms only source correctness, not a live G07 response.",
+      "resolution": "Root tightened tests/phase1/cases_a.py at the two probes: private-key requires SCHEMA_INVALID and field artifact_id; traversal accepts only route-level HTTP 400/404 or SCHEMA_INVALID, with server errors excluded.",
+      "required_acceptance": "Retain these precise classifications and verify them in formal P09-G07. A source review or unit check must not be reported as a formal gate PASS."
+    }
+  ],
+  "verified_static_details": {
+    "gate_dispatch_and_scope": [
+      "The P09 gate manifest contains seven separate fixed gate invocations. The dispatcher selects one gate per process, requires a nonzero assertion count and no failures for PASS, and emits skipped=0; no source path claims a formal result merely from another gate.",
+      "The dispatcher installs one fresh LiveContext and runs its bounded cleanup sequence in finally: discover owned runs, release response holds, cancel registered runs, clean owned workers, close registered cancellations, clear holds, clean private workdirs, persist a cleanup-blocked marker when needed, clean the actor only when safe, and close the live runtime.",
+      "bank_runtime temporarily changes only the known lifecycle import target to the fixed P09 fixture app and restores it in finally. The P09 bank fixture uses bounded packet input and Run-scoped markers; unrelated traffic delegates to the existing fixture."
+    ],
+    "dto_and_state_assertions": [
+      "G01 uses a fresh 100-item Dataset for the held response and verifies exactly 100 accepted records; the count is consistent with that workload. Its separate invalid-signature case is a fresh one-item Run.",
+      "G03 distinguishes an ACCEPTED bank row from an UNKNOWN transport Attempt after response loss. Consequently accepted=1 with counts.unknown=0 is consistent with the result partition and is not a DTO/count mismatch.",
+      "G04 explicitly separates the real owned C sign_batch crash and NativeRunner boundary/timeout paths from half-line/missing-result protocol-only fixtures.",
+      "G05's first response-hold Run intentionally uses 100 items because the reused P07 hold fixture checks exactly 100; the later queued cancellation uses one item and checks the single NOT_SENT outcome. This is a documented fixture compatibility constraint, not a count error.",
+      "G06 compares the authenticated capability/create response against the unavailable NATIVE_UNAVAILABLE state and checks no Run creation. G07 verifies the exact public artifact ID/name mapping, downloaded byte hashes, result.json equality with the committed RunResult, secret material exclusion, and foreign-user RUN_NOT_FOUND behavior."
+    ],
+    "execution_entrypoint": [
+      "The P09 manifest and phase1 Justfile expose individual fixed gate commands; the dispatcher does not silently invoke an additional full test/build matrix."
+    ]
+  },
+  "execution_record": {
+    "review_type": "static_read_only_source_review",
+    "tests_run": false,
+    "build_run": false,
+    "service_started_or_modified": false,
+    "database_accessed": false,
+    "browser_or_network_used": false,
+    "files_written": [".plan/reviews/P09-final-static-integration-review.json"]
+  },
+  "limitations": [
+    "This review does not establish that any formal P09 gate has run or passed. The G07 source assertion gap is resolved; all seven manifest gates still require formal evidence with nonzero assertions, zero skips, and clean owned-resource closure before claiming P09 acceptance.",
+    "Granian wire behavior, live ORM/API DTO behavior, external C execution, and runtime cleanup remain properties for the authorized formal gates to establish; static inspection is not runtime evidence."
+  ]
+}

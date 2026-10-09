@@ -1,0 +1,21 @@
+{
+  "plan_id": "P07",
+  "recorded_at": "2026-10-03T08:40:06.781989+00:00",
+  "status": "FULL_FORMAL_FAILED_RECOVERY_PRECISION_REPAIR_PENDING",
+  "raw_root": ".plan/evidence/raw/P07/20261003T081726-d9cdf8e07e66",
+  "diagnostic": ".plan/reviews/P07-G05-fourth-recovery-actual-diagnostic.json",
+  "gate_assertions": {
+    "P07-G01": 84,
+    "P07-G02": 36,
+    "P07-G03": 34,
+    "P07-G04": 45,
+    "P07-G05": 112,
+    "P07-G06": 3,
+    "P07-G07": 3
+  },
+  "failure": "G05 crash recovery immutable Attempt time mismatch; G06/G07 precondition-blocked",
+  "actual_time_loss_microseconds": 221805,
+  "real_curl_timeout_and_native_crash_checks": "passed within this failed G05, not a Plan PASS",
+  "measurement_released": true,
+  "P07_retained": true
+}

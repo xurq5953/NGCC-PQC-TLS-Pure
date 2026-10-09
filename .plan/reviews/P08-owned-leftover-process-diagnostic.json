@@ -1,0 +1,20 @@
+{
+  "metadata_only": true,
+  "owned_cwd": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/p08-stage/project/web",
+  "processes": [],
+  "browser_files": [
+    {
+      "relative": "chromium_headless_shell-1217/INSTALLATION_COMPLETE",
+      "size": 0
+    },
+    {
+      "relative": "chromium_headless_shell-1217/DEPENDENCIES_VALIDATED",
+      "size": 0
+    },
+    {
+      "relative": ".links/0ff5a7b67ee6287004aad87b369a06d5dcf5ca31",
+      "size": 174
+    }
+  ],
+  "frontend_startup_log": "{\"status\":\"P08_FRONTEND_LISTENING\",\"origin\":\"http://127.0.0.1:20527\"}\n\u25d0 [elegant-router] watcher ready\n6:25:03 PM [vite] (client) [optimizer] bundling dependencies...\n{\"status\":\"P08_FRONTEND_LISTENING\",\"origin\":\"http://127.0.0.1:20527\"}\n\u25d0 [elegant-router] watcher ready\n{\"status\":\"P08_FRONTEND_LISTENING\",\"origin\":\"http://127.0.0.1:20527\"}\n{\"status\":\"P08_FRONTEND_LISTENING\",\"origin\":\"http://127.0.0.1:20527\"}\n\u25d0 [elegant-router] watcher ready\n7:01:16 PM [vite] (client) [optimizer] bundling dependencies...\n7:01:17 PM [vite] (client) \u2728 new dependencies optimized: tailwind-merge\n{\"status\":\"P08_FRONTEND_LISTENING\",\"origin\":\"http://127.0.0.1:20527\"}\n\u25d0 [elegant-router] watcher ready\n{\"status\":\"P08_FRONTEND_LISTENING\",\"origin\":\"http://127.0.0.1:20527\"}\n\u25d0 [elegant-router] watcher ready\n{\"status\":\"P08_FRONTEND_LISTENING\",\"origin\":\"http://127.0.0.1:20527\"}\n\u25d0 [elegant-router] watcher ready\n"
+}

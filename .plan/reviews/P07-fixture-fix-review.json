@@ -1,0 +1,59 @@
+{
+  "plan_id": "P07",
+  "at": "2026-10-03T02:03:10.665748+00:00",
+  "formal_status": "BLOCKED",
+  "formal_raw": ".plan/evidence/raw/P07/20261003T015438-637382fcf16e/",
+  "initial_failure": {
+    "gate": "P07-G01",
+    "assertions": 7,
+    "setup": "missing owned actor Redis role caches",
+    "cleanup": "redis4.6 has close, not aclose"
+  },
+  "patches": [
+    "tests/runs/fixtures.py",
+    "tests/runs/gates.py",
+    "tests/runs/test_fixture_cleanup.py",
+    "tests/runs/test_gate_diagnostics.py"
+  ],
+  "review": {
+    "implementation_agent": "/root/p07_gate_final_review",
+    "independent_agent": "/root/p07_final_result_review",
+    "model": "gpt-6-luna",
+    "reasoning": "xhigh",
+    "root_integration": true,
+    "scoped_official_cache_helpers": true,
+    "no_guard_bypass": true,
+    "no_global_cache_refresh": true,
+    "no_exception_payload_in_gate_report": true
+  },
+  "validation": {
+    "command": "python .plan/wsl-run.py runs unit",
+    "passed": 58,
+    "skipped": 0,
+    "elapsed_seconds": 8.18,
+    "unit_only": true,
+    "just_fmt": "PASS",
+    "ruff_check": "PASS"
+  },
+  "cleanup": {
+    "retained_nonce": "f8198fd081db",
+    "owned_dataset_count": 0,
+    "global_nonterminal_run_count": 0,
+    "auto_review_rejected": true,
+    "awaiting_specific_user_confirmation": false,
+    "mutation_executed_after_rejection": false,
+    "explicit_user_approval": "允许清理，继续任务",
+    "exact_recovery": "PASS",
+    "recovery_review": ".plan/reviews/P07-G01-fixture-recovery.json"
+  },
+  "next": "Approved exact identity cleanup, then full P07 real gate revalidation; P08/P09 depend on current P07 PASS.",
+  "service_restoration": {
+    "at": "2026-10-03T02:05:25.126355+00:00",
+    "stopped_test_bank_pid": 79029,
+    "production_P07_pid": 80196,
+    "port": 20999,
+    "just_restore": "PASS",
+    "database_reset": false,
+    "retained_failure_logs": true
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "P07-C08-01",
+  "contract_version": "1.0.0",
+  "compatibility": "Internal Python keyword-only optional parameters; default None/False. No HTTP, C ABI, crypto task, schema, signature primitive or TLS policy changes.",
+  "affected_plans": [
+    "P03",
+    "P04",
+    "P05",
+    "P07"
+  ],
+  "source_files": [
+    "native/core/process_control.py",
+    "native/core/launcher.py",
+    "app/business/pqc/transport/client.py"
+  ],
+  "lifecycle": "Owned start_new_session process group SIGTERM up to5s then SIGKILL, bounded wait/reap before cleanup. Recovery keeps protected workspace if group cannot stop.",
+  "demo": "Only DEMO_MODE=true with internal fixed_demo_fault flag, first allowed record at first position and exact +1fen proved by restoring original frozen record digest. Other content remains strict; no arbitrary edit API. Receiver always verifies modified original payload bytes then frozen record on valid signatures.",
+  "reason": "Required P07 cancellation and fixed signed-then-amount+1 demonstration conflict with existing sender precheck. Preserve exact Plan stimulus rather than substitute signature corruption.",
+  "required_regression": [
+    "P03 full",
+    "P04 full",
+    "P05 full",
+    "new process-group cancellation tests",
+    "fixed demo reject other edits and DEMO_MODE=false"
+  ],
+  "prepared_launch": "Before Popen, persist closed workspace and exact argv digest through prepared observer. Restart matches this random workspace command digest or inherited owned output descriptors, captures current complete identity, and performs bounded group shutdown before storage cleanup.",
+  "initialization_scope": "Optional ContextVar execution_scope also observes worker cold registry initialization selftests. Scope defaults to None and resets after initialization; actual callbacks/crypto/task/TLS wire remain controlled and unchanged.",
+  "receipt_validation": "packets result items must each match the SHA256 of the exact submitted payload bytes, as verify-packet already requires; no DTO/version change."
+}

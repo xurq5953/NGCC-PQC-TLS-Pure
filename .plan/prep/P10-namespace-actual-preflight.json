@@ -1,0 +1,58 @@
+{
+  "kind": "p10_namespace_preflight",
+  "formal_P10": "NOT_RUN",
+  "unshare": "/usr/bin/unshare",
+  "ip": "/usr/sbin/ip",
+  "exit_code": 0,
+  "observed": {
+    "netns_inode": 4026532379,
+    "links": [
+      "lo"
+    ],
+    "routes": [
+      {
+        "type": "local",
+        "dst": "127.0.0.0/8",
+        "dev": "lo",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "127.0.0.1",
+        "flags": []
+      },
+      {
+        "type": "local",
+        "dst": "127.0.0.1",
+        "dev": "lo",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "127.0.0.1",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "127.255.255.255",
+        "dev": "lo",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "127.0.0.1",
+        "flags": []
+      },
+      {
+        "type": "local",
+        "dst": "::1",
+        "dev": "lo",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      }
+    ],
+    "external_connect_errno": 101
+  },
+  "namespace_differs_from_parent": true,
+  "status": "SUPPORTED"
+}

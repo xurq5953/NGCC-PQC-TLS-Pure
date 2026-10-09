@@ -1,0 +1,86 @@
+{
+  "plan_id": "P07",
+  "at": "2026-10-03T02:44:46.798747+00:00",
+  "scope_keys": [
+    "worker",
+    "run_tests",
+    "native_core",
+    "native_external"
+  ],
+  "internal_change": "Bounded exact prepared-command observation during WSL exec startup",
+  "trigger": {
+    "Run": "fae04c31-fb09-4e51-9c45-cda7ebb4c4a1",
+    "exception": "ValueError",
+    "source": "worker/pqc/lease.py:74",
+    "proc_state": "D",
+    "argc": 1
+  },
+  "preserved": [
+    "C ABI and crypto algorithms",
+    "TLS policies and120s/600s bounds",
+    "samePID/starttime/PGID/UID identity",
+    "exact prepared argv SHA and workspace root",
+    "no resend of UNKNOWN outcomes"
+  ],
+  "implementation": "Wait only for empty proc cmdline up to5s; stable identity required throughout; one durable descriptor plus exact workspace and afteridentity required; disappeared processes skip; wrong/living mismatches failRECOVERY_REQUIRED",
+  "tests": "75 unit tests PASS; fresh genuine diagnostic Run accepted100/100 before final lifecycle hardening; full affected upstream and P07 formal revalidation required",
+  "upstream_source_changed": true,
+  "formal_P07_status": "BLOCKED until requiredgatespass",
+  "native_process_lifecycle_update": {
+    "source": "native/core/process_control.py",
+    "reason": "Independent review found poll-before-observer can reap and allow PID reuse during group authorization",
+    "implementation": "waitid WNOWAIT preserves waitable child identity until group cleanup finishes; never signal a living group from reaped Popen; skip started observation for already exited/reaped child",
+    "C_ABI_crypto_TLS_unchanged": true,
+    "affected_upstream": [
+      "P03",
+      "P04",
+      "P05"
+    ],
+    "revalidation_required": false
+  },
+  "fresh_diagnostic": {
+    "run_id": "2d9c49a6-3e21-4404-8e1c-b7d0408bf59d",
+    "state": "COMPLETED",
+    "accepted": 100,
+    "rejected": 0,
+    "unknown": 0,
+    "diagnostic_only": true,
+    "review": ".plan/reviews/P07-diagnostic-2d9c49a6-3e21-4404-8e1c-b7d0408bf59d.json"
+  },
+  "tests_before_native_update": {
+    "passed": 70,
+    "skipped": 0,
+    "seconds": 8.49,
+    "unit_only": true
+  },
+  "tests_after_native_update": {
+    "passed": 75,
+    "skipped": 0,
+    "seconds": 8.72,
+    "command": [
+      "python",
+      ".plan/wsl-run.py",
+      "runs",
+      "unit"
+    ],
+    "exit_code": 0,
+    "unit_only": true
+  },
+  "upstream_revalidation": {
+    "P03": {
+      "tested_at": "2026-10-03T02:55:40.999923+00:00",
+      "assertions": 21186,
+      "evidence": ".plan/evidence/P03.json"
+    },
+    "P04": {
+      "tested_at": "2026-10-03T03:00:07.790730+00:00",
+      "assertions": 23148,
+      "evidence": ".plan/evidence/P04.json"
+    },
+    "P05": {
+      "tested_at": "2026-10-03T03:04:56.480364+00:00",
+      "assertions": 87,
+      "evidence": ".plan/evidence/P05.json"
+    }
+  }
+}

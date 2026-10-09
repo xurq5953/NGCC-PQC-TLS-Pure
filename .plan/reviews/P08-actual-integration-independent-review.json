@@ -1,0 +1,153 @@
+{
+  "kind": "static_independent_integration_review",
+  "plan": "P08",
+  "status": "NOT_FORMAL_ACCEPTANCE",
+  "reviewed_at": "2026-10-03",
+  "review_scope": [
+    "web/src/service/pqc/**",
+    "web/src/views/pqc/payment/**",
+    "web/src/views/pqc/dashboard/**",
+    "web/src/router/elegant/imports.ts",
+    "web/src/router/elegant/routes.ts",
+    "app/business/pqc/init_data.py",
+    "app/business/pqc/module.py",
+    "app/business/pqc/domain/service.py",
+    "tests/ui/pqc/runtime.py",
+    "tests/ui/pqc/actor.py"
+  ],
+  "findings": [
+    {
+      "id": "P08-AIR-01",
+      "severity": "BLOCKING",
+      "area": "dynamic_route_component_binding",
+      "status_at_read": "OPEN_IN_CHECKED_OUT_SOURCE",
+      "evidence": [
+        {
+          "file": "app/business/pqc/init_data.py",
+          "lines": "40-53",
+          "detail": "The approved menu returns component keys view.pqc_payment_workbench and view.pqc_dashboard_cockpit."
+        },
+        {
+          "file": "web/src/router/elegant/imports.ts",
+          "lines": "17-35",
+          "detail": "The generated views map contains only the template routes and neither PQC view key."
+        },
+        {
+          "file": "web/src/router/elegant/routes.ts",
+          "lines": "8-227",
+          "detail": "The generated route table begins with built-in routes and currently has no PQC menu route entries."
+        }
+      ],
+      "reproducible_reason": "Compare the two component values seeded by init_data.py with the generated views keys and route names; neither key is present in the current checked-out generated files. A dynamic route produced from the real menu therefore has no matching component loader in this source snapshot.",
+      "minimal_resolution": "Regenerate the elegant-router outputs from the two actual page files in the private frontend stage, export all generated outputs together, then statically verify both component keys and route names are present before browser acceptance. Do not hand-add a second route registration.",
+      "recheck": "Root was already fixing generated-route/source-copy state; refresh this finding after that fix and before P08-G06."
+    },
+    {
+      "id": "P08-AIR-02",
+      "severity": "MAJOR",
+      "area": "control_error_projection",
+      "status_at_read": "OPEN",
+      "evidence": [
+        {
+          "file": "web/src/service/pqc/api.ts",
+          "lines": "44-61",
+          "detail": "control() cancels the shared deferred toast and normalizes response bodies; only a 2xx code 4400 envelope is converted to PqcControlError."
+        },
+        {
+          "file": "web/src/service/pqc/generated/boundary.ts",
+          "lines": "55-71",
+          "detail": "normalizeControl collapses non-2xx responses and any non-0000 framework Fail wrapper to the generic CONTROL_API_ERROR."
+        },
+        {
+          "file": "app/core/exceptions.py",
+          "lines": "85-86",
+          "detail": "Framework BizError responses use HTTP 200, so permission/auth failures can arrive as a Fail wrapper rather than as an HTTP error."
+        }
+      ],
+      "reproducible_reason": "A framework Fail response with a non-0000 code other than PQC's 4400 reaches normalizeControl, throws the generic boundary error, and the caller sees only that generic message. A non-2xx response likewise loses its status and structured reason in the Pqc service boundary. This keeps failures fail-closed but prevents the UI from identifying the actual auth/permission/control failure as required by P08-S02.",
+      "minimal_resolution": "At the single API boundary, recognize only the exact framework Fail envelope and preserve an approved/sanitized failure code (and HTTP status where applicable) as an error; never return a failure envelope as a DTO. Keep the existing strict 0000 success-wrapper and 4400 contract handling.",
+      "recheck": "Add focused boundary coverage for a non-4400 framework Fail and a non-2xx response before G04; no runtime HTTP case was executed in this review."
+    },
+    {
+      "id": "P08-AIR-03",
+      "severity": "MEDIUM",
+      "area": "dataset_paging_payload",
+      "status_at_read": "OPEN",
+      "evidence": [
+        {
+          "file": "web/src/service/pqc/store.ts",
+          "lines": "339-354",
+          "detail": "loadDataset() fetches the full Dataset response, strips items only after receipt, and then separately requests page 1. Dataset generation and freeze follow the same overview-after-response pattern."
+        },
+        {
+          "file": "web/src/service/pqc/api.ts",
+          "lines": "76-90",
+          "detail": "fetchDataset() is typed as the complete Dataset DTO; the paged items endpoint is a separate call with page_size 50."
+        },
+        {
+          "file": "app/business/pqc/domain/service.py",
+          "lines": "256-263",
+          "detail": "get_dataset() loads all rows and _dataset_dto includes the entire items array; the generate/freeze flows also return Dataset DTOs containing rows."
+        }
+      ],
+      "reproducible_reason": "Opening a run in the workbench downloads up to 1000 Dataset rows before DatasetOverview removes them in memory, then downloads the visible 50-row page. This does not render the full table, but the network/data boundary is not actually page-bounded and repeats on workbench URL restore.",
+      "minimal_resolution": "If P08 requires page-bounded transfer as well as 50-row rendering, expose/use a metadata-only Dataset projection for generate/freeze/restore and retain the existing items?page_size=50 route for rows. Otherwise explicitly accept the bounded one-time full DTO transfer and keep browser assertions focused on rendered page size."
+    },
+    {
+      "id": "P08-AIR-04",
+      "severity": "MEDIUM",
+      "area": "invalid_url_run_lifecycle",
+      "status_at_read": "OPEN",
+      "evidence": [
+        {
+          "file": "web/src/views/pqc/dashboard/cockpit.vue",
+          "lines": "28-34",
+          "detail": "An invalid run_id sets routeError and sends no new GET, but it does not stop the previously selected active Run's summary/event timers."
+        },
+        {
+          "file": "web/src/views/pqc/payment/workbench.vue",
+          "lines": "100-107",
+          "detail": "The workbench's malformed-query branch also returns without invalidating the old store Run scope."
+        },
+        {
+          "file": "web/src/service/pqc/store.ts",
+          "lines": "507-524, 869-896",
+          "detail": "Polling stops on releaseView or a new run scope; neither invalid-query branch invokes a scope release/clear."
+        }
+      ],
+      "reproducible_reason": "Navigate from a valid active Run query to a malformed run_id while the same route view remains active. The view hides the old Run and reports validation error, but the old store generation remains current so scheduled polling and in-flight updates continue invisibly until terminal or route leave.",
+      "minimal_resolution": "On an invalid query, invalidate/stop only the selected Run polling scope while preserving Dataset and capabilities state; do not issue a replacement GET or POST. Verify both page wrappers."
+    },
+    {
+      "id": "P08-AIR-05",
+      "severity": "LOW",
+      "area": "owned_actor_setup_rollback",
+      "status_at_read": "OPEN",
+      "evidence": [
+        {
+          "file": "tests/ui/pqc/actor.py",
+          "lines": "50-60",
+          "detail": "Role/user Redis caches are written before the credential file is opened; the exception rollback deletes only the User row."
+        },
+        {
+          "file": "tests/ui/pqc/actor.py",
+          "lines": "88-92",
+          "detail": "The explicit actor cleanup already deletes the exact user roles, role_home, and token_version keys."
+        }
+      ],
+      "reproducible_reason": "If credential creation or fsync fails after refresh_user_roles(), the create-only rollback removes the unique p08u user but leaves its actor-specific Redis cache keys behind.",
+      "minimal_resolution": "Reuse the exact actor-key Redis cleanup in the setup exception path before deleting the just-created user; do not clear any role-wide or shared cache keys."
+    }
+  ],
+  "verified_static_findings": {
+    "single_run_store": "The two route wrappers use the shared usePqcRunStore; run and event results are guarded by generation/run_id, page reads by page generation/run_id/page, and terminal handling treats a fulfilled null result as absent rather than success.",
+    "packet_request_binding": "The observation projection checks run_id, packet_id, request_id, exact byte size/SHA-256, and rejects duplicate matching records; ProcessingChain verifies the same Attempt binding before rendering gateway/certificate facts.",
+    "methods_and_paging": "The PQC service uses GET for reads and POST only for generate/freeze/create/cancel; item requests explicitly use page_size 50 and event batches cap at 200.",
+    "role_and_actor": "The approved role seeding names three menus and the 14 mounted control APIs with self scope. The supplied seed-actor artifact reports a newly owned actor and no pre-existing user assignment; this review did not rerun it."
+  },
+  "limitations": [
+    "Static source review only. No test, typecheck, build, browser, service, database, or network command was run.",
+    "The previously recorded browser preflight reports chromium_exists=false; actual browser interaction and 1440x900/1280x720 visual checks remain unverified.",
+    "No P08 gate status or acceptance PASS is asserted by this review."
+  ]
+}

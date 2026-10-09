@@ -1,0 +1,34 @@
+{
+  "schema": "P10_ROOT_REVIEW_1",
+  "formal_status": "PENDING_FULL_P10",
+  "failed_attempt": "20261003T212920-c55b70bc6560",
+  "actual_browser_create": {
+    "status": "OBSERVED",
+    "assertions": 28,
+    "errors": [],
+    "run_count": 3,
+    "dataset_count": 2,
+    "observation_sha256": "05bff132eeaeb436177d17dbaf098451e148fc134c2e9516d679be16e7b43df5"
+  },
+  "observed_failure": "AttributeError at offline_demo._read_persisted_runs when calling the nonexistent runtime_files.experiment",
+  "production_change": {
+    "file": "deploy/phase1/offline_demo.py",
+    "before": "runtime_files.experiment(str(run_id))",
+    "after": "runtime_files.policy(str(run_id))",
+    "reason": "The existing policy API reads the actual mode-0600 experiment.json through the canonical UUID/private Run boundary and strict bounded reader"
+  },
+  "preserved_conditions": [
+    "Read the actual persisted fault policy, not a synthesized value",
+    "Still require first-amount-plus-one for tamper and no fault plan for baseline Runs",
+    "Still compare Result/Acceptance/Attempt fingerprints before and after repeat GET",
+    "No predecessor production files changed"
+  ],
+  "independent_reviews": [
+    {"agent": "/root/p07_artifact_final_acceptance", "model": "gpt-6-luna", "reasoning_effort": "xhigh", "result": "Confirmed missing experiment API; policy is the actual existing reader. All other ORM properties in the function exist."},
+    {"agent": "/root/p07_native_task_boundary_tests", "model": "gpt-6-luna", "reasoning_effort": "xhigh", "result": "No definite further attribute/argument mismatch found in repeat-query, persisted fingerprint comparison or projection reconciliation."},
+    {"agent": "/root/p08_ui_contract_audit", "model": "gpt-6-luna", "reasoning_effort": "xhigh", "result": "No definite browser/technical-details/projection/namespace shape or ordering mismatch found."}
+  ],
+  "root_validation_order_clarification": "Current _assert_demo_shape calls _validate_public_technical_details before _read_persisted_runs. The later repeat/projection validation was not reached in this failed attempt.",
+  "actual_cleanup": "The failed attempt's G05 passed; namespace child cleanup completed and marker was released. Root subsequently safely stopped restored main.",
+  "checks": {"p10_fmt_and_static": "18 files unchanged; all checks passed", "extra_unit_suites": "none", "formal_acceptance_substitution": false}
+}

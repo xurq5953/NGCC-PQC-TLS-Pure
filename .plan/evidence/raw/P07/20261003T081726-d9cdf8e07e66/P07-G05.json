@@ -1,0 +1,33 @@
+{
+  "gate_id": "P07-G05",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/runs/Justfile",
+    "gate",
+    "P07-G05"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 1500,
+  "started_at": "2026-10-03T08:24:54.850498+00:00",
+  "finished_at": "2026-10-03T08:28:54.877199+00:00",
+  "exit_code": 1,
+  "status": "FAIL",
+  "error": "gate failed, has zero assertions, skipped requirements, or an invalid report identity",
+  "output_bytes": {
+    "stdout": 364,
+    "stderr": 55
+  },
+  "stdout": "{\"assertions\":112,\"failures\":[\"fixed CLI worker process returned the expected real exit code\",\"P07-CLEANUP-BLOCKED owned-run-recovery-ContractError at tests/runs/gates.py:1531,worker/pqc/engine.py:102,worker/pqc/engine.py:65,app/business/pqc/business/repository.py:573 run_id=91a69b69-fb62-4901-a7bf-dd0adf8f8d53\"],\"gate_id\":\"P07-G05\",\"skipped\":0,\"status\":\"FAIL\"}\n",
+  "stderr": "error: recipe `gate` failed on line 8 with exit code 1\n",
+  "report": {
+    "assertions": 112,
+    "failures": [
+      "fixed CLI worker process returned the expected real exit code",
+      "P07-CLEANUP-BLOCKED owned-run-recovery-ContractError at tests/runs/gates.py:1531,worker/pqc/engine.py:102,worker/pqc/engine.py:65,app/business/pqc/business/repository.py:573 run_id=91a69b69-fb62-4901-a7bf-dd0adf8f8d53"
+    ],
+    "gate_id": "P07-G05",
+    "skipped": 0,
+    "status": "FAIL"
+  }
+}

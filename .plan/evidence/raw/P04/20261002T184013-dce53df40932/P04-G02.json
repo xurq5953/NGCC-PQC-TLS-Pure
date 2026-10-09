@@ -1,0 +1,46 @@
+{
+  "gate_id": "P04-G02",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/native/expansion/Justfile",
+    "verify-g02"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 300,
+  "started_at": "2026-10-02T18:40:16.844582+00:00",
+  "finished_at": "2026-10-02T18:40:20.936277+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "error": null,
+  "output_bytes": {
+    "stdout": 284,
+    "stderr": 265
+  },
+  "stdout": "{\"gate_id\":\"P04-G02\",\"status\":\"PASS\",\"assertions\":175,\"skipped\":0,\"failures\":[],\"exit_code\":0,\"details\":{\"upstream_comparison\":[{\"build\":\"native\",\"assertions\":75,\"real_keypairs\":2,\"real_signatures\":13},{\"build\":\"native-asan\",\"assertions\":75,\"real_keypairs\":2,\"real_signatures\":13}]}}\n",
+  "stderr": "cd ../../.. && ./.runtime/tools/uv run --no-project --offline --python /home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12 python -B tests/native/expansion/gates.py --case P04-G02\n",
+  "report": {
+    "gate_id": "P04-G02",
+    "status": "PASS",
+    "assertions": 175,
+    "skipped": 0,
+    "failures": [],
+    "exit_code": 0,
+    "details": {
+      "upstream_comparison": [
+        {
+          "build": "native",
+          "assertions": 75,
+          "real_keypairs": 2,
+          "real_signatures": 13
+        },
+        {
+          "build": "native-asan",
+          "assertions": 75,
+          "real_keypairs": 2,
+          "real_signatures": 13
+        }
+      ]
+    }
+  }
+}

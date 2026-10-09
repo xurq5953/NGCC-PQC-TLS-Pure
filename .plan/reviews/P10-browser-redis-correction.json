@@ -1,0 +1,19 @@
+{
+  "plan_id": "P10",
+  "formal_pass": false,
+  "failed_run_id": "20261003T195007-30d3a0b9d07b",
+  "browser_observation_sha256": "d087b5b7e71cd3faf8e49cf4d29d03cf6c1614a79099d02ca33360c1d44dbd82",
+  "actual_browser_progress": {"login": true, "dataset_generation_and_freeze": true, "datasets": 1, "runs": 0},
+  "observed_failure": "getByLabel did not resolve Naive checkbox whose aria-labelledby names its visible slot",
+  "root_repairs": [
+    "Use the actual checkbox role and exact visible accessible name",
+    "Uncheck tamper only after its Run terminal result, when the UI enables configuration",
+    "Bind full private Redis shutdown identity after authenticated readiness; require every preexisting stable identity field unchanged"
+  ],
+  "independent_review": "GPT-6-luna-xhigh:p07_artifact_final_acceptance",
+  "other_definite_selector_mismatches": 0,
+  "production_scope": ["deploy/phase1"],
+  "p10_fmt": "PASS",
+  "unchanged_upstream_suites": "NOT_RERUN",
+  "formal_acceptance": "PENDING"
+}

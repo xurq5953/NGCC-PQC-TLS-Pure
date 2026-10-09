@@ -1,0 +1,17 @@
+{
+  "owner": "01a0fc30-0b8c-7122-ada0-e26b3d7a13e4",
+  "files": {
+    "source-files.json": {
+      "sha256": "30390e4ae3cc227b408c75a973a5e6e90a2c8bd820ca99dbc9143f947e179795",
+      "size": 141148,
+      "device": 6503283195412053933,
+      "inode": 31806672368411135
+    },
+    "runtime-files.json": {
+      "sha256": "518b15ccfc163b87f9e12819836c35649dd7c9bceb977920741c8251e06004c8",
+      "size": 2708,
+      "device": 6503283195412053933,
+      "inode": 7036874419047507
+    }
+  }
+}

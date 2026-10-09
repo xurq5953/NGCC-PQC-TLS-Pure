@@ -1,0 +1,30 @@
+{
+  "plan_id": "P07",
+  "status": "FULL_FORMAL_FAILED_DIAGNOSIS_IN_PROGRESS",
+  "recorded_at": "2026-10-03T07:38:50.130637+00:00",
+  "tested_at": "2026-10-03T07:29:24.051628+00:00",
+  "raw_root": ".plan/evidence/raw/P07/20261003T071232-a1e89dfbc20b",
+  "gate_assertions": {
+    "P07-G01": 84,
+    "P07-G02": 36,
+    "P07-G03": 34,
+    "P07-G04": 45,
+    "P07-G05": 73,
+    "P07-G06": 128,
+    "P07-G07": 54
+  },
+  "failed_gates": [
+    "P07-G05"
+  ],
+  "diagnostic": ".plan/reviews/P07-G05-third-full-timeout-actual-diagnostic.json",
+  "observed": {
+    "curl_exit_code": -15,
+    "attempt_state": "UNKNOWN",
+    "accepted": 100
+  },
+  "clock_probe": ".plan/reviews/P07-clock-source-actual-probe.json",
+  "binary_clock_proof": ".plan/reviews/P07-frozen-curl-clock-build-proof.json",
+  "unproven": "Per-failed-child RAW origin/delta was not measured; clock domain divergence is demonstrated independently.",
+  "scope_policy": "No expectation, timeout, retry or source change yet; preserve current source and full failure evidence.",
+  "claims": "Root released its completed measurement; P07 stage remains owned for diagnosis. P08/P09 are not started."
+}

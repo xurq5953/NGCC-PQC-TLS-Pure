@@ -1,0 +1,35 @@
+daemon off;
+worker_processes 1;
+pid "@RUNTIME@/nginx.pid";
+error_log "@RUNTIME@/error.txt" warn;
+events { worker_connections 64; }
+http {
+    map $server_port $pqfin_profile {
+        18443 tls-classical-v1;
+        19443 tls-hybrid-v1;
+    }
+    log_format tls_json escape=json '{"request_id":"$request_id","protocol":"$ssl_protocol","group":"$ssl_curve","cipher":"$ssl_cipher","profile":"$pqfin_profile","connection":"$connection","connection_requests":"$connection_requests","session_reused":"$ssl_session_reused","early_data":"$ssl_early_data"}';
+    access_log "@RUNTIME@/access.jsonl" tls_json;
+    ssl_certificate "@CERT@";
+    ssl_certificate_key "@KEY@";
+    ssl_protocols TLSv1.3;
+    ssl_conf_command Ciphersuites TLS_AES_128_GCM_SHA256;
+    ssl_session_cache off;
+    ssl_session_tickets off;
+    ssl_early_data off;
+    keepalive_timeout 0;
+    root "@PUBLIC@";
+    add_header X-PQFIN-Request-ID $request_id always;
+    server {
+        listen 127.0.0.1:18443 ssl;
+        server_name localhost;
+        ssl_ecdh_curve X25519;
+        location = /health.txt { default_type text/plain; }
+    }
+    server {
+        listen 127.0.0.1:19443 ssl;
+        server_name localhost;
+        ssl_ecdh_curve X25519MLKEM768;
+        location = /health.txt { default_type text/plain; }
+    }
+}

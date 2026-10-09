@@ -1,0 +1,158 @@
+{
+  "schema": "P08_BROWSER_OBSERVATION_1",
+  "gate": "P08-G05",
+  "status": "ERROR",
+  "formal_pass": false,
+  "assertions": [
+    {
+      "name": "fixed_playwright_1_59_1",
+      "passed": true,
+      "detail": "1.59.1"
+    },
+    {
+      "name": "real_login_form_completed",
+      "passed": true
+    },
+    {
+      "name": "one_real_create_run_post_per_start",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_real_run_completed",
+      "passed": true
+    },
+    {
+      "name": "one_real_create_run_post_per_start",
+      "passed": true
+    },
+    {
+      "name": "G05_pqc_real_run_completed",
+      "passed": true
+    },
+    {
+      "name": "G05_exactly_two_real_create_posts",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_hybrid_tls_group_from_observation",
+      "passed": true
+    },
+    {
+      "name": "G05_observation_bound_to_exact_run_packet_request",
+      "passed": true
+    },
+    {
+      "name": "G05_public_certificate_facts_present",
+      "passed": true
+    },
+    {
+      "name": "G05_real_saved_runs_show_comparison_caveat",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_classical_tls_group_from_observation",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_observation_bound_to_exact_run_packet_request",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_public_certificate_facts_present",
+      "passed": true
+    }
+  ],
+  "run_ids": [
+    "7e025d4e-d7c9-4ac6-9b1d-2e50e34fd606",
+    "03a7bef2-a161-4b28-8c98-5a797d3c7dee"
+  ],
+  "dataset_ids": [
+    "84582968-8988-4738-9e00-cc02494747f8"
+  ],
+  "screenshots": [
+    "failure-page.png"
+  ],
+  "request_counts": {
+    "GET /api/v1/business/pqc/v1/capabilities": 3,
+    "GET /api/v1/business/pqc/v1/runs": 9,
+    "GET /api/v1/business/pqc/v1/runs/35505ddd-fa2a-4b7f-834e-2329a0c8a79d/result": 4,
+    "GET /api/v1/business/pqc/v1/runs/f22da8cd-5c5b-4aa1-9287-051dbcbbf4a0/result": 2,
+    "POST /api/v1/business/pqc/v1/datasets/generate": 1,
+    "GET /api/v1/business/pqc/v1/datasets/84582968-8988-4738-9e00-cc02494747f8/items": 1,
+    "POST /api/v1/business/pqc/v1/datasets/84582968-8988-4738-9e00-cc02494747f8/freeze": 1,
+    "POST /api/v1/business/pqc/v1/runs": 2,
+    "GET /api/v1/business/pqc/v1/runs/7e025d4e-d7c9-4ac6-9b1d-2e50e34fd606/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/7e025d4e-d7c9-4ac6-9b1d-2e50e34fd606/events": 6,
+    "GET /api/v1/business/pqc/v1/runs/7e025d4e-d7c9-4ac6-9b1d-2e50e34fd606/result": 8,
+    "GET /api/v1/business/pqc/v1/runs/7e025d4e-d7c9-4ac6-9b1d-2e50e34fd606": 12,
+    "GET /api/v1/business/pqc/v1/runs/7e025d4e-d7c9-4ac6-9b1d-2e50e34fd606/artifacts": 2,
+    "GET /api/v1/business/pqc/v1/runs/7e025d4e-d7c9-4ac6-9b1d-2e50e34fd606/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/03a7bef2-a161-4b28-8c98-5a797d3c7dee/items": 4,
+    "GET /api/v1/business/pqc/v1/runs/03a7bef2-a161-4b28-8c98-5a797d3c7dee/events": 8,
+    "GET /api/v1/business/pqc/v1/runs/03a7bef2-a161-4b28-8c98-5a797d3c7dee/result": 8,
+    "GET /api/v1/business/pqc/v1/runs/03a7bef2-a161-4b28-8c98-5a797d3c7dee": 14,
+    "GET /api/v1/business/pqc/v1/runs/03a7bef2-a161-4b28-8c98-5a797d3c7dee/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/03a7bef2-a161-4b28-8c98-5a797d3c7dee/artifacts/observations": 1
+  },
+  "max_outstanding_by_interface": {
+    "GET /api/v1/business/pqc/v1/capabilities": 1,
+    "GET /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/35505ddd-fa2a-4b7f-834e-2329a0c8a79d/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/f22da8cd-5c5b-4aa1-9287-051dbcbbf4a0/result": 1,
+    "POST /api/v1/business/pqc/v1/datasets/generate": 1,
+    "GET /api/v1/business/pqc/v1/datasets/84582968-8988-4738-9e00-cc02494747f8/items": 1,
+    "POST /api/v1/business/pqc/v1/datasets/84582968-8988-4738-9e00-cc02494747f8/freeze": 1,
+    "POST /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/7e025d4e-d7c9-4ac6-9b1d-2e50e34fd606/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/7e025d4e-d7c9-4ac6-9b1d-2e50e34fd606/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/7e025d4e-d7c9-4ac6-9b1d-2e50e34fd606/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/7e025d4e-d7c9-4ac6-9b1d-2e50e34fd606": 1,
+    "GET /api/v1/business/pqc/v1/runs/7e025d4e-d7c9-4ac6-9b1d-2e50e34fd606/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/7e025d4e-d7c9-4ac6-9b1d-2e50e34fd606/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/03a7bef2-a161-4b28-8c98-5a797d3c7dee/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/03a7bef2-a161-4b28-8c98-5a797d3c7dee/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/03a7bef2-a161-4b28-8c98-5a797d3c7dee/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/03a7bef2-a161-4b28-8c98-5a797d3c7dee": 1,
+    "GET /api/v1/business/pqc/v1/runs/03a7bef2-a161-4b28-8c98-5a797d3c7dee/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/03a7bef2-a161-4b28-8c98-5a797d3c7dee/artifacts/observations": 1
+  },
+  "errors": [
+    {
+      "kind": "control.response",
+      "message": "GET /api/v1/business/pqc/v1/runs/03a7bef2-a161-4b28-8c98-5a797d3c7dee/artifacts HTTP 200 code 2500"
+    },
+    {
+      "kind": "control.response",
+      "message": "GET /api/v1/business/pqc/v1/runs HTTP 200 code 2500"
+    },
+    {
+      "kind": "driver",
+      "message": "actual packet-bound TLS group or Run/packet/request observation did not load"
+    }
+  ],
+  "notes": [
+    "Observed through the normal authenticated browser session.",
+    "No request bodies, credentials, storage state, trace, or video are retained.",
+    "This browser output is evidence input; root owns formal gate evaluation."
+  ],
+  "required_external_evidence": [],
+  "playwright_version": "1.59.1",
+  "failure_context": {
+    "url": "http://127.0.0.1:20527/pqc/dashboard/cockpit",
+    "pathname": "/pqc/dashboard/cockpit",
+    "public_menu_text": [
+      "\u6a21\u62df\u4ed8\u6b3e\u5b9e\u9a8c",
+      "\u6a21\u62df\u4ed8\u6b3e\u5de5\u4f5c\u53f0",
+      "\u5b9e\u9a8c\u9a7e\u9a76\u8231"
+    ],
+    "screenshot": "failure-page.png"
+  },
+  "frontend_identity": {
+    "pid": 993597,
+    "pgid": 993597,
+    "start_time": "10000036",
+    "uid": 1000,
+    "command_sha256": "0dce94a68f739feca96c71cd4b7518341545607049729d45a6f65032d58b742f"
+  },
+  "driver_exit_code": 1
+}

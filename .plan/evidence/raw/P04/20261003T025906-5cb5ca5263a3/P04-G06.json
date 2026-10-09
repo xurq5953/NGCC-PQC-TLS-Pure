@@ -1,0 +1,44 @@
+{
+  "gate_id": "P04-G06",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/native/expansion/Justfile",
+    "verify-g06"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 3000,
+  "started_at": "2026-10-03T02:59:32.771347+00:00",
+  "finished_at": "2026-10-03T02:59:46.508625+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "error": null,
+  "output_bytes": {
+    "stdout": 254,
+    "stderr": 265
+  },
+  "stdout": "{\"gate_id\":\"P04-G06\",\"status\":\"PASS\",\"assertions\":21237,\"skipped\":0,\"failures\":[],\"exit_code\":0,\"details\":{\"p03\":{\"assertions\":21186,\"counts\":{\"P03-G01\":10,\"P03-G02\":8,\"P03-G03\":7,\"P03-G04\":82,\"P03-G05\":14,\"P03-G06\":21065}},\"business_files_scanned\":36}}\n",
+  "stderr": "cd ../../.. && ./.runtime/tools/uv run --no-project --offline --python /home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12 python -B tests/native/expansion/gates.py --case P04-G06\n",
+  "report": {
+    "gate_id": "P04-G06",
+    "status": "PASS",
+    "assertions": 21237,
+    "skipped": 0,
+    "failures": [],
+    "exit_code": 0,
+    "details": {
+      "p03": {
+        "assertions": 21186,
+        "counts": {
+          "P03-G01": 10,
+          "P03-G02": 8,
+          "P03-G03": 7,
+          "P03-G04": 82,
+          "P03-G05": 14,
+          "P03-G06": 21065
+        }
+      },
+      "business_files_scanned": 36
+    }
+  }
+}

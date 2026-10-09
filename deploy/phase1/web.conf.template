@@ -1,0 +1,86 @@
+# P10-only static Nginx template for the frozen Nginx build without the
+# rewrite module. Render only into the selected private instance root.
+daemon off;
+worker_processes 1;
+pid "@NGINX_ROOT@/nginx.pid";
+error_log "@NGINX_ROOT@/error.log" warn;
+
+events {
+    worker_connections 128;
+}
+
+http {
+    server_tokens off;
+    access_log off;
+    autoindex off;
+    sendfile on;
+
+    types {
+        text/html html;
+        text/css css;
+        application/javascript js mjs;
+        application/json json;
+        image/svg+xml svg;
+        image/png png;
+        image/jpeg jpg jpeg;
+        image/webp webp;
+        image/x-icon ico;
+        font/woff woff;
+        font/woff2 woff2;
+        application/wasm wasm;
+    }
+    default_type application/octet-stream;
+
+    server {
+        listen 127.0.0.1:19528;
+        server_name localhost;
+        root "@DIST_ROOT@";
+        index index.html;
+
+        # Exact URI mappings are emitted only for the nine fixed, manifest-
+        # verified Iconify collections. The following prefix rejects every
+        # other path; exact locations have higher precedence.
+        @ICONIFY_LOCATIONS@
+        location = /iconify { deny all; }
+        location ^~ /iconify/ { deny all; }
+
+        # Preserve the canonical same-origin API path.
+        location = /api { deny all; }
+        location ^~ /api/ {
+            proxy_pass http://127.0.0.1:20999;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header Connection "";
+            proxy_connect_timeout 5s;
+        }
+
+        # Keep framework, diagnostics, and private-looking URL namespaces out
+        # of the SPA fallback. Prefix/exact locations require no regex module.
+        location = /static { deny all; }
+        location ^~ /static/ { deny all; }
+        location = /__radar { deny all; }
+        location ^~ /__radar/ { deny all; }
+        location = /.plan { deny all; }
+        location ^~ /.plan/ { deny all; }
+        location = /.runtime { deny all; }
+        location ^~ /.runtime/ { deny all; }
+        location = /.git { deny all; }
+        location ^~ /.git/ { deny all; }
+        location = /node_modules { deny all; }
+        location ^~ /node_modules/ { deny all; }
+        location = /app { deny all; }
+        location ^~ /app/ { deny all; }
+        location = /tests { deny all; }
+        location ^~ /tests/ { deny all; }
+        location = /migrations { deny all; }
+        location ^~ /migrations/ { deny all; }
+        location = /settings.json { deny all; }
+        location ^~ /. { deny all; }
+
+        # Build-time asset validation must refuse restricted suffixes in dist;
+        # the web server never needs a regex rule to conceal them.
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+    }
+}

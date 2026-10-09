@@ -1,0 +1,145 @@
+{
+  "kind": "p10_g03_offline_namespace_helper_design",
+  "plan_id": "P10",
+  "status": "PREPARATION_ONLY_NOT_ACCEPTANCE",
+  "formal_stage_started": false,
+  "gate_status": "NOT_RUN",
+  "unshare_capability": "UNPROBED",
+  "runtime_or_network_actions": false,
+  "repository": "C:/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "draft_source": ".plan/prep/p10-offline/namespace_runner_draft.py",
+  "purpose": "Design a fixed, per-project network-namespace runner for the eventual P10-G03 offline browser demo. This draft is permanently guarded and is not a release helper.",
+  "frozen_environment_context": {
+    "runtime": "WSL Ubuntu-24.04",
+    "repo_root": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+    "runtime_data_root": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c",
+    "current_preparation_material": "The source and runtime roots are frozen references only; no runtime path, service, or namespace was inspected or started in this task."
+  },
+  "fixed_boundary": {
+    "namespace_creation_argv": [
+      "/usr/bin/unshare",
+      "--user",
+      "--map-root-user",
+      "--net",
+      "--",
+      "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/venv/bin/python",
+      "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.plan/prep/p10-offline/namespace_runner_draft.py",
+      "__p10_namespace_child_7bb2e3f4"
+    ],
+    "child_namespace_ports": [16379, 19528, 20443, 20999, 21443],
+    "parent_namespace_ports_allowed_to_stop": [20999, 20443, 21443, 19528],
+    "parent_namespace_services_to_preserve": [16379, 19999, 19527],
+    "external_probe": "Direct numeric IPv4 TCP connect to 1.1.1.1:443, with no DNS, proxy, curl, or HTTP client. Only ENETUNREACH, EHOSTUNREACH, or ENETDOWN proves the intended no-route failure; success, timeout, or another errno fails closed.",
+    "no_global_network_mutation": true,
+    "no_arbitrary_command_arguments": true,
+    "no_port_owner_only_termination": true
+  },
+  "required_execution_sequence": [
+    {
+      "step": 1,
+      "boundary": "Parent namespace, before stopping anything",
+      "action": "Acquire the release-role global lock for the fixed P10 instance. Snapshot exact process identities for this project's registered 20999 API, 20443/21443 TLS listeners, and 19528 static UI, and exact identities for baseline services 16379/19999/19527. An unknown or unowned listener on a target port must abort without stopping it.",
+      "assertions": ["ownership and full process identity are verified", "baseline service identities are recorded", "no baseline service is targeted"]
+    },
+    {
+      "step": 2,
+      "boundary": "Parent namespace, while holding the same lock",
+      "action": "Stop only the exact registered project identities on ports 20999, 20443, 21443, and 19528 using their existing identity-aware lifecycle routines. Recheck the preserved 16379/19999/19527 identities and verify only the four fixed project listeners closed.",
+      "assertions": ["unowned port occupants cause fail-closed abort", "16379/19999/19527 stay alive with identical PID/start-time/UID/PGID/argv identity", "no unrelated project or host process is signaled"]
+    },
+    {
+      "step": 3,
+      "boundary": "Parent launches the fixed unshare child",
+      "action": "Start only the constant unshare argv, in a new owned process group, with an explicit environment allowlist that excludes all proxy variables and credentials. Do not accept caller-selected shell, script, paths, ports, or executable arguments. Keep stdout/stderr away from public logs; use bounded status and private redacted lifecycle records.",
+      "assertions": ["launcher PID/PGID/start-time/UID/argv hash are registered before cleanup may signal it", "the release-role lock remains held until namespace teardown and parent restoration finish"]
+    },
+    {
+      "step": 4,
+      "boundary": "New user/network namespace before services start",
+      "action": "Capture the child netns inode and prove it differs from the parent inode. Bring up only `lo`. Require the complete link inventory to equal `{lo}`, the address inventory to belong only to `lo`, no IPv4 or IPv6 default route, and no route through a non-loopback device.",
+      "assertions": ["no veth, physical interface, inherited external route, or default route is present", "loopback is UP", "any unavailable `ip` command or ambiguous observation fails closed"]
+    },
+    {
+      "step": 5,
+      "boundary": "New namespace network proof before and after services start",
+      "action": "From the child itself, connect directly to numeric 1.1.1.1:443 and require a no-route error, not a timeout or proxy result. Separately bind a fixed ephemeral loopback TCP echo listener and prove 127.0.0.1 client/server communication. Repeat route and external checks after the stack is ready.",
+      "assertions": ["child proof is independent of host firewall, DNS, and proxy configuration", "the demo's real loopback API and browser can still connect", "the external test fails closed if egress or an unexpected errno is observed"]
+    },
+    {
+      "step": 6,
+      "boundary": "New namespace, private release stack",
+      "action": "A future fixed lifecycle hook starts the already prepared, locked release API, worker, Nginx/TLS gateway, browser UI, and a private temporary Redis instance. The private Redis may bind namespace-local 127.0.0.1:16379 because the namespace is separate; it must use a new mode-0700 runtime directory and a fresh isolated database/configuration. Never connect to or stop parent 16379 Redis or current business data.",
+      "assertions": ["all services bind only inside the child namespace", "process registration binds exact PID/PGID/start-time/UID/argv hash plus child netns inode", "partial startup failure is journaled and self-cleaned even when the start hook never returns a stack handle", "no build, install, package download, migration, or hidden synchronization occurs"]
+    },
+    {
+      "step": 7,
+      "boundary": "New namespace, actual acceptance path",
+      "action": "Call a root-owned fixed offline-demo acceptance entrypoint from inside the namespace. It must run the normal signed-in browser flow and actual loopback API, worker, native/TLS gateway, ORM, and UI against synthetic owned demo records; no mocked HTTP, fake browser result, precomputed result, or external font/CDN/package fetch substitutes for the application path.",
+      "assertions": ["browser and every target process inherit the restricted network namespace", "the browser demo succeeds over loopback with all assets local", "a runtime external TCP check still fails while loopback health and the demo succeed"]
+    },
+    {
+      "step": 8,
+      "boundary": "Failure and normal teardown",
+      "action": "In nested finally blocks, stop only exact registered namespace-owned child processes, then verify no registered namespace process/resource remains. On child timeout or exception, the parent validates and reaps its own unshare process group and asks the fixed lifecycle journal to sweep only exact registered descendants tied to the child netns inode. Only after namespace absence is established does the parent restore the saved project services on 20999/20443/21443/19528; then recheck preserved baseline identities.",
+      "assertions": ["unknown identity/netns mismatch blocks signaling and reports cleanup blocked", "parent restoration is attempted even if child cleanup throws", "16379/19999/19527 were never interrupted", "temporary DB/Redis data is removed only by exact owned-path and identity checks"]
+    }
+  ],
+  "existing_hook_compatibility": {
+    "existing_components": [
+      {
+        "component": "P07 bank runtime",
+        "observed_role": "Owns the actual control API at 20999 and has identity-aware start/stop/status lifecycle.",
+        "integration_constraint": "Use its fixed runtime entrypoint and validated process identity; do not kill by port or use P01's 19999 service."
+      },
+      {
+        "component": "P05 TLS gateway",
+        "observed_role": "Owns the project's TLS listeners 20443/21443 with separate process identity/lifecycle.",
+        "integration_constraint": "Register exact detached process groups and child netns inode. Existing lifecycle does not itself provide the P10 namespace transaction."
+      },
+      {
+        "component": "P08 browser and UI",
+        "observed_role": "A normal browser run requires a local static UI and fixed API origin.",
+        "integration_constraint": "The prepared fixed static server/asset root and browser runtime must be available offline. The draft's 19528 lifecycle is a required future hook, not evidence that it exists."
+      }
+    ],
+    "not_currently_available": [
+      "deploy.phase1.offline_lifecycle fixed release lock/snapshot/stop/start/identity journal/orphan cleanup/parent restore API",
+      "deploy.phase1.acceptance.offline_demo normal complete browser demo entrypoint",
+      "P10 namespace-bound resource registry and safe partial-start rollback",
+      "verified unshare/user namespace capability and iproute2 availability in the frozen WSL distribution",
+      "proven offline package coverage for browser, UI static assets, Python, native binaries, crypto libraries, and OS shared libraries"
+    ]
+  },
+  "source_draft_review": {
+    "main_is_guarded": true,
+    "no_arbitrary_shell_or_argv": true,
+    "no_runtime_hook_implemented": true,
+    "limitations_to_resolve_before_release": [
+      "Replace preparation-only location with the approved deploy/phase1 release helper only after interfaces are reviewed.",
+      "Make lifecycle startup transactional: register identities before launch and clean partial startup if an exception occurs before the stack handle returns.",
+      "Bind namespace orphan cleanup to the exact unshare launcher identity and observed child netns inode; never infer ownership from port alone.",
+      "Ensure parent restore runs through nested finally even when child cleanup fails, and surface a blocked cleanup state instead of claiming successful restoration.",
+      "Use only a fresh child-local Redis/config/database and local browser assets; do not import or contact the active parent Redis/database.",
+      "Have root provide the reviewed fixed demo entrypoint and exact process/service registration contract before any implementation is wired."
+    ]
+  },
+  "verification_limits": {
+    "unshare_binary_or_kernel_support_checked": false,
+    "user_namespace_permission_checked": false,
+    "network_namespace_created": false,
+    "interface_or_route_inspected": false,
+    "external_tcp_probe_run": false,
+    "loopback_probe_run": false,
+    "service_started_or_stopped": false,
+    "browser_run": false,
+    "build_or_test_run": false,
+    "database_accessed": false,
+    "formal_p10_start_or_pass": false,
+    "reason": "The task is static preparation only; current predecessor verification and root's exclusive measurement queue take precedence."
+  },
+  "follow_up": [
+    "After P07/P08/P09 and P10 ownership handoff, first check namespace capability in the authorized frozen WSL runtime without changing global networking.",
+    "Implement lifecycle and demo interfaces in their approved deploy/phase1 paths, then perform one carefully controlled isolated end-to-end P10-G03 measurement under the release-role global lock.",
+    "If namespace creation or direct no-route proof is unavailable, report PROJECT_NETWORK_ISOLATION_UNAVAILABLE; do not fall back to whole-host firewall, proxy denial, mocked HTTP, or a skipped gate."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "scope": "P10 existing main runtime recovery",
+  "reviewer": "/root/p10_dead_owner_recovery_review",
+  "model": "gpt-6-luna",
+  "reasoning_effort": "xhigh",
+  "execution_agent": "/root",
+  "archive_review": "Exact nine-record snapshot revalidated while seven original locks were held; records retained by rename with metadata and SHA256 verification; no signals or database/key/result modification.",
+  "confirmation_review": "Nine archived record identities, eight regular-file hashes, seven original lock inodes, live API/TLS/worker/UI identities, owned TLS ports and two bounded GET endpoints verified.",
+  "command_evidence": "Root directly ran framework start, provision-main and start-demo to exit 0. Confirmation script records those preceding command outcomes and independently checks current runtime; it does not rerun those commands.",
+  "completed_evidence": ".plan/changes/P10-runtime-recovery-20261009-completed.json",
+  "full_acceptance_suite_rerun": false,
+  "business_data_read": false,
+  "new_experiments_created": false,
+  "blocking_findings": []
+}

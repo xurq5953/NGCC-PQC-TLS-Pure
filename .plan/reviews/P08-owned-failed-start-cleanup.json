@@ -1,0 +1,11 @@
+{
+  "status": "EXACT_OWNED_FAILED_START_GROUP_STOPPED",
+  "identity": {
+    "pid": 632958,
+    "pgid": 632958,
+    "start_time": "8472722",
+    "uid": 1000,
+    "command_sha256": "0dce94a68f739feca96c71cd4b7518341545607049729d45a6f65032d58b742f"
+  },
+  "group_live": false
+}

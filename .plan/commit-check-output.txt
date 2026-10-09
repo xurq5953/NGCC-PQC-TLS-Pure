@@ -1,0 +1,130 @@
+just _check-all
+just _check-backend
+just _fmt-backend
+uv run ruff check --fix app/
+All checks passed!
+uv run ruff format app/
+126 files left unchanged
+just _typecheck-backend
+uv run basedpyright app
+/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/bank_transport/auth.py
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/bank_transport/auth.py:29:17 - error: No overloads for "__init__" match the provided arguments (reportCallIssue)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/bank_transport/auth.py:29:22 - error: Argument of type "object" cannot be assigned to parameter "iterable" of type "Iterable[tuple[str, _VT@dict]]" in function "__init__"
+    "object" is incompatible with protocol "Iterable[tuple[str, str]]"
+      "__iter__" is not present (reportArgumentType)
+/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/business/repository.py
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/business/repository.py:337:20 - error: Argument of type "dict[Any, Any] | Any" cannot be assigned to parameter "value" of type "UUID | str" in function "_uuid"
+    Type "dict[Any, Any] | Any" is not assignable to type "UUID | str"
+      Type "dict[Any, Any]" is not assignable to type "UUID | str"
+        "dict[Any, Any]" is not assignable to "UUID"
+        "dict[Any, Any]" is not assignable to "str" (reportArgumentType)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/business/repository.py:338:24 - error: Argument of type "dict[Any, Any] | Any" cannot be assigned to parameter "value" of type "UUID | str" in function "_uuid"
+    Type "dict[Any, Any] | Any" is not assignable to type "UUID | str"
+      Type "dict[Any, Any]" is not assignable to type "UUID | str"
+        "dict[Any, Any]" is not assignable to "UUID"
+        "dict[Any, Any]" is not assignable to "str" (reportArgumentType)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/business/repository.py:402:53 - error: Argument of type "Acceptance | None" cannot be assigned to parameter "row" of type "Acceptance" in function "_item_result"
+    Type "Acceptance | None" is not assignable to type "Acceptance"
+      "None" is not assignable to "Acceptance" (reportArgumentType)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/business/repository.py:520:22 - error: "state" is not a known attribute of "None" (reportOptionalMemberAccess)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/business/repository.py:522:36 - error: Argument of type "Acceptance | None" cannot be assigned to parameter "row" of type "Acceptance" in function "_item_result"
+    Type "Acceptance | None" is not assignable to type "Acceptance"
+      "None" is not assignable to "Acceptance" (reportArgumentType)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/business/repository.py:526:29 - error: Argument of type "Acceptance | None" cannot be assigned to parameter "row" of type "Acceptance" in function "_item_result"
+    Type "Acceptance | None" is not assignable to type "Acceptance"
+      "None" is not assignable to "Acceptance" (reportArgumentType)
+/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/domain/models.py
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/domain/models.py:22:11 - error: "Meta" overrides symbol of same name in class "BaseModel"
+    "app.business.pqc.domain.models.Dataset.Meta" is not assignable to "app.core.base_model.BaseModel.Meta"
+    Type "type[app.business.pqc.domain.models.Dataset.Meta]" is not assignable to type "type[app.core.base_model.BaseModel.Meta]" (reportIncompatibleVariableOverride)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/domain/models.py:36:11 - error: "Meta" overrides symbol of same name in class "BaseModel"
+    "app.business.pqc.domain.models.PaymentItem.Meta" is not assignable to "app.core.base_model.BaseModel.Meta"
+    Type "type[app.business.pqc.domain.models.PaymentItem.Meta]" is not assignable to type "type[app.core.base_model.BaseModel.Meta]" (reportIncompatibleVariableOverride)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/domain/models.py:51:11 - error: "Meta" overrides symbol of same name in class "BaseModel"
+    "app.business.pqc.domain.models.RunMetadata.Meta" is not assignable to "app.core.base_model.BaseModel.Meta"
+    Type "type[app.business.pqc.domain.models.RunMetadata.Meta]" is not assignable to type "type[app.core.base_model.BaseModel.Meta]" (reportIncompatibleVariableOverride)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/domain/models.py:61:11 - error: "Meta" overrides symbol of same name in class "BaseModel"
+    "app.business.pqc.domain.models.RunContextRecord.Meta" is not assignable to "app.core.base_model.BaseModel.Meta"
+    Type "type[app.business.pqc.domain.models.RunContextRecord.Meta]" is not assignable to type "type[app.core.base_model.BaseModel.Meta]" (reportIncompatibleVariableOverride)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/domain/models.py:76:11 - error: "Meta" overrides symbol of same name in class "BaseModel"
+    "app.business.pqc.domain.models.Acceptance.Meta" is not assignable to "app.core.base_model.BaseModel.Meta"
+    Type "type[app.business.pqc.domain.models.Acceptance.Meta]" is not assignable to type "type[app.core.base_model.BaseModel.Meta]" (reportIncompatibleVariableOverride)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/domain/models.py:96:11 - error: "Meta" overrides symbol of same name in class "BaseModel"
+    "app.business.pqc.domain.models.AttemptRecord.Meta" is not assignable to "app.core.base_model.BaseModel.Meta"
+    Type "type[app.business.pqc.domain.models.AttemptRecord.Meta]" is not assignable to type "type[app.core.base_model.BaseModel.Meta]" (reportIncompatibleVariableOverride)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/domain/models.py:107:11 - error: "Meta" overrides symbol of same name in class "BaseModel"
+    "app.business.pqc.domain.models.RunEventRecord.Meta" is not assignable to "app.core.base_model.BaseModel.Meta"
+    Type "type[app.business.pqc.domain.models.RunEventRecord.Meta]" is not assignable to type "type[app.core.base_model.BaseModel.Meta]" (reportIncompatibleVariableOverride)
+/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/entrypoint.py
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/entrypoint.py:31:16 - error: Cannot assign to attribute "custom_response_modifier" for class "object"
+    Attribute "custom_response_modifier" is unknown (reportAttributeAccessIssue)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/entrypoint.py:31:16 - error: "custom_response_modifier" is not a known attribute of "None" (reportOptionalMemberAccess)
+/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/orchestration/repository.py
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/orchestration/repository.py:36:12 - error: Type "Unknown | None" is not assignable to return type "dict[Unknown, Unknown]"
+    Type "Unknown | None" is not assignable to type "dict[Unknown, Unknown]"
+      "None" is not assignable to "dict[Unknown, Unknown]" (reportReturnType)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/orchestration/repository.py:40:12 - error: Type "Unknown | None" is not assignable to return type "dict[Unknown, Unknown]"
+    Type "Unknown | None" is not assignable to type "dict[Unknown, Unknown]"
+      "None" is not assignable to "dict[Unknown, Unknown]" (reportReturnType)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/orchestration/repository.py:67:12 - error: Type "Unknown | None" is not assignable to return type "bool"
+    Type "Unknown | None" is not assignable to type "bool"
+      "None" is not assignable to "bool" (reportReturnType)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/orchestration/repository.py:162:12 - error: Type "Unknown | None" is not assignable to return type "dict[Unknown, Unknown]"
+    Type "Unknown | None" is not assignable to type "dict[Unknown, Unknown]"
+      "None" is not assignable to "dict[Unknown, Unknown]" (reportReturnType)
+/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/transport/client.py
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/transport/client.py:138:15 - error: Type "(self: Self@_FrozenDict, ...) -> None" is not assignable to declared type "(self: Self@MutableMapping[_KT@MutableMapping, _VT@MutableMapping]) -> tuple[str, Any]"
+    Type "(self: Self@_FrozenDict, ...) -> None" is not assignable to type "(self: Self@MutableMapping[_KT@MutableMapping, _VT@MutableMapping]) -> tuple[_KT@MutableMapping, _VT@MutableMapping]"
+      "MutableMapping[_KT@MutableMapping, _VT@MutableMapping]*" is not assignable to "_FrozenDict"
+      Function return type "None" is incompatible with type "tuple[_KT@MutableMapping, _VT@MutableMapping]"
+        "None" is not assignable to "tuple[_KT@MutableMapping, _VT@MutableMapping]" (reportAssignmentType)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/transport/client.py:139:18 - error: Type "(self: Self@_FrozenDict, ...) -> None" is not assignable to declared type "Overload[(self: MutableMapping[str, _T@setdefault | None], key: str, default: None = None, /) -> (_T@setdefault | None), (self: Self@MutableMapping[_KT@MutableMapping, _VT@MutableMapping], key: str, default: Any, /) -> Any]"
+    One or more overloads of "setdefault" is not assignable
+      Type "(self: Self@_FrozenDict, ...) -> None" is not assignable to type "(self: MutableMapping[_KT@MutableMapping, _T@setdefault | None], key: _KT@MutableMapping, default: None = None, /) -> (_T@setdefault | None)"
+        Parameter 1: type "MutableMapping[_KT@MutableMapping, _T@setdefault | None]" is incompatible with type "Self@_FrozenDict"
+          "MutableMapping[_KT@MutableMapping, _T@setdefault | None]" is not assignable to "_FrozenDict" (reportAssignmentType)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/transport/client.py:140:14 - error: Type "(self: Self@_FrozenDict, ...) -> None" is not assignable to declared type "Overload[(self: Self@MutableMapping[_KT@MutableMapping, _VT@MutableMapping], m: SupportsKeysAndGetItem[str, Any], /) -> None, (self: SupportsGetItem[str, Any], m: SupportsKeysAndGetItem[str, Any], /, **kwargs: Any) -> None, (self: Self@MutableMapping[_KT@MutableMapping, _VT@MutableMapping], m: Iterable[tuple[str, Any]], /) -> None, (self: SupportsGetItem[str, Any], m: Iterable[tuple[str, Any]], /, **kwargs: Any) -> None, (self: SupportsGetItem[str, Any], /, **kwargs: Any) -> None]"
+    One or more overloads of "update" is not assignable
+      "MutableMapping[_KT@MutableMapping, _VT@MutableMapping]*" is not assignable to "_FrozenDict"
+      Type "(self: Self@_FrozenDict, ...) -> None" is not assignable to type "(self: SupportsGetItem[str, _VT@MutableMapping], m: SupportsKeysAndGetItem[str, _VT@MutableMapping], /, **kwargs: _VT@MutableMapping) -> None"
+        Parameter 1: type "SupportsGetItem[str, _VT@MutableMapping]" is incompatible with type "Self@_FrozenDict"
+          "SupportsGetItem[str, _VT@MutableMapping]" is not assignable to "_FrozenDict" (reportAssignmentType)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/transport/client.py:141:15 - error: Type "(self: Self@_FrozenDict, ...) -> None" is not assignable to declared type "Overload[(self: Self@dict[_KT@dict, _VT@dict], value: SupportsKeysAndGetItem[str, Any], /) -> Self@dict[_KT@dict, _VT@dict], (self: Self@dict[_KT@dict, _VT@dict], value: Iterable[tuple[str, Any]], /) -> Self@dict[_KT@dict, _VT@dict]]"
+    One or more overloads of "__ior__" is not assignable
+      Type "(self: Self@_FrozenDict, ...) -> None" is not assignable to type "(self: Self@dict[_KT@dict, _VT@dict], value: SupportsKeysAndGetItem[_KT@dict, _VT@dict], /) -> Self@dict[_KT@dict, _VT@dict]"
+        "dict[_KT@dict, _VT@dict]*" is not assignable to "_FrozenDict"
+        Function return type "None" is incompatible with type "Self@dict[_KT@dict, _VT@dict]"
+          "None" is not assignable to "dict[_KT@dict, _VT@dict]" (reportAssignmentType)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/transport/client.py:152:16 - error: Type "(self: Self@_FrozenList, ...) -> None" is not assignable to declared type "(self: Self@list[_T@list], value: Iterable[Any], /) -> Self@list[_T@list]"
+    Type "(self: Self@_FrozenList, ...) -> None" is not assignable to type "(self: Self@list[_T@list], value: Iterable[_T@list], /) -> Self@list[_T@list]"
+      "list[_T@list]*" is not assignable to "_FrozenList"
+      Function return type "None" is incompatible with type "Self@list[_T@list]"
+        "None" is not assignable to "list[_T@list]" (reportAssignmentType)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/transport/client.py:153:16 - error: Type "(self: Self@_FrozenList, ...) -> None" is not assignable to declared type "(self: Self@list[_T@list], value: SupportsIndex, /) -> Self@list[_T@list]"
+    Type "(self: Self@_FrozenList, ...) -> None" is not assignable to type "(self: Self@list[_T@list], value: SupportsIndex, /) -> Self@list[_T@list]"
+      "list[_T@list]*" is not assignable to "_FrozenList"
+      Function return type "None" is incompatible with type "Self@list[_T@list]"
+        "None" is not assignable to "list[_T@list]" (reportAssignmentType)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/transport/client.py:161:12 - error: Type "(self: Self@_FrozenList, ...) -> None" is not assignable to declared type "Overload[(self: list[SupportsRichComparisonT@sort], *, key: None = None, reverse: bool = False) -> None, (self: Self@list[_T@list], *, key: (Any) -> SupportsRichComparison, reverse: bool = False) -> None]"
+    One or more overloads of "sort" is not assignable
+      Type "(self: Self@_FrozenList, ...) -> None" is not assignable to type "(self: list[SupportsRichComparisonT@sort], *, key: None = None, reverse: bool = False) -> None"
+        Parameter 1: type "list[SupportsRichComparisonT@sort]" is incompatible with type "Self@_FrozenList"
+          "list[SupportsRichComparisonT@sort]" is not assignable to "_FrozenList" (reportAssignmentType)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/transport/client.py:851:15 - error: Cannot assign to attribute "trusted_access_event" for class "ContractError"
+    Attribute "trusted_access_event" is unknown (reportAttributeAccessIssue)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/transport/client.py:861:19 - error: Cannot assign to attribute "trusted_access_event" for class "ContractError"
+    Attribute "trusted_access_event" is unknown (reportAttributeAccessIssue)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/transport/client.py:865:19 - error: Cannot assign to attribute "trusted_access_event" for class "ContractError"
+    Attribute "trusted_access_event" is unknown (reportAttributeAccessIssue)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/transport/client.py:869:15 - error: Cannot assign to attribute "trusted_access_event" for class "ContractError"
+    Attribute "trusted_access_event" is unknown (reportAttributeAccessIssue)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/transport/client.py:873:15 - error: Cannot assign to attribute "trusted_access_event" for class "ContractError"
+    Attribute "trusted_access_event" is unknown (reportAttributeAccessIssue)
+  /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/app/business/pqc/transport/client.py:1478:39 - error: Argument of type "Any | None" cannot be assigned to parameter "key" of type "str" in function "get"
+    Type "Any | None" is not assignable to type "str"
+      "None" is not assignable to "str" (reportArgumentType)
+34 errors, 0 warnings, 0 notes
+error: recipe `_typecheck-backend` failed on line 118 with exit code 1
+error: recipe `_check-backend` failed on line 147 with exit code 1
+error: recipe `_check-all` failed on line 142 with exit code 1
+error: recipe `check` failed on line 139 with exit code 1

@@ -1,0 +1,41 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+set positional-arguments
+
+operate action:
+    @bash "{{justfile_directory()}}/run.sh" operate "$1"
+
+gate gate_id:
+    @bash "{{justfile_directory()}}/run.sh" "$1"
+
+fmt:
+    @bash "{{justfile_directory()}}/run.sh" fmt
+
+prepare-assets:
+    @bash "{{justfile_directory()}}/run.sh" prepare-assets
+
+prepare-package:
+    @bash "{{justfile_directory()}}/run.sh" prepare-package
+
+provision-main:
+    @bash "{{justfile_directory()}}/run.sh" provision-main
+
+provision-clean:
+    @bash "{{justfile_directory()}}/run.sh" provision-clean
+
+start-demo:
+    @bash "{{justfile_directory()}}/run.sh" start-demo
+
+stop-demo:
+    @bash "{{justfile_directory()}}/run.sh" stop-demo
+
+health-check:
+    @bash "{{justfile_directory()}}/run.sh" health-check
+
+status:
+    @bash "{{justfile_directory()}}/run.sh" status
+
+reset-demo confirmation:
+    @bash "{{justfile_directory()}}/run.sh" reset-demo "$1"
+
+inspect-proc pid:
+    @bash "{{justfile_directory()}}/run-proc-readonly.sh" "$1"

@@ -1,0 +1,10 @@
+{
+  "status": "EXACT_OBSOLETE_MARKER_RETAINED",
+  "sha256": "26653527818590a5bb299be068469b6007e11a848b04af2ada3efd2376b4901b",
+  "attempt_id": "8d96a01caf6a410e93f63efc85253463",
+  "owner_absent": true,
+  "associated_attempt_absent": true,
+  "profiles_stopped": true,
+  "original_listeners_preserved": true,
+  "retained_path": "p10-recovery-private/41461e69ed254aaa928b29d7ea72f2de/namespace-demo.active.json"
+}

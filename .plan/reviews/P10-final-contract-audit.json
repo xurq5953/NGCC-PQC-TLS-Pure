@@ -1,0 +1,64 @@
+{
+  "schema": "P10_FINAL_CONTRACT_AUDIT_1",
+  "review_kind": "read_only_static_source_review",
+  "formal_p10_pass": false,
+  "execution": {
+    "tests_run": false,
+    "build_run": false,
+    "service_or_database_access": false,
+    "formal_gates_run": false
+  },
+  "scope": [
+    ".plan/prep/p10-gates-reviewed/gates.py",
+    ".plan/prep/p10-gates-reviewed/acceptance_actions.py",
+    ".plan/prep/p10-acceptance/acceptance.py",
+    ".plan/prep/p10-namespace-reviewed/namespace.py",
+    ".plan/prep/p10-demo-reviewed/offline_demo.py",
+    ".plan/prep/p10-reset-reviewed/reset.py",
+    ".plan/prep/p10-assets-reviewed/assets.py",
+    ".plan/prep/p10-manager/manager.py",
+    ".plan/prep/p10-config/config.py",
+    "tools/contracts/boundary.py",
+    "app/business/pqc/domain/models.py"
+  ],
+  "findings": [
+    {
+      "priority": "P1",
+      "file": ".plan/prep/p10-gates-reviewed/gates.py",
+      "line": 946,
+      "actual": "G06's required_release_sources set currently requires only deploy/phase1 implementation files. Its later allowlist checks validate rows that are present, but do not require the runtime source dependencies of those modules to be present. Static imports show direct dependencies outside deploy/phase1, including tools/contracts modules, app/business/pqc and app/core/app/system sources, worker/pqc, native/core, profiles/tls, tests/ui/pqc/runtime.py (assets.prepare), tests/ui/pqc/browser_fonts.py (offline demo), and the frozen web boundary/browser sources. The P10 package instructions also explicitly require the canonical tools/contracts sources and contracts/v1. Therefore G06 can accept an otherwise well-formed source allowlist that omits required project sources.",
+      "required": "G06 must establish completeness of the frozen source bundle for the delivered P10 implementation and its documented bound-runtime operation, including the required tools/contracts and contracts/v1 material, while continuing to exclude private runtime data and credentials.",
+      "minimal_root_remedy": "Extend the fixed G06 completeness assertion to require the explicitly approved dependency source set or fixed source-tree coverage for tools/contracts, contracts/v1, and the direct runtime dependencies above. Keep package rows individually hash-, license-, path-, and content-validated; do not include private .plan/environment-lock data, caches, secrets, or OS font bytes. If a dependency is intentionally not part of the archive, document that boundary and ensure the packaged operation does not require it.",
+      "evidence_basis": [
+        ".plan/prep/p10-gates-reviewed/gates.py:946-960",
+        ".plan/prep/p10-acceptance/acceptance.py:191-192",
+        ".plan/prep/p10-gates-reviewed/acceptance_actions.py:149-153,262-266",
+        ".plan/prep/p10-assets-reviewed/assets.py:710",
+        ".plan/prep/p10-demo-reviewed/offline_demo.py:24,1184",
+        ".plan/prep/p10-reset-reviewed/reset.py:48-49,313,431-441,512",
+        ".plan/prep/p10-config/config.py:257,347,367-372"
+      ],
+      "confidence": "confirmed_gate_assertion_gap; no materialized G06 archive was inspected"
+    }
+  ],
+  "resolved_during_review": [
+    {
+      "file": ".plan/prep/p10-acceptance/acceptance.py",
+      "line": 189,
+      "issue": "Control API replies previously needed camelCase-to-snake_case normalization for the fixed P10 consumers.",
+      "current_state": "Resolved in current source: _data delegates to tools.contracts.boundary.normalize_control and converts ContractError to the fixed AcceptanceBlocked diagnostic. The capabilities, login, Dataset, and Run consumers now receive the expected normalized payload shapes."
+    },
+    {
+      "file": ".plan/prep/p10-acceptance/acceptance.py",
+      "line": 922,
+      "issue": "The namespace observation validator required three successful demo reconciliation/read-only facts in the manager's SAFE response.",
+      "current_state": "Resolved in current source: _demo checks all three facts from the offline observation and copies those verified booleans into its SAFE summary. Namespace keeps the same strict checks."
+    }
+  ],
+  "static_contract_notes": [
+    "The current G02 control flow uses normalized snake_case API DTO keys; its generated, frozen, Run, and cancel response fields are consistent with the inspected P06 models and control routes.",
+    "The current G04 projection/action field names align for item_count, tamper_fault_enabled, result/acceptance/attempt fingerprints, Dataset fields, and public RunContext key metadata.",
+    "The current G05 reset wrapper returns RESET/reset_status/removed_counts and the manager/action envelope names align with the gate checks. No additional deterministic DTO mismatch was found in the reviewed source copies.",
+    "The reviewed modules remain preparation copies under .plan/prep. deploy.phase1 promotion/registration, final package materialization, and every formal gate remain unverified."
+  ]
+}

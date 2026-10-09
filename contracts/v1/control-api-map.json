@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "control_base": "/api/v1/business/pqc/v1",
+  "bank_base": "/api/pqc/v1/bank",
+  "framework_evidence": {
+    "source": "app/core/base_schema.py and web/src/service/request/index.ts",
+    "success_code": "0000",
+    "wrapper_fields": ["code", "msg", "data"],
+    "business_error_http_status": 200,
+    "schema_base_aliases": "snake_case to camelCase",
+    "core_dto_case": "snake_case",
+    "boundary": "One recursive canonical-key adapter; collision of camelCase and snake_case aliases is rejected. HTTP status and wrapper code are both checked."
+  },
+  "bank_semantics": {
+    "wrapper": false,
+    "case": "snake_case",
+    "unauthorized": 403,
+    "body_too_large": 413,
+    "invalid_syntax": 422,
+    "context_conflict": 409,
+    "legal_packet_with_invalid_signatures": 200,
+    "boundary": "Dedicated raw APIRouter responses; framework HTTP-200 error envelopes are not bank successes."
+  },
+  "endpoints": [
+    {"method": "GET", "path": "/capabilities", "owner": "P07", "status": "future", "response": "effective_capabilities"},
+    {"method": "POST", "path": "/datasets/generate", "owner": "P06", "status": "future", "response": "dataset"},
+    {"method": "POST", "path": "/datasets/{dataset_id}/freeze", "owner": "P06", "status": "future", "response": "dataset"},
+    {"method": "GET", "path": "/datasets/{dataset_id}", "owner": "P06", "status": "future", "response": "dataset"},
+    {"method": "GET", "path": "/datasets/{dataset_id}/items?page=1&page_size=50", "owner": "P06", "status": "future", "response": "payment[]"},
+    {"method": "POST", "path": "/runs", "owner": "P07", "status": "future", "response": "run_config"},
+    {"method": "GET", "path": "/runs/{run_id}", "owner": "P07", "status": "future", "response": "run_result"},
+    {"method": "GET", "path": "/runs/{run_id}/items?page=1&page_size=50", "owner": "P07", "status": "future", "response": "item_result[]"},
+    {"method": "GET", "path": "/runs/{run_id}/events?after_seq=0&limit=200", "owner": "P07", "status": "future", "response": "run_event[]"},
+    {"method": "GET", "path": "/runs/{run_id}/result", "owner": "P07", "status": "future", "response": "run_result"},
+    {"method": "POST", "path": "/runs/{run_id}/cancel", "owner": "P07", "status": "future", "response": "run_result"},
+    {"method": "GET", "path": "/runs?limit=20", "owner": "P07", "status": "future", "response": "run_result[]"},
+    {"method": "POST", "path": "/verify-packet", "plane": "bank", "owner": "P05", "status": "future", "response": "verification_result"},
+    {"method": "POST", "path": "/packets", "plane": "bank", "owner": "P07", "status": "future", "response": "packet_result"}
+  ]
+}

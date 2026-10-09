@@ -1,0 +1,198 @@
+{
+  "plan_id": "P09",
+  "artifact_type": "read_only_case_reuse_preparation",
+  "status": "PREPARATION_ONLY_NOT_STARTED",
+  "dependency": {
+    "required_plan": "P07",
+    "status_checked": false,
+    "note": "Reuse P07 cases only after the main Agent confirms their current evidence; this preparation did not read claims or evidence."
+  },
+  "scope_read": [
+    "Plan/P09_跨层异常与扩展回归.md",
+    "native/core/launcher.py",
+    "native/core/files.c",
+    "native/core/task.c",
+    "native/core/main.c",
+    "native/core/common.c",
+    "native/core/process_control.py",
+    "native/core/README.md",
+    "tests/native/core/gates.py",
+    "tests/native/core/test_faults.c",
+    "tests/native/core/test_parser.c",
+    "tests/native/core/review.md",
+    "tests/runs/gates.py",
+    "tests/runs/test_process_control.py",
+    "tests/runs/test_worker_lease.py",
+    "tests/runs/test_sign_crash_worker.py",
+    "worker/pqc/lease.py"
+  ],
+  "P09-G04": {
+    "required_outcome": "Each negative case fails at its intended layer, with no escape from the private workspace and no incomplete output accepted as success.",
+    "cases": [
+      {
+        "case_id": "P09-G04-registered-c-crash",
+        "reuse": "The existing P07 G05 native sign-crash scenario in tests/runs/gates.py pauses the exact registered C sign_batch child, validates its full lease identity and task, then kills only that child process group.",
+        "production_entry": "worker/pqc/engine.py -> native.core.launcher.NativeRunner.execute -> native/core/main.c",
+        "reusable_helpers": [
+          "tests/runs/gates.py::_start_native_crash_worker",
+          "tests/runs/gates.py::_wait_for_child",
+          "tests/runs/gates.py::_lease_child_is_live",
+          "tests/runs/gates.py::_signal_exact_child_group",
+          "tests/runs/sign_crash_worker.py::_read_child_task"
+        ],
+        "expected_error_layer": "The C process is externally SIGKILLed after its started boundary, so it cannot publish a final result. NativeRunner must raise a native failure, and the Run must end FAILED.",
+        "required_no_side_effects": [
+          "No result from the interrupted invocation is accepted as success.",
+          "All 1000 sign items remain NOT_SENT and no HTTP Attempt is created.",
+          "No other process group is signaled; target PID, PGID, start_time, UID, command digest, registered binary, task, and stopped state must match immediately before the signal."
+        ],
+        "reality_boundary": "Real registered C invocation and real worker lifecycle; do not replace with a simulated exception."
+      },
+      {
+        "case_id": "P09-G04-size-and-invalid-reference",
+        "reuse": "P03 native core G04 in tests/native/core/gates.py already invokes the real registered baseline C binary through run_raw_in_workspace and syntax_rejected.",
+        "production_entry": "native/core/main.c -> pq_open_workspace / pq_read_file -> native/core/task.c::pq_parse_task and pq_safe_ref",
+        "reusable_helpers": [
+          "tests/native/core/gates.py::run_g04",
+          "tests/native/core/gates.py::run_raw_in_workspace",
+          "tests/native/core/gates.py::write_private"
+        ],
+        "observed_negative_inputs": [
+          "Absolute task path outside the controlled workspace.",
+          "Traversal reference ../outside.",
+          "Task JSON of 1 MiB plus one byte.",
+          "Message payload of 4097 bytes against the 4096-byte limit.",
+          "Private key one byte over its registered bound and ECDSA signature of 73 bytes against its 72-byte bound.",
+          "Symlink, hardlink, and FIFO inputs."
+        ],
+        "expected_error_layer": "Malformed task/path is rejected by C before result publication with exit 2 and no result.json. A schema-valid operation with unsafe or over-limit input produces a structured NATIVE_INPUT_INVALID or LIMIT_EXCEEDED error result and a complete ERROR event stream.",
+        "required_no_side_effects": [
+          "No read or write escapes the private workspace.",
+          "No signature output remains after a failed multi-item operation.",
+          "No unsafe file is followed or blocked on; FIFO reads are nonblocking and fail the regular-file check."
+        ],
+        "limits": "Keep exact tested bounds and expected codes from run_g04; do not infer additional size limits from these cases."
+      },
+      {
+        "case_id": "P09-G04-real-rng-failure",
+        "reuse": "P03 native core G06 in tests/native/core/gates.py runs the test-only pqfin-native-fault binary, linked with tests/native/core/test_faults.c, and sets PQFIN_TEST_FAIL_RAND_AT=2.",
+        "production_entry": "registered ML-DSA C adapter -> OpenSSL RAND_bytes -> native/core/common.c::pq_rng_failure -> native/core/main.c::rng_failure_result",
+        "reusable_helpers": [
+          "tests/native/core/gates.py::run_g06",
+          "tests/native/core/gates.py::run_raw_in_workspace",
+          "tests/native/core/test_faults.c::__wrap_RAND_bytes"
+        ],
+        "expected_error_layer": "The real C RNG callback fails; the fatal handler rolls back created outputs, writes a complete NATIVE_FAILURE result, emits STARTED then ERROR, and exits 4.",
+        "required_no_side_effects": [
+          "Neither signature from the two-item operation is left published, including the first item written before the injected second RNG failure.",
+          "The private key bytes do not appear in stdout, stderr, or result.json.",
+          "The fault-injection environment variable is confined to the test-only fault binary and is absent from the production runner."
+        ],
+        "reality_boundary": "Real C and real OpenSSL RNG failure path under a test-only linker interposer; not a mock signature or fabricated result."
+      },
+      {
+        "case_id": "P09-G04-native-timeout",
+        "reuse": "tests/runs/test_process_control.py::test_timeout_allows_five_seconds_then_escalates exercises real timeout, SIGTERM grace, SIGKILL escalation, and reaping for an owned Python child. native/core/process_control.py::wait_process is the production lifecycle helper.",
+        "production_entry": "native.core.launcher.NativeRunner.execute(timeout=...) -> native/core/process_control.py::wait_process -> ContractError NATIVE_TIMEOUT",
+        "reusable_helpers": [
+          "native/core/process_control.py::wait_process",
+          "tests/runs/test_process_control.py::child",
+          "tests/runs/test_process_control.py::test_timeout_allows_five_seconds_then_escalates"
+        ],
+        "expected_error_layer": "The launcher maps subprocess.TimeoutExpired to NATIVE_TIMEOUT only after wait_process has stopped and reaped its owned process group; timeout artifacts cannot be consumed as success.",
+        "required_no_side_effects": [
+          "Never signal a process without the exact child PID/PGID ownership established by start_new_session.",
+          "Do not report or consume result.json from a timed-out invocation as success.",
+          "A test must not shorten timeouts or claim a real registered C timeout solely from the existing Python child test."
+        ],
+        "coverage_gap": "The reviewed sources contain real generic process-control timeout coverage but no deterministic long-running registered C invocation test. A small-timeout NativeRunner fixture can test NATIVE_TIMEOUT mapping, but by itself it is protocol/lifecycle coverage, not proof that registered C computation timed out."
+      },
+      {
+        "case_id": "P09-G04-half-stdout-and-missing-result",
+        "reuse": "NativeRunner.execute already rejects output logs over 1 MiB, stdout without a final newline, malformed or mismatched event streams, missing result.json, and result/exit-code disagreement. No dedicated fixed half-stdout or missing-result fixture was found in tests/native/core or tests/runs.",
+        "production_entry": "native.core.launcher.NativeRunner.execute after wait_process reaps the child",
+        "reusable_helpers": [
+          "native/core/launcher.py::NativeRunner.execute",
+          "native/core/launcher.py::_write",
+          "native/core/process_control.py::wait_process"
+        ],
+        "expected_error_layer": "A fixed test-only output fixture can assert RESULT_INCOMPLETE for a partial stdout line and for exit-zero with no final result. The missing-result branch maps nonzero exits 2/3/4 to their fixed input/unavailable/failure categories.",
+        "required_no_side_effects": [
+          "No partial event stream or absent result atom is returned as an Execution or success.",
+          "Keep the fixture fixed and local; do not accept caller-supplied executable paths or shell strings."
+        ],
+        "reality_boundary": "Fixture only validates the Python launcher protocol boundary. It cannot prove C parser, algorithm, RNG, filesystem, or crash behavior and must be labeled mock/fixture in the case report. For a partial-line case, provide a result atom so the launcher reaches its newline check; test missing-result separately with exit code zero."
+      }
+    ]
+  },
+  "P09-G05": {
+    "required_outcome": "One worker owns the slot; a live old worker is not recovered over; queued work is not claimed by a contender; item counts remain conserved.",
+    "cases": [
+      {
+        "case_id": "P09-G05-live-old-worker-and-flock",
+        "reuse": "tests/runs/test_sign_crash_worker.py already checks that the no-recovery fixed worker refuses an existing active record without reading/removing it and refuses a busy flock held on its own temporary mode-0600 worker.lock descriptor, releasing that exact descriptor in finally.",
+        "production_entry": "worker/pqc/lease.py::SingleWorkerLease.__enter__ and __exit__",
+        "reusable_helpers": [
+          "tests/runs/test_sign_crash_worker.py::_private_run_directory",
+          "tests/runs/test_sign_crash_worker.py::test_no_recovery_lease_refuses_existing_active_record_without_reading_or_removing_it",
+          "tests/runs/test_sign_crash_worker.py::test_no_recovery_lease_refuses_a_busy_owned_worker_lock"
+        ],
+        "safe_extension_design": "Use only a tmp_path RUNS tree and the current test process identity (or a mocked identity) in the synthetic active-worker record. To verify release, acquire the lease in the test, assert a contender is refused while the exact FD is held, leave the context, and assert a new contender can acquire. Never signal, kill, or close a descriptor owned by another process.",
+        "expected_error_layer": "Busy flock returns INVALID_STATE_TRANSITION. A still-live saved worker identity returns RECOVERY_REQUIRED before recovery or queue access.",
+        "required_no_side_effects": [
+          "Do not remove or rewrite an unrelated active-worker record.",
+          "Do not signal a process in the unit test.",
+          "Release only the test-owned FD through its own context/finally block."
+        ]
+      },
+      {
+        "case_id": "P09-G05-no-global-fifo-claim",
+        "reuse": "tests/runs/test_sign_crash_worker.py::test_fixed_worker_executes_only_exact_owner_run_without_global_claim uses a fake repository whose claim_next fails the test; the fixed worker only performs its exact owner/run lookup.",
+        "production_entry": "tests/runs/sign_crash_worker.py::_run_once and worker/pqc/lease.py::SingleWorkerLease",
+        "reusable_helpers": [
+          "tests/runs/test_sign_crash_worker.py::test_fixed_worker_executes_only_exact_owner_run_without_global_claim",
+          "tests/runs/test_sign_crash_worker.py::test_active_run_blocks_fixed_target_before_queue_lookup_or_execution",
+          "tests/runs/test_sign_crash_worker.py::test_in_memory_lease_state_blocks_target_before_database_claim"
+        ],
+        "expected_error_layer": "A live/busy lease blocks the contender before target execution; fixed-target recovery does not call the global claim_next path.",
+        "required_no_side_effects": [
+          "Do not create or claim a new global FIFO Run in unit coverage.",
+          "Keep claim_next as an explicit failure sentinel in the fake repository.",
+          "Assert no state change and no execute call when the lease/active-run guard blocks."
+        ]
+      },
+      {
+        "case_id": "P09-G05-real-serial-claim-reuse",
+        "reuse": "The existing P07 G07 live scenario in tests/runs/gates.py creates two owned queued Runs, pauses the exact started serving worker, verifies the second worker is refused by the cross-process flock, resumes the same full identity, then confirms serial completion and count partitions.",
+        "production_entry": "worker/pqc/lease.py::SingleWorkerLease -> worker/pqc/engine.py queue selection / claim path",
+        "reusable_helpers": [
+          "tests/runs/gates.py::_start_worker",
+          "tests/runs/gates.py::_signal_worker",
+          "tests/runs/gates.py::_wait_worker",
+          "tests/runs/gates.py::_assert_partition"
+        ],
+        "expected_error_layer": "The competing real worker exits with INVALID_STATE_TRANSITION while the first worker owns the slot; the second Run remains QUEUED until the first completes.",
+        "required_no_side_effects": [
+          "Only SIGSTOP/SIGCONT/SIGTERM the exact gate-owned serving worker after complete identity rechecks.",
+          "Do not kill a foreign or merely name-matched process.",
+          "Reuse current P07 evidence instead of creating extra runs if it remains valid; otherwise run only inside the main Agent's owned measurement/lifecycle window.",
+          "Assert N = accepted + rejected + not_sent + unknown (+ pending while nonterminal) for each completed Run."
+        ],
+        "reality_boundary": "Real DB-backed FIFO/worker integration; not needed as another unit test and not executed in this preparation."
+      }
+    ]
+  },
+  "environment_capabilities": {
+    "wsl_or_linux_runtime_checked": false,
+    "prebuilt_native_binaries_checked": false,
+    "services_database_or_network_checked": false,
+    "reason": "This task explicitly prohibited tests, process starts, builds, WSL, databases, services, and network activity. The source describes frozen WSL runtime paths and prebuilt-binary requirements, but their current availability is unverified."
+  },
+  "execution": {
+    "tests_run": false,
+    "build_run": false,
+    "processes_started": false,
+    "database_services_network_or_claims_touched": false,
+    "formal_p09_status": "NOT_ASSERTED"
+  }
+}

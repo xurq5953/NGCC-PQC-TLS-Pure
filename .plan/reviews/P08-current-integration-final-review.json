@@ -1,0 +1,108 @@
+{
+  "kind": "static_independent_integration_review",
+  "plan": "P08",
+  "status": "NOT_FORMAL_ACCEPTANCE",
+  "snapshot": {
+    "observed_at_utc": "2026-10-03T11:19:58Z",
+    "head": "7bcb1e83f37ed6a21832c206355b2a37da5e2148",
+    "sha256": {
+      "tests/ui/pqc/browser/driver.mjs": "16841e09e4b021d43467f60e283979c780fd602d8ea89abb339421ba4d955675",
+      "tests/ui/pqc/browser_runtime.py": "7d94d62d757795191eec96204975dd06faffd55a68ae218b1c2fdf2911d43ab9",
+      "web/src/service/pqc/generated/boundary.ts": "b7da3f61e7f556384582d3c3ff987fb03532a2d217119016d268e8a011a12ada",
+      "tests/ui/pqc/unit/panel-display.test.ts": "951382b36d67e82e2869d1722e2955c19f60c55c68acdaed717114fd822b28a2"
+    }
+  },
+  "scope": [
+    "Previously reported P08-AIR-01..05 against current source",
+    "tests/ui/pqc/browser/driver.mjs and browser_runtime.py response/error capture, auth boundary, route interaction and camelCase normalization",
+    "actual menu/component bindings, API/store lifecycle, panel projection, actor setup rollback",
+    "new synthetic Vue SSR unit fixture tests/ui/pqc/unit/panel-display.test.ts"
+  ],
+  "resolved_previous_findings": [
+    {
+      "id": "P08-AIR-01",
+      "status": "RESOLVED_STATICALLY",
+      "evidence": [
+        "web/src/router/elegant/imports.ts maps both pqc_payment_workbench and pqc_dashboard_cockpit to their actual generated index.vue wrappers.",
+        "web/src/router/elegant/routes.ts defines matching route names, component keys, and /pqc/payment/workbench and /pqc/dashboard/cockpit paths.",
+        "app/business/pqc/init_data.py seeds those same route names, paths, and component keys."
+      ]
+    },
+    {
+      "id": "P08-AIR-02",
+      "status": "RESOLVED_STATICALLY",
+      "evidence": [
+        "web/src/service/pqc/api.ts control() normalizes only the canonical framework success wrapper, preserves exact framework Fail code/message/status in PqcControlError, and preserves the 4400 business error code without returning a failure envelope as a DTO.",
+        "tests/ui/pqc/unit/api-boundary.test.ts provides focused boundary cases for 4400, framework failure, HTTP failure, and redacted error behavior."
+      ]
+    },
+    {
+      "id": "P08-AIR-03",
+      "status": "ACCEPTED_DOCUMENTED_LIMITATION",
+      "detail": "Dataset load still receives the full Dataset DTO before projecting the overview and fetching the visible page of 50. This remains a transfer-size limitation; it does not contradict the 50-row rendering assertion and is not raised as a blocker here."
+    },
+    {
+      "id": "P08-AIR-04",
+      "status": "RESOLVED_FOR_RUN_SCOPE_STATICALLY",
+      "evidence": [
+        "Both malformed run_id branches call store.releaseView(); releaseView advances generations, clears timers, aborts in-flight controllers, and clears flights.",
+        "The views do not pass a malformed run_id to a Run endpoint; generation guards reject late writes."
+      ],
+      "caveat": "On a direct initial visit with malformed run_id, each wrapper also performs its normal capabilities and recent-runs reads during activation. The current validation text says no reading request was sent, which is broader than the behavior; it should say no Run read was sent. No request interpolates the malformed ID."
+    },
+    {
+      "id": "P08-AIR-05",
+      "status": "RESOLVED_STATICALLY",
+      "evidence": [
+        "tests/ui/pqc/actor.py now deletes only the just-created actor's user roles, role_home, and token_version Redis keys in the credential-write exception path before deleting that uniquely owned user."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "P08-CIR-01",
+      "severity": "MEDIUM",
+      "area": "browser_control_response_error_observation",
+      "file": "tests/ui/pqc/browser/driver.mjs",
+      "lines": "110-157",
+      "status": "OPEN",
+      "reproducible_reason": "capturePage records network requestfailed events, but the response listener parses only successful /capabilities responses. A completed HTTP 4xx/5xx response or a 2xx framework Fail envelope from another PQC control endpoint is not added to outcome.errors. assertNoConsoleOrPageErrors can therefore pass its global control-request-error assertion while an unrelated recent-runs or other control request failed at HTTP/application level.",
+      "minimal_resolution": "For every response under API_PREFIX, record a redacted path/method and HTTP status when status is outside 2xx; for 2xx bodies, inspect only the exact framework envelope code and record the code when it is not 0000. Do not retain response bodies or messages. Keep capabilities normalization for its typed payload."
+    },
+    {
+      "id": "P08-CIR-02",
+      "severity": "LOW",
+      "area": "malformed_run_id_validation_claim",
+      "files": [
+        "web/src/views/pqc/payment/workbench.vue:133-138",
+        "web/src/views/pqc/dashboard/cockpit.vue:40-45",
+        "web/src/service/pqc/store.ts:565-572"
+      ],
+      "status": "OPEN_WORDING_ONLY",
+      "reproducible_reason": "Initial activation calls capabilities and recent-runs reads around the malformed-ID check; refreshRecentRuns also resets released=false. These are generic view bootstrap reads, not a Run read using the malformed identifier. The current user-facing validation string claims no read request of any kind was sent.",
+      "minimal_resolution": "Narrow the message to state that no Run read was sent for the malformed run_id. Preserve the current releaseView behavior and generation guards."
+    }
+  ],
+  "boundary_and_browser_observations": {
+    "control_casing": "Backend app/business/pqc/business/control.py recursively returns camelCase control DTOs. The browser driver now imports the actual generated web/src/service/pqc/generated/boundary.ts through tests/ui/pqc/browser_runtime.py, and applies normalizeControl to capabilities, create, generate, and freeze responses; the former direct snake_case assumption is corrected statically.",
+    "auth_and_fixture": "The browser runtime uses the normal login form and private 0600 actor credentials. The driver does not store auth state, intercept routes, capture request bodies, or retain response payloads. Actor preparation reports a newly owned user and exact role/menu grants; this review did not rerun it.",
+    "menu_navigation": "The browser driver navigates visible seeded menu labels and waits for actual page test IDs; it does not directly assign a component route. Both route wrappers are statically mapped to the approved seeded entries.",
+    "response_monitoring": "Only capabilities HTTP responses are parsed today; see P08-CIR-01 for the resulting coverage gap.",
+    "G03": "The driver selects a real registry-declared unavailable signature and asserts the rendered Start action is disabled with zero create POSTs. It correctly leaves the separate actual backend preflight-before-create assertion to root-owned evidence rather than fabricating a POST."
+  },
+  "new_panel_unit_coverage": {
+    "file": "tests/ui/pqc/unit/panel-display.test.ts",
+    "cases": 2,
+    "coverage": [
+      "Actual WorkbenchPanel SSR with no RunView and an explicit CONTROL_API_ERROR: shows no-run/uncollected text and avoids zero-millisecond/completed wording.",
+      "Actual WorkbenchPanel SSR with a synthetic frozen Dataset and UNKNOWN TLS_TRANSPORT_ERROR row: shows pending-confirmation status, not accepted/rejected, with missing RunResult timings still marked uncollected."
+    ],
+    "fixture_boundary": "Synthetic typed display inputs only; no HTTP mock is presented as a real Run or P08 evidence.",
+    "execution": "Not run; parent owns Vitest configuration, formatting, and unit execution."
+  },
+  "limitations": [
+    "Static source review only. No tests, typecheck, build, browser, service, database, or network command was run by this reviewer.",
+    "Root's login smoke was in progress and is not treated as formal acceptance evidence.",
+    "P08 gate status and actual 1440x900/1280x720 browser behavior remain unverified by this review."
+  ]
+}

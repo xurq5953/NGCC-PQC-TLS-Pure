@@ -1,0 +1,15 @@
+{
+  "status": "EXACT_EMPTY_SETUP_MARKER_RETIRED",
+  "project_only": true,
+  "business_rows_modified": false,
+  "gate_id": "P08-G02",
+  "run_ids": [],
+  "reasons": [
+    "P07-CLEANUP-BLOCKED P08-owned-cleanup-GateStop at tests/runs/gates.py:445,tests/runs/gates.py:107,tests/runs/gates.py:104 at tests/ui/pqc/gates.py:234,tests/ui/pqc/gates.py:224"
+  ],
+  "unregistered_workers": [],
+  "active_runs": 0,
+  "active_worker": false,
+  "execution_lock_free": true,
+  "browser_port_listening": false
+}

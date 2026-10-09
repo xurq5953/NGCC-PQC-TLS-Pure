@@ -1,0 +1,35 @@
+{
+  "plan_id": "P08",
+  "status": "FORMAL_PASS",
+  "scope": [
+    "web/src/views/pqc",
+    "web/src/service/pqc",
+    "tests/ui/pqc"
+  ],
+  "repairs": [
+    "Use actual Naive UI select-option DOM and disabled class in the normal browser driver.",
+    "Commit NInputNumber values through Tab before awaiting enabled Dataset controls.",
+    "Wait for the exact created Run URL and restored Run identity before asserting refresh recovery.",
+    "Enable remote NDataTable pagination so 1000 server-paged records expose page 2 while rendering at most 50 rows.",
+    "Synchronize current frontend sources before every real browser case, including targeted verification.",
+    "Coalesce current-Run and history result GETs by Run UUID; wait for aborted requests to settle before retrying.",
+    "Wait for preceding browser Guard timestamp metadata to expire naturally without deleting keys or changing security policy.",
+    "Use fixed private font configuration and preserve OS font references without exporting font bytes.",
+    "Handle bounded response-promise failures early and retain sanitized driver diagnostics on setup failure."
+  ],
+  "unit_check": {
+    "command": "just --justfile tests/ui/pqc/Justfile unit",
+    "test_files": 4,
+    "tests_passed": 23
+  },
+  "independent_review": ".plan/reviews/P08-result-singleflight-review.json",
+  "guard_policy": {
+    "rate_limit": 100,
+    "window_seconds": 60,
+    "summary_poll_ms": 1000
+  },
+  "formal_pass": true,
+  "evidence": ".plan/evidence/P08.json",
+  "tested_at": "2026-10-03T15:32:19.558778+00:00",
+  "assertions": 510
+}

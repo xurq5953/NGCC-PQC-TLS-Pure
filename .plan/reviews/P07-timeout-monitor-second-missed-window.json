@@ -1,0 +1,9 @@
+{
+  "diagnostic_only": true,
+  "read_only": true,
+  "no_signals": true,
+  "started_at": "2026-10-03T06:13:12.895460+00:00",
+  "samples": [],
+  "status": "NO_OWNED_STIMULUS_OBSERVED",
+  "finished_at": "2026-10-03T06:20:28.158000+00:00"
+}

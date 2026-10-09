@@ -1,0 +1,23 @@
+{
+  "gate_id": "P01-G03",
+  "command": [
+    "/usr/bin/python3",
+    "-B",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/scripts/bootstrap/p01_gates.py",
+    "P01-G03"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 120,
+  "started_at": "2026-10-02T12:35:23.322598+00:00",
+  "finished_at": "2026-10-02T12:35:23.726608+00:00",
+  "exit_code": 1,
+  "status": "FAIL",
+  "error": "invalid gate report: gate did not emit a final JSON report",
+  "output_bytes": {
+    "stdout": 0,
+    "stderr": 1177
+  },
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/scripts/bootstrap/p01_gates.py\", line 303, in <module>\n    main()\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/scripts/bootstrap/p01_gates.py\", line 290, in main\n    checks.native()\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/scripts/bootstrap/p01_gates.py\", line 110, in native\n    self.check(all(selection[name][field] == locked[name][field] for field in (\"url\", \"tag\", \"commit\", \"source_archive_sha256\", \"patch_sha256\")), \"native build source provenance differs from lock: \" + name)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/scripts/bootstrap/p01_gates.py\", line 110, in <genexpr>\n    self.check(all(selection[name][field] == locked[name][field] for field in (\"url\", \"tag\", \"commit\", \"source_archive_sha256\", \"patch_sha256\")), \"native build source provenance differs from lock: \" + name)\n                                             ~~~~~~~~~~~~^^^^^^^\nKeyError: 'tag'\n",
+  "report": null
+}

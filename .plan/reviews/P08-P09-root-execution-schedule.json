@@ -1,0 +1,628 @@
+{
+  "kind": "readonly_execution_schedule",
+  "plan_ids": [
+    "P08",
+    "P09"
+  ],
+  "generated_at_utc": "2026-10-03T04:32:11Z",
+  "agent": "/root/p08_p09_execution_schedule",
+  "model": "gpt-6.1-sol",
+  "reasoning_effort": "xhigh",
+  "repository": "C:/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "runtime_repo_root": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "runtime_data_root": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c",
+  "runtime_kind": "wsl",
+  "wsl_distro": "Ubuntu-24.04",
+  "sources_read": [
+    "AGENTS.md",
+    "Plan/00_START_HERE.md",
+    "Plan/00_COMMON_EXECUTION_SPEC.md",
+    "Plan/00_CONTRACT_BASELINE.md",
+    "Plan/11_AMBIGUITY_AUDIT.md",
+    "Plan/plan_index.json",
+    "Plan/P08_网页驾驶舱与联调.md",
+    "Plan/P09_跨层异常与扩展回归.md",
+    ".plan/reviews/P09-case-matrix-preparation.json",
+    ".plan/reviews/P08-current-component-audit.json",
+    ".plan/reviews/P10-readonly-preparation.json",
+    ".plan/repo-map.json",
+    ".plan/handoffs/P08-prep.md",
+    ".plan/prep/p08-view-types.ts",
+    "tools/planctl.py",
+    "Plan/tools/route_plan.py",
+    "tests/runs/fixtures.py",
+    "tests/runs/gates.py",
+    "tests/runs/run.sh",
+    "tests/tls/fixtures.py",
+    "tests/tls/gates.py",
+    "native/external/registry.py",
+    "contracts/v1/control-api-map.json",
+    "contracts/v1/generated/boundary.ts",
+    "scripts/bootstrap/framework/manage.sh",
+    "web/playwright.config.ts"
+  ],
+  "observed_start_boundary": {
+    "upstream": "Parent reports P01-P06 current PASS; evidence files read all claim PASS with nonzero assertions. This agent did not run the router or revalidate snapshots.",
+    "P07": "Still BLOCKED in the disk evidence sampled during this preparation; P07.lock exists. Parent is repairing before a full seven-gate run. Treat the final parent result, not this timestamped observation, as the next-round input.",
+    "P08": "prep_only: .plan/prep/p08/payment and dashboard drafts plus .plan/prep/p08-view-types.ts; no formal frontend_pqc/service/ui_tests implementation or gate registration at read time.",
+    "P09": "Matrix preparation only; tests/phase1 and .plan/gates/P09.json do not exist at read time.",
+    "forbidden_now": [
+      "Formal P08/P09 start",
+      "Build",
+      "Service operations",
+      "Tests",
+      "Browser",
+      "Network"
+    ],
+    "ready_condition": [
+      "P07 full P07-G01..G07 result is current PASS, with current P04/P05/P06 dependency hashes.",
+      "P07 owner finishes handoff and releases its own P07.lock; router treats any extant claim as IN_PROGRESS even if an evidence file says PASS.",
+      "Root verifies the current read-only route, preserves the existing uncommitted source baseline, and assigns explicit P08/P09 ownership."
+    ]
+  },
+  "recommended_next_round": {
+    "primary": "P08 integration with explicitly authorized parallel P09 regression development",
+    "rationale": "Develop disjoint UI and cross-layer tests in parallel, then finish P09 formal regression and repairs before generating P08 formal PASS to avoid invalidating fresh browser evidence after a backend repair.",
+    "implementation_and_review_model": "gpt-6-luna with reasoning_effort=xhigh, using the actual supported host selector; record real task model and delegation, do not claim a literal unsupported combined identifier.",
+    "root_role": "Plan coordination, scope mapping, C08 ledger, gates/evidence/handoff and claim ownership. Concrete implementation and independent code review go to Luna xhigh.",
+    "concurrency": {
+      "max_writers": 2,
+      "max_readonly_reviewers": 1,
+      "total_slot_budget_including_root": 4,
+      "rule": "Do not spawn two P08 view writers and two P09 test writers at the same time. Use serial file groups within two active implementation lanes or explicit waves."
+    },
+    "lanes": [
+      {
+        "lane": "P08 implementation",
+        "model": "Luna xhigh",
+        "sequence": [
+          "S01 reuse inventories and final props/emits contract from prep drafts",
+          "S02 one API/types/store boundary",
+          "S03 payment and dashboard file groups, sequential inside this lane if both writer slots are occupied",
+          "S04-S06 polling/history, metrics/evidence comparison and fixed fault interaction",
+          "stage-owned tests/ui/pqc runner and browser suites",
+          "return shared patch inventory before freeze"
+        ],
+        "new_owned_paths": [
+          "web/src/views/pqc",
+          "web/src/service/pqc",
+          "tests/ui/pqc"
+        ],
+        "shared_changes": "One root-designated shared integrator only. Global router/i18n/proxy/generated route edits require an exact approved allowlist and root integration; no page writer independently edits them.",
+        "prohibited": [
+          "contracts/v1",
+          "app/core",
+          "app/utils/__init__.py",
+          "RBAC seeds without authorization",
+          "native",
+          "production TLS profiles",
+          "claims/gates/evidence"
+        ]
+      },
+      {
+        "lane": "P09 implementation",
+        "model": "Luna xhigh",
+        "sequence": [
+          "S01 freeze exact case matrix with expected rejection layer and forbidden side effects",
+          "S02 A-group signature/context/input tests",
+          "S02 B-group duplication/unknown/lifecycle/native-output tests",
+          "S03-S06 TLS/native isolation/idempotence/extension checks",
+          "test-only fault wrappers with sealed policies and exact ownership cleanup",
+          "return production-defect requests to root; do not patch upstream opportunistically"
+        ],
+        "new_owned_paths": [
+          "tests/phase1"
+        ],
+        "prohibited": [
+          "UI files",
+          "production algorithms",
+          "shared schemas/router/migrations",
+          "claims/gates/evidence"
+        ],
+        "repair_policy": "Root assigns one Luna owner for each minimal upstream patch, pauses overlapping writes, records C08 and includes the patch in the next shared freeze."
+      },
+      {
+        "lane": "independent review",
+        "model": "Luna xhigh",
+        "access": "read-only",
+        "checks": [
+          "P08 has no production mock/random metric source, no null-to-zero conversion, no invented certificate identity field, no cross-Run late-response pollution",
+          "P09 asserts the expected layer and zero unintended acceptance/state mutation, not merely a nonzero exit",
+          "Required TLS and C cases are real; fixed malformed-output fixtures claim only process-protocol boundaries",
+          "Assertions are counted from actual executed checks and skip count is zero",
+          "Shared file modifications match the declared ownership and C08 affected-plan list"
+        ]
+      }
+    ]
+  },
+  "barriers": [
+    {
+      "id": "B0_UPSTREAM_READY",
+      "before": "Any formal P08/P09 implementation or execution",
+      "conditions": [
+        "P01-P07 current PASS",
+        "P07.lock released by its holder",
+        "Explicit stage assignments and baseline recorded"
+      ],
+      "current_allowed": "Read-only P08 layout/contract preparation only; do not convert prep drafts to a claimed stage start."
+    },
+    {
+      "id": "B1_INTERFACE_FREEZE",
+      "before": "Page integration",
+      "conditions": [
+        "Mirror contracts/v1/generated/contracts.ts and boundary.ts byte-for-byte into web/src/service/pqc/generated; the private frontend copy has no root contracts sibling.",
+        "Use /api/v1/business/pqc/v1 as the control base; bank endpoints never become browser API choices.",
+        "Confirm the live P07 app is worker.pqc.entrypoint on 20999; do not mistake the original P01 framework on 19999 for the P07 control plane.",
+        "Freeze RunSummary versus optional committed RunResult, payments page versus runItems page, displayMode versus persisted result.mode, StartSelection and demoAvailable.",
+        "Use same-Run observation.transport.tls.certificate_public_facts and the matching persistent_packet_evidence reference/SHA; no certificate_identity_source invention."
+      ]
+    },
+    {
+      "id": "B2_SHARED_CHANGE_FREEZE",
+      "before": "Upstream evidence regeneration",
+      "conditions": [
+        "Collect all global routes/imports/transform/router typings, locale changes, proxy/auth origin, menu exposure and optional runtime-copy synchronization in one root ledger.",
+        "Collect all P09 production fixes known before formal acceptance; keep unrelated fixes out.",
+        "Run authorized formatting, route generation and preliminary build/typecheck before taking the final source snapshot; generated routing must be stable.",
+        "Root adds every actual shared modified file to the appropriate P08 scope, retaining its existing P01/P05/etc ownership. Do not shrink the P01 scope to avoid revalidation.",
+        "Freeze contracts, native sources/binaries, TLS profiles, shared frontend generated files, runtime topology and each gate registration.",
+        "No implementation lane writes frozen scopes while formal verification runs."
+      ],
+      "expected_shared_P01_paths": [
+        "web/src/router/elegant/imports.ts",
+        "web/src/router/elegant/routes.ts",
+        "web/src/router/elegant/transform.ts",
+        "web/src/router/routes/index.ts",
+        "web/src/router/routes/builtin.ts",
+        "web/src/typings/elegant-router.d.ts",
+        "web/src/locales/langs/zh-cn.ts",
+        "web/src/locales/langs/en-us.ts",
+        "web/build/config/proxy.ts",
+        "web/src/store/index.ts",
+        "scripts/bootstrap/framework/manage.sh"
+      ],
+      "note": "These are impact candidates already in P01.bootstrap, not an instruction to modify every listed file. Keep the Run store in the new P08-owned service subtree when feasible."
+    },
+    {
+      "id": "B3_ONE_UPSTREAM_CLOSURE",
+      "before": "Formal P09/P08 gate runs",
+      "conditions": [
+        "Compute changed source owners by the actual repo-map, including overlapping native/CMake/core ownership.",
+        "Run the union of affected ancestors and downstream evidence dependents once, in topological order.",
+        "Finish and release upstream stage claims so P07 again routes as current PASS.",
+        "Do not call verify P08/P09 --all-predecessors once per gate; a --case result cannot write full-plan PASS."
+      ],
+      "expected_P08_shared_route_closure": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "P07"
+      ],
+      "suggested_one_time_mode": "After final shared freeze, one verify P07 --all-predecessors regenerates the required P01-P07 chain. Then verify P09 and verify P08 without --all-predecessors.",
+      "command_transport": "Use the root's approved bound WSL transport and frozen uv/just tools. This schedule is not permission to bypass uv or the project's Just entrypoints."
+    },
+    {
+      "id": "B4_RUNTIME_SERIALIZATION",
+      "before": "Any real service/gate or formal measurement operation",
+      "conditions": [
+        "One root-controlled queue owns the shared 20999 bank/control service, OQS gateway, production worker lease and single active Run.",
+        "No P08 real Run, browser polling, P09 fault/restart probe or upstream gate runs concurrently on this shared runtime.",
+        "Take measurement.lock for all timing-sensitive groups; no parallel build, pressure test or unrelated UI polling while held.",
+        "Any real service restart is serialized and already authorized; verify exact PID/start-time/PGID/UID/command identity before signaling.",
+        "Restore fixed fault wrapper, drain/close only exact registered test Runs, confirm worker/child cleanup and release owned locks before the next group."
+      ],
+      "budget_warning": "tests/runs/fixtures.py request budget is process-local, capacity 2/refill 0.8 per second; it does not budget P08 browser traffic or another P09 process. Preserve Guard and coordinate request cadence rather than lowering limits."
+    },
+    {
+      "id": "B5_P09_THEN_P08_FORMAL",
+      "sequence": [
+        "P09 development diagnostics for new cases, then full P09-G01..G07 on the frozen source.",
+        "If P09 finds an upstream production defect: pause overlapping P08 work, make the single minimal owner patch, create a new shared freeze, run the affected closure, then full P09 again.",
+        "When P09 has no outstanding production repair, perform full P08-G01..G06 on the same stable upstream chain.",
+        "Finish independent reviews and handoffs, release each owner's stage claim, run read-only routing.",
+        "P10 becomes eligible only when both P08 and P09 are current PASS; report eligibility without starting P10."
+      ]
+    }
+  ],
+  "minimal_C08_revalidation": {
+    "algorithm": "Let directly_changed_plans be plans whose mapped source/registration snapshots change. Add all completed evidence dependents through depends_on transitively. Revalidate only this union in topological order, then current in-progress P08/P09 formal gates. A new upstream evidence file hash makes every dependent stale even if their source did not change.",
+    "cases": [
+      {
+        "changes": "Only new P08-owned views/service/ui tests",
+        "upstream": [],
+        "downstream": [
+          "P08"
+        ],
+        "unaffected": "P09 if P07 evidence remains byte-identical"
+      },
+      {
+        "changes": "Only P09 tests/phase1",
+        "upstream": [],
+        "downstream": [
+          "P09"
+        ],
+        "unaffected": "P08 if P07 evidence remains byte-identical"
+      },
+      {
+        "changes": "P08 shared global frontend route/proxy/i18n or bootstrap runtime sync",
+        "upstream": [
+          "P01",
+          "P02",
+          "P03",
+          "P04",
+          "P05",
+          "P06",
+          "P07"
+        ],
+        "downstream": [
+          "P08",
+          "P09"
+        ]
+      },
+      {
+        "changes": "P02 contract/schema/tool repair",
+        "upstream": [
+          "P02",
+          "P03",
+          "P04",
+          "P05",
+          "P06",
+          "P07"
+        ],
+        "downstream": [
+          "P08",
+          "P09"
+        ],
+        "unchanged_ancestor": "P01 unless its mapped source changes"
+      },
+      {
+        "changes": "P03 native core repair, including overlap with P04 native_external map",
+        "upstream": [
+          "P03",
+          "P04",
+          "P05",
+          "P07"
+        ],
+        "downstream": [
+          "P08",
+          "P09"
+        ]
+      },
+      {
+        "changes": "P04-only external/KEM repair",
+        "upstream": [
+          "P04",
+          "P07"
+        ],
+        "downstream": [
+          "P08",
+          "P09"
+        ]
+      },
+      {
+        "changes": "P05-only TLS/transport/bank boundary repair",
+        "upstream": [
+          "P05",
+          "P07"
+        ],
+        "downstream": [
+          "P08",
+          "P09"
+        ]
+      },
+      {
+        "changes": "P06-only domain/business repair",
+        "upstream": [
+          "P06",
+          "P07"
+        ],
+        "downstream": [
+          "P08",
+          "P09"
+        ]
+      },
+      {
+        "changes": "P07-only worker/orchestration repair",
+        "upstream": [
+          "P07"
+        ],
+        "downstream": [
+          "P08",
+          "P09"
+        ]
+      }
+    ],
+    "no_shortcuts": [
+      "Do not patch dependency_evidence_sha256 or handwrite PASS.",
+      "Do not relabel mandatory gates optional/skip or replace a required real test with a fixture.",
+      "Do not regenerate current unaffected evidence just to be cautious: its timestamp/hash changes create unnecessary downstream work.",
+      "If B2 is crossed again by a necessary repair, repeat only its actual affected closure; this is required work, not permission for six per-gate ancestor passes.",
+      "Breaking protocol changes pause related parallel writing, require C08 version/change approval and complete contract-dependent revalidation."
+    ]
+  },
+  "reusable_helpers": [
+    {
+      "path": "tests/runs/fixtures.py",
+      "helpers": [
+        "configure_live_runtime",
+        "open_live_database",
+        "create_live_actor",
+        "LiveActor.request",
+        "control_request",
+        "require_success",
+        "gate_error",
+        "reserve_control_slots",
+        "cleanup_live_actor",
+        "close_live_runtime",
+        "safe_proc_identity"
+      ],
+      "limits": "Uses the frozen P07 application and actual Guard/RBAC/JWT; actor rows are nonce-owned. Tokens stay private/in-memory; do not log credentials or use unbounded business queries."
+    },
+    {
+      "path": "tests/runs/gates.py",
+      "helpers": [
+        "Checks",
+        "_new_dataset",
+        "_capabilities",
+        "_select_algorithm",
+        "_new_run",
+        "_status",
+        "_events",
+        "_all_events",
+        "_wait_state",
+        "_wait_terminal",
+        "_run_result",
+        "_assert_partition",
+        "_run_fixed_packet",
+        "_run_observations",
+        "_packet_files",
+        "_start_worker",
+        "_wait_worker",
+        "_current_full_identity",
+        "_signal_exact_child_group"
+      ],
+      "limits": "Reuse individual narrow helpers only. Several private helpers share module registries for created Runs/workers/workdirs; import/call those with deliberate registration and ordered finally cleanup, not a nested _dispatch/main/_gate_g0x runner. Never recount old P07 assertions as P09 coverage."
+    },
+    {
+      "path": "tests/runs/bank_fault_entrypoint.py and bank_fault_runtime.py",
+      "helpers": [
+        "hold-first-accepted-response-v1",
+        "response-held/release/released markers",
+        "delay-response-v1",
+        "exact identity-backed start/restore/status"
+      ],
+      "limits": "Test-only wrapper around the original production ASGI path; no fake acceptance or verification. P09 owns new arrival-barrier policies in tests/phase1 if needed; do not modify the P07 wrapper for convenience after freeze."
+    },
+    {
+      "path": "native/core/launcher.py, native/external/registry.py, tools/contracts/canonical_encoding.py",
+      "helpers": [
+        "NativeRunner/RegistryRunner real keygen/sign_batch/verify_batch",
+        "Execution.read",
+        "encode_payload",
+        "encode_record",
+        "dataset_digest",
+        "strict load_json"
+      ],
+      "limits": "Run through closed registered triples and provenance checks. Disabled/unbuilt registry extensions live in an isolated copy; never fabricate available=true or change the production registry during a formal run."
+    },
+    {
+      "path": "tests/tls/gates.py and tests/tls/fixtures.py",
+      "helpers": [
+        "_curl_probe",
+        "_direct_bank_call",
+        "_profile_config",
+        "create_fixture",
+        "signed_packet"
+      ],
+      "limits": "P05 fixture RunContext is verification-only. Persistent /packets side-effect cases require a real P06/P07-owned Run and context; do not mistake a P05 file fixture for registered ORM acceptance."
+    },
+    {
+      "path": "tests/business/pqc/test_factory.py",
+      "helpers": [
+        "sealed VerifiedInstruction test factory for narrow ORM/CAS unit cases"
+      ],
+      "limits": "Not allowed for the required real TLS/C acceptance assertions and never imported by production."
+    },
+    {
+      "path": "contracts/v1/generated/boundary.ts",
+      "helpers": [
+        "normalizeControl",
+        "ContractBoundaryError",
+        "generated snake-case types"
+      ],
+      "limits": "Use a byte-identical P08 mirror; recognize both HTTP failure and wrapper code 0000. Additional UI DTOs are composition types, not changes to strict P02 schemas."
+    },
+    {
+      "path": "web/src/hooks/common/echarts.ts and existing Naive UI components",
+      "helpers": [
+        "useEcharts",
+        "existing page layout/table/card primitives"
+      ],
+      "limits": "Use real accepted events or persisted acceptance_curve only; no new chart library or template mockData source."
+    }
+  ],
+  "formal_gate_runner_implementation": {
+    "missing_to_create": [
+      "tests/ui/pqc/Justfile",
+      "tests/ui/pqc/run.sh",
+      "tests/ui/pqc/gates.py",
+      "tests/ui/pqc/playwright.config.ts",
+      "tests/ui/pqc/browser suites and explicit fixture files",
+      "tests/phase1/Justfile",
+      "tests/phase1/run.sh",
+      "tests/phase1/fixtures.py",
+      "tests/phase1/gates.py",
+      "tests/phase1/negative-case matrix and extension boundary report",
+      ".plan/gates/P08.json",
+      ".plan/gates/P09.json"
+    ],
+    "metadata_owner": "Root alone registers gates/scopes, generates evidence via tools/planctl.py, writes formal handoffs and handles claims. Implementation agents may propose exact JSON, not publish evidence.",
+    "gate_command_pattern": [
+      "{repo}/.runtime/tools/just",
+      "--justfile",
+      "{repo}/tests/<stage>/Justfile",
+      "gate",
+      "<matching-Pxx-Gxx>"
+    ],
+    "wrapper_requirements": [
+      "Allowlist exact stage gate IDs; validate fixed WSL binding and frozen uv/just hashes; offline/no-sync/no-install invocation on the frozen framework venv.",
+      "Do not use root just e2e: web/playwright.config.ts resets E2E DB, starts app:app and sets GUARD_ENABLED=false.",
+      "Use a stage-local browser config with workers=1 and retries=0, bound private frontend/P07 control origin, explicit exact service setup and no automatic production DB reset.",
+      "Keep build, typecheck and router generation commands behind Just entrypoints. Formal build uses a private frontend copy and checks generated route files against the frozen repository; no source copy-back during verification.",
+      "Capture browser assertion counts from the actual test report/step counter, check zero skipped tests and exit codes, then emit one final report.",
+      "Final report must contain matching gate_id, status, integer assertions>0, skipped=0, failures, and optional relative artifact paths/known_limits.",
+      "Redact stdout/stderr and browser artifacts. Avoid network traces/storageState that expose JWTs; screenshots and sanitized request/response metadata must carry Run/case correlation.",
+      "Use bounded timeouts consistent with real packet/Run policies; missing browser/tool/service remains an explicit required gate failure, never silent skip."
+    ],
+    "assertions_contract": "planctl.run_gate rejects a mismatched gate_id, any skipped count, zero assertions, nonzero exit, missing final JSON or authentication material. --case does not write stage evidence."
+  },
+  "P08_formal_checklist": [
+    {
+      "id": "P08-G01",
+      "implementation": "Real authenticated browser creation and freezing of 100 synthetic items, capabilities-based signature/TLS selection and Run start; actual worker executes native C and OQS TLS. Compare displayed Run/dataset IDs, states/counts and result with exact owned API/ORM rows. Verify one Run is created and no bank URL is exposed to browser control.",
+      "boundary": "No mocked control responses or crypto for this gate."
+    },
+    {
+      "id": "P08-G02",
+      "implementation": "Hold a real active Run at a controlled response/lifecycle point, refresh, switch payment/dashboard, reopen by URL/run_id, then cancel. Assert same Run, no extra POST, one outstanding request per interface, timer disposal/terminal stop and real count partition. Verify old in-flight replies do not mutate a newly selected Run.",
+      "boundary": "Fixed test wrapper may delay the actual accepted response; it cannot mint successful decisions."
+    },
+    {
+      "id": "P08-G03",
+      "implementation": "Live baseline capabilities plus a bounded test-server/isolated registry-copy add/remove/disabled transition; refresh without recompiling frontend. Signature options derive solely from response, unavailable reason is visible, unavailable choices cannot start and KEM never appears as a payment signature.",
+      "boundary": "Explicit registry fixture demonstrates discovery/disabled display only; real baseline and external availability remain source/binary/selftest/provenance-backed."
+    },
+    {
+      "id": "P08-G04",
+      "implementation": "Explicit UI boundary fixtures for null+reason, HTTP and wrapper errors, UNKNOWN, malformed aliases and late/cross-Run events. Assert 未采集/结果待确认/error labels, no null-to-zero or success conversion, seq deduplication, no permanent spinner and no cross-Run pollution.",
+      "boundary": "Fixture mode is named and isolated from G01/G02/G05; no globally installed production mock fallback."
+    },
+    {
+      "id": "P08-G05",
+      "implementation": "Real classical and PQC results on the same dataset_digest, generator, packet size, connection policy, timing and environment/build comparison key; unequal keys show warning and simultaneous signature/TLS change shows combined_change. Details use same-Run/packet/request observation refs/SHA, actual group and separate requested/actual implementation, certificate public key/issuer/CertificateVerify facts with missing reason.",
+      "boundary": "Unknown/auto stays literal. No requested-to-actual inference, no browser-PQC or pure-post-quantum-TLS claim."
+    },
+    {
+      "id": "P08-G06",
+      "implementation": "Frozen dependency build and Vue typecheck; automated actual core interactions at 1440x900 and 1280x720; core controls/table/cards visible, pagination page_size=50, no console errors/serious occlusion/template mockData. Include route-generation idempotence and generated contracts/boundary byte-equality checks.",
+      "boundary": "Browser automation unavailability keeps this mandatory gate unfinished."
+    }
+  ],
+  "P09_formal_checklist": [
+    {
+      "id": "P09-G01",
+      "implementation": "Real C signatures over tampered message, wrong public key/parameter and cross-Run/Profile context/replay; mutate signed transport bytes, not trusted context. Correlate expected error layer and exact unchanged accepted row/count; wrong or invalid requests cannot overwrite an original success.",
+      "minimum_cases": [
+        "message amount+1",
+        "real wrong key",
+        "parameter mismatch",
+        "cross-Run",
+        "cross-Profile",
+        "strict Base64/length/duplicate JSON keys"
+      ]
+    },
+    {
+      "id": "P09-G02",
+      "implementation": "Real OQS curl wrong CA/hostname/group; forged X-PQFIN and missing internal credentials/direct local socket checks. Assert authentic request-related actual group and no unintended persistent acceptance. For external forged headers, verify rejection or Nginx sanitization/replacement as appropriate; a valid duplicate forwarded with genuine metadata is not evidence that forged metadata was trusted.",
+      "minimum_cases": [
+        "wrong CA",
+        "wrong hostname",
+        "unsupported/mismatched group",
+        "forged Profile/group headers",
+        "missing internal credential",
+        "direct bank access"
+      ]
+    },
+    {
+      "id": "P09-G03",
+      "implementation": "Two real curl requests with the same valid packet enter a test-only arrival barrier before original ASGI; assert one unique acceptance and original result. Same ID/different valid payload conflicts. Fixed commit-then-response-loss case becomes UNKNOWN, private query converges, and journal proves there was no second automatic POST.",
+      "minimum_cases": [
+        "concurrent duplicate",
+        "content conflict",
+        "accepted commit plus lost response plus query"
+      ]
+    },
+    {
+      "id": "P09-G04",
+      "implementation": "Actual native failure/timeout/path-size guards, fixed half-JSON stdout and missing-result child at the protocol boundary; symlink escape/path traversal/signature size/body bound/strict JSON checks. Confirm explicit errors, no out-of-root execution and no partial result treated as success.",
+      "minimum_cases": [
+        "native crash",
+        "native timeout",
+        "half JSONL",
+        "missing result",
+        "bad path",
+        "symlink",
+        "oversized signature/body",
+        "RNG failure if deterministic boundary can exercise actual error handling"
+      ],
+      "boundary": "Malformed child fixtures test the launcher boundary only, not real cryptographic execution."
+    },
+    {
+      "id": "P09-G05",
+      "implementation": "Real cancellation during sending, active worker/restart recovery, single claimant and queued runs. Retain a previous worker with its exact live identity while a fixed fixture voluntarily releases flock, then show production lease refuses takeover with RECOVERY_REQUIRED; no lease clearing, count mutation or auto-resend. Verify identity-scoped child cleanup and terminal/pending count conservation.",
+      "minimum_cases": [
+        "cancel before send",
+        "cancel sent unconfirmed",
+        "worker restart",
+        "live previous worker",
+        "multiple claimants/tasks"
+      ],
+      "boundary": "Do not kill arbitrary processes or mutate production lease evidence merely to force the test."
+    },
+    {
+      "id": "P09-G06",
+      "implementation": "Real Aigis mode2-sm3 small P07 Run with actual TLS/C evidence; isolated copied registry unbuilt/disabled addition remains unavailable. Check P02 capabilities/control protocol and business/orchestration name independence, without depending on unfinished P08 UI source.",
+      "minimum_cases": [
+        "real external algorithm small Run",
+        "unbuilt fixture discovery/unavailable",
+        "closed unknown entrypoint/implementation/CPU guard"
+      ]
+    },
+    {
+      "id": "P09-G07",
+      "implementation": "Exact same-Run public artifact bytes/SHA and bounded secret canary absence; AST/static production imports/construction checks forbid test_factory and fake verification bypass; real invalid signature has zero acceptance. Include independent repair ledger proving each affected upstream gate and the full regression passed.",
+      "minimum_cases": [
+        "artifact identity/SHA",
+        "private key/token/shared-secret absence",
+        "production factory/bypass absence",
+        "real invalid signature side effects",
+        "upstream repair closure"
+      ]
+    }
+  ],
+  "scope_and_authorization_rules": [
+    "This report grants no additional authorization. Root applies existing user permissions before any future framework/RBAC/menu-seed/deploy/service/migration operation.",
+    "Choose the smallest explicit UI navigation solution; if menu seeds require init_data.py changes, include them in the shared freeze and use the existing authorization boundary rather than silently editing security seeds.",
+    "No implementation agent may rewrite .plan/repo-map.json, phase claims, registrations, evidence or handoffs.",
+    "No worktree/commit/reset/clean is required; preserve the current all-untracked user baseline.",
+    "Never change TLS verification, Guard/CORS/JWT semantics, counters or expected errors to make a gate green."
+  ],
+  "P10_boundary": {
+    "state": "Read-only preparation remains valid context, no formal start",
+    "prerequisites": [
+      "P08 current PASS",
+      "P09 current PASS"
+    ],
+    "carry_forward": [
+      "Identity-backed worker start/stop missing",
+      "Gateway combined start uses old P05 entrypoint",
+      "Isolated runtime binding/reset/offline frontend packaging remain P10 work",
+      "NativeRunner provenance means binary-only bundle is insufficient"
+    ]
+  },
+  "actions_performed_by_this_agent": {
+    "repository_source_changes": false,
+    "claims_changes": false,
+    "registrations_changes": false,
+    "evidence_changes": false,
+    "build": false,
+    "services": false,
+    "tests": false,
+    "browser": false,
+    "network": false,
+    "only_written_file": ".plan/reviews/P08-P09-root-execution-schedule.json"
+  }
+}

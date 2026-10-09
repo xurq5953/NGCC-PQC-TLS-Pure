@@ -1,0 +1,32 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+set positional-arguments
+
+gate gate_id:
+    @bash "{{justfile_directory()}}/run.sh" "$1"
+
+fmt:
+    @bash "{{justfile_directory()}}/run.sh" fmt
+
+prepare-assets:
+    @bash "{{justfile_directory()}}/run.sh" prepare-assets
+
+provision-main:
+    @bash "{{justfile_directory()}}/run.sh" provision-main
+
+provision-clean:
+    @bash "{{justfile_directory()}}/run.sh" provision-clean
+
+start-demo:
+    @bash "{{justfile_directory()}}/run.sh" start-demo
+
+stop-demo:
+    @bash "{{justfile_directory()}}/run.sh" stop-demo
+
+health-check:
+    @bash "{{justfile_directory()}}/run.sh" health-check
+
+status:
+    @bash "{{justfile_directory()}}/run.sh" status
+
+reset-demo confirmation:
+    @bash "{{justfile_directory()}}/run.sh" reset-demo "$1"

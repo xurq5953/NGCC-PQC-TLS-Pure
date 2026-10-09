@@ -1,0 +1,32 @@
+{
+  "files.autoSave": "afterDelay",
+  "editor.wordWrap": "on",
+  "oxc.fmt.configPath": ".oxfmtrc.json",
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "editor.formatOnSave": true,
+  "editor.fontVariations": false,
+  "claudeCode.allowDangerouslySkipPermissions": true,
+  "claudeCode.environmentVariables": [],
+  "claudeCode.initialPermissionMode": "bypassPermissions",
+
+  "github.copilot.chat.commitMessageGeneration.instructions": [
+    {
+      "text": "ALWAYS write the commit message in English, even when the diff contains Chinese text, comments, or identifiers. Never output Chinese characters. Follow Conventional Commits: `type(scope): summary`. Types: feat, fix, refactor, docs, chore, ci, test, perf, style. Scope is the affected module, e.g. cli, system, business, web, deploy, menu, auth, hr, radar, dependency. Summary must be imperative mood, lowercase, under 50 chars, and describe the intent of the change. Add a body (wrapped at 72 chars) only when the reasoning is not obvious from the summary."
+    }
+  ],
+  "python.terminal.activateEnvironment": false,
+  "github.copilot.chat.reviewSelection.instructions": [],
+  "files.associations": {
+    "*.log": "ansi",
+    "*.log.*": "ansi"
+  },
+  "python.analysis.typeCheckingMode": "on",
+  // 禁用 VS Code 自带的 .env 解析器 —— 它不支持多行带引号的值
+  // (如 TORTOISE_ORM),会把 `'{` 残片注入 os.environ 导致 pydantic-settings
+  // 解析失败. pydantic-settings 在 Settings() 里用 python-dotenv 正确读 .env,
+  // 无需 VS Code 再做一次.
+  "python.envFile": "",
+  "python.testing.pytestArgs": ["tests"],
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestEnabled": true
+}

@@ -1,0 +1,959 @@
+{
+  "objects": {
+    "acceptance_result": {
+      "fields": [
+        {
+          "name": "item",
+          "python_type": "ItemResult",
+          "required": true,
+          "typescript_type": "ItemResult"
+        },
+        {
+          "name": "run_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "schema_version",
+          "python_type": "SchemaVersion",
+          "required": true,
+          "typescript_type": "SchemaVersion"
+        }
+      ],
+      "type_name": "AcceptanceResult"
+    },
+    "algorithm_manifest": {
+      "fields": [
+        {
+          "name": "algorithm_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        },
+        {
+          "name": "backend",
+          "python_type": "Backend",
+          "required": true,
+          "typescript_type": "Backend"
+        },
+        {
+          "name": "entrypoint_id",
+          "python_type": "ControlledRef",
+          "required": true,
+          "typescript_type": "ControlledRef"
+        },
+        {
+          "name": "implementation_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        },
+        {
+          "name": "key_format",
+          "python_type": "AlgorithmManifestKeyFormatInline",
+          "required": true,
+          "typescript_type": "AlgorithmManifestKeyFormatInline"
+        },
+        {
+          "name": "kind",
+          "python_type": "AlgorithmKind",
+          "required": true,
+          "typescript_type": "AlgorithmKind"
+        },
+        {
+          "name": "length_bounds",
+          "python_type": "AlgorithmManifestLengthBoundsInline",
+          "required": true,
+          "typescript_type": "AlgorithmManifestLengthBoundsInline"
+        },
+        {
+          "name": "length_reason_code",
+          "python_type": "ReasonCode",
+          "required": true,
+          "typescript_type": "ReasonCode"
+        },
+        {
+          "name": "license",
+          "python_type": "str",
+          "required": true,
+          "typescript_type": "string"
+        },
+        {
+          "name": "operations",
+          "python_type": "list[Operation]",
+          "required": true,
+          "typescript_type": "Array<Operation>"
+        },
+        {
+          "name": "parameter_set_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        },
+        {
+          "name": "registration_id",
+          "python_type": "str",
+          "required": true,
+          "typescript_type": "string"
+        },
+        {
+          "name": "required_cpu_features",
+          "python_type": "list[str]",
+          "required": true,
+          "typescript_type": "Array<string>"
+        },
+        {
+          "name": "schema_version",
+          "python_type": "SchemaVersion",
+          "required": true,
+          "typescript_type": "SchemaVersion"
+        },
+        {
+          "name": "security_claim",
+          "python_type": "None | AlgorithmManifestSecurityClaimAnyOf1Inline",
+          "required": true,
+          "typescript_type": "null | AlgorithmManifestSecurityClaimAnyOf1Inline"
+        },
+        {
+          "name": "signature_length_mode",
+          "python_type": "SignatureLengthMode | None",
+          "required": true,
+          "typescript_type": "SignatureLengthMode | null"
+        },
+        {
+          "name": "source_commit",
+          "python_type": "str",
+          "required": true,
+          "typescript_type": "string"
+        },
+        {
+          "name": "upstream",
+          "python_type": "str",
+          "required": true,
+          "typescript_type": "string"
+        }
+      ],
+      "type_name": "AlgorithmManifest"
+    },
+    "crypto_result": {
+      "fields": [
+        {
+          "name": "algorithm_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        },
+        {
+          "name": "error",
+          "python_type": "Error | None",
+          "required": true,
+          "typescript_type": "Error | null"
+        },
+        {
+          "name": "exit_code",
+          "python_type": "Literal[0, 2, 3, 4]",
+          "required": true,
+          "typescript_type": "0 | 2 | 3 | 4"
+        },
+        {
+          "name": "implementation_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        },
+        {
+          "name": "items",
+          "python_type": "list[CryptoResultItem]",
+          "required": true,
+          "typescript_type": "Array<CryptoResultItem>"
+        },
+        {
+          "name": "key_refs",
+          "python_type": "CryptoKeyRefs | None",
+          "required": true,
+          "typescript_type": "CryptoKeyRefs | null"
+        },
+        {
+          "name": "native_wall_ms",
+          "python_type": "ObservedMs",
+          "required": true,
+          "typescript_type": "ObservedMs"
+        },
+        {
+          "name": "native_wall_reason_code",
+          "python_type": "ReasonCode",
+          "required": true,
+          "typescript_type": "ReasonCode"
+        },
+        {
+          "name": "operation",
+          "python_type": "Operation",
+          "required": true,
+          "typescript_type": "Operation"
+        },
+        {
+          "name": "parameter_set_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        },
+        {
+          "name": "schema_version",
+          "python_type": "SchemaVersion",
+          "required": true,
+          "typescript_type": "SchemaVersion"
+        },
+        {
+          "name": "shared_secret_length",
+          "python_type": "int | None",
+          "required": true,
+          "typescript_type": "number | null"
+        },
+        {
+          "name": "shared_secret_match",
+          "python_type": "bool | None",
+          "required": true,
+          "typescript_type": "boolean | null"
+        },
+        {
+          "name": "status",
+          "python_type": "Literal['PROCESSED', 'ERROR']",
+          "required": true,
+          "typescript_type": "\"PROCESSED\" | \"ERROR\""
+        },
+        {
+          "name": "task_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        }
+      ],
+      "type_name": "CryptoResult"
+    },
+    "crypto_task": {
+      "fields": [
+        {
+          "name": "algorithm_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        },
+        {
+          "name": "ciphertext_ref",
+          "python_type": "ControlledRef | None",
+          "required": true,
+          "typescript_type": "ControlledRef | null"
+        },
+        {
+          "name": "implementation_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        },
+        {
+          "name": "iterations",
+          "python_type": "int | None",
+          "required": true,
+          "typescript_type": "number | null"
+        },
+        {
+          "name": "key_ref",
+          "python_type": "ControlledRef | None",
+          "required": true,
+          "typescript_type": "ControlledRef | null"
+        },
+        {
+          "name": "message_refs",
+          "python_type": "list[ControlledRef]",
+          "required": true,
+          "typescript_type": "Array<ControlledRef>"
+        },
+        {
+          "name": "operation",
+          "python_type": "Operation",
+          "required": true,
+          "typescript_type": "Operation"
+        },
+        {
+          "name": "output_refs",
+          "python_type": "list[ControlledRef]",
+          "required": true,
+          "typescript_type": "Array<ControlledRef>"
+        },
+        {
+          "name": "parameter_set_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        },
+        {
+          "name": "schema_version",
+          "python_type": "SchemaVersion",
+          "required": true,
+          "typescript_type": "SchemaVersion"
+        },
+        {
+          "name": "signature_refs",
+          "python_type": "list[ControlledRef]",
+          "required": true,
+          "typescript_type": "Array<ControlledRef>"
+        },
+        {
+          "name": "task_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        }
+      ],
+      "type_name": "CryptoTask"
+    },
+    "dataset": {
+      "fields": [
+        {
+          "name": "created_at",
+          "python_type": "Timestamp",
+          "required": true,
+          "typescript_type": "Timestamp"
+        },
+        {
+          "name": "currency",
+          "python_type": "Literal['CNY']",
+          "required": true,
+          "typescript_type": "\"CNY\""
+        },
+        {
+          "name": "dataset_digest",
+          "python_type": "Sha256 | None",
+          "required": true,
+          "typescript_type": "Sha256 | null"
+        },
+        {
+          "name": "dataset_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "generator_version",
+          "python_type": "str",
+          "required": true,
+          "typescript_type": "string"
+        },
+        {
+          "name": "items",
+          "python_type": "list[Payment]",
+          "required": true,
+          "typescript_type": "Array<Payment>"
+        },
+        {
+          "name": "schema_version",
+          "python_type": "SchemaVersion",
+          "required": true,
+          "typescript_type": "SchemaVersion"
+        },
+        {
+          "name": "seed",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "state",
+          "python_type": "DatasetState",
+          "required": true,
+          "typescript_type": "DatasetState"
+        }
+      ],
+      "type_name": "Dataset"
+    },
+    "effective_capabilities": {
+      "fields": [
+        {
+          "name": "actual_implementation",
+          "python_type": "Implementation",
+          "required": true,
+          "typescript_type": "Implementation"
+        },
+        {
+          "name": "algorithm_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        },
+        {
+          "name": "available",
+          "python_type": "bool",
+          "required": true,
+          "typescript_type": "boolean"
+        },
+        {
+          "name": "binary_sha256",
+          "python_type": "Sha256 | None",
+          "required": true,
+          "typescript_type": "Sha256 | null"
+        },
+        {
+          "name": "build_id",
+          "python_type": "ControlledRef | None",
+          "required": true,
+          "typescript_type": "ControlledRef | null"
+        },
+        {
+          "name": "built",
+          "python_type": "bool",
+          "required": true,
+          "typescript_type": "boolean"
+        },
+        {
+          "name": "declared",
+          "python_type": "bool",
+          "required": true,
+          "typescript_type": "boolean"
+        },
+        {
+          "name": "implementation_evidence",
+          "python_type": "ControlledRef | None",
+          "required": true,
+          "typescript_type": "ControlledRef | null"
+        },
+        {
+          "name": "implementation_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        },
+        {
+          "name": "parameter_set_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        },
+        {
+          "name": "reason_code",
+          "python_type": "ReasonCode",
+          "required": true,
+          "typescript_type": "ReasonCode"
+        },
+        {
+          "name": "requested_implementation",
+          "python_type": "Implementation",
+          "required": true,
+          "typescript_type": "Implementation"
+        },
+        {
+          "name": "runtime_compatible",
+          "python_type": "bool",
+          "required": true,
+          "typescript_type": "boolean"
+        },
+        {
+          "name": "schema_version",
+          "python_type": "SchemaVersion",
+          "required": true,
+          "typescript_type": "SchemaVersion"
+        },
+        {
+          "name": "selftest_passed",
+          "python_type": "bool",
+          "required": true,
+          "typescript_type": "boolean"
+        }
+      ],
+      "type_name": "EffectiveCapabilities"
+    },
+    "payment_packet": {
+      "fields": [
+        {
+          "name": "packet_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "records",
+          "python_type": "list[PaymentPacketRecordsItemsInline]",
+          "required": true,
+          "typescript_type": "Array<PaymentPacketRecordsItemsInline>"
+        },
+        {
+          "name": "request_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "run_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        }
+      ],
+      "type_name": "PaymentPacket"
+    },
+    "run_config": {
+      "fields": [
+        {
+          "name": "algorithm",
+          "python_type": "AlgorithmSelection",
+          "required": true,
+          "typescript_type": "AlgorithmSelection"
+        },
+        {
+          "name": "concurrency",
+          "python_type": "Literal[1]",
+          "required": true,
+          "typescript_type": "1"
+        },
+        {
+          "name": "connect_timeout_s",
+          "python_type": "Literal[10]",
+          "required": true,
+          "typescript_type": "10"
+        },
+        {
+          "name": "connection_policy",
+          "python_type": "Literal['fresh_per_packet']",
+          "required": true,
+          "typescript_type": "\"fresh_per_packet\""
+        },
+        {
+          "name": "dataset_digest",
+          "python_type": "Sha256",
+          "required": true,
+          "typescript_type": "Sha256"
+        },
+        {
+          "name": "dataset_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "generator_version",
+          "python_type": "str",
+          "required": true,
+          "typescript_type": "string"
+        },
+        {
+          "name": "packet_size",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "packet_timeout_s",
+          "python_type": "Literal[120]",
+          "required": true,
+          "typescript_type": "120"
+        },
+        {
+          "name": "run_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "run_timeout_s",
+          "python_type": "Literal[600]",
+          "required": true,
+          "typescript_type": "600"
+        },
+        {
+          "name": "schema_version",
+          "python_type": "SchemaVersion",
+          "required": true,
+          "typescript_type": "SchemaVersion"
+        },
+        {
+          "name": "threads",
+          "python_type": "Literal[1]",
+          "required": true,
+          "typescript_type": "1"
+        },
+        {
+          "name": "timing_policy",
+          "python_type": "Literal['batch-monotonic-v1']",
+          "required": true,
+          "typescript_type": "\"batch-monotonic-v1\""
+        },
+        {
+          "name": "tls_profile",
+          "python_type": "TlsProfile",
+          "required": true,
+          "typescript_type": "TlsProfile"
+        },
+        {
+          "name": "tls_profile_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        }
+      ],
+      "type_name": "RunConfig"
+    },
+    "run_context": {
+      "fields": [
+        {
+          "name": "algorithm_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        },
+        {
+          "name": "allowed_records",
+          "python_type": "list[RunContextAllowedRecordsItemsInline]",
+          "required": true,
+          "typescript_type": "Array<RunContextAllowedRecordsItemsInline>"
+        },
+        {
+          "name": "dataset_digest",
+          "python_type": "Sha256",
+          "required": true,
+          "typescript_type": "Sha256"
+        },
+        {
+          "name": "dataset_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "key_id",
+          "python_type": "EntityId",
+          "required": true,
+          "typescript_type": "EntityId"
+        },
+        {
+          "name": "parameter_set_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        },
+        {
+          "name": "payer_id",
+          "python_type": "EntityId",
+          "required": true,
+          "typescript_type": "EntityId"
+        },
+        {
+          "name": "public_key_digest",
+          "python_type": "Sha256",
+          "required": true,
+          "typescript_type": "Sha256"
+        },
+        {
+          "name": "public_key_format",
+          "python_type": "str",
+          "required": true,
+          "typescript_type": "string"
+        },
+        {
+          "name": "public_key_ref",
+          "python_type": "ControlledRef",
+          "required": true,
+          "typescript_type": "ControlledRef"
+        },
+        {
+          "name": "run_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "schema_version",
+          "python_type": "SchemaVersion",
+          "required": true,
+          "typescript_type": "SchemaVersion"
+        },
+        {
+          "name": "session_auth_ref",
+          "python_type": "ControlledRef",
+          "required": true,
+          "typescript_type": "ControlledRef"
+        },
+        {
+          "name": "tls_profile_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        }
+      ],
+      "type_name": "RunContext"
+    },
+    "run_event": {
+      "fields": [
+        {
+          "name": "elapsed_ms",
+          "python_type": "float | None",
+          "required": true,
+          "typescript_type": "number | null"
+        },
+        {
+          "name": "event_type",
+          "python_type": "EventType",
+          "required": true,
+          "typescript_type": "EventType"
+        },
+        {
+          "name": "item_result",
+          "python_type": "ItemResult | None",
+          "required": true,
+          "typescript_type": "ItemResult | null"
+        },
+        {
+          "name": "occurred_at",
+          "python_type": "Timestamp",
+          "required": true,
+          "typescript_type": "Timestamp"
+        },
+        {
+          "name": "packet_id",
+          "python_type": "Uuid | None",
+          "required": true,
+          "typescript_type": "Uuid | null"
+        },
+        {
+          "name": "payment_id",
+          "python_type": "EntityId | None",
+          "required": true,
+          "typescript_type": "EntityId | null"
+        },
+        {
+          "name": "reason_code",
+          "python_type": "ReasonCode",
+          "required": true,
+          "typescript_type": "ReasonCode"
+        },
+        {
+          "name": "run_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "schema_version",
+          "python_type": "SchemaVersion",
+          "required": true,
+          "typescript_type": "SchemaVersion"
+        },
+        {
+          "name": "seq",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "state",
+          "python_type": "RunState | None",
+          "required": true,
+          "typescript_type": "RunState | null"
+        }
+      ],
+      "type_name": "RunEvent"
+    },
+    "run_result": {
+      "fields": [
+        {
+          "name": "acceptance_curve",
+          "python_type": "list[RunResultAcceptanceCurveItemsInline]",
+          "required": true,
+          "typescript_type": "Array<RunResultAcceptanceCurveItemsInline>"
+        },
+        {
+          "name": "accepted_throughput",
+          "python_type": "float | None",
+          "required": true,
+          "typescript_type": "number | null"
+        },
+        {
+          "name": "attempts",
+          "python_type": "list[Attempt]",
+          "required": true,
+          "typescript_type": "Array<Attempt>"
+        },
+        {
+          "name": "build_ids",
+          "python_type": "list[ControlledRef]",
+          "required": true,
+          "typescript_type": "Array<ControlledRef>"
+        },
+        {
+          "name": "combined_change",
+          "python_type": "bool",
+          "required": true,
+          "typescript_type": "boolean"
+        },
+        {
+          "name": "config",
+          "python_type": "RunConfig",
+          "required": true,
+          "typescript_type": "RunConfig"
+        },
+        {
+          "name": "counts",
+          "python_type": "Counts",
+          "required": true,
+          "typescript_type": "Counts"
+        },
+        {
+          "name": "environment_digest",
+          "python_type": "Sha256",
+          "required": true,
+          "typescript_type": "Sha256"
+        },
+        {
+          "name": "error",
+          "python_type": "Error | None",
+          "required": true,
+          "typescript_type": "Error | null"
+        },
+        {
+          "name": "items",
+          "python_type": "list[ItemResult]",
+          "required": true,
+          "typescript_type": "Array<ItemResult>"
+        },
+        {
+          "name": "mode",
+          "python_type": "DisplayMode",
+          "required": true,
+          "typescript_type": "DisplayMode"
+        },
+        {
+          "name": "run_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "schema_version",
+          "python_type": "SchemaVersion",
+          "required": true,
+          "typescript_type": "SchemaVersion"
+        },
+        {
+          "name": "state",
+          "python_type": "RunState",
+          "required": true,
+          "typescript_type": "RunState"
+        },
+        {
+          "name": "throughput_reason_code",
+          "python_type": "ReasonCode",
+          "required": true,
+          "typescript_type": "ReasonCode"
+        },
+        {
+          "name": "timings",
+          "python_type": "Timings",
+          "required": true,
+          "typescript_type": "Timings"
+        }
+      ],
+      "type_name": "RunResult"
+    },
+    "tls_profile": {
+      "fields": [
+        {
+          "name": "ca_ref",
+          "python_type": "ControlledRef",
+          "required": true,
+          "typescript_type": "ControlledRef"
+        },
+        {
+          "name": "cipher_policy",
+          "python_type": "Literal['TLS_AES_128_GCM_SHA256']",
+          "required": true,
+          "typescript_type": "\"TLS_AES_128_GCM_SHA256\""
+        },
+        {
+          "name": "connection_policy",
+          "python_type": "Literal['fresh_per_packet']",
+          "required": true,
+          "typescript_type": "\"fresh_per_packet\""
+        },
+        {
+          "name": "early_data",
+          "python_type": "Literal[False]",
+          "required": true,
+          "typescript_type": "false"
+        },
+        {
+          "name": "endpoint_ref",
+          "python_type": "ControlledRef",
+          "required": true,
+          "typescript_type": "ControlledRef"
+        },
+        {
+          "name": "expected_cert_public_key_type",
+          "python_type": "Literal['ECDSA P-256']",
+          "required": true,
+          "typescript_type": "\"ECDSA P-256\""
+        },
+        {
+          "name": "expected_group",
+          "python_type": "ActualGroup",
+          "required": true,
+          "typescript_type": "ActualGroup"
+        },
+        {
+          "name": "http_version",
+          "python_type": "Literal['1.1']",
+          "required": true,
+          "typescript_type": "\"1.1\""
+        },
+        {
+          "name": "id",
+          "python_type": "Literal['tls-classical-v1', 'tls-hybrid-v1']",
+          "required": true,
+          "typescript_type": "\"tls-classical-v1\" | \"tls-hybrid-v1\""
+        },
+        {
+          "name": "schema_version",
+          "python_type": "SchemaVersion",
+          "required": true,
+          "typescript_type": "SchemaVersion"
+        },
+        {
+          "name": "server_name",
+          "python_type": "Literal['localhost']",
+          "required": true,
+          "typescript_type": "\"localhost\""
+        },
+        {
+          "name": "session_resumption",
+          "python_type": "Literal[False]",
+          "required": true,
+          "typescript_type": "false"
+        },
+        {
+          "name": "source_build_evidence",
+          "python_type": "TlsProfileSourceBuildEvidenceInline",
+          "required": true,
+          "typescript_type": "TlsProfileSourceBuildEvidenceInline"
+        },
+        {
+          "name": "tls_version",
+          "python_type": "Literal['1.3']",
+          "required": true,
+          "typescript_type": "\"1.3\""
+        },
+        {
+          "name": "verify_hostname",
+          "python_type": "Literal[True]",
+          "required": true,
+          "typescript_type": "true"
+        },
+        {
+          "name": "verify_peer",
+          "python_type": "Literal[True]",
+          "required": true,
+          "typescript_type": "true"
+        }
+      ],
+      "type_name": "TlsProfile"
+    }
+  },
+  "schema_source_sha256": "6d46909302fa66d259aa51f8ae944f9e8752bdec4e7232a2f9bf263edc37258e"
+}

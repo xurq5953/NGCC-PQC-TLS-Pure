@@ -1,0 +1,80 @@
+{
+  "review_id": "P07-close-next-helper-review",
+  "reviewed_date": "2026-10-03",
+  "revision": 2,
+  "review_status": "STATIC_REVIEW_ONLY",
+  "decision": "NO_REMAINING_ORDINARY_CLOSE_PREFLIGHT_CLAIM_LOSS_FOUND; FORMAL_SUCCESS_UNVERIFIED",
+  "scope": [
+    ".plan/p07-success-catalog.py",
+    ".plan/p07-close-next.py",
+    ".plan/p07-restoration-inspect.py"
+  ],
+  "execution": {
+    "helpers_run": false,
+    "tests_build_browser_database_or_service_run": false,
+    "success_evidence_generated": false,
+    "measurement_context": "Parent reports P07-G05 diagnostic measurement is in progress; no runtime or new success artifacts were inspected by this review."
+  },
+  "previous_findings_resolution": [
+    {
+      "id": "CAT-RAW-EVIDENCE-INTEGRITY",
+      "status": "FIXED_IN_SOURCE",
+      "details": "The catalog now checks the exact seven gate IDs, current evidence artifact SHA-256, outer and nested PASS states, zero exit code, matching gate identity, positive/equal assertion count, no skips/failures, and matching command/cwd (.plan/p07-success-catalog.py:26-43)."
+    },
+    {
+      "id": "CAT-EXACT-RUN-COVERAGE",
+      "status": "FIXED_IN_SOURCE",
+      "details": "The catalog now asserts 16 rows, 16 distinct run_id values, and exact per-gate counts; close-next repeats the distinct-ID and per-gate checks (.plan/p07-success-catalog.py:90-95; .plan/p07-close-next.py:19-24)."
+    },
+    {
+      "id": "CLOSE-NONATOMIC-RELEASE",
+      "status": "FIXED_FOR_ORDINARY_PREFLIGHT_AND_CAUGHT_EXCEPTIONS",
+      "details": "P01-P07 current evidence, target-plan states/claims/scopes, catalog, restore predicates, and C08 JSON are checked before mutations. Inside the mutation block, caught exceptions restore saved P07/measurement claims and metadata and remove helper-created next claims (.plan/p07-close-next.py:25-68, 103-148). Process-crash cross-file atomicity was excluded from this review."
+    },
+    {
+      "id": "RESTORE-PROOF-UNDERCONSUMED",
+      "status": "SUBSTANTIALLY_FIXED_IN_SOURCE",
+      "details": "Close-next now consumes identity/metadata/no-mutation/production-route booleans, the exact 20999 health origin and ok status, PID agreement, and recorded_at after tested_at. The read-only producer checks the saved/current process identity twice, direct no-proxy 20999 health, and the expected production routes (.plan/p07-close-next.py:35-41; .plan/p07-restoration-inspect.py:15-39)."
+    },
+    {
+      "id": "NEXT-CLAIM-PARTIAL-ALLOCATION",
+      "status": "FIXED_FOR_ORDINARY_PREFLIGHT_AND_CAUGHT_EXCEPTIONS",
+      "details": "Both target plans are checked before mutation; next claims are tracked and removed on caught exceptions, with the original claim bytes restored (.plan/p07-close-next.py:52-64, 107-148)."
+    }
+  ],
+  "remaining_source_findings": [
+    {
+      "id": "CATALOG-CURRENTNESS-PREFLIGHT",
+      "severity": "medium",
+      "classification": "SOURCE_GAP; DOWNSTREAM_CLOSE_BARRIER_REMAINS_FAIL_CLOSED",
+      "file": ".plan/p07-success-catalog.py",
+      "lines": "25-45, 100-102",
+      "issue": "The catalog verifies that stored P07 evidence and raw gate reports agree, then opens the live database and writes P07-current-formal-run-catalog.json. It does not check current P07 source snapshots or current P04/P05/P06 evidence before writing. If stored evidence still says PASS but has become stale, the script can write a current-named catalog. Close-next later checks source/dependency freshness before releasing claims or writing a handoff, so this gap does not bypass that final barrier.",
+      "recommendation": "Before opening the database and before writing the catalog, run the same read-only route_plan.check_evidence chain used by close-next, or label the artifact as historical until close-next has validated currentness."
+    },
+    {
+      "id": "RESTORE-PROOF-AGE-BOUND",
+      "severity": "low",
+      "classification": "SOURCE_HARDENING_GAP; NEEDS_FRESH_SUCCESS-PATH_OBSERVATION",
+      "file": ".plan/p07-close-next.py",
+      "lines": "35-41",
+      "issue": "The consumer checks recorded_at >= evidence.tested_at, but does not bound the proof age against close-next's current time or repeat the read-only health check. If close-next is delayed after a successful inspection, the file may no longer describe the live 20999 service. This is a stale-observation window; it is separate from the preflight/claim rollback path, which otherwise fails closed.",
+      "recommendation": "Use a bounded max age relative to datetime.now(timezone.utc), or perform the read-only restoration/route inspection immediately before close-next."
+    }
+  ],
+  "verified_fail_closed_logic": {
+    "catalog": "Exact gate-set coverage, raw report identity/status/exit/assertion checks and artifact hash linkage are present. It asserts 16 actual rows, 16 unique Run IDs and exact per-gate counts before writing its output.",
+    "before_mutation": "P07 evidence identity and exact gate set, catalog/evidence binding, owned P07 and measurement claims, P07 source snapshot, restore proof, P01-P07 evidence/dependency chain, both next-plan claim paths/states/scopes, and all C08 records are checked before entering the mutation block. These ordinary precondition failures do not write the P07 handoff or release claims.",
+    "during_mutation": "On caught exceptions, the helper attempts to remove only helper-created next claims, restore original P07/measurement claim bytes, and restore prior metadata files. Cross-file process-crash atomicity and rollback failure caused by external concurrent filesystem interference were not certified.",
+    "plan_boundary": "P08 and P09 remain dependent on current P07 PASS. P10 remains dependent on both P08 and P09 current PASS."
+  },
+  "real_success_path_still_required": [
+    "A new complete seven-gate P07 formal evidence record with all seven raw reports PASS and current P07 source plus P04/P05/P06 dependency evidence.",
+    "A catalog generated from that exact formal evidence and live metadata showing 16 unique Run IDs with the expected per-gate distribution.",
+    "A post-run restoration observation with identity, live 20999 health and expected production routes, followed by a successful current-chain close-next handoff."
+  ],
+  "not_claimed": [
+    "No helper was executed or end-to-end success path accepted.",
+    "No P07 PASS, P08/P09 start, claim release, or P10 eligibility is asserted by this review."
+  ]
+}

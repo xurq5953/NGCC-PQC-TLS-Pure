@@ -1,0 +1,26 @@
+{
+  "plan_id": "P08",
+  "status": "REPAIR_PENDING_FORMAL_VERIFICATION",
+  "source": "tests/ui/pqc/browser/driver.mjs",
+  "failed_raw": ".plan/evidence/raw/P08/20261003T141632-19b478aac985/P08-G01.json",
+  "real_observations": [
+    "Normal browser authentication completed.",
+    "Actual generate and freeze HTTP requests completed for 100 records.",
+    "The visible real ECDSA option was not found by role=option."
+  ],
+  "locked_component_source": "naive-ui/es/_internal/select-menu/src/SelectOption.mjs",
+  "component_behavior": {
+    "node": "div without an option role",
+    "option_class": "n-base-select-option",
+    "disabled_class": "n-base-select-option--disabled",
+    "disabled_click": "returns before the selection handler"
+  },
+  "changes": [
+    "Numeric input uses normal Tab blur before waiting for its enabled generate button.",
+    "Each response waiter immediately handles teardown rejection while later await preserves the original failure.",
+    "Selection uses visible locked-component menu entries and exact real capability labels.",
+    "Unavailable selection checks the real disabled state, unchanged model and absence of the selected class."
+  ],
+  "product_source_changed": false,
+  "formal_pass": false
+}

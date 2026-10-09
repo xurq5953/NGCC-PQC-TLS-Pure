@@ -1,0 +1,87 @@
+{
+  "plan_id": "P07",
+  "review_type": "read-only G05 timeout diagnosis and process-watchdog patch review",
+  "reviewed_at": "2026-10-03",
+  "status": "PATCH_SOURCE_REVIEWED_FORMAL_REVALIDATION_PENDING",
+  "scope": [
+    "Plan/00_START_HERE.md",
+    "Plan/00_COMMON_EXECUTION_SPEC.md",
+    "Plan/00_CONTRACT_BASELINE.md",
+    "Plan/plan_index.json",
+    "Plan/P07_批量执行与实验保存.md",
+    "tests/runs/gates.py",
+    "tests/runs/bank_fault_entrypoint.py",
+    "app/business/pqc/transport/client.py",
+    "native/core/process_control.py",
+    "worker/pqc/engine.py",
+    "app/business/pqc/orchestration/observations.py",
+    ".runtime/upstream/curl/include/curl/curlver.h",
+    ".runtime/upstream/curl/lib/connect.h",
+    ".runtime/upstream/curl/lib/connect.c",
+    ".runtime/upstream/curl/lib/vtls/vtls.c",
+    ".plan/reviews/P07-G05-timeout-actual-diagnostic.json"
+  ],
+  "actual_runtime_diagnostic": {
+    "artifact": ".plan/reviews/P07-G05-timeout-actual-diagnostic.json",
+    "run_id": "fcb3750a-dc5d-425d-a4e3-824b6763b957",
+    "run_state": "FAILED",
+    "accepted": 100,
+    "attempt_state": "UNKNOWN",
+    "transport_outcome": "UNKNOWN",
+    "curl_exit_code": -15,
+    "write_out": "unavailable_or_invalid",
+    "batch_elapsed_ms": 125051.439079,
+    "confirmed_scope": "The sole failing conjunct is curl_exit_code==28; the diagnostic records -15. The transport and attempt remain UNKNOWN and the committed acceptances remain ACCEPTED.",
+    "interpretation": "-15 is consistent with SIGTERM from the parent wait timeout. This confirms the outer watchdog won; it does not, by itself, prove which exact curl internal function was executing at signal time."
+  },
+  "curl_shutdown_source_evidence": {
+    "version": ".runtime/upstream/curl/include/curl/curlver.h:35,62 identifies the local tree as 8.14.0-DEV / 0x080e00.",
+    "default_budget": ".runtime/upstream/curl/lib/connect.h:45 defines DEFAULT_SHUTDOWN_TIMEOUT_MS as 2*1000.",
+    "budget_selection": ".runtime/upstream/curl/lib/connect.c:163-180 uses an explicit positive shutdown timeout, otherwise the handle shutdown timeout, otherwise DEFAULT_SHUTDOWN_TIMEOUT_MS.",
+    "blocking_shutdown": ".runtime/upstream/curl/lib/vtls/vtls.c:1806-1872 starts the shutdown budget and the blocking SSL shutdown polls using Curl_shutdown_timeleft until completion or timeout.",
+    "conclusion": "A 120-second transfer deadline can be followed by up to 2 seconds of TLS connection shutdown before curl returns to its caller and emits final write-out. The former parent deadline of 122 seconds left no scheduling/poll/write-out margin. The source plus actual -15 diagnostic make this a strong causal explanation, but the run artifact does not record a curl trace proving the exact shutdown call was active."
+  },
+  "watchdog_review": {
+    "location": [
+      "app/business/pqc/transport/client.py:38-39, 1043-1044, 1145-1148",
+      "native/core/process_control.py:112-133"
+    ],
+    "current_patch": "_PROCESS_TIMEOUT_S = _CURL_TIMEOUT_S + 5, with comments that curl has a separate 2-second shutdown budget and network max-time remains 120 seconds.",
+    "safety_assessment": "The five seconds are only parent process-exit grace after the unchanged --max-time 120, not a longer request timeout or retry allowance. It covers curl's documented-in-source 2-second shutdown budget plus roughly 3 seconds for polling/scheduling/write-out. At the 125-second hard deadline wait_process still raises TimeoutExpired and uses the existing stop_group sequence (TERM, bounded wait, KILL if needed, bounded reap); there is no unbounded child wait. G05's worker wait bound is 175 seconds, leaving room for the 125-second wait and the existing bounded cleanup. This is a reasonable, narrowly scoped fix; the formal rerun must prove curl exits naturally with code 28 before the outer watchdog.",
+    "unchanged_contract": [
+      "curl --max-time remains 120 seconds",
+      "Run packet_timeout_s remains 120 and run_timeout_s remains 600",
+      "Nginx proxy_read_timeout remains 120 seconds",
+      "Attempt/transport timeout classification remains UNKNOWN",
+      "No automatic resend is added",
+      "P07-G05 still requires curl_exit_code 28"
+    ]
+  },
+  "process_lifecycle_review": {
+    "location": "native/core/process_control.py:19-33, 112-133",
+    "finding": "wait_process uses waitid(WEXITED|WNOHANG|WNOWAIT) to observe natural child exit without reaping. It then ignores zombie members in _live_group and calls process.wait() to reap and return the actual exit code. This path does not explain a natural curl 28 becoming -15. The recorded -15 instead corresponds to the TimeoutExpired branch calling stop_group while the curl leader was still live.",
+    "command_identity": "client.py computes a digest over the prepared curl argv; worker/pqc/lease.py compares it with the actual /proc cmdline digest on the started callback. The supplied runtime diagnostic does not include that digest. Preserve/use the existing owned process identity evidence during the rerun to confirm the runtime command matched the prepared argv; do not weaken identity checks or expose the argv/credentials in ordinary logs."
+  },
+  "stimulus_and_partition": {
+    "locations": [
+      "tests/runs/bank_fault_entrypoint.py:23-24, 195-207",
+      "tests/runs/gates.py:1848-1873",
+      "worker/pqc/engine.py:58-71, 261-268, 282-285"
+    ],
+    "finding": "The fixed fixture sends six chunks with five 25.1-second inter-chunk delays (125.5 seconds after the first chunk); each interval is below the configured 120-second gateway upstream read timeout, and the packets locations use proxy_buffering off. The gate must retain the existing accepted-row, UNKNOWN Attempt, FAILED Run, and curl code 28 expectations. Engine close_pending only changes PENDING rows, so already accepted rows are preserved."
+  },
+  "revalidation_closure": {
+    "change_scope": "app/business/pqc/transport/client.py is in P05 transport scope; this change invalidates source-bound P05 evidence.",
+    "required_order": [
+      "Rerun all six P05 required gates and regenerate valid P05 evidence.",
+      "Then rerun all seven required P07 gates and regenerate P07 evidence, proving G05 observes curl exit 28 before the parent deadline."
+    ],
+    "status": "NOT_RUN_BY_REVIEWER; no P05/P07 gate or test was run in this review."
+  },
+  "execution": {
+    "source_or_test_edits_by_reviewer": false,
+    "tests_build_services_wsl_browser_performance": "NOT_RUN",
+    "formal_p05_or_p07_status": "NOT_ASSERTED",
+    "root_reported_fmt_static_checks": "Reported by root only; not independently rerun or verified here."
+  }
+}

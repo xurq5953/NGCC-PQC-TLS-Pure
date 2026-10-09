@@ -1,0 +1,61 @@
+{
+  "diagnostic_only": true,
+  "run_id": "fae04c31-fb09-4e51-9c45-cda7ebb4c4a1",
+  "processed_ids": [
+    "fae04c31-fb09-4e51-9c45-cda7ebb4c4a1"
+  ],
+  "state": "FAILED",
+  "counts": {
+    "accepted": 0,
+    "rejected": 0,
+    "not_sent": 0,
+    "unknown": 100,
+    "pending": 0,
+    "total": 100,
+    "duplicate_attempts": 0
+  },
+  "error_code": "TLS_TRANSPORT_ERROR",
+  "exception_locations": [
+    {
+      "source": "worker/pqc/lease.py",
+      "line": 74,
+      "type": "ValueError",
+      "argc": 1,
+      "public_option_names": [],
+      "proc_state": "D"
+    },
+    {
+      "source": "worker/pqc/lease.py",
+      "line": 213,
+      "type": "ValueError"
+    },
+    {
+      "source": "native/core/process_control.py",
+      "line": 51,
+      "type": "ValueError"
+    },
+    {
+      "source": "native/core/process_control.py",
+      "line": 98,
+      "type": "ValueError"
+    },
+    {
+      "source": "app/business/pqc/transport/client.py",
+      "line": 1145,
+      "type": "ValueError"
+    },
+    {
+      "source": "app/business/pqc/transport/client.py",
+      "line": 934,
+      "type": "FileExistsError"
+    },
+    {
+      "source": "app/business/pqc/transport/client.py",
+      "line": 987,
+      "type": "FileNotFoundError"
+    }
+  ],
+  "actor_nonce": "27957b3fdfe0",
+  "actor_retained": true,
+  "no_automatic_resend": true
+}

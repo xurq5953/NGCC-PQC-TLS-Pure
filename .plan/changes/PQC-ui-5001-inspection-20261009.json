@@ -1,0 +1,419 @@
+{
+  "read_only": true,
+  "business_rows_read": false,
+  "private_log_text_exported": false,
+  "runtimes": [
+    {
+      "runtime": "framework-19999",
+      "pqc_schema": {},
+      "logs": [
+        {
+          "path": "framework/logs/backend.log",
+          "problems": [
+            {
+              "timestamp": null,
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": false,
+              "missing_identifiers": [
+                [
+                  "table",
+                  "biz_pqc_run"
+                ]
+              ],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": false,
+              "missing_identifiers": [
+                [
+                  "table",
+                  "biz_pqc_run"
+                ]
+              ],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": false,
+              "missing_identifiers": [
+                [
+                  "table",
+                  "biz_pqc_run"
+                ]
+              ],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": false,
+              "missing_identifiers": [
+                [
+                  "table",
+                  "biz_pqc_run"
+                ]
+              ],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": null,
+              "operational_error": false,
+              "missing_identifiers": [
+                [
+                  "table",
+                  "biz_pqc_run"
+                ]
+              ],
+              "database_locked": false
+            }
+          ]
+        },
+        {
+          "path": "framework/logs/info/info_2026_10_04.log",
+          "problems": [
+            {
+              "timestamp": "2026-10-04 01:08:45",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-04 01:08:49",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-04 03:38:39",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-04 03:38:41",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-04 03:39:57",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-04 03:40:07",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-04 08:04:28",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-04 08:04:30",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-04 13:48:31",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-04 13:48:32",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-04 20:01:24",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-04 20:01:40",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-04 20:01:51",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-04 20:05:21",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-04 20:05:51",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            }
+          ]
+        },
+        {
+          "path": "framework/logs/info/info_2026_10_09.log",
+          "problems": [
+            {
+              "timestamp": "2026-10-09 10:09:05",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-09 10:09:13",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-09 10:09:14",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-09 10:09:25",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-09 10:09:35",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            },
+            {
+              "timestamp": "2026-10-09 10:09:45",
+              "operational_error": true,
+              "missing_identifiers": [],
+              "database_locked": false
+            }
+          ]
+        },
+        {
+          "path": "framework/logs/error/error_2026_10_03.log",
+          "problems": []
+        },
+        {
+          "path": "framework/logs/error/error_2026_10_09.log",
+          "problems": []
+        },
+        {
+          "path": "framework/logs/selftest.log",
+          "problems": []
+        },
+        {
+          "path": "framework/logs/start-offline-missing-modules.log",
+          "problems": []
+        }
+      ]
+    },
+    {
+      "runtime": "p10-main-20999",
+      "pqc_schema": {
+        "biz_pqc_acceptance": [
+          "id",
+          "payment_id",
+          "state",
+          "valid",
+          "reason_code",
+          "payload_digest",
+          "accepted_at",
+          "payment_snapshot",
+          "run_id"
+        ],
+        "biz_pqc_attempt": [
+          "attempt_id",
+          "packet_id",
+          "request_id",
+          "state",
+          "duplicate",
+          "payment_ids",
+          "started_at",
+          "ended_at",
+          "reason_code",
+          "http_status",
+          "response_snapshot",
+          "run_id"
+        ],
+        "biz_pqc_dataset": [
+          "created_by",
+          "created_at",
+          "updated_by",
+          "updated_at",
+          "dataset_id",
+          "owner_id",
+          "state",
+          "generator_version",
+          "seed",
+          "currency",
+          "dataset_digest",
+          "frozen_bytes"
+        ],
+        "biz_pqc_payment_item": [
+          "id",
+          "payment_id",
+          "payer_id",
+          "payee_id",
+          "amount_fen",
+          "currency",
+          "purpose",
+          "dataset_id"
+        ],
+        "biz_pqc_run": [
+          "created_by",
+          "created_at",
+          "updated_by",
+          "updated_at",
+          "run_id",
+          "owner_id",
+          "dataset_digest",
+          "state",
+          "config_snapshot",
+          "result_snapshot",
+          "dataset_id"
+        ],
+        "biz_pqc_run_context": [
+          "id",
+          "context_snapshot",
+          "run_id"
+        ],
+        "biz_pqc_run_event": [
+          "id",
+          "seq",
+          "event_snapshot",
+          "run_id"
+        ]
+      },
+      "logs": [
+        {
+          "path": "tls-payments/p10-main/services/api.log",
+          "problems": []
+        },
+        {
+          "path": "tls-payments/application-p10-main/logs/info/info_2026_10_04.log",
+          "problems": []
+        },
+        {
+          "path": "tls-payments/application-p10-main/logs/info/info_2026_10_09.log",
+          "problems": []
+        },
+        {
+          "path": "tls-payments/application-p10-main/logs/error/error_2026_10_04.log",
+          "problems": []
+        },
+        {
+          "path": "tls-payments/application-p10-main/logs/error/error_2026_10_09.log",
+          "problems": []
+        },
+        {
+          "path": "tls-payments/application-p10-main/logs/guard.log",
+          "problems": []
+        }
+      ]
+    }
+  ]
+}

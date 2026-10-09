@@ -1,0 +1,153 @@
+{
+  "plan_id": "P02",
+  "pack_version": "1.0.0",
+  "status": "PASS",
+  "project_id": "75254d37-4d73-4381-a770-e906c23fa76c",
+  "tested_at": "2026-10-03T11:30:12.539838+00:00",
+  "tested_head": "7bcb1e83f37ed6a21832c206355b2a37da5e2148",
+  "source_snapshot": {
+    "contracts": {
+      "paths": [
+        "contracts/v1"
+      ],
+      "sha256": "c5c217c9c233e8e0bfdc674514b6f00c0da3ca53d2c4e44ba9f77e2ea726f841",
+      "present_files": 36
+    },
+    "contract_tools": {
+      "paths": [
+        "tools/contracts"
+      ],
+      "sha256": "3b3cd45d44953c242b3d760ed533ae6e7c0ae461eaafe9b1d900e4b0d1d901d7",
+      "present_files": 18
+    },
+    "_gate_registration": {
+      "paths": [
+        ".plan/gates/P02.json"
+      ],
+      "sha256": "604bd0cd744c727a4a5a4dc7fea218dd25cb037df09b401f26e1535df5c8baa5",
+      "present_files": 1
+    }
+  },
+  "dependency_evidence_sha256": {
+    "P01": "363112a8e3052ea75b6fc407f5d9fa6df34b25cadcb9770021c868dd7b2177c8"
+  },
+  "gates": [
+    {
+      "id": "P02-G01",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 232,
+      "command": [
+        "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12",
+        "-B",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tools/contracts/test_contracts.py",
+        "P02-G01"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P02/20261003T112945-70938000352e/P02-G01.json",
+      "error": null
+    },
+    {
+      "id": "P02-G02",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 57,
+      "command": [
+        "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12",
+        "-B",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tools/contracts/test_contracts.py",
+        "P02-G02"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P02/20261003T112945-70938000352e/P02-G02.json",
+      "error": null
+    },
+    {
+      "id": "P02-G03",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 131,
+      "command": [
+        "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12",
+        "-B",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tools/contracts/test_contracts.py",
+        "P02-G03"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P02/20261003T112945-70938000352e/P02-G03.json",
+      "error": null
+    },
+    {
+      "id": "P02-G04",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 17,
+      "command": [
+        "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12",
+        "-B",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tools/contracts/test_contracts.py",
+        "P02-G04"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P02/20261003T112945-70938000352e/P02-G04.json",
+      "error": null
+    },
+    {
+      "id": "P02-G05",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 19,
+      "command": [
+        "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12",
+        "-B",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tools/contracts/test_contracts.py",
+        "P02-G05"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P02/20261003T112945-70938000352e/P02-G05.json",
+      "error": null
+    },
+    {
+      "id": "P02-G06",
+      "status": "PASS",
+      "exit_code": 0,
+      "assertions": 233,
+      "command": [
+        "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12",
+        "-B",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tools/contracts/test_contracts.py",
+        "P02-G06"
+      ],
+      "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+      "log": ".plan/evidence/raw/P02/20261003T112945-70938000352e/P02-G06.json",
+      "error": null
+    }
+  ],
+  "artifacts": [
+    {
+      "path": ".plan/evidence/raw/P02/20261003T112945-70938000352e/P02-G01.json",
+      "sha256": "059c094bd40216f0b13e817fc4b882ea81bb51de6a4c804f5079b25f6fb3daa2"
+    },
+    {
+      "path": ".plan/evidence/raw/P02/20261003T112945-70938000352e/P02-G02.json",
+      "sha256": "407dbc750beb19f03033c8b1b3f837d58b0d94a2303a09367405cb7450a31037"
+    },
+    {
+      "path": ".plan/evidence/raw/P02/20261003T112945-70938000352e/P02-G03.json",
+      "sha256": "9acda861f61b7b2e713404fca3bd485fe86604c07e7df1603a1e9ecce9d7ac27"
+    },
+    {
+      "path": ".plan/evidence/raw/P02/20261003T112945-70938000352e/P02-G04.json",
+      "sha256": "966ce3530920baebf156896f1f93cc9b8f7053a0650a09ecd5a4520bb88b2ae2"
+    },
+    {
+      "path": ".plan/evidence/raw/P02/20261003T112945-70938000352e/P02-G05.json",
+      "sha256": "7a39c6e58d9017a0892669fa0f712385a5bac26cd4d1effa1af77633418964d0"
+    },
+    {
+      "path": ".plan/evidence/raw/P02/20261003T112945-70938000352e/P02-G06.json",
+      "sha256": "1b579722c07244ef3a432015a6f28de82eedb62e11477b3513d1d5a52eefdcb8"
+    }
+  ],
+  "known_limits": []
+}

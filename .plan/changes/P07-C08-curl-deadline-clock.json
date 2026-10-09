@@ -1,0 +1,152 @@
+{
+  "plan_id": "P07",
+  "responsible_upstream": [
+    "P03",
+    "P05"
+  ],
+  "status": "CURRENT_FULL_P07_REVALIDATION_PASS",
+  "recorded_at": "2026-10-03T07:48:09.776767+00:00",
+  "files": [
+    "native/core/process_control.py",
+    "app/business/pqc/transport/client.py",
+    "tests/runs/test_deadline_clock.py",
+    "tests/runs/bank_fault_entrypoint.py",
+    "tests/runs/test_curl_chunk_clock.py"
+  ],
+  "change": "Internal wait deadline clock defaults to MONOTONIC; only the frozen Linux curl caller uses CLOCK_MONOTONIC_RAW. Cleanup remains MONOTONIC. The test-only six-chunk response delay also measures its unchanged five 25.1-second gaps in RAW; asyncio sleeps are bounded wake-ups, not the stimulus deadline. No configurable clock, retries or production timeout changes.",
+  "fixture_restart": {
+    "command": "python .plan/wsl-run.py bank bank-stop then python .plan/wsl-run.py runs fault-bank-start",
+    "exit_code": 0,
+    "pid": 399249,
+    "owned_identity_stop": true
+  },
+  "initial_unit": {
+    "before_fixture_alignment": {
+      "passed": 261,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 63.39
+    },
+    "after_fixture_alignment": {
+      "passed": 262,
+      "failed": 1,
+      "seconds": 62.04,
+      "failure": "Test-only assertion compared unittest.mock.call values with ordinary tuples; correcting that assertion preserves the expected two RAW reads and no fallback."
+    }
+  },
+  "actual_clock_probe": ".plan/reviews/P07-clock-source-actual-probe.json",
+  "actual_curl_binary_proof": ".plan/reviews/P07-frozen-curl-clock-build-proof.json",
+  "source_design_review": ".plan/reviews/P07-clock-domain-repair-source-review.json",
+  "failed_raw_root": ".plan/evidence/raw/P07/20261003T071232-a1e89dfbc20b",
+  "causal_limit": "Current clock-domain divergence is verified; paired full-interval RAW timing was not captured for the failed child.",
+  "network_timeout_s": 120,
+  "process_watchdog_s": 125,
+  "unchanged": [
+    "contract1.0.0",
+    "connect10",
+    "run600",
+    "native30",
+    "UNKNOWN/no resend",
+    "G05 real curl28 expectation"
+  ],
+  "affected_plans": [
+    "P03",
+    "P06",
+    "P04",
+    "P05",
+    "P07"
+  ],
+  "schema_changes": [],
+  "upstream_revalidation": {
+    "P03": {
+      "status": "PASS",
+      "tested_at": "2026-10-03T08:01:38.535264+00:00",
+      "evidence_sha256": "b23dc222463e668ffdddd90164ce2a58b1a784917ef80da2a4e1768ca8c92c49",
+      "assertions": 21186,
+      "skipped": 0,
+      "raw_logs": [
+        ".plan/evidence/raw/P03/20261003T080101-87e9dcd8ccc5/P03-G01.json",
+        ".plan/evidence/raw/P03/20261003T080101-87e9dcd8ccc5/P03-G02.json",
+        ".plan/evidence/raw/P03/20261003T080101-87e9dcd8ccc5/P03-G03.json",
+        ".plan/evidence/raw/P03/20261003T080101-87e9dcd8ccc5/P03-G04.json",
+        ".plan/evidence/raw/P03/20261003T080101-87e9dcd8ccc5/P03-G05.json",
+        ".plan/evidence/raw/P03/20261003T080101-87e9dcd8ccc5/P03-G06.json"
+      ]
+    },
+    "P06": {
+      "status": "PASS",
+      "tested_at": "2026-10-03T08:05:12.459999+00:00",
+      "evidence_sha256": "3f2ffe41cecb4a5d248baaaef3d70206ad86677a68c95b2d60582529983b2ccb",
+      "assertions": 138,
+      "skipped": 0,
+      "raw_logs": [
+        ".plan/evidence/raw/P06/20261003T080434-e4d435a82fa3/P06-G01.json",
+        ".plan/evidence/raw/P06/20261003T080434-e4d435a82fa3/P06-G02.json",
+        ".plan/evidence/raw/P06/20261003T080434-e4d435a82fa3/P06-G03.json",
+        ".plan/evidence/raw/P06/20261003T080434-e4d435a82fa3/P06-G04.json",
+        ".plan/evidence/raw/P06/20261003T080434-e4d435a82fa3/P06-G05.json",
+        ".plan/evidence/raw/P06/20261003T080434-e4d435a82fa3/P06-G06.json"
+      ]
+    },
+    "P04": {
+      "status": "PASS",
+      "tested_at": "2026-10-03T08:09:13.834686+00:00",
+      "evidence_sha256": "d127b4402f5a807e941e769d8c3e14664b3b00aabb46b50bcbb48b4430382859",
+      "assertions": 23148,
+      "skipped": 0,
+      "raw_logs": [
+        ".plan/evidence/raw/P04/20261003T080808-52b19440287a/P04-G01.json",
+        ".plan/evidence/raw/P04/20261003T080808-52b19440287a/P04-G02.json",
+        ".plan/evidence/raw/P04/20261003T080808-52b19440287a/P04-G03.json",
+        ".plan/evidence/raw/P04/20261003T080808-52b19440287a/P04-G04.json",
+        ".plan/evidence/raw/P04/20261003T080808-52b19440287a/P04-G05.json",
+        ".plan/evidence/raw/P04/20261003T080808-52b19440287a/P04-G06.json"
+      ]
+    },
+    "P05": {
+      "status": "PASS",
+      "tested_at": "2026-10-03T08:13:58.557967+00:00",
+      "evidence_sha256": "3a56361fcfb7910a0728d2169bce53f4b78bace0acc1e5d8fafa6ea6263db224",
+      "assertions": 87,
+      "skipped": 0,
+      "raw_logs": [
+        ".plan/evidence/raw/P05/20261003T081257-af1b0cae4826/P05-G01.json",
+        ".plan/evidence/raw/P05/20261003T081257-af1b0cae4826/P05-G02.json",
+        ".plan/evidence/raw/P05/20261003T081257-af1b0cae4826/P05-G03.json",
+        ".plan/evidence/raw/P05/20261003T081257-af1b0cae4826/P05-G04.json",
+        ".plan/evidence/raw/P05/20261003T081257-af1b0cae4826/P05-G05.json",
+        ".plan/evidence/raw/P05/20261003T081257-af1b0cae4826/P05-G06.json"
+      ]
+    }
+  },
+  "independent_review": ".plan/reviews/P07-deadline-clock-final-review.json",
+  "unit_validation": {
+    "command": "python .plan/wsl-run.py runs unit",
+    "exit_code": 0,
+    "passed": 263,
+    "skipped": 0,
+    "duration_seconds": 63.2,
+    "recorded_at": "2026-10-03T07:59:03.282025+00:00"
+  },
+  "unit_source_files_sha256": {
+    "native/core/process_control.py": "bf660d3534e462e0e8e67511fd912769f8658b0335ed509d94fb3d685217f2b6",
+    "app/business/pqc/transport/client.py": "584306d4df1f60af0b23aa20c9644c7f00285301d81b3aa4b7871328b9fec725",
+    "tests/runs/test_deadline_clock.py": "4f8017caff35d9466a138115f0eecc83b73ab65c2add0af9efb00383ce3ad9bb",
+    "tests/runs/bank_fault_entrypoint.py": "43282dc3e7bbd3afef9e17eb733e8b64868e26fc7a03d72f291580f48b64f7af",
+    "tests/runs/test_curl_chunk_clock.py": "81802dc3fa3dee2faec2f06115c8c9424c9511989b0c1c976df263dd68def2e1"
+  },
+  "actual_paired_clock_observation": {
+    "artifact": ".plan/reviews/P07-clock-aligned-full-curl-observation.json",
+    "sha256": "2dfb5e63ba79c1d4852f3694ed57071eeafec99fcf2b2c93b781f15fa35c1a07",
+    "run_id": "91a69b69-fb62-4901-a7bf-dd0adf8f8d53",
+    "monotonic_seconds_from_first_seen_to_gone": 124.141,
+    "raw_seconds_from_first_seen_to_gone": 119.88,
+    "limits": "First observation starts after child launch; neither exact timer origin nor exit code is inferred from process disappearance. G05 must independently check natural curl28 and UNKNOWN."
+  },
+  "p07_closure": {
+    "tested_at": "2026-10-03T09:44:50.556045+00:00",
+    "evidence": ".plan/evidence/P07.json",
+    "assertions": 539,
+    "skipped": 0
+  }
+}

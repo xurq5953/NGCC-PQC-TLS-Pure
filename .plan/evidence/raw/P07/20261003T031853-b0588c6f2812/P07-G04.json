@@ -1,0 +1,32 @@
+{
+  "gate_id": "P07-G04",
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tools/just",
+    "--justfile",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/tests/runs/Justfile",
+    "gate",
+    "P07-G04"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "timeout_seconds": 1200,
+  "started_at": "2026-10-03T03:24:55.930990+00:00",
+  "finished_at": "2026-10-03T03:25:24.888842+00:00",
+  "exit_code": 1,
+  "status": "FAIL",
+  "error": "gate failed, has zero assertions, skipped requirements, or an invalid report identity",
+  "output_bytes": {
+    "stdout": 265,
+    "stderr": 55
+  },
+  "stdout": "{\"assertions\":18,\"failures\":[\"gate stopped safely after GateSetupError:CONTROL_DATA_SHAPE at tests/runs/gates.py:1129,tests/runs/gates.py:603,tests/runs/gates.py:342,tests/runs/gates.py:304,tests/runs/gates.py:130\"],\"gate_id\":\"P07-G04\",\"skipped\":0,\"status\":\"FAIL\"}\n",
+  "stderr": "error: recipe `gate` failed on line 8 with exit code 1\n",
+  "report": {
+    "assertions": 18,
+    "failures": [
+      "gate stopped safely after GateSetupError:CONTROL_DATA_SHAPE at tests/runs/gates.py:1129,tests/runs/gates.py:603,tests/runs/gates.py:342,tests/runs/gates.py:304,tests/runs/gates.py:130"
+    ],
+    "gate_id": "P07-G04",
+    "skipped": 0,
+    "status": "FAIL"
+  }
+}

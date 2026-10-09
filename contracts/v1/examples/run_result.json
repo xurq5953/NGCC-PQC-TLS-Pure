@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "11111111-1111-4111-8111-111111111111",
+  "state": "QUEUED",
+  "mode": "realtime",
+  "config": {
+    "schema_version": "1.0.0",
+    "run_id": "11111111-1111-4111-8111-111111111111",
+    "dataset_id": "22222222-2222-4222-8222-222222222222",
+    "dataset_digest": "9c8f6d08e4d5d2c4c1f4a7832928dc9d0113be8834e14ade2cefa54918c36370",
+    "generator_version": "fixture-v1",
+    "algorithm": {
+      "algorithm_id": "ecdsa",
+      "parameter_set_id": "p256-sha256",
+      "implementation_id": "openssl-auto"
+    },
+    "tls_profile_id": "tls-classical-v1",
+    "tls_profile": {
+      "schema_version": "1.0.0",
+      "id": "tls-classical-v1",
+      "tls_version": "1.3",
+      "http_version": "1.1",
+      "expected_group": "X25519",
+      "cipher_policy": "TLS_AES_128_GCM_SHA256",
+      "ca_ref": "p01-test-ca",
+      "server_name": "localhost",
+      "endpoint_ref": "tls-classical-v1-test-endpoint",
+      "expected_cert_public_key_type": "ECDSA P-256",
+      "verify_peer": true,
+      "verify_hostname": true,
+      "early_data": false,
+      "session_resumption": false,
+      "connection_policy": "fresh_per_packet",
+      "source_build_evidence": {
+        "source_commits": {
+          "openssl": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+          "liboqs": "5a1a854b0dc9f2141bdc771c555ee60c37950183",
+          "oqs_provider": "a635e341d6a4624d9bba36d158804762f316fe5e",
+          "curl": "4dacb79fcdd9364c1083e06f6a011d797a344f47",
+          "nginx": "9b958b000776c88036cd800c66e7e4ad39e6fd41"
+        },
+        "build_id": "p01-crypto-build-report",
+        "artifact_sha256": {
+          "openssl": "e492228bf5ad9762064422b31b25102b03792421229e17b588c759807bbfb13c",
+          "curl": "d7c0d494c14001d3a406a3fe7d7c0c5e67f1b4633b8d07771f7c6eb533a5dcb9",
+          "nginx": "acae865bebed6fa6caf0883a5a2c2ede70cf65cb8667f9482fa308d7f66ee243"
+        },
+        "evidence_ref": "p01-g04-tls",
+        "evidence_sha256": "0b1007c897687f7c9d70ab79c8130662583ec524fc4c085ed51ffba6be31aeb1"
+      }
+    },
+    "packet_size": 1,
+    "concurrency": 1,
+    "threads": 1,
+    "connection_policy": "fresh_per_packet",
+    "connect_timeout_s": 10,
+    "packet_timeout_s": 120,
+    "run_timeout_s": 600,
+    "timing_policy": "batch-monotonic-v1"
+  },
+  "counts": {
+    "total": 2,
+    "accepted": 0,
+    "rejected": 0,
+    "not_sent": 0,
+    "unknown": 0,
+    "pending": 2,
+    "duplicate_attempts": 0
+  },
+  "items": [
+    {
+      "payment_id": "pay-0001",
+      "state": "PENDING",
+      "valid": null,
+      "duplicate": false,
+      "reason_code": null,
+      "payload_digest": null
+    },
+    {
+      "payment_id": "pay-0002",
+      "state": "PENDING",
+      "valid": null,
+      "duplicate": false,
+      "reason_code": null,
+      "payload_digest": null
+    }
+  ],
+  "attempts": [],
+  "timings": {
+    "sign_compute_ns": null,
+    "verify_compute_ns": null,
+    "native_wall_ms": null,
+    "batch_elapsed_ms": null,
+    "tls_phase_observed_ms": null,
+    "reason_codes": {
+      "sign_compute_ns": "NOT_MEASURED",
+      "verify_compute_ns": "NOT_MEASURED",
+      "native_wall_ms": "NOT_MEASURED",
+      "batch_elapsed_ms": "NOT_MEASURED",
+      "tls_phase_observed_ms": "NOT_MEASURED"
+    }
+  },
+  "accepted_throughput": null,
+  "throughput_reason_code": "NOT_MEASURED",
+  "acceptance_curve": [],
+  "environment_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "build_ids": [],
+  "combined_change": false,
+  "error": null
+}

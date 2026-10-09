@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0.0",
+  "review_kind": "P08_prep_static_followup_review",
+  "reviewed_at": "2026-10-03",
+  "scope": [
+    ".plan/prep/p08/observations.ts",
+    ".plan/prep/p08/store.ts",
+    ".plan/prep/p08/types.ts",
+    ".plan/prep/p08-view-types.ts"
+  ],
+  "decision": "NO_MATERIAL_REQUEST_MISBINDING_OR_STALE_RESPONSE_FOUND",
+  "prep_only": true,
+  "formal_acceptance": false,
+  "build_or_typecheck_run": false,
+  "findings": [
+    {
+      "evidence": [
+        ".plan/prep/p08/observations.ts:73-87",
+        ".plan/prep/p08/observations.ts:108-114",
+        ".plan/prep/p08/store.ts:758-764",
+        ".plan/prep/p08/store.ts:637-640",
+        "contracts/v1/generated/contracts.ts:102-113",
+        "contracts/v1/generated/contracts.ts:269-274"
+      ],
+      "title": "Required identity binding is local ObservationBinding, not a generated RunPacketRequest type",
+      "detail": "observationDetails requires run_id, packet_id, and request_id and matches all three exactly, rejecting duplicate matching rows. Its only store call passes a saved RunResult Attempt after verifying exact membership in the selected Run's attempts. The current generated contracts define Attempt and PaymentPacket, but no RunPacketRequest name. Thus the runtime binding is required and exact; if the intended requirement is a named generated type, the draft does not express that literal type-level contract.",
+      "recommendation": "Use the existing generated Attempt identity projection (or a Pick of Attempt) if stronger compile-time coupling is required; do not invent a new schema type.",
+      "severity": "non_blocking_interface_note"
+    },
+    {
+      "evidence": [
+        ".plan/prep/p08/observations.ts:57-70",
+        "app/business/pqc/transport/client.py:1413-1423"
+      ],
+      "title": "Certificate facts validator type-checks known fields but forwards unknown object keys",
+      "detail": "certificateFacts validates the recognized field types, then returns the original record by assertion. The current P05 producer constructs certificate_public_facts through an allowlist of eight public fact fields, so no current producer-to-view mis-mapping was found; the prep validator itself would still pass through future/extra keys.",
+      "recommendation": "For a closed projection boundary, rebuild the returned object from recognized present fields or reject unknown keys when integrating.",
+      "severity": "low_non_blocking_validation_note"
+    },
+    {
+      "evidence": [
+        ".plan/prep/p08/observations.ts:122-128",
+        "app/business/pqc/orchestration/observations.py:156-159",
+        "app/business/pqc/orchestration/observations.py:207-217",
+        ".plan/prep/p08/dashboard/modules/processing-chain.vue:150-155"
+      ],
+      "title": "Evidence kind is nonempty text rather than the current producer's finite set",
+      "detail": "The parser verifies every evidence reference's controlled_ref pattern and SHA-256, but accepts any nonempty kind string, which the processing-chain view displays. The current producer emits persistent_packet_evidence and native_bank_journal only; this is not a current payload mapping error.",
+      "recommendation": "If the DTO boundary is intended to be closed, validate against the existing producer enum after confirming its canonical source; do not add an independent schema.",
+      "severity": "low_non_blocking_validation_note"
+    }
+  ],
+  "verified_static_properties": [
+    {
+      "property": "A same-Run request is selected from the current committed result's Attempt list and must match run_id, packet_id, and request_id.",
+      "evidence": [
+        ".plan/prep/p08/store.ts:762-764"
+      ]
+    },
+    {
+      "property": "The observations artifact match uses all three identities and rejects duplicates; no first-match ambiguity exists.",
+      "evidence": [
+        ".plan/prep/p08/observations.ts:108-114"
+      ]
+    },
+    {
+      "property": "Both the artifact-download continuation and the post-SHA projection continuation recheck detailGeneration and current runGeneration; run changes and release invalidate the generations.",
+      "evidence": [
+        ".plan/prep/p08/store.ts:183-184",
+        ".plan/prep/p08/store.ts:758-778",
+        ".plan/prep/p08/store.ts:840-844"
+      ]
+    },
+    {
+      "property": "Terminal completion uses the first saved Attempt only after a same-Run result and manifest are loaded; it does not infer request identity from config.",
+      "evidence": [
+        ".plan/prep/p08/store.ts:613-640"
+      ]
+    },
+    {
+      "property": "The parser maps observation fields from transport.tls.certificate_public_facts, reason_codes, gateway_context, and evidence_refs; it validates gateway request_id against the bound request and checks generated definition patterns/enums.",
+      "evidence": [
+        ".plan/prep/p08/observations.ts:15-19",
+        ".plan/prep/p08/observations.ts:29-54",
+        ".plan/prep/p08/observations.ts:116-140",
+        "app/business/pqc/orchestration/observations.py:152-159",
+        "app/business/pqc/orchestration/observations.py:188-217"
+      ]
+    }
+  ],
+  "limitations": [
+    "This was a static source review only; no build or typecheck was run, so integration-time path aliases and TypeScript diagnostics remain unverified.",
+    "No browser, database, service, or network access was used.",
+    "This prep draft has no formal P08 acceptance status."
+  ]
+}

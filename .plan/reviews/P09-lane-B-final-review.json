@@ -1,0 +1,180 @@
+{
+  "kind": "static_independent_lane_review",
+  "plan": "P09",
+  "lane": "B",
+  "status": "STATIC_REVIEW_ONLY_BLOCKERS_REMAIN",
+  "observed_at_utc": "2026-10-03T11:20:02Z",
+  "git_head": "7bcb1e83f37ed6a21832c206355b2a37da5e2148",
+  "source_snapshot": {
+    "composite_sha256": "86c3b64bc6c74935e875d9f8a1f43f84ccd7b531ad7fb202cd6071ba7198d77f",
+    "method": "SHA-256 over sorted UTF-8 lines of repository-relative path:individual-file-sha256, each newline-terminated.",
+    "files": [
+      [
+        "AGENTS.md",
+        "40ccd3860d67602e8e5305ee805f618f6c4a9d6eb3a0e87ed4d26b5ce0a4479a"
+      ],
+      [
+        "Plan/00_START_HERE.md",
+        "d23fc4814740bb274c764e1eb395676dfb0f63d241dec53ca0e1bdbc4b85f2b1"
+      ],
+      [
+        "Plan/00_COMMON_EXECUTION_SPEC.md",
+        "a7e1d1016c405fb6b97fbc266860798ad70297cd48a71995ae0e05ba19eed288"
+      ],
+      [
+        "Plan/00_CONTRACT_BASELINE.md",
+        "d6583c508aca8f574524179f001a31723e6d5e47cac9dc0f92bb7d8b3b2522ac"
+      ],
+      [
+        "Plan/plan_index.json",
+        "1501eb6ff8f90d1cb48c7099b1ec4b1c67d9306970c4da0b51a0e6489f4db760"
+      ],
+      [
+        "Plan/P09_跨层异常与扩展回归.md",
+        "a07029c816d3f92ca85c99a19f21f1fb4c5bb7da80d334832566b2d51919e29f"
+      ],
+      [
+        "tests/phase1/bank_runtime.py",
+        "05107a4458a809939c344ba75f7f73ee0895d684a9d5f5205cc2f66070266522"
+      ],
+      [
+        "tests/phase1/fixtures_b.py",
+        "9c4c5d1ac80c91ed76259d70fb7390a8b2da3b12fe578cd00a169318978859f3"
+      ],
+      [
+        "tests/phase1/fixtures.py",
+        "1ae7de640333a4a261cae759ca0d06879abd18602ef0cede40e5ead0dc5367e0"
+      ],
+      [
+        "tests/phase1/cases_b.py",
+        "9205c0b3129beaf8cf8fa27051822e4edae5c69160486a20c5387df392931989"
+      ],
+      [
+        "tests/phase1/gates.py",
+        "b98f88db6541239856b7978587e1039199df1b4e1fcf1a345c4a2881a43a526d"
+      ],
+      [
+        "tests/phase1/test_cases_b.py",
+        "0c59328e5174278d0b4acce055369e42e78785d92f73ae0306a56cc6d399da6a"
+      ],
+      [
+        "tests/phase1/run.sh",
+        "dec013e0e4ab5ba0a2ff95a558ac0b8c6ab30c08f25cc516da585816b4648c11"
+      ],
+      [
+        "tests/phase1/Justfile",
+        "5382e4440348f897f88d66f8c8b57cbefdeb13d37bb936dfe58ac2d9dfa2266a"
+      ],
+      [
+        "tests/runs/bank_fault_entrypoint.py",
+        "43282dc3e7bbd3afef9e17eb733e8b64868e26fc7a03d72f291580f48b64f7af"
+      ],
+      [
+        "tests/runs/bank_fault_runtime.py",
+        "0dfe3084ebb4b2e7c6d8d86078f8331bbc51199ca676a16c34f4b329b7d9e711"
+      ],
+      [
+        "tests/runs/gates.py",
+        "3dbf4363a0de6b0f520f35c636e81bb1298de08748a37a9ea9b9d157d5f6ddb9"
+      ],
+      [
+        "tests/runs/sign_crash_worker.py",
+        "413af22173edcb59142b4e86179a7adc123eec539a8db4e062c7b5909ffa778c"
+      ],
+      [
+        "tests/native/core/gates.py",
+        "49d0540d5c552d10e027d31ba5a0c1fb3dc93592ffa32527b249fde5452b0355"
+      ],
+      [
+        "native/core/launcher.py",
+        "cb6908f177667bef75df4bf00450a38a611534ff936b0e9e5b74fd260008152e"
+      ],
+      [
+        "native/core/process_control.py",
+        "bf660d3534e462e0e8e67511fd912769f8658b0335ed509d94fb3d685217f2b6"
+      ],
+      [
+        "worker/pqc/lease.py",
+        "a74bd5adc0ad24fe11dcbb11c4678f808b4833c61ad5199fa54dd5b0d471ebd3"
+      ]
+    ]
+  },
+  "reviewed_scope": [
+    "Plan/P09_跨层异常与扩展回归.md and the common spec, baseline, index, and AGENTS.md.",
+    "P09 lane-B ASGI wrapper/fixtures, fresh gate dispatcher, B cases and unit sentinel, launcher/native helpers, bank runtime lifecycle, and shared run-worker ownership/cleanup helpers."
+  ],
+  "findings": [
+    {
+      "id": "P09-LB-01",
+      "severity": "BLOCKING_VERIFICATION",
+      "priority": 1,
+      "area": "G03_real_response_truncation_over_granian",
+      "status": "SOURCE_STIMULUS_PRESENT_BUT_WIRE_EFFECT_UNVERIFIED",
+      "evidence": [
+        {
+          "file": "tests/phase1/fixtures_b.py",
+          "lines": "231-298",
+          "detail": "The fixed Run-scoped wrapper calls the actual bank ASGI app, observes its complete committed response and ACCEPTED row, then sends the original response start plus a strict body prefix before raising ConnectionAbortedError."
+        },
+        {
+          "file": "tests/phase1/cases_b.py",
+          "lines": "238-312",
+          "detail": "The gate checks one POST, UNKNOWN Attempt/observation, preserved authoritative Acceptance, no repeated marker/PACKET_SENT, and a FAILED Run."
+        }
+      ],
+      "actual": "The source proves that the fixture attempts to truncate the response at the ASGI boundary; it cannot establish how the owned Granian server handles an exception after response-start or that frozen curl observes an incomplete HTTP body.",
+      "required_acceptance": "Run the fresh formal P09-G03 through the owned Granian + real OQS curl path and require the existing UNKNOWN, one-submission, queryable Acceptance and no-resubmission assertions to pass with nonzero assertions. Do not treat the ASGI receipt's delivered-prefix byte count alone as wire-level evidence."
+    },
+    {
+      "id": "P09-LB-02",
+      "severity": "BLOCKING_VERIFICATION",
+      "priority": 1,
+      "area": "G04_real_C_vs_protocol_fixture_and_cleanup",
+      "status": "SOURCE_BOUNDARY_IS_CLEAR_RUNTIME_PROOF_PENDING",
+      "evidence": [
+        {
+          "file": "tests/phase1/cases_b.py",
+          "lines": "611-675",
+          "detail": "G04 includes an owned real worker/C sign_batch child, exact identity/task rechecks before SIGKILL, and assertions for FAILED, 1000 NOT_SENT, zero Attempts and no packet file; it then runs raw native boundary/RNG checks and a NativeRunner timeout observer."
+        },
+        {
+          "file": "tests/phase1/cases_b.py",
+          "lines": "425-496",
+          "detail": "The fixed child monkeypatch for half-line/missing-result cases explicitly checks registered binary argv and generated task path, restores launcher globals in finally, and describes itself as protocol-only."
+        }
+      ],
+      "actual": "Static source separates actual C/process stimuli from synthetic launcher-protocol outcomes correctly. It does not prove the fresh Granian/worker/native gate executed those paths or that owned cleanup completed.",
+      "required_acceptance": "Require the formal G04 record to show actual C SIGKILL and timeout cases, separately identify half-line/missing-result as protocol-only, nonzero assertions/no skips, and clean owned worker/workspace/process state. No passing claim follows from the static source or unit sentinel."
+    }
+  ],
+  "verified_static_details": {
+    "lane_b_runtime": [
+      "tests/phase1/bank_runtime.py temporarily substitutes only the fixed ASGI import target, verifies the expected P07 lifecycle base target, restores lifecycle._argv in finally, and exposes start/restore/status. tests/phase1/run.sh routes the corresponding fixed actions through this module.",
+      "The G03/G05 runtime identity check requires the owned service cmdline to name tests.phase1.fixtures_b:app and checks its UID, PGID and application cwd. The B fixture delegates unmarked traffic and nonpacket requests to the P07 fixture and scopes stimuli to strict bounded packet JSON, canonical UUIDs and Run-private markers.",
+      "cases_b.py has the required sys import for its subprocess protocol fixture."
+    ],
+    "gate_boundaries": [
+      "G03 uses one-item fresh Runs for concurrent identical requests and response loss; the wrapper invokes the real production bank handler. The network-level truncation result remains unverified until the formal gate runs.",
+      "G04's fixed G05-independent first-response hold remains a 100-item workload because the reused P07 hold fixture checks exactly 100 records/accepted items; this is a fixture compatibility constraint, not a P09-G05 requirement and not a finding.",
+      "The G04 synthetic half-line/missing-result child is protocol-only. Separate source paths target actual registered C work for sign crash, raw boundary/RNG, and timeout."
+    ],
+    "cleanup": [
+      "The top-level dispatcher runs bounded owned-run/response-hold/worker cleanup and removes only registered private workdirs.",
+      "G03/G04 marker cleanup calls Checks.equal before unlink; shared Checks.equal delegates to require, which raises GateStop on mismatch, so the unlink is not reached when the marker differs. The dispatcher still runs its outer cleanup path."
+    ]
+  },
+  "execution_record": {
+    "review_type": "static_read_only_source_review",
+    "tests_run": false,
+    "build_run": false,
+    "service_started_or_modified": false,
+    "database_accessed": false,
+    "browser_or_network_used": false,
+    "files_written": [
+      ".plan/reviews/P09-lane-B-final-review.json"
+    ]
+  },
+  "remaining": [
+    "Root must complete fresh formal P09-G03 and P09-G04 evidence. This review does not report P09 PASS, G03 wire-level truncation success, or G04 native behavior."
+  ]
+}

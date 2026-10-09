@@ -1,0 +1,25 @@
+{
+  "plan_id": "P07",
+  "review_type": "worker registration unit-test coverage notes",
+  "status": "NOT_RUN_REVIEW_NOTE_ONLY",
+  "scope": [
+    "tests/runs/test_worker_registration.py"
+  ],
+  "coverage": [
+    "Empty-command and inherited-command hashes are not registered; registration occurs only after two exact fixed-argv identity reads.",
+    "A changed second identity read is retried without registration until a stable exact identity is observed.",
+    "PID, PGID, and UID mismatches fail closed; start_time drift across identity reads fails closed.",
+    "A stable wrong command hash reaches the bounded poll limit without registration.",
+    "An already exited process is not registered.",
+    "A real Linux Python subprocess blocks on stdin while the helper records its identity, then exits after stdin EOF without database access."
+  ],
+  "execution": {
+    "tests_run": false,
+    "subprocesses_run_by_reviewer": false,
+    "database_services_or_network_access": false,
+    "formal_p07_acceptance": "NOT_ASSERTED"
+  },
+  "notes": [
+    "start_time is checked for stability across reads; the helper has no separate expected start_time input to compare against."
+  ]
+}

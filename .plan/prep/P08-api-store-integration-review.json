@@ -1,0 +1,127 @@
+{
+  "review": "P08 prep API/store integration, static read-only review",
+  "status": "CONTEXT_CORRECTED_PREP_ONLY_NOT_ACCEPTANCE",
+  "reviewed_inputs": [
+    ".plan/prep/p08/api.ts",
+    ".plan/prep/p08/store.ts",
+    ".plan/prep/p08/types.ts",
+    ".plan/prep/p08-view-types.ts",
+    ".plan/prep/p08/payment/workbench.vue",
+    "Plan/00_COMMON_EXECUTION_SPEC.md",
+    "Plan/00_CONTRACT_BASELINE.md",
+    "Plan/P08_网页驾驶舱与联调.md",
+    "app/business/pqc/module.py",
+    "app/business/pqc/business/control.py",
+    "app/business/pqc/orchestration/control.py",
+    "app/business/pqc/orchestration/read_routes.py",
+    "app/business/pqc/business/repository.py",
+    "app/business/pqc/orchestration/repository.py",
+    "app/core/autodiscover.py",
+    "app/core/base_schema.py",
+    "app/__init__.py",
+    "contracts/v1/generated/boundary.ts"
+  ],
+  "findings": [
+    {
+      "id": "P08-PREP-WRONG-PROXY-TARGET-RISK",
+      "severity": "CONTEXT_CORRECTED_NO_20999_ROUTE_DEFECT",
+      "status": "CONTEXT_CORRECTED",
+      "confidence": "entrypoint_confirmed_static; P07-G06 execution parent-reported",
+      "evidence": [
+        {
+          "file": "worker/pqc/entrypoint.py",
+          "lines": [1, 7, 8, 9, 10, 11, 13, 14, 15],
+          "observation": "The P07 production worker configures the private runtime, imports the existing app, and includes bank, orchestration control, and orchestration read routers before app lifespan startup."
+        },
+        {
+          "file": ".plan/prep/P08-router-seed-integration-review.json",
+          "lines": [78, 83, 263, 265],
+          "observation": "The existing router integration review identifies 19999 as the P01 app, 20999 as the P07 worker, and recommends routing the P08 frontend's authenticated requests through 20999 together."
+        },
+        {
+          "file": ".plan/evidence/P07.json",
+          "observation": "The parent reports P07-G06 actually accessed all 14 control/artifact routes on the 20999 worker; this review did not rerun that gate."
+        }
+      ],
+      "impact": "The prior finding incorrectly treated the 19999 P01 app:app baseline as the P08 production target. That baseline lacks the P07 orchestration control/read routes; the 20999 worker entrypoint mounts them. The remaining integration risk is a P08 frontend proxy/session split that still targets 19999, not missing route registration on 20999.",
+      "minimal_fix": "Keep the existing P06 registration in app/business/pqc/module.py unchanged. Configure P08 auth/login, menu/route, and PQC control requests to use the same 20999 worker base (http://127.0.0.1:20999/api/v1), unless a shared auth/runtime is separately established and verified. Do not duplicate-register P07 routers in module.py. Production browser reverse-proxy routing remains a separate unverified deployment concern."
+    },
+    {
+      "id": "P08-PREP-CONTROL-ERROR-DETAILS-DROPPED",
+      "severity": "RESOLVED_IN_PREP_DRAFT_STATIC_RECHECK",
+      "status": "RESOLVED_IN_PREP_DRAFT_STATIC_RECHECK",
+      "confidence": "confirmed_by_current_prep_api_draft",
+      "evidence": [
+        {
+          "file": ".plan/prep/p08/api.ts",
+          "lines": [23, 27, 53, 64],
+          "observation": "The adapter still lets normalizeControl reject the response; for the recognized HTTP-200 code 4400 wrapper it throws PqcControlError with the concrete errorCode and message. It does not convert the failure into a DTO."
+        }
+      ],
+      "impact": "The prep adapter draft now preserves recognized business rejection details for the store while retaining the throwing control-error boundary.",
+      "minimal_fix": "No further prep-draft change identified by this static recheck. Compile and integration behavior remain unverified."
+    },
+    {
+      "id": "P08-PREP-STALE-CAPABILITIES-CAN-START",
+      "severity": "RESOLVED_IN_PREP_DRAFT_STATIC_RECHECK",
+      "status": "RESOLVED_IN_PREP_DRAFT_STATIC_RECHECK",
+      "confidence": "confirmed_by_current_prep_store_draft",
+      "evidence": [
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "lines": [245, 250],
+          "observation": "On a current, non-aborted capability-load failure, the catch now clears capabilities and demoSelected before storing the error, preventing stale capability state from authorizing a start."
+        }
+      ],
+      "impact": "The prep store draft fails closed after a current capability refresh error rather than retaining the prior capability set/demo selection.",
+      "minimal_fix": "No further prep-draft change identified by this static recheck. Compile and UI behavior remain unverified."
+    },
+    {
+      "id": "P08-PREP-RECENT-RUNS-FLIGHT-CROSSES-RUN-SCOPE",
+      "severity": "RESOLVED_IN_PREP_DRAFT_STATIC_RECHECK",
+      "status": "RESOLVED_IN_PREP_DRAFT_STATIC_RECHECK",
+      "confidence": "confirmed_by_current_prep_store_draft",
+      "evidence": [
+        {
+          "file": ".plan/prep/p08/store.ts",
+          "lines": [179, 193],
+          "observation": "beginRunScope now increments recentGeneration, aborts and replaces recentController, and clears recentFlight along with the other Run-scoped flights."
+        }
+      ],
+      "impact": "A pending recent-runs request from the previous Run scope is invalidated so the next scope can create its own request.",
+      "minimal_fix": "No further prep-draft change identified by this static recheck. Compile and race behavior remain unverified."
+    }
+  ],
+  "checked_without_confirmed_defect": [
+    {
+      "area": "duplicate mutation calls",
+      "observation": "The store blocks concurrent dataset mutations with busyAction, Run creation with startFlight/startPending, and cancellation with cancelFlight. The URL restoration path is explicitly GET-only and does not replay POST /runs. This is an in-flight guard; no automatic retry is present."
+    },
+    {
+      "area": "success wrapper, aliases, and endpoint parameters",
+      "observation": "The mounted control wrapper uses code/msg/data, successful control_keys output is camelCase, and normalizeControl maps it once back to snake_case. Page size 50 is within backend bounds; event after_seq/limit=200 matches the direct RunEvent[] backend response. The actual shared Axios request/interceptor implementation is absent from this prep-only checkout, so its flat.response shape is not verified here."
+    },
+    {
+      "area": "summary/event singleflight, Run switching, unmount, and page races",
+      "observation": "Polling summary and event catch-up each have in-flight guards. Run-scope changes increment generation, abort run controllers, clear the run flights, and now also abort/reset recentFlight/recentController; releaseView marks the store released, increments generations, clears timers, and aborts controllers. Run-page writes check abort state, Run id, page generation, and current page. These guards reject ordinary late responses from the previous Run or unmounted view."
+    },
+    {
+      "area": "terminal result null",
+      "observation": "The API correctly models RunResult | null. Terminal handling keeps result null when no committed result is returned and falls back to the persisted paged item endpoint; rejected reads become an error rather than a fabricated result."
+    },
+    {
+      "area": "event sequence paging bound",
+      "observation": "Each fetch requests at most 200 events and catch-up processes at most 10 pages per pass. Active Runs schedule an immediate next pass when that cap is reached. Under the frozen maximum of 1000 payments, one ITEM_RESULT per payment plus two packet events for at most 10 packets and a handful of lifecycle events remains below 2000 events. A future protocol that increases event volume beyond 2000 would need terminal catch-up continuation before the result is finalized in the view."
+    },
+    {
+      "area": "DatasetOverview to workbench props",
+      "observation": "DatasetOverview is Omit<Dataset, 'items'>, the store strips items before storing it, and the workbench prop now uses DatasetOverview while reading only metadata. The separate total/items page props provide row count and visible rows; the freeze condition uses total > 0."
+    }
+  ],
+  "limitations": [
+    "All conclusions are from static source inspection; no tests, build, services, database, network, or browser were run.",
+    "The P08 files are prep drafts and have not been compiled or wired into web/src. This review is not P08 acceptance and makes no claim about real browser behavior.",
+    "P07-G06's 14 control/artifact route accesses are reported by the parent agent and were not independently rerun in this review.",
+    "The shared web request/interceptor source is not present under web/src in this checkout, so adapter response-transform behavior and alias resolution remain unverified."
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "metadata_only": true,
+  "private_backend_diagnostics": [
+    {
+      "file": "backend.log",
+      "size": 7594,
+      "last_frames": [
+        [
+          "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/multiprocessing/process.py",
+          "314"
+        ],
+        [
+          "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/multiprocessing/process.py",
+          "108"
+        ],
+        [
+          "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/venv/lib/python3.12/site-packages/granian/server/mp.py",
+          "90"
+        ],
+        [
+          "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/venv/lib/python3.12/site-packages/granian/_internal.py",
+          "65"
+        ],
+        [
+          "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/venv/lib/python3.12/site-packages/granian/_internal.py",
+          "47"
+        ],
+        [
+          "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/project/app/__init__.py",
+          "177"
+        ],
+        [
+          "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/project/app/__init__.py",
+          "52"
+        ],
+        [
+          "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/project/app/core/init_app.py",
+          "117"
+        ],
+        [
+          "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/project/app/core/init_app.py",
+          "60"
+        ],
+        [
+          "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/project/app/core/autodiscover.py",
+          "364"
+        ],
+        [
+          "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/project/app/core/autodiscover.py",
+          "75"
+        ],
+        [
+          "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/project/app/core/autodiscover.py",
+          "61"
+        ]
+      ],
+      "exception_types": [
+        "ModuleNotFoundError",
+        "RuntimeError"
+      ],
+      "missing_modules": [
+        "tools",
+        "tools"
+      ]
+    }
+  ],
+  "baseline_process": null
+}

@@ -6,7 +6,7 @@ ACTION="$1"
 case "$ACTION" in
     operate) [[ $# -eq 2 ]] && [[ "$2" == start || "$2" == restart || "$2" == stop || "$2" == status ]] || exit 2 ;;
     reset-demo) [[ $# -eq 2 && "$2" == --yes-test-data ]] || exit 2 ;;
-    P10-G0[1-6]|fmt|prepare-assets|prepare-package|provision-main|provision-clean|start-demo|stop-demo|health-check|status) [[ $# -eq 1 ]] || exit 2 ;;
+    P10-G0[1-6]|fmt|refresh-assets|startup-probe|unit|prepare-assets|prepare-package|provision-main|provision-clean|start-demo|stop-demo|health-check|status) [[ $# -eq 1 ]] || exit 2 ;;
     *) printf 'Unknown fixed P10 operation\n' >&2; exit 2 ;;
 esac
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -37,6 +37,8 @@ export PATH="$REPO_ROOT/.runtime/tools:/usr/local/bin:/usr/bin:/bin"
 cd -- "$REPO_ROOT"
 case "$ACTION" in
     operate) module=deploy.phase1.operator; arguments=("$2") ;;
+    unit) module=pytest; arguments=(-q -p no:cacheprovider tests/phase1/test_p10_startup.py) ;;
+    startup-probe) module=tests.phase1.p10_startup_probe; arguments=() ;;
     fmt)
         "$UV_BIN" run --project "$PRIVATE_PROJECT" --no-sync --offline --python "$PRIVATE_PYTHON" python -B -m ruff format deploy/phase1
         "$UV_BIN" run --project "$PRIVATE_PROJECT" --no-sync --offline --python "$PRIVATE_PYTHON" python -B -m ruff check --fix deploy/phase1

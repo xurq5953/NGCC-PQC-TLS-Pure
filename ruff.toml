@@ -4,8 +4,13 @@ line-length = 200
 select = ["E", "F", "I"]
 unfixable = ["F401"]
 
+# Tortoise's versioned migration generator owns import ordering and line layout.
+[lint.per-file-ignores]
+"app/business/pqc/business/migrations/*.py" = ["E501", "I001"]
+
 
 [format]
+exclude = ["app/business/pqc/business/migrations/*.py"]
 preview = true
 
 # Like Black, use double quotes for strings.

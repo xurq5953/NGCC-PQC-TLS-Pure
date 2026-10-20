@@ -1,0 +1,35 @@
+{
+  "control_contract_version": "1.1.0",
+  "experiment_id": "22222222-2222-4222-8222-222222222222",
+  "created_at": "2026-10-02T12:00:00Z",
+  "status": "QUEUED",
+  "selection_snapshot": {
+    "control_contract_version": "1.1.0",
+    "dataset_ids": [
+      "22222222-2222-4222-8222-222222222222"
+    ],
+    "signatures": [
+      {
+        "algorithm_id": "ml-dsa",
+        "parameter_set_id": "65",
+        "implementation_id": "liboqs-auto"
+      }
+    ],
+    "key_establishment_ids": [
+      "ke-classical-x25519"
+    ],
+    "scenarios": [
+      "normal"
+    ]
+  },
+  "case_count": 1,
+  "planned_item_executions": 2,
+  "pending_count": 1,
+  "active_count": 0,
+  "completed_count": 0,
+  "rejected_run_count": 0,
+  "failed_count": 0,
+  "cancelled_count": 0,
+  "recovery_required_count": 0,
+  "cancel_requested_at": null
+}

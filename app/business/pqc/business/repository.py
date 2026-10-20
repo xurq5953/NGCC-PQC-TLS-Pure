@@ -233,52 +233,63 @@ async def create_run(actor: ControlActor, config: dict[str, Any]) -> dict[str, A
     its server-selected run_id); the repository snapshots it and creates one
     PENDING row for each frozen payment.
     """
+    async with in_transaction(get_db_conn(RunMetadata)) as transaction:
+        await create_run_in_transaction(actor, config, transaction)
+    return await get_run(actor, config["run_id"])
+
+
+async def create_run_in_transaction(actor: ControlActor, config: dict[str, Any], transaction) -> RunMetadata:
     owner_id = _owner(actor)
     snapshot = deepcopy(config)
     business_validation.validate_run_config(snapshot)
     run_id = _uuid(snapshot["run_id"], "run_id")
     dataset_id = _uuid(snapshot["dataset_id"], "dataset_id")
-    connection = get_db_conn(RunMetadata)
-    async with in_transaction(connection) as transaction:
-        dataset = await Dataset.filter(dataset_id=dataset_id, owner_id=owner_id).using_db(transaction).select_for_update().first()
-        if dataset is None:
-            radar_log("PQC Dataset access denied while creating Run", level="WARNING", data={"resource_id": str(dataset_id)})
-            raise ContractError("NOT_DECLARED", "Dataset is unavailable to this actor", "dataset_id")
-        rows = await _dataset_items(dataset_id, using_db=transaction)
-        items, _ = _validate_frozen_dataset(dataset, rows)
-        if snapshot["dataset_digest"] != dataset.dataset_digest:
-            raise ContractError("DATASET_CONFLICT", "RunConfig digest differs from frozen Dataset", "dataset_digest")
-        if snapshot["generator_version"] != dataset.generator_version:
-            raise ContractError("RUN_CONTEXT_MISMATCH", "RunConfig generator differs from Dataset", "generator_version")
-        if not items:
-            raise ContractError("DATASET_NOT_FROZEN", "Run Dataset must have at least one payment", "dataset_id")
-        run = await RunMetadata.create(
-            run_id=run_id,
-            dataset=dataset,
-            owner_id=owner_id,
-            dataset_digest=dataset.dataset_digest,
-            state="QUEUED",
-            config_snapshot=snapshot,
-            result_snapshot=None,
-            using_db=transaction,
-        )
-        await Acceptance.bulk_create(
-            [
-                Acceptance(
-                    run=run,
-                    payment_id=item["payment_id"],
-                    state="PENDING",
-                    valid=None,
-                    reason_code=None,
-                    payload_digest=None,
-                    accepted_at=None,
-                    payment_snapshot=None,
-                )
-                for item in items
-            ],
-            using_db=transaction,
-        )
-    return await get_run(actor, str(run_id))
+    from app.business.pqc.experiments.admission import require_open
+
+    await require_open(transaction)
+
+    dataset = await Dataset.filter(dataset_id=dataset_id, owner_id=owner_id).using_db(transaction).select_for_update().first()
+    if dataset is None:
+        radar_log("PQC Dataset access denied while creating Run", level="WARNING", data={"resource_id": str(dataset_id)})
+        raise ContractError("NOT_DECLARED", "Dataset is unavailable to this actor", "dataset_id")
+    from app.business.pqc.domain.management import lock_available
+
+    await lock_available(actor, dataset_id, transaction)
+    rows = await _dataset_items(dataset_id, using_db=transaction)
+    items, _ = _validate_frozen_dataset(dataset, rows)
+    if snapshot["dataset_digest"] != dataset.dataset_digest:
+        raise ContractError("DATASET_CONFLICT", "RunConfig digest differs from frozen Dataset", "dataset_digest")
+    if snapshot["generator_version"] != dataset.generator_version:
+        raise ContractError("RUN_CONTEXT_MISMATCH", "RunConfig generator differs from Dataset", "generator_version")
+    if not items:
+        raise ContractError("DATASET_NOT_FROZEN", "Run Dataset must have at least one payment", "dataset_id")
+    run = await RunMetadata.create(
+        run_id=run_id,
+        dataset=dataset,
+        owner_id=owner_id,
+        dataset_digest=dataset.dataset_digest,
+        state="QUEUED",
+        config_snapshot=snapshot,
+        result_snapshot=None,
+        using_db=transaction,
+    )
+    await Acceptance.bulk_create(
+        [
+            Acceptance(
+                run=run,
+                payment_id=item["payment_id"],
+                state="PENDING",
+                valid=None,
+                reason_code=None,
+                payload_digest=None,
+                accepted_at=None,
+                payment_snapshot=None,
+            )
+            for item in items
+        ],
+        using_db=transaction,
+    )
+    return run
 
 
 async def register_run_context(actor: ControlActor, context: dict[str, Any]) -> dict[str, Any]:

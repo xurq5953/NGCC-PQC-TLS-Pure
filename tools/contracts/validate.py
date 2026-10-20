@@ -168,6 +168,10 @@ def validate(name: str, value: Any, *, bundle: dict | None = None, manifest: dic
     definitions = active.get("$defs", {})
     _require(name in definitions, "SCHEMA_INVALID", "unknown contract object", name)
     validate_instance(value, definitions[name], active)
+    from .define_experiments import FORMAL as CONTROL_FORMAL
+    if name in CONTROL_FORMAL:
+        from .experiment_validation import validate_control
+        validate_control(name, value)
     if manifest is not None:
         from .capabilities import validate_manifest
         validate_manifest(manifest, bundle=active)

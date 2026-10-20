@@ -1,0 +1,97 @@
+{
+  "schema": "P08_BROWSER_OBSERVATION_1",
+  "gate": "P08-G05",
+  "status": "ERROR",
+  "formal_pass": false,
+  "assertions": [
+    {
+      "name": "fixed_playwright_1_59_1",
+      "passed": true,
+      "detail": "1.59.1"
+    },
+    {
+      "name": "real_login_form_completed",
+      "passed": true
+    }
+  ],
+  "run_ids": [],
+  "dataset_ids": [],
+  "screenshots": [
+    "failure-page.png"
+  ],
+  "request_counts": {
+    "GET /api/v1/business/pqc/v1/experiment-options": 1,
+    "GET /api/v1/business/pqc/v1/datasets": 1,
+    "GET /api/v1/business/pqc/v1/experiments": 1,
+    "GET /api/v1/business/pqc/v1/capabilities": 1,
+    "GET /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/0ebd2854-0ad1-4a1f-ae05-027ac79fef57/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/ef5ed486-7a2e-4dd8-9686-75972f565ae3/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/4b8b90a8-11ec-46b2-9e88-268007c8ce12/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/64d5ab50-79a4-421e-8ef5-102b5365f368/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/e9ee4290-9cb7-43b3-a31d-97e33bd247e1/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/5097382c-3f37-4164-9963-73b483778bf7/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/cf0680fd-bd1d-4c28-80f8-55b1956cbfa4/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/4780866d-2bb4-45e4-8248-19104c634baa/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/813bc06c-be53-4d3c-a77d-4d4c23bcf0fd/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/04215eeb-8bb0-47c8-83bd-154f47515514/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/03a7bef2-a161-4b28-8c98-5a797d3c7dee/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/7e025d4e-d7c9-4ac6-9b1d-2e50e34fd606/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/35505ddd-fa2a-4b7f-834e-2329a0c8a79d/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/f22da8cd-5c5b-4aa1-9287-051dbcbbf4a0/result": 1
+  },
+  "max_outstanding_by_interface": {
+    "GET /api/v1/business/pqc/v1/experiment-options": 1,
+    "GET /api/v1/business/pqc/v1/datasets": 1,
+    "GET /api/v1/business/pqc/v1/experiments": 1,
+    "GET /api/v1/business/pqc/v1/capabilities": 1,
+    "GET /api/v1/business/pqc/v1/runs": 1,
+    "GET /api/v1/business/pqc/v1/runs/0ebd2854-0ad1-4a1f-ae05-027ac79fef57/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/ef5ed486-7a2e-4dd8-9686-75972f565ae3/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/4b8b90a8-11ec-46b2-9e88-268007c8ce12/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/64d5ab50-79a4-421e-8ef5-102b5365f368/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/e9ee4290-9cb7-43b3-a31d-97e33bd247e1/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/5097382c-3f37-4164-9963-73b483778bf7/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/c6432332-7d46-4490-848d-fafae448617f/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/cf0680fd-bd1d-4c28-80f8-55b1956cbfa4/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/4780866d-2bb4-45e4-8248-19104c634baa/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/813bc06c-be53-4d3c-a77d-4d4c23bcf0fd/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/04215eeb-8bb0-47c8-83bd-154f47515514/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/03a7bef2-a161-4b28-8c98-5a797d3c7dee/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/7e025d4e-d7c9-4ac6-9b1d-2e50e34fd606/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/35505ddd-fa2a-4b7f-834e-2329a0c8a79d/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/f22da8cd-5c5b-4aa1-9287-051dbcbbf4a0/result": 1
+  },
+  "errors": [
+    {
+      "kind": "driver",
+      "message": "locator.click: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('pqc-dataset-clear')\u001b[22m\n\u001b[2m    - locator resolved to <button tabindex=\"0\" type=\"button\" data-testid=\"pqc-dataset-clear\" class=\"n-button n-button--default-type n-button--medium-type\">\u2026</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 \u00d7 waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m "
+    }
+  ],
+  "notes": [
+    "Observed through the normal authenticated browser session.",
+    "No request bodies, credentials, storage state, trace, or video are retained.",
+    "This browser output is evidence input; root owns formal gate evaluation."
+  ],
+  "required_external_evidence": [],
+  "playwright_version": "1.59.1",
+  "failure_context": {
+    "url": "http://127.0.0.1:20527/pqc/payment/workbench",
+    "pathname": "/pqc/payment/workbench",
+    "public_menu_text": [
+      "\u6a21\u62df\u4ed8\u6b3e\u5b9e\u9a8c",
+      "\u6a21\u62df\u4ed8\u6b3e\u5de5\u4f5c\u53f0",
+      "\u5b9e\u9a8c\u9a7e\u9a76\u8231"
+    ],
+    "screenshot": "failure-page.png"
+  },
+  "frontend_identity": {
+    "pid": 1845,
+    "pgid": 1845,
+    "start_time": "31272",
+    "uid": 1000,
+    "command_sha256": "0dce94a68f739feca96c71cd4b7518341545607049729d45a6f65032d58b742f"
+  },
+  "driver_exit_code": 1
+}

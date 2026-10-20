@@ -1,5 +1,6 @@
 {
   "schema_version": "1.0.0",
+  "control_contract_version": "1.1.0",
   "control_base": "/api/v1/business/pqc/v1",
   "bank_base": "/api/pqc/v1/bank",
   "framework_evidence": {
@@ -22,6 +23,18 @@
     "boundary": "Dedicated raw APIRouter responses; framework HTTP-200 error envelopes are not bank successes."
   },
   "endpoints": [
+    {"method":"POST","path":"/datasets","owner":"EXPERIMENT-SETTINGS-01","status":"implemented","request":"managed_dataset_create_request","response":"managed_dataset_create_result"},
+    {"method":"GET","path":"/datasets","owner":"EXPERIMENT-SETTINGS-01","status":"implemented","response":"dataset_page"},
+    {"method":"GET","path":"/datasets/{dataset_id}/summary","owner":"EXPERIMENT-SETTINGS-01","status":"implemented","response":"dataset_summary"},
+    {"method":"DELETE","path":"/datasets/{dataset_id}","owner":"EXPERIMENT-SETTINGS-01","status":"implemented","response":"dataset_id/deleted_at"},
+    {"method":"GET","path":"/experiment-options","owner":"EXPERIMENT-SETTINGS-01","status":"implemented","response":"experiment_options"},
+    {"method":"POST","path":"/experiments/preview","owner":"EXPERIMENT-SETTINGS-01","status":"implemented","request":"experiment_preview_request","response":"experiment_preview"},
+    {"method":"POST","path":"/experiments","owner":"EXPERIMENT-SETTINGS-01","status":"implemented","request":"experiment_create_request","response":"experiment_group_summary"},
+    {"method":"GET","path":"/experiments","owner":"EXPERIMENT-SETTINGS-01","status":"implemented","response":"experiment_page"},
+    {"method":"GET","path":"/experiments/{experiment_id}","owner":"EXPERIMENT-SETTINGS-01","status":"implemented","response":"experiment_group_summary"},
+    {"method":"GET","path":"/experiments/{experiment_id}/cases","owner":"EXPERIMENT-SETTINGS-01","status":"implemented","response":"experiment_case_page"},
+    {"method":"GET","path":"/experiments/{experiment_id}/results","owner":"EXPERIMENT-SETTINGS-01","status":"implemented","response":"experiment_result_page"},
+    {"method":"POST","path":"/experiments/{experiment_id}/cancel","owner":"EXPERIMENT-SETTINGS-01","status":"implemented","response":"experiment_group_summary"},
     {"method": "GET", "path": "/capabilities", "owner": "P07", "status": "future", "response": "effective_capabilities"},
     {"method": "POST", "path": "/datasets/generate", "owner": "P06", "status": "future", "response": "dataset"},
     {"method": "POST", "path": "/datasets/{dataset_id}/freeze", "owner": "P06", "status": "future", "response": "dataset"},

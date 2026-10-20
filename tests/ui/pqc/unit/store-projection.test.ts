@@ -438,7 +438,7 @@ describe('PQC run store projections', () => {
     expect(store.result?.accepted_throughput).toBeNull();
   });
 
-  it('scans the bounded recent history until it has two committed results', async () => {
+  it('loads legacy history summaries without downloading unrelated comparison results', async () => {
     const candidates = Array.from({ length: 20 }, (_, index) => makeSummary(
       `55555555-5555-4555-8555-${String(index + 1).padStart(12, '0')}` as Uuid,
       index < 18 ? 'FAILED' : 'COMPLETED'
@@ -451,15 +451,12 @@ describe('PQC run store projections', () => {
 
     await store.refreshRecentRuns();
 
-    expect(api.fetchRunResult).toHaveBeenCalledTimes(20);
-    expect(store.comparisons.map(value => value.result.run_id)).toEqual([
-      candidates[18]!.run_id,
-      candidates[19]!.run_id
-    ]);
-    expect(store.comparisons.every(value => value.displayMode === 'history')).toBe(true);
+    expect(api.fetchRunResult).not.toHaveBeenCalled();
+    expect(store.recentRuns).toHaveLength(20);
+    expect(store.comparisons).toEqual([]);
   });
 
-  it('shares the same Run result request between terminal loading and history comparison', async () => {
+  it('keeps terminal result loading independent from legacy history summaries', async () => {
     const response = deferred<RunResult>();
     let outstanding = 0;
     let maximum = 0;
@@ -485,7 +482,7 @@ describe('PQC run store projections', () => {
 
     expect(maximum).toBe(1);
     expect(store.result?.run_id).toBe(RUN_ID);
-    expect(store.comparisons[0]?.result.run_id).toBe(RUN_ID);
+    expect(store.comparisons).toEqual([]);
   });
 
   it('keeps request flights coalesced and release aborts requests and clears both poll timers', async () => {

@@ -1,4 +1,4 @@
-// Generated from contracts/v1/schema.json; sha256: 6d46909302fa66d259aa51f8ae944f9e8752bdec4e7232a2f9bf263edc37258e
+// Generated from contracts/v1/schema.json; sha256: 9d96889c5d089a81443c44bc9b83635c7df1eb4b85dca17818ae2f70823f8597
 
 // Regenerate with tools/contracts/generate_types.py.
 
@@ -21,6 +21,23 @@ export type AlgorithmManifestLengthBoundsInline = {
 export type AlgorithmManifestSecurityClaimAnyOf1Inline = {
   "claim": string;
   "source_ref": ControlledRef;
+};
+
+export type ExperimentOptionsLimitsInline = {
+  "cases": number;
+  "datasets": number;
+  "item_executions": number;
+};
+
+export type ExperimentOptionsScenariosItemsInline = {
+  "available": boolean;
+  "id": string;
+  "reason": string | null;
+};
+
+export type KeyEstablishmentOptionKemAnyOf0Inline = {
+  "algorithm_id": AlgorithmId;
+  "parameter_set_id": AlgorithmId;
 };
 
 export type PaymentPacketRecordsItemsInline = {
@@ -190,6 +207,29 @@ export type Dataset = {
   "state": DatasetState;
 };
 
+export type DatasetPage = {
+  "items": Array<DatasetSummary>;
+  "page": number;
+  "page_size": number;
+  "total": number;
+};
+
+export type DatasetSummary = {
+  "active_reference_count": number;
+  "control_contract_version": "1.1.0";
+  "created_at": Timestamp;
+  "dataset_digest": Sha256 | null;
+  "dataset_id": Uuid;
+  "deleted_at": Timestamp | null;
+  "display_name": string;
+  "generator_version": string;
+  "item_count": number;
+  "needs_freeze": boolean;
+  "run_count": number;
+  "seed": number;
+  "state": DatasetState;
+};
+
 export type EffectiveCapabilities = {
   "actual_implementation": Implementation;
   "algorithm_id": AlgorithmId;
@@ -209,9 +249,151 @@ export type EffectiveCapabilities = {
 };
 
 export type Error = {
-  "error_code": "INVALID_JSON" | "DUPLICATE_JSON_KEY" | "SCHEMA_INVALID" | "UNKNOWN_FIELD" | "INVALID_ENCODING" | "INVALID_BASE64" | "INVALID_ID" | "INVALID_AMOUNT" | "INVALID_PURPOSE" | "LIMIT_EXCEEDED" | "TRAILING_BYTES" | "KEY_REF_INVALID" | "DATASET_NOT_FROZEN" | "DATASET_CONFLICT" | "CONTENT_CONFLICT" | "RUN_CONTEXT_MISMATCH" | "RUN_NOT_FOUND" | "UNAUTHORIZED" | "PROFILE_MISMATCH" | "PROFILE_UNVERIFIED" | "TLS_CERTIFICATE_ERROR" | "TLS_HANDSHAKE_FAILED" | "TLS_TRANSPORT_ERROR" | "NATIVE_INPUT_INVALID" | "NATIVE_UNAVAILABLE" | "NATIVE_FAILURE" | "NATIVE_TIMEOUT" | "IMPLEMENTATION_UNAVAILABLE" | "IMPLEMENTATION_UNVERIFIED" | "CPU_INCOMPATIBLE" | "UNKNOWN_IMPLEMENTATION" | "NOT_BUILT" | "NOT_DECLARED" | "SELFTEST_FAILED" | "SOURCE_UNVERIFIED" | "NOT_MEASURED" | "CANCELLED" | "RECOVERY_REQUIRED" | "HTTP_ERROR" | "CONTROL_API_ERROR" | "RESULT_INCOMPLETE" | "INVALID_STATE_TRANSITION" | "RUN_ALREADY_ACTIVE" | "SIGNATURE_INVALID" | "PACKET_SYNTAX_INVALID" | "INTERNAL_ERROR" | "DB_UNAVAILABLE";
+  "error_code": "INVALID_JSON" | "DUPLICATE_JSON_KEY" | "SCHEMA_INVALID" | "UNKNOWN_FIELD" | "INVALID_ENCODING" | "INVALID_BASE64" | "INVALID_ID" | "INVALID_AMOUNT" | "INVALID_PURPOSE" | "LIMIT_EXCEEDED" | "TRAILING_BYTES" | "KEY_REF_INVALID" | "DATASET_NOT_FROZEN" | "DATASET_CONFLICT" | "CONTENT_CONFLICT" | "RUN_CONTEXT_MISMATCH" | "RUN_NOT_FOUND" | "UNAUTHORIZED" | "PROFILE_MISMATCH" | "PROFILE_UNVERIFIED" | "TLS_CERTIFICATE_ERROR" | "TLS_HANDSHAKE_FAILED" | "TLS_TRANSPORT_ERROR" | "NATIVE_INPUT_INVALID" | "NATIVE_UNAVAILABLE" | "NATIVE_FAILURE" | "NATIVE_TIMEOUT" | "IMPLEMENTATION_UNAVAILABLE" | "IMPLEMENTATION_UNVERIFIED" | "CPU_INCOMPATIBLE" | "UNKNOWN_IMPLEMENTATION" | "NOT_BUILT" | "NOT_DECLARED" | "SELFTEST_FAILED" | "SOURCE_UNVERIFIED" | "NOT_MEASURED" | "CANCELLED" | "RECOVERY_REQUIRED" | "HTTP_ERROR" | "CONTROL_API_ERROR" | "RESULT_INCOMPLETE" | "INVALID_STATE_TRANSITION" | "RUN_ALREADY_ACTIVE" | "SIGNATURE_INVALID" | "PACKET_SYNTAX_INVALID" | "INTERNAL_ERROR" | "DB_UNAVAILABLE" | "DATASET_IN_USE" | "DATASET_DELETED" | "EXPERIMENT_NOT_FOUND" | "EMPTY_SELECTION" | "INVALID_EXPERIMENT_SELECTION" | "EXPERIMENT_LIMIT_EXCEEDED" | "PREVIEW_STALE" | "IDEMPOTENCY_CONFLICT";
   "field": string | null;
   "message": string;
+};
+
+export type ExperimentCasePage = {
+  "items": Array<ExperimentCaseView>;
+  "page": number;
+  "page_size": number;
+  "total": number;
+};
+
+export type ExperimentCaseView = {
+  "case_id": Uuid;
+  "counts": Counts | null;
+  "dataset": DatasetSummary;
+  "key_establishment": KeyEstablishmentOption;
+  "materialization_error": Error | null;
+  "ordinal": number;
+  "phase": "PLANNED" | "MATERIALIZED" | "READY" | "CANCELLED" | "BLOCKED";
+  "planned_run_id": Uuid;
+  "run_materialized": boolean;
+  "run_state": RunState | null;
+  "scenario": string;
+  "signature": SignatureOption;
+};
+
+export type ExperimentCreateRequest = {
+  "client_request_id": Uuid;
+  "control_contract_version": ControlContractVersion;
+  "dataset_ids": Array<Uuid>;
+  "key_establishment_ids": Array<AlgorithmId>;
+  "preview_hash": Sha256;
+  "scenarios": Array<"normal" | "first-amount-plus-one">;
+  "signatures": Array<AlgorithmSelection>;
+};
+
+export type ExperimentGroupSummary = {
+  "active_count": number;
+  "cancel_requested_at": Timestamp | null;
+  "cancelled_count": number;
+  "case_count": number;
+  "completed_count": number;
+  "control_contract_version": "1.1.0";
+  "created_at": Timestamp;
+  "experiment_id": Uuid;
+  "failed_count": number;
+  "pending_count": number;
+  "planned_item_executions": number;
+  "recovery_required_count": number;
+  "rejected_run_count": number;
+  "selection_snapshot": ExperimentSelection;
+  "status": "QUEUED" | "RUNNING" | "CANCELLING" | "CANCELLED" | "RECOVERY_REQUIRED" | "FAILED" | "PARTIAL_FAILED" | "PARTIAL_CANCELLED" | "COMPLETED_WITH_REJECTIONS" | "COMPLETED";
+};
+
+export type ExperimentOptions = {
+  "catalog_revision": Sha256;
+  "control_contract_version": "1.1.0";
+  "fixed_policy": FixedRunPolicy;
+  "key_establishments": Array<KeyEstablishmentOption>;
+  "limits": ExperimentOptionsLimitsInline;
+  "scenarios": Array<ExperimentOptionsScenariosItemsInline>;
+  "signatures": Array<SignatureOption>;
+};
+
+export type ExperimentPage = {
+  "items": Array<ExperimentGroupSummary>;
+  "page": number;
+  "page_size": number;
+  "total": number;
+};
+
+export type ExperimentPreview = {
+  "can_execute": boolean;
+  "case_count": number;
+  "cases": Array<ExperimentPreviewCase>;
+  "catalog_revision": Sha256;
+  "control_contract_version": "1.1.0";
+  "fixed_policy": FixedRunPolicy;
+  "invalid_selections": Array<Error>;
+  "normalized_selection": ExperimentSelection;
+  "planned_item_executions": number;
+  "preview_hash": Sha256 | null;
+};
+
+export type ExperimentPreviewCase = {
+  "combination_hash": Sha256;
+  "dataset": DatasetSummary;
+  "key_establishment": KeyEstablishmentOption;
+  "ordinal": number;
+  "scenario": string;
+  "signature": SignatureOption;
+};
+
+export type ExperimentPreviewRequest = {
+  "control_contract_version": ControlContractVersion;
+  "dataset_ids": Array<Uuid>;
+  "key_establishment_ids": Array<AlgorithmId>;
+  "scenarios": Array<"normal" | "first-amount-plus-one">;
+  "signatures": Array<AlgorithmSelection>;
+};
+
+export type ExperimentResultEntry = {
+  "case_id": Uuid;
+  "counts": Counts | null;
+  "dataset": DatasetSummary;
+  "key_establishment": KeyEstablishmentOption;
+  "materialization_error": Error | null;
+  "observations_reason_code": ReasonCode;
+  "observed_groups": Array<ActualGroup> | null;
+  "ordinal": number;
+  "phase": "PLANNED" | "MATERIALIZED" | "READY" | "CANCELLED" | "BLOCKED";
+  "planned_run_id": Uuid;
+  "result": RunResult | null;
+  "result_reason_code": ReasonCode;
+  "run_materialized": boolean;
+  "run_state": RunState | null;
+  "scenario": string;
+  "signature": SignatureOption;
+};
+
+export type ExperimentResultPage = {
+  "items": Array<ExperimentResultEntry>;
+  "page": number;
+  "page_size": number;
+  "total": number;
+};
+
+export type ExperimentSelection = {
+  "control_contract_version": ControlContractVersion;
+  "dataset_ids": Array<Uuid>;
+  "key_establishment_ids": Array<AlgorithmId>;
+  "scenarios": Array<"normal" | "first-amount-plus-one">;
+  "signatures": Array<AlgorithmSelection>;
+};
+
+export type FixedRunPolicy = {
+  "concurrency": 1;
+  "connect_timeout_s": 10;
+  "connection_policy": "fresh_per_packet";
+  "packet_size": 100;
+  "packet_timeout_s": 120;
+  "run_timeout_s": 600;
+  "threads": 1;
+  "timing_policy": "batch-monotonic-v1";
 };
 
 export type GatewayContext = {
@@ -235,6 +417,31 @@ export type ItemResult = {
   "reason_code": ReasonCode;
   "state": ItemState;
   "valid": boolean | null;
+};
+
+export type KeyEstablishmentOption = {
+  "available": boolean;
+  "classical_component": string;
+  "expected_group": string;
+  "kem": KeyEstablishmentOptionKemAnyOf0Inline | null;
+  "key_establishment_id": AlgorithmId;
+  "label": string;
+  "reason_code": ReasonCode;
+  "security_classification": SecurityClassification;
+  "tls_profile": TlsProfile | null;
+  "tls_profile_id": AlgorithmId;
+};
+
+export type ManagedDatasetCreateRequest = {
+  "client_request_id": Uuid;
+  "control_contract_version": "1.1.0";
+  "counts": Array<1 | 100 | 1000>;
+  "name_prefix"?: string;
+};
+
+export type ManagedDatasetCreateResult = {
+  "control_contract_version": "1.1.0";
+  "datasets": Array<DatasetSummary>;
 };
 
 export type NativeEvent = {
@@ -342,6 +549,21 @@ export type RunResult = {
   "timings": Timings;
 };
 
+export type SecurityClassification = {
+  "classification_id": string;
+  "label": string;
+  "scheme": "nist_category" | "classical_bits" | "vendor_claim" | "unknown" | "not_applicable";
+  "source_ref": ControlledRef | null;
+  "value": number | string | null;
+};
+
+export type SignatureOption = {
+  "capability": EffectiveCapabilities;
+  "manifest": AlgorithmManifest;
+  "security_classification": SecurityClassification;
+  "selection": AlgorithmSelection;
+};
+
 export type TimingReasons = {
   "batch_elapsed_ms": ReasonCode;
   "native_wall_ms": ReasonCode;
@@ -430,6 +652,8 @@ export type Backend = "openssl" | "liboqs" | "external_executable";
 
 export type ComputeNs = number | null;
 
+export type ControlContractVersion = "1.1.0";
+
 export type ControlledRef = string;
 
 export type Count = number;
@@ -454,7 +678,7 @@ export type PayloadB64 = string;
 
 export type Purpose = string;
 
-export type ReasonCode = "INVALID_JSON" | "DUPLICATE_JSON_KEY" | "SCHEMA_INVALID" | "UNKNOWN_FIELD" | "INVALID_ENCODING" | "INVALID_BASE64" | "INVALID_ID" | "INVALID_AMOUNT" | "INVALID_PURPOSE" | "LIMIT_EXCEEDED" | "TRAILING_BYTES" | "KEY_REF_INVALID" | "DATASET_NOT_FROZEN" | "DATASET_CONFLICT" | "CONTENT_CONFLICT" | "RUN_CONTEXT_MISMATCH" | "RUN_NOT_FOUND" | "UNAUTHORIZED" | "PROFILE_MISMATCH" | "PROFILE_UNVERIFIED" | "TLS_CERTIFICATE_ERROR" | "TLS_HANDSHAKE_FAILED" | "TLS_TRANSPORT_ERROR" | "NATIVE_INPUT_INVALID" | "NATIVE_UNAVAILABLE" | "NATIVE_FAILURE" | "NATIVE_TIMEOUT" | "IMPLEMENTATION_UNAVAILABLE" | "IMPLEMENTATION_UNVERIFIED" | "CPU_INCOMPATIBLE" | "UNKNOWN_IMPLEMENTATION" | "NOT_BUILT" | "NOT_DECLARED" | "SELFTEST_FAILED" | "SOURCE_UNVERIFIED" | "NOT_MEASURED" | "CANCELLED" | "RECOVERY_REQUIRED" | "HTTP_ERROR" | "CONTROL_API_ERROR" | "RESULT_INCOMPLETE" | "INVALID_STATE_TRANSITION" | "RUN_ALREADY_ACTIVE" | "SIGNATURE_INVALID" | "PACKET_SYNTAX_INVALID" | "INTERNAL_ERROR" | "DB_UNAVAILABLE" | null;
+export type ReasonCode = "INVALID_JSON" | "DUPLICATE_JSON_KEY" | "SCHEMA_INVALID" | "UNKNOWN_FIELD" | "INVALID_ENCODING" | "INVALID_BASE64" | "INVALID_ID" | "INVALID_AMOUNT" | "INVALID_PURPOSE" | "LIMIT_EXCEEDED" | "TRAILING_BYTES" | "KEY_REF_INVALID" | "DATASET_NOT_FROZEN" | "DATASET_CONFLICT" | "CONTENT_CONFLICT" | "RUN_CONTEXT_MISMATCH" | "RUN_NOT_FOUND" | "UNAUTHORIZED" | "PROFILE_MISMATCH" | "PROFILE_UNVERIFIED" | "TLS_CERTIFICATE_ERROR" | "TLS_HANDSHAKE_FAILED" | "TLS_TRANSPORT_ERROR" | "NATIVE_INPUT_INVALID" | "NATIVE_UNAVAILABLE" | "NATIVE_FAILURE" | "NATIVE_TIMEOUT" | "IMPLEMENTATION_UNAVAILABLE" | "IMPLEMENTATION_UNVERIFIED" | "CPU_INCOMPATIBLE" | "UNKNOWN_IMPLEMENTATION" | "NOT_BUILT" | "NOT_DECLARED" | "SELFTEST_FAILED" | "SOURCE_UNVERIFIED" | "NOT_MEASURED" | "CANCELLED" | "RECOVERY_REQUIRED" | "HTTP_ERROR" | "CONTROL_API_ERROR" | "RESULT_INCOMPLETE" | "INVALID_STATE_TRANSITION" | "RUN_ALREADY_ACTIVE" | "SIGNATURE_INVALID" | "PACKET_SYNTAX_INVALID" | "INTERNAL_ERROR" | "DB_UNAVAILABLE" | "DATASET_IN_USE" | "DATASET_DELETED" | "EXPERIMENT_NOT_FOUND" | "EMPTY_SELECTION" | "INVALID_EXPERIMENT_SELECTION" | "EXPERIMENT_LIMIT_EXCEEDED" | "PREVIEW_STALE" | "IDEMPOTENCY_CONFLICT" | null;
 
 export type RunState = "QUEUED" | "PREFLIGHT" | "PREPARING" | "RUNNING" | "FINALIZING" | "COMPLETED" | "COMPLETED_WITH_REJECTIONS" | "FAILED" | "CANCELLED" | "RECOVERY_REQUIRED";
 

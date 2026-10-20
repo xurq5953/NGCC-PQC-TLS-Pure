@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "scope": "P10 main startup, explicit upgrade and restart observations",
+  "verified_at": "2026-10-20T15:42:26.011006+08:00",
+  "runtime": {
+    "status": "running",
+    "profile": "main",
+    "url": "http://127.0.0.1:19528",
+    "redis": "ready",
+    "services": {
+      "api": 659362,
+      "tls": 659360,
+      "serial-worker": 659486,
+      "static-ui": 659498
+    }
+  },
+  "ui_evidence_plan_id": "EXPERIMENT-SETTINGS-01",
+  "dist_sha256": "7812d7157dbec435005578a05c6360ca1c9b04a23ee5d69899bfcbe066edee86",
+  "login_and_entry_scripts_http": 200,
+  "authenticated_options_through_static_proxy": true,
+  "control_contract_version": "1.1.0",
+  "experiment_schema_present": true,
+  "migration_backups": [
+    {
+      "file": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/application-p10-main/migration-backups/pre-0003-4b4a8b604a2c42b3bce280c60581baea.sqlite3",
+      "sha256": "a0a927681e7c0936d2a1e99a32ac9e16104e4867e27e034850dfeb08f9d15753",
+      "quick_check": "ok"
+    }
+  ],
+  "business_workloads_created": 0,
+  "formal_p10_release_gates_revalidated": false,
+  "validation": {
+    "project_check": {
+      "command": "just check",
+      "backend_passed": 540,
+      "exit_code": 0,
+      "frontend_passed": 28,
+      "backend_skipped": 1,
+      "log_sha256": "6055d37bd2c4b7812dde58abfd29df0181a72504250a72a32c164dfa91c73555",
+      "log": ".plan/evidence/raw/experiment-settings-01/startup-project-check.log"
+    },
+    "startup_regressions": {
+      "command": "just --justfile deploy/phase1/Justfile unit",
+      "passed": 19,
+      "exit_code": 0
+    },
+    "lifecycle": [
+      {
+        "exit_code": 0,
+        "action": "start"
+      },
+      {
+        "exit_code": 0,
+        "action": "restart"
+      },
+      {
+        "exit_code": 0,
+        "action": "status"
+      }
+    ],
+    "source_inventory": {
+      "verified_files": 743,
+      "mismatches": 0,
+      "path": "deploy/phase1/source-files.json",
+      "sha256": "530b35921176a5824fd995c38ac3315de50daa0f77d4d7d984162c70fd3b55ee"
+    }
+  },
+  "resolved_failures": [
+    "Old P08 snapshot blocked changed UI source",
+    "Long AF_UNIX control path",
+    "Missing locked OpenSSL environment for static Nginx",
+    "Existing P10 main required explicit backed-up 0003 migration",
+    "Upgrade result required explicit provision status support",
+    "Safe-stop experiment routes were missing from the closed allowlist"
+  ]
+}

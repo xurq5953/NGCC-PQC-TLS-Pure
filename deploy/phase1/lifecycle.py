@@ -593,7 +593,7 @@ def _start_static_ui_locked(config: InstanceConfig, *, nginx_environment: Mappin
         if key in nginx_environment:
             if nginx_environment[key] != expected:
                 raise RuntimeError("P10 Nginx environment differs from the project-local OpenSSL prefix")
-            safe_env[key] = expected
+        safe_env[key] = expected
     test = subprocess.run(
         [str(config.nginx_binary), "-t", "-p", nginx_prefix, "-c", str(config.nginx_conf)],
         cwd=config.repo_root,

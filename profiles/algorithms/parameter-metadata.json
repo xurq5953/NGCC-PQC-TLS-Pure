@@ -1,0 +1,8 @@
+[
+  {"algorithm_id":"ml-dsa","parameter_set_id":"44","security_classification":{"classification_id":"nist-2","scheme":"nist_category","value":2,"label":"NIST Category 2","source_ref":"fips-204-2024"}},
+  {"algorithm_id":"ml-dsa","parameter_set_id":"65","security_classification":{"classification_id":"nist-3","scheme":"nist_category","value":3,"label":"NIST Category 3","source_ref":"fips-204-2024"}},
+  {"algorithm_id":"ml-dsa","parameter_set_id":"87","security_classification":{"classification_id":"nist-5","scheme":"nist_category","value":5,"label":"NIST Category 5","source_ref":"fips-204-2024"}},
+  {"algorithm_id":"ml-kem","parameter_set_id":"512","security_classification":{"classification_id":"nist-1","scheme":"nist_category","value":1,"label":"NIST Category 1","source_ref":"fips-203-2024"}},
+  {"algorithm_id":"ml-kem","parameter_set_id":"768","security_classification":{"classification_id":"nist-3","scheme":"nist_category","value":3,"label":"NIST Category 3","source_ref":"fips-203-2024"}},
+  {"algorithm_id":"ml-kem","parameter_set_id":"1024","security_classification":{"classification_id":"nist-5","scheme":"nist_category","value":5,"label":"NIST Category 5","source_ref":"fips-203-2024"}}
+]

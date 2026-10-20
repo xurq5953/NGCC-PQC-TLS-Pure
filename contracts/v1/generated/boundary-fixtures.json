@@ -149,7 +149,7 @@
     "expected_error": "CONTROL_API_ERROR",
     "http_status": 200
   },
-  "errors_source_sha256": "e7766f5542f02ee2dcd6dd6874f1090548db31797c8c1dce18b9fc1bdd5e8f7b",
+  "errors_source_sha256": "75d6233807a23af331579d0f8c162957810d1ed0732555d3328e9294c001333e",
   "regex_pattern_checks": {
     "algorithm_id": {
       "invalid_suffixes": [
@@ -184,5 +184,5 @@
       "valid": "11111111-1111-4111-8111-111111111111"
     }
   },
-  "schema_source_sha256": "6d46909302fa66d259aa51f8ae944f9e8752bdec4e7232a2f9bf263edc37258e"
+  "schema_source_sha256": "9d96889c5d089a81443c44bc9b83635c7df1eb4b85dca17818ae2f70823f8597"
 }

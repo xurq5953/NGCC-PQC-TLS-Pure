@@ -1,0 +1,142 @@
+{
+  "case_id": "22222222-2222-4222-8222-222222222222",
+  "ordinal": 1,
+  "planned_run_id": "22222222-2222-4222-8222-222222222222",
+  "dataset": {
+    "control_contract_version": "1.1.0",
+    "dataset_id": "22222222-2222-4222-8222-222222222222",
+    "display_name": "模拟批次",
+    "state": "FROZEN",
+    "item_count": 2,
+    "seed": 7,
+    "generator_version": "fixture-v1",
+    "dataset_digest": "9c8f6d08e4d5d2c4c1f4a7832928dc9d0113be8834e14ade2cefa54918c36370",
+    "created_at": "2026-10-02T12:00:00Z",
+    "deleted_at": null,
+    "run_count": 0,
+    "active_reference_count": 0,
+    "needs_freeze": false
+  },
+  "signature": {
+    "selection": {
+      "algorithm_id": "ml-dsa",
+      "parameter_set_id": "65",
+      "implementation_id": "liboqs-auto"
+    },
+    "manifest": {
+      "schema_version": "1.0.0",
+      "algorithm_id": "ml-dsa",
+      "parameter_set_id": "65",
+      "implementation_id": "liboqs-auto",
+      "registration_id": "ml-dsa:65:liboqs-auto",
+      "kind": "signature",
+      "upstream": "liboqs 0.16.0",
+      "source_commit": "5a1a854b0dc9f2141bdc771c555ee60c37950183",
+      "license": "MIT with upstream subcomponent notices",
+      "backend": "liboqs",
+      "operations": [
+        "keygen",
+        "sign_batch",
+        "verify_batch"
+      ],
+      "key_format": {
+        "public_key": "liboqs-raw",
+        "private_key": "liboqs-raw",
+        "signature": "liboqs-raw",
+        "ciphertext": null
+      },
+      "length_bounds": {
+        "public_key_max_bytes": null,
+        "private_key_max_bytes": null,
+        "signature_max_bytes": null,
+        "ciphertext_max_bytes": null
+      },
+      "signature_length_mode": "fixed",
+      "length_reason_code": "NOT_MEASURED",
+      "required_cpu_features": [],
+      "entrypoint_id": "p03-native-crypto-runner",
+      "security_claim": null
+    },
+    "capability": {
+      "schema_version": "1.0.0",
+      "algorithm_id": "ml-dsa",
+      "parameter_set_id": "65",
+      "implementation_id": "liboqs-auto",
+      "declared": true,
+      "built": false,
+      "selftest_passed": false,
+      "runtime_compatible": false,
+      "available": false,
+      "reason_code": "NOT_BUILT",
+      "build_id": null,
+      "binary_sha256": null,
+      "requested_implementation": "auto",
+      "actual_implementation": "unknown",
+      "implementation_evidence": null
+    },
+    "security_classification": {
+      "classification_id": "unknown",
+      "scheme": "unknown",
+      "value": null,
+      "label": "来源未登记",
+      "source_ref": null
+    }
+  },
+  "key_establishment": {
+    "key_establishment_id": "ke-classical-x25519",
+    "label": "经典对照",
+    "classical_component": "X25519",
+    "kem": null,
+    "security_classification": {
+      "classification_id": "unknown",
+      "scheme": "unknown",
+      "value": null,
+      "label": "来源未登记",
+      "source_ref": null
+    },
+    "tls_profile_id": "tls-classical-v1",
+    "expected_group": "X25519",
+    "tls_profile": {
+      "schema_version": "1.0.0",
+      "id": "tls-classical-v1",
+      "tls_version": "1.3",
+      "http_version": "1.1",
+      "expected_group": "X25519",
+      "cipher_policy": "TLS_AES_128_GCM_SHA256",
+      "ca_ref": "p01-test-ca",
+      "server_name": "localhost",
+      "endpoint_ref": "tls-classical-v1-test-endpoint",
+      "expected_cert_public_key_type": "ECDSA P-256",
+      "verify_peer": true,
+      "verify_hostname": true,
+      "early_data": false,
+      "session_resumption": false,
+      "connection_policy": "fresh_per_packet",
+      "source_build_evidence": {
+        "source_commits": {
+          "openssl": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+          "liboqs": "5a1a854b0dc9f2141bdc771c555ee60c37950183",
+          "oqs_provider": "a635e341d6a4624d9bba36d158804762f316fe5e",
+          "curl": "4dacb79fcdd9364c1083e06f6a011d797a344f47",
+          "nginx": "9b958b000776c88036cd800c66e7e4ad39e6fd41"
+        },
+        "build_id": "p01-crypto-build-report",
+        "artifact_sha256": {
+          "openssl": "e492228bf5ad9762064422b31b25102b03792421229e17b588c759807bbfb13c",
+          "curl": "d7c0d494c14001d3a406a3fe7d7c0c5e67f1b4633b8d07771f7c6eb533a5dcb9",
+          "nginx": "acae865bebed6fa6caf0883a5a2c2ede70cf65cb8667f9482fa308d7f66ee243"
+        },
+        "evidence_ref": "p01-g04-tls",
+        "evidence_sha256": "0b1007c897687f7c9d70ab79c8130662583ec524fc4c085ed51ffba6be31aeb1"
+      }
+    },
+    "available": true,
+    "reason_code": null
+  },
+  "scenario": "normal",
+  "phase": "PLANNED",
+  "run_materialized": false,
+  "run_state": null,
+  "counts": null,
+  "materialization_error": null
+}

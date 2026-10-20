@@ -1,0 +1,15 @@
+{
+  "control_contract_version": "1.1.0",
+  "dataset_id": "22222222-2222-4222-8222-222222222222",
+  "display_name": "模拟批次",
+  "state": "FROZEN",
+  "item_count": 2,
+  "seed": 7,
+  "generator_version": "fixture-v1",
+  "dataset_digest": "9c8f6d08e4d5d2c4c1f4a7832928dc9d0113be8834e14ade2cefa54918c36370",
+  "created_at": "2026-10-02T12:00:00Z",
+  "deleted_at": null,
+  "run_count": 0,
+  "active_reference_count": 0,
+  "needs_freeze": false
+}

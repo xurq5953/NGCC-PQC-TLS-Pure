@@ -4,6 +4,18 @@ from app.system.services.init_helper import _route_key_index, ensure_menu, ensur
 from app.utils import DataScopeType, log
 
 API_ROUTES: dict[str, tuple[str, str]] = {
+    "pqc.dataset.create": ("post", "/api/v1/business/pqc/v1/datasets"),
+    "pqc.dataset.list": ("get", "/api/v1/business/pqc/v1/datasets"),
+    "pqc.dataset.summary": ("get", "/api/v1/business/pqc/v1/datasets/{dataset_id}/summary"),
+    "pqc.dataset.delete": ("delete", "/api/v1/business/pqc/v1/datasets/{dataset_id}"),
+    "pqc.experiment.options": ("get", "/api/v1/business/pqc/v1/experiment-options"),
+    "pqc.experiment.preview": ("post", "/api/v1/business/pqc/v1/experiments/preview"),
+    "pqc.experiment.create": ("post", "/api/v1/business/pqc/v1/experiments"),
+    "pqc.experiment.list": ("get", "/api/v1/business/pqc/v1/experiments"),
+    "pqc.experiment.get": ("get", "/api/v1/business/pqc/v1/experiments/{experiment_id}"),
+    "pqc.experiment.cases": ("get", "/api/v1/business/pqc/v1/experiments/{experiment_id}/cases"),
+    "pqc.experiment.results": ("get", "/api/v1/business/pqc/v1/experiments/{experiment_id}/results"),
+    "pqc.experiment.cancel": ("post", "/api/v1/business/pqc/v1/experiments/{experiment_id}/cancel"),
     "pqc.dataset.generate": ("post", "/api/v1/business/pqc/v1/datasets/generate"),
     "pqc.dataset.freeze": ("post", "/api/v1/business/pqc/v1/datasets/{dataset_id}/freeze"),
     "pqc.dataset.get": ("get", "/api/v1/business/pqc/v1/datasets/{dataset_id}"),
@@ -20,6 +32,18 @@ API_ROUTES: dict[str, tuple[str, str]] = {
     "pqc.run.artifact": ("get", "/api/v1/business/pqc/v1/runs/{run_id}/artifacts/{artifact_id}"),
 }
 P06_ROUTE_KEYS = frozenset((
+    "pqc.dataset.create",
+    "pqc.dataset.list",
+    "pqc.dataset.summary",
+    "pqc.dataset.delete",
+    "pqc.experiment.options",
+    "pqc.experiment.preview",
+    "pqc.experiment.create",
+    "pqc.experiment.list",
+    "pqc.experiment.get",
+    "pqc.experiment.cases",
+    "pqc.experiment.results",
+    "pqc.experiment.cancel",
     "pqc.dataset.generate",
     "pqc.dataset.freeze",
     "pqc.dataset.get",

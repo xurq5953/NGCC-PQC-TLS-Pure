@@ -51,24 +51,28 @@ async def cancellation_requested(run_id: str) -> bool:
 
 async def request_cancel(actor: ControlActor, run_id: str) -> bool:
     """The durable DB event is authority; cancel.json is a fast projection."""
-    owner = actor.require_authenticated()
 
     async def operation():
         async with in_transaction(get_db_conn(RunMetadata)) as transaction:
-            row = await RunMetadata.filter(run_id=UUID(run_id), owner_id=owner).using_db(transaction).select_for_update().first()
-            if row is None:
-                raise ContractError("RUN_NOT_FOUND", "Run is unavailable to this actor")
-            if row.state in {"COMPLETED", "COMPLETED_WITH_REJECTIONS", "FAILED", "CANCELLED", "RECOVERY_REQUIRED"}:
-                return False
-            changed = await RunMetadata.filter(run_id=row.run_id, state=row.state).using_db(transaction).update(state=row.state)
-            if changed != 1:
-                return False
-            prior = await RunEventRecord.filter(run_id=row.run_id).using_db(transaction).order_by("-seq").limit(1500)
-            if not any(e.event_snapshot["event_type"] == "CANCEL_REQUESTED" for e in prior):
-                await business._append_event(transaction, row, event("CANCEL_REQUESTED", state=row.state, reason_code="CANCELLED"))
-            return True
+            return await request_cancel_in_transaction(actor, run_id, transaction)
 
     return await _retry(operation)
+
+
+async def request_cancel_in_transaction(actor: ControlActor, run_id: str, transaction) -> bool:
+    owner = actor.require_authenticated()
+    row = await RunMetadata.filter(run_id=UUID(run_id), owner_id=owner).using_db(transaction).select_for_update().first()
+    if row is None:
+        raise ContractError("RUN_NOT_FOUND", "Run is unavailable to this actor")
+    if row.state in {"COMPLETED", "COMPLETED_WITH_REJECTIONS", "FAILED", "CANCELLED", "RECOVERY_REQUIRED"}:
+        return False
+    changed = await RunMetadata.filter(run_id=row.run_id, state=row.state).using_db(transaction).update(state=row.state)
+    if changed != 1:
+        return False
+    prior = await RunEventRecord.filter(run_id=row.run_id).using_db(transaction).order_by("-seq").limit(1500)
+    if not any(e.event_snapshot["event_type"] == "CANCEL_REQUESTED" for e in prior):
+        await business._append_event(transaction, row, event("CANCEL_REQUESTED", state=row.state, reason_code="CANCELLED"))
+    return True
 
 
 def event(kind: str, *, state=None, elapsed_ms=None, payment_id=None, packet_id=None, item_result=None, reason_code=None) -> dict:
@@ -119,7 +123,15 @@ async def claim_next(lease) -> str | None:
         active = await RunMetadata.filter(state__in=["PREFLIGHT", "PREPARING", "RUNNING", "FINALIZING"]).using_db(transaction).exists()
         if active:
             raise ContractError("RECOVERY_REQUIRED", "Previous execution requires recovery before a new claim")
-        row = await RunMetadata.filter(state="QUEUED").using_db(transaction).order_by("created_at", "run_id").select_for_update().first()
+        from app.business.pqc.experiments.scheduler import allowed
+
+        candidates = await RunMetadata.filter(state="QUEUED").using_db(transaction).order_by("created_at", "run_id")
+        row = None
+        for candidate in candidates:
+            if await allowed(transaction, candidate.run_id):
+                row = await RunMetadata.filter(run_id=candidate.run_id, state="QUEUED").using_db(transaction).select_for_update().first()
+                if row is not None:
+                    break
         if row is None:
             return None
         changed = await RunMetadata.filter(run_id=row.run_id, state="QUEUED").using_db(transaction).update(state="PREFLIGHT")
@@ -137,6 +149,16 @@ async def claim_cancelled_queued(lease: Any, actor: ControlActor, run_id: str) -
         raise ContractError("RECOVERY_REQUIRED", "Recover and close the existing lease before queued cancellation closure")
     owner = actor.require_authenticated()
     parsed = UUID(run_id)
+    from app.business.pqc.domain.models import ExperimentCase
+
+    case = await ExperimentCase.filter(run_id=parsed).prefetch_related("group").first()
+    if case is not None:
+        if case.group.owner_id != owner:
+            raise ContractError("RUN_NOT_FOUND", "Run is unavailable to this actor")
+        from app.business.pqc.experiments.scheduler import close_unstarted
+
+        await close_unstarted(lease, case)
+        return None
 
     async def operation() -> str | None:
         async with in_transaction(get_db_conn(RunMetadata)) as transaction:

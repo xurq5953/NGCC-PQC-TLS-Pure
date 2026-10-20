@@ -252,6 +252,7 @@ async def execute(lease, run_id: str, stop: threading.Event) -> dict:
                 cancellation_check=cancelled,
                 process_observer=lease.observe,
                 fixed_demo_fault=policy["fault_plan"] == service.FAULT and offset == 0,
+                expected_profile=config["tls_profile"],
             )
             observed = observe_packet(run_id, call)
             for key, target in (("verify_compute_ns", verify_times), ("verify_native_wall_ms", verify_walls), ("tls_phase_observed_ms", tls_times)):
@@ -329,8 +330,14 @@ async def run(*, once: bool = False, stop: threading.Event | None = None) -> lis
     try:
         with SingleWorkerLease() as lease:
             await recover(lease)
+            from app.business.pqc.experiments import scheduler
+
             while not stop.is_set():
+                await scheduler.tick(lease)
                 run_id = await repository.claim_next(lease)
+                if run_id is None and await scheduler.materialize_next(lease):
+                    await scheduler.tick(lease)
+                    run_id = await repository.claim_next(lease)
                 if run_id is None:
                     if once:
                         break
@@ -340,6 +347,9 @@ async def run(*, once: bool = False, stop: threading.Event | None = None) -> lis
                 completed.append(run_id)
                 if once:
                     break
+            if stop.is_set():
+                await scheduler.cancel_all_pending()
+                await scheduler.tick(lease)
     finally:
         await Tortoise.close_connections()
     return completed

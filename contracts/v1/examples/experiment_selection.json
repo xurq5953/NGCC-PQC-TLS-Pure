@@ -1,0 +1,19 @@
+{
+  "control_contract_version": "1.1.0",
+  "dataset_ids": [
+    "22222222-2222-4222-8222-222222222222"
+  ],
+  "signatures": [
+    {
+      "algorithm_id": "ml-dsa",
+      "parameter_set_id": "65",
+      "implementation_id": "liboqs-auto"
+    }
+  ],
+  "key_establishment_ids": [
+    "ke-classical-x25519"
+  ],
+  "scenarios": [
+    "normal"
+  ]
+}

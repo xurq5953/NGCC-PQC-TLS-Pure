@@ -13,10 +13,13 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { normalizeControl } from './boundary.ts';
+import { createManagedBatches, selectLeaves, submitGroup, openOnlyChild } from './experiment-flow.mjs';
+
 
 const require = createRequire(import.meta.url);
 const ORIGIN = 'http://127.0.0.1:20527';
 const API_PREFIX = '/api/v1/business/pqc/v1';
+const flow = { normalizeControl, safePath, prefix: API_PREFIX };
 const GATE = process.env.PQFIN_P08_GATE;
 const OUTPUT = process.env.PQFIN_P08_OUTPUT;
 const CREDENTIALS = process.env.PQFIN_P08_CREDENTIALS;
@@ -53,6 +56,13 @@ const outcome = {
 
 const pendingRequests = new Map();
 const activeRequests = new Map();
+const requestOwners = new WeakMap();
+let pageSequence = 0;
+outcome.request_overlaps = [];
+outcome.retired_reads = [];
+outcome.resource_failures = [];
+const unavailableBodies = [];
+const validatedResponses = new Set();
 const errorDedup = new Set();
 const responseObservations = [];
 let capabilityPayload = null;
@@ -114,7 +124,25 @@ function updateRequestCount(key) {
   outcome.request_counts[key] = (outcome.request_counts[key] ?? 0) + 1;
 }
 
+const uiRequestTimes = [];
+async function waitForUiBudget(page, reserve = 50) {
+  // Observe all ordinary API traffic, including auth/menu bootstrap. Reserve
+  // room for the next real UI action under the unchanged 100/60s Guard.
+  while (true) {
+    const cutoff = Date.now() - 61000;
+    while (uiRequestTimes.length && uiRequestTimes[0] < cutoff) uiRequestTimes.shift();
+    if (uiRequestTimes.length <= 90 - reserve) return;
+    await page.waitForTimeout(1000);
+  }
+}
+
 function finishRequest(request) {
+  const owner = requestOwners.get(request);
+  if (owner) {
+    const timing=request.timing();
+    owner.started_at=timing.startTime;
+    owner.response_end_at=timing.responseEnd>=0 ? timing.startTime+timing.responseEnd : null;
+  }
   const key = activeRequests.get(request);
   if (!key) return;
   activeRequests.delete(request);
@@ -123,10 +151,19 @@ function finishRequest(request) {
 }
 
 function capturePage(page) {
+  const pageId = ++pageSequence;
+  let documentId = 0;
   page.on('request', request => {
     const pathname = safePath(request);
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documentId += 1;
+    if (pathname.startsWith('/api/v1/')) uiRequestTimes.push(Date.now());
     if (!pathname.startsWith(API_PREFIX)) return;
     const key = `${request.method().toUpperCase()} ${pathname}`;
+    const owner = { page: pageId, document: documentId, response_seen: false, failure: null,started_at:request.timing().startTime,response_end_at:null };
+    for (const [older, olderKey] of activeRequests) {
+      if (olderKey === key) outcome.request_overlaps.push({interface:key, previous:requestOwners.get(older), next:owner});
+    }
+    requestOwners.set(request, owner);
     updateRequestCount(key);
     activeRequests.set(request, key);
     const next = (pendingRequests.get(key) ?? 0) + 1;
@@ -135,9 +172,15 @@ function capturePage(page) {
   });
   page.on('requestfinished', finishRequest);
   page.on('requestfailed', request => {
+    const owner = requestOwners.get(request);
+    if (owner) owner.failure = request.failure()?.errorText ?? 'unknown';
     finishRequest(request);
     const pathname = safePath(request);
     const failure = request.failure()?.errorText ?? '';
+    if (failure !== 'net::ERR_ABORTED') {
+      const url = new URL(request.url());
+      outcome.resource_failures.push({origin:url.origin,pathname:url.pathname,failure});
+    }
     if (pathname.startsWith(API_PREFIX) && failure !== 'net::ERR_ABORTED') {
       const kind = `requestfailed:${request.method().toUpperCase()} ${pathname}`;
       if (!errorDedup.has(kind)) {
@@ -160,6 +203,8 @@ function capturePage(page) {
     outcome.errors.push({ kind: 'pageerror', message: sanitizedError(error) });
   });
   page.on('response', response => {
+    const owner = requestOwners.get(response.request());
+    if (owner) owner.response_seen = true;
     const pathname = safePath(response.request());
     if (pathname.startsWith(API_PREFIX)) {
       const httpStatus = response.status();
@@ -167,9 +212,9 @@ function capturePage(page) {
         const code = typeof envelope?.code === 'string' && /^\d{4}$/.test(envelope.code) ? envelope.code : '[invalid]';
         if (httpStatus < 200 || httpStatus >= 300 || code !== '0000') {
           outcome.errors.push({ kind: 'control.response', message: `${response.request().method()} ${pathname} HTTP ${httpStatus} code ${code}` });
-        }
-      }).catch(() => {
-        outcome.errors.push({ kind: 'control.response', message: `${response.request().method()} ${pathname} HTTP ${httpStatus} invalid JSON envelope` });
+        } else validatedResponses.add(`${response.request().method()} ${pathname}`);
+      }).catch(error => {
+        unavailableBodies.push({request:response.request(),owner,key:`${response.request().method()} ${pathname}`,message:`${response.request().method()} ${pathname} HTTP ${httpStatus} invalid JSON envelope`,diagnostic:sanitizedError(error)});
       }));
     }
     if (safePath(response.request()) !== `${API_PREFIX}/capabilities` || response.status() < 200 || response.status() >= 300) return;
@@ -461,22 +506,11 @@ async function selectCapabilityOption(page, testId, triple) {
 
 async function selectConfiguration(page, classification, profileId) {
   const signature = pickAvailableSignature(classification);
-  await selectCapabilityOption(page, 'pqc-payment-signature-selector', signature);
   const profile = capabilityPayload.tls_profiles.find(value => value.id === profileId);
-  if (!profile) throw new Error(`the real capabilities response omitted TLS profile ${profileId}`);
-  const profileLabel = `${profile.id} · TLS ${profile.tls_version} / ${profile.expected_group}`;
-  await selectVisibleOption(page, 'pqc-payment-tls-profile-selector', profileLabel);
-  return {
-    algorithm: {
-      algorithm_id: signature.algorithm_id,
-      parameter_set_id: signature.parameter_set_id,
-      implementation_id: signature.implementation_id
-    },
-    tls_profile_id: profile.id,
-    expected_group: profile.expected_group
-  };
+  if (!profile) throw new Error('Verified TLS Profile is unavailable');
+  await selectLeaves(page, [signature], [profileId === 'tls-classical-v1' ? 'ke-classical-x25519' : 'ke-hybrid-x25519-mlkem768']);
+  return { algorithm: {algorithm_id:signature.algorithm_id,parameter_set_id:signature.parameter_set_id,implementation_id:signature.implementation_id}, tls_profile_id:profile.id, expected_group:profile.expected_group };
 }
-
 async function readCreateResponse(response) {
   if (!response) throw new Error('the browser did not observe the real create-run response');
   if (response.status() < 200 || response.status() >= 300) throw new Error(`create-run HTTP status ${response.status()}`);
@@ -494,80 +528,29 @@ async function readCreateResponse(response) {
 }
 
 function createPostPath() {
-  return `${API_PREFIX}/runs`;
+  return `${API_PREFIX}/experiments`;
 }
 
-async function createDataset(page, count, seed) {
-  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
-    throw new Error('PQFIN_P08_SEED must be a fixed uint32 seed');
-  }
-  const countLabel = count === 1000 ? '1,000 笔' : `${count} 笔`;
-  await page.getByTestId('pqc-payment-generation-count').getByText(countLabel, { exact: true }).click();
-  await page.getByTestId('pqc-payment-seed').locator('input').fill(String(seed));
-  // NInputNumber commits its numeric model on blur, as in normal keyboard use.
-  await page.getByTestId('pqc-payment-seed').locator('input').press('Tab');
-  await waitButtonEnabled(page, 'pqc-payment-generate');
-  const responsePromise = page.waitForResponse(response =>
-    response.request().method() === 'POST' && safePath(response.request()) === `${API_PREFIX}/datasets/generate`,
-    { timeout: 30_000 }
-  );
-  void responsePromise.catch(() => {});
-  await page.getByTestId('pqc-payment-generate').click();
-  const response = await responsePromise;
-  if (response.status() < 200 || response.status() >= 300) throw new Error(`dataset generate HTTP status ${response.status()}`);
-  let dataset;
-  try {
-    dataset = normalizeControl(response.status(), await response.json());
-  } catch {
-    throw new Error('real dataset response failed the public control boundary');
-  }
-  const itemCount = Array.isArray(dataset?.items) ? dataset.items.length : null;
-  if (typeof dataset?.dataset_id !== 'string' || dataset.state !== 'DRAFT' || dataset.seed !== seed || itemCount !== count) {
-    throw new Error('real dataset response did not match the selected count');
-  }
-  await page.getByTestId('pqc-payment-freeze').waitFor({ state: 'visible' });
-  await waitButtonEnabled(page, 'pqc-payment-freeze');
-  const freezePromise = page.waitForResponse(reply =>
-    reply.request().method() === 'POST' && safePath(reply.request()) === `${API_PREFIX}/datasets/${dataset.dataset_id}/freeze`,
-    { timeout: 30_000 }
-  );
-  void freezePromise.catch(() => {});
-  await page.getByTestId('pqc-payment-freeze').click();
-  const frozenResponse = await freezePromise;
-  if (frozenResponse.status() < 200 || frozenResponse.status() >= 300) throw new Error(`dataset freeze HTTP status ${frozenResponse.status()}`);
-  let frozen;
-  try {
-    frozen = normalizeControl(frozenResponse.status(), await frozenResponse.json());
-  } catch {
-    throw new Error('real Dataset freeze response failed the public control boundary');
-  }
-  if (frozen?.dataset_id !== dataset.dataset_id || frozen?.state !== 'FROZEN' ||
-      typeof frozen?.dataset_digest !== 'string' || !/^[0-9a-f]{64}$/.test(frozen.dataset_digest)) {
-    throw new Error('real Dataset freeze response lacks the matching frozen digest');
-  }
+async function createDataset(page, count, _legacySeed) {
+  const [dataset] = await createManagedBatches(page, [count], flow);
   outcome.dataset_ids.push(dataset.dataset_id);
-  return { dataset_id: dataset.dataset_id, dataset_digest: frozen.dataset_digest, item_count: itemCount };
+  assertGate(await page.getByTestId('pqc-payment-seed').count() === 0, 'managed_creation_has_no_seed_input');
+  assertGate(await page.getByTestId('pqc-payment-freeze').count() === 0, 'managed_creation_has_no_freeze_action');
+  await page.getByTestId('pqc-experiment-settings').getByRole('button', {name:'查看',exact:true}).first().click();
+  return { dataset_id:dataset.dataset_id, dataset_digest:dataset.dataset_digest, item_count:dataset.item_count, seed:dataset.seed };
 }
 
 async function startRun(page, dataset, classification, profileId) {
   const selection = await selectConfiguration(page, classification, profileId);
-  const createResponse = page.waitForResponse(response =>
-    response.request().method() === 'POST' && safePath(response.request()) === createPostPath(),
-    { timeout: 30_000 }
-  );
-  void createResponse.catch(() => {});
   const countBefore = outcome.request_counts[`POST ${createPostPath()}`] ?? 0;
-  await page.getByTestId('pqc-payment-start').click();
-  const response = await createResponse;
-  const created = await readCreateResponse(response);
-  if (created.dataset_id !== dataset.dataset_id) throw new Error('Run response does not reference the just-frozen Dataset');
-  await page.waitForURL(url => url.searchParams.get('run_id') === created.run_id, { timeout: 30_000 });
-  const countAfter = outcome.request_counts[`POST ${createPostPath()}`] ?? 0;
-  assertGate(countAfter - countBefore === 1, 'one_real_create_run_post_per_start');
+  const {group} = await submitGroup(page, flow);
+  const created = await openOnlyChild(page, group, flow);
+  assertGate(created.dataset_id === dataset.dataset_id, 'single_case_reuses_exact_dataset');
+  assertGate((outcome.request_counts[`POST ${createPostPath()}`] ?? 0) - countBefore === 1, 'one_real_create_group_post_per_start');
+  outcome.group_ids ??= []; outcome.group_ids.push(group.experiment_id);
   if (!outcome.run_ids.includes(created.run_id)) outcome.run_ids.push(created.run_id);
-  return { ...created, ...selection, dataset_digest: dataset.dataset_digest };
+  return {...created,...selection,dataset_digest:dataset.dataset_digest};
 }
-
 async function workbenchSummary(page, runId) {
   await page.locator('.run-identity').filter({ hasText: runId }).waitFor({ state: 'visible', timeout: 20_000 });
   const summary = await page.locator('.summary-card .metric-tile').evaluateAll(nodes => nodes.map(node => ({
@@ -584,6 +567,9 @@ async function waitWorkbenchTerminal(page, runId, timeoutMs = 660_000) {
   while (Date.now() < deadline) {
     const text = (await state.textContent().catch(() => ''))?.trim() ?? '';
     lastState = text;
+    if (outcome.errors.some(item => item.kind === 'control.response')) {
+      throw new Error('A control response failed while opening the Run; recorded response metadata is authoritative');
+    }
     const terminal = [...TERMINAL_WORKBENCH.entries()].find(([label]) => text.includes(label));
     if (terminal) {
       return { label: terminal[0], state: terminal[1], counts: await workbenchSummary(page, runId) };
@@ -603,11 +589,11 @@ async function waitCockpitRun(page, runId, timeoutMs = 30_000) {
 async function fixedSmoke(page) {
   for (const viewport of VIEWPORTS) {
     await page.setViewportSize(viewport);
-    const workbenchPath = await openMenuPage(page, '模拟付款工作台', 'pqc-payment-generation-count');
+    const workbenchPath = await openMenuPage(page, '模拟付款工作台', 'pqc-experiment-settings');
     await visibleTestIds(page, [
-      'pqc-payment-generation-count', 'pqc-payment-seed', 'pqc-payment-generate',
-      'pqc-payment-freeze', 'pqc-payment-signature-selector', 'pqc-payment-tls-profile-selector',
-      'pqc-payment-start', 'pqc-payment-refresh', 'pqc-current-run-state', 'pqc-payment-pagination-50'
+      'pqc-experiment-settings', 'pqc-dataset-add',
+      'pqc-signatures-clear', 'pqc-keys-clear',
+      'pqc-experiment-start', 'pqc-payment-refresh', 'pqc-current-run-state', 'pqc-payment-pagination-50'
     ]);
     await capturePqcScreenshot(page, `workbench-${viewport.width}x${viewport.height}.png`);
     const cockpitPath = await openMenuPage(page, '实验驾驶舱', 'pqc-cockpit');
@@ -626,7 +612,7 @@ async function fixedSmoke(page) {
 }
 
 async function runG01(page, seed) {
-  const workbenchPath = await openMenuPage(page, '模拟付款工作台', 'pqc-payment-generation-count');
+  const workbenchPath = await openMenuPage(page, '模拟付款工作台', 'pqc-experiment-settings');
   const dataset = await createDataset(page, 100, seed);
   const run = await startRun(page, dataset, 'classical', 'tls-classical-v1');
   const terminal = await waitWorkbenchTerminal(page, run.run_id);
@@ -657,12 +643,12 @@ async function nextTablePage(page) {
 }
 
 async function runG02(page, seed) {
-  const workbenchPath = await openMenuPage(page, '模拟付款工作台', 'pqc-payment-generation-count');
+  const workbenchPath = await openMenuPage(page, '模拟付款工作台', 'pqc-experiment-settings');
   const dataset = await createDataset(page, 1000, seed);
   const run = await startRun(page, dataset, 'classical', 'tls-classical-v1');
   assertGate(new URL(page.url()).searchParams.get('run_id') === run.run_id, 'G02_created_run_is_in_url');
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.getByTestId('pqc-payment-generation-count').waitFor({ state: 'visible', timeout: 30_000 });
+  await page.getByTestId('pqc-experiment-settings').waitFor({ state: 'visible', timeout: 30_000 });
   assertGate(new URL(page.url()).searchParams.get('run_id') === run.run_id, 'G02_refresh_preserves_exact_run_url');
   await page.locator('.run-identity').filter({ hasText: run.run_id }).waitFor({ state: 'visible', timeout: 30_000 });
   assertGate(await page.locator('.run-identity').filter({ hasText: run.run_id }).isVisible(), 'G02_refresh_GET_restores_exact_run');
@@ -723,47 +709,20 @@ async function runG02(page, seed) {
 }
 
 async function runG03(page) {
-  await openMenuPage(page, '模拟付款工作台', 'pqc-payment-signature-selector');
+  await openMenuPage(page, '模拟付款工作台', 'pqc-experiment-settings');
   const realCapabilities = await capabilityReady;
   const unavailable = pickUnbuiltSignature();
-  await waitSelectEnabled(page, 'pqc-payment-signature-selector');
-  await page.getByTestId('pqc-payment-signature-selector').click();
-  const options = page.locator('.n-base-select-menu:visible .n-base-select-option');
-  await options.first().waitFor({ state: 'visible' });
-  const optionTexts = (await options.allTextContents()).map(text => text.replace(/\s+/g, ' ').trim());
-  const unavailableOption = await matchingCapabilityOption(page, 'pqc-payment-signature-selector', unavailable);
-  assertGate(await unavailableOption.isVisible(), 'G03_actual_unbuilt_signature_visible');
-  const disabled = await unavailableOption.evaluate(node => node.classList.contains('n-base-select-option--disabled'));
-  assertGate(disabled, 'G03_actual_unbuilt_signature_refused_by_picker',
-    `${unavailable.option_prefix} · 不可用 · 原因：${unavailable.reason_code ?? '未提供原因'}`);
-  const kemRows = realCapabilities.algorithms.filter(entry => entry?.manifest?.kind === 'kem');
-  const excludedKems = kemRows.every(entry => {
-    const label = `${entry.manifest.algorithm_id} / ${entry.manifest.parameter_set_id} / ${entry.manifest.implementation_id}`;
-    return !optionTexts.some(option => option.includes(label));
-  });
-  assertGate(kemRows.length > 0 && excludedKems, 'G03_kem_not_present_in_signature_picker');
-  const pickerInput = page.getByTestId('pqc-payment-signature-selector').locator('input');
-  const beforeSelection = await pickerInput.inputValue();
-  await unavailableOption.click();
-  assertGate(await pickerInput.inputValue() === beforeSelection &&
-    !(await unavailableOption.evaluate(node => node.classList.contains('n-base-select-option--selected'))),
-    'G03_disabled_unbuilt_option_cannot_be_selected');
-  await page.keyboard.press('Escape');
-  const startDisabled = await page.getByTestId('pqc-payment-start').isDisabled();
-  assertGate(startDisabled, 'G03_unavailable_capability_cannot_start_run');
+  const leaf = page.getByTestId(`pqc-signature-leaf-${unavailable.algorithm_id}-${unavailable.parameter_set_id}-${unavailable.implementation_id}`);
+  await leaf.waitFor({state:'visible'});
+  assertGate(await leaf.evaluate(node => node.classList.contains('n-checkbox--disabled')), 'G03_actual_unbuilt_signature_refused_by_picker');
+  const kemRows = realCapabilities.algorithms.filter(entry => entry.manifest.kind === 'kem');
+  for (const entry of kemRows) assertGate(await page.getByTestId(`pqc-signature-leaf-${entry.manifest.algorithm_id}-${entry.manifest.parameter_set_id}-${entry.manifest.implementation_id}`).count() === 0, 'G03_KEM_is_not_business_signature');
+  assertGate(await page.getByTestId('pqc-ke-leaf-ke-hybrid-x25519-mlkem768').isVisible(), 'G03_independent_TLS_KEM_selection_visible');
+  assertGate(await page.getByTestId('pqc-experiment-start').isDisabled(), 'G03_invalid_selection_cannot_submit');
   const createCount = outcome.request_counts[`POST ${createPostPath()}`] ?? 0;
-  assertGate(createCount === 0, 'G03_unavailable_selection_did_not_post_create_run');
-  outcome.g03 = { capability: unavailable.algorithm_id, parameter_set_id: unavailable.parameter_set_id,
-    implementation_id: unavailable.implementation_id,
-    reason_code: 'NATIVE_UNAVAILABLE', disabled: true, kem_options_excluded: kemRows.length > 0,
-    create_run_posts: createCount, backend_preflight: 'root-owned actual fixture assertion required' };
-  outcome.required_external_evidence.push({
-    case: 'G03_POST_PREFLIGHT_REFUSED_BEFORE_BUSINESS_CREATE',
-    status: 'NOT_EXERCISED_BY_BROWSER',
-    reason: 'The real UI disables an unbuilt option, so this driver does not forge a create POST outside the rendered control path.'
-  });
+  assertGate(createCount === 0, 'G03_no_create_request');
+  outcome.g03 = {capability:unavailable.algorithm_id,parameter_set_id:unavailable.parameter_set_id,implementation_id:unavailable.implementation_id,reason_code:'NATIVE_UNAVAILABLE',disabled:true,kem_options_excluded:kemRows.length>0,create_run_posts:createCount};
 }
-
 async function waitCockpitCommitted(page, runId, expectedGroup, timeoutMs = 30_000) {
   await waitCockpitRun(page, runId, timeoutMs);
   const group = page.getByTestId('pqc-actual-tls-group');
@@ -778,85 +737,119 @@ async function waitCockpitCommitted(page, runId, expectedGroup, timeoutMs = 30_0
   throw new Error('actual packet-bound TLS group or Run/packet/request observation did not load');
 }
 
-async function runG05(page, seed) {
-  const workbenchPath = await openMenuPage(page, '模拟付款工作台', 'pqc-payment-generation-count');
-  const dataset = await createDataset(page, 100, seed);
-  const classicalRun = await startRun(page, dataset, 'classical', 'tls-classical-v1');
-  const classicalTerminal = await waitWorkbenchTerminal(page, classicalRun.run_id);
-  assertGate(['COMPLETED', 'COMPLETED_WITH_REJECTIONS'].includes(classicalTerminal.state), 'G05_classical_real_run_completed');
-  const pqcRun = await startRun(page, dataset, 'pqc', 'tls-hybrid-v1');
-  const pqcTerminal = await waitWorkbenchTerminal(page, pqcRun.run_id);
-  assertGate(['COMPLETED', 'COMPLETED_WITH_REJECTIONS'].includes(pqcTerminal.state), 'G05_pqc_real_run_completed');
-  assertGate((outcome.request_counts[`POST ${createPostPath()}`] ?? 0) === 2, 'G05_exactly_two_real_create_posts');
-
-  const cockpitPath = await openMenuPage(page, '实验驾驶舱', 'pqc-cockpit');
-  await waitCockpitRun(page, pqcRun.run_id);
-  await waitCockpitCommitted(page, pqcRun.run_id, 'X25519MLKEM768', 60_000);
-  const actualGroup = (await page.getByTestId('pqc-actual-tls-group').textContent())?.trim() ?? '';
-  const bindingText = (await page.getByTestId('pqc-observation-binding').textContent())?.trim() ?? '';
-  const certificateText = (await page.getByTestId('pqc-certificate-evidence').textContent())?.trim() ?? '';
-  assertGate(hasExactActualGroup(actualGroup, 'X25519MLKEM768'), 'G05_actual_hybrid_tls_group_from_observation');
-  assertGate(bindingText.includes(pqcRun.run_id) && /packet\s+\S+\s+·\s+request\s+\S+/i.test(bindingText),
-    'G05_observation_bound_to_exact_run_packet_request');
-  assertGate(certificateText.includes('localhost') && certificateText.includes('ECDSA P-256'),
-    'G05_public_certificate_facts_present');
-
-  const comparison = page.getByTestId('pqc-run-comparison');
-  await comparison.waitFor({ state: 'visible' });
-  await page.waitForFunction(ids => {
-    const nodes = [...document.querySelectorAll('[data-testid="pqc-run-comparison"] [data-testid="pqc-action-open-run"]')];
-    const values = nodes.map(node => node.getAttribute('data-run-id'));
-    return ids.every(id => values.includes(id));
-  }, [classicalRun.run_id, pqcRun.run_id], { timeout: 60_000 });
-  const comparisonText = (await comparison.textContent()) ?? '';
-  assertGate(comparisonText.includes('存在比较差异') || comparisonText.includes('组合变化'), 'G05_real_saved_runs_show_comparison_caveat');
-
-  await comparison.locator(`[data-testid="pqc-action-open-run"][data-run-id="${classicalRun.run_id}"]`).click();
-  await waitCockpitCommitted(page, classicalRun.run_id, 'X25519', 60_000);
-  const classicalGroup = (await page.getByTestId('pqc-actual-tls-group').textContent())?.trim() ?? '';
-  const classicalBinding = (await page.getByTestId('pqc-observation-binding').textContent())?.trim() ?? '';
-  const classicalCertificate = (await page.getByTestId('pqc-certificate-evidence').textContent())?.trim() ?? '';
-  assertGate(hasExactActualGroup(classicalGroup, 'X25519'), 'G05_actual_classical_tls_group_from_observation');
-  assertGate(classicalBinding.includes(classicalRun.run_id) && /packet\s+\S+\s+·\s+request\s+\S+/i.test(classicalBinding),
-    'G05_classical_observation_bound_to_exact_run_packet_request');
-  assertGate(classicalCertificate.includes('localhost') && classicalCertificate.includes('ECDSA P-256'),
-    'G05_classical_public_certificate_facts_present');
-  await comparison.locator(`[data-testid="pqc-action-open-run"][data-run-id="${pqcRun.run_id}"]`).click();
-  await waitCockpitCommitted(page, pqcRun.run_id, 'X25519MLKEM768', 60_000);
-  await capturePqcScreenshot(page, 'g05-cockpit-real-comparison.png');
-  outcome.g05 = {
-    dataset_id: dataset.dataset_id,
-    dataset_digest: dataset.dataset_digest,
-    classical_run_id: classicalRun.run_id,
-    pqc_run_id: pqcRun.run_id,
-    classical_algorithm: classicalRun.algorithm,
-    pqc_algorithm: pqcRun.algorithm,
-    classical_profile: classicalRun.tls_profile_id,
-    pqc_profile: pqcRun.tls_profile_id,
-    classical_state: classicalTerminal.state,
-    pqc_state: pqcTerminal.state,
-    classical_ui_counts: classicalTerminal.counts,
-    pqc_ui_counts: pqcTerminal.counts,
-    actual_tls_group: actualGroup,
-    exact_observation_binding_visible: true,
-    public_certificate_facts_visible: true,
-    classical_actual_tls_group: classicalGroup,
-    classical_observation_binding_visible: true,
-    classical_public_certificate_facts_visible: true,
-    comparison_visible: true,
-    comparison_run_ids: [classicalRun.run_id, pqcRun.run_id],
-    workbench_path: workbenchPath,
-    cockpit_path: cockpitPath
-  };
+async function runG05(page, _legacySeed) {
+  async function progress(stage) {
+    const visible = await page.evaluate(() => ({
+      group: document.querySelector('[data-testid="pqc-group-status"]')?.textContent?.trim() ?? null,
+      run: document.querySelector('[data-testid="pqc-current-run-state"]')?.textContent?.trim() ?? null
+    }));
+    await writeFile(path.join(OUTPUT, 'progress.json'), JSON.stringify({stage, visible, request_count: Object.values(outcome.request_counts).reduce((a,b)=>a+b,0), errors:outcome.errors.slice(-5)},null,2)+'\n',{mode:0o600});
+  }
+  const workbenchPath = await openMenuPage(page, '模拟付款工作台', 'pqc-experiment-settings');
+  const datasets = await createManagedBatches(page, [1,100], flow);
+  outcome.dataset_ids.push(...datasets.map(item => item.dataset_id));
+  const signatures = ['ecdsa','ml-dsa'].map(id => {
+    const value = capabilityPayload.algorithms.find(item => item.manifest.algorithm_id === id && item.manifest.kind === 'signature' && item.capability.available);
+    if (!value) throw new Error(`Required real signature unavailable: ${id}`);
+    return capabilityTriple(value);
+  });
+  const keys = ['ke-classical-x25519','ke-hybrid-x25519-mlkem768'];
+  const rows = [], groups = [];
+  async function collect(submitted) {
+    const {group,preview} = submitted;
+    groups.push({experiment_id:group.experiment_id,case_count:group.case_count,planned_item_executions:group.planned_item_executions});
+    await progress('waiting-group-' + groups.length);
+    await page.waitForFunction(() => ['COMPLETED','COMPLETED_WITH_REJECTIONS','FAILED','PARTIAL_FAILED','CANCELLED','PARTIAL_CANCELLED','RECOVERY_REQUIRED'].includes(document.querySelector('[data-testid="pqc-group-status"]')?.textContent?.trim()), null, {timeout:600000});
+    assertGate(['COMPLETED','COMPLETED_WITH_REJECTIONS'].includes((await page.getByTestId('pqc-group-status').textContent())?.trim()), 'G05_group_completed_without_execution_failure');
+    const buttons = page.getByTestId('pqc-group-open-run');
+    assertGate(await buttons.count() === group.case_count, 'G05_all_combinations_visible');
+    const runIds = await buttons.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-run-id')));
+    assertGate(new Set(runIds).size === group.case_count, 'G05_unique_reserved_Run_IDs');
+    for (let index=0; index<runIds.length; index+=1) {
+      await waitForUiBudget(page);
+      const runId=runIds[index], expected=preview.cases[index];
+      const caseStarted=Date.now();
+      await page.locator(`[data-testid="pqc-group-open-run"][data-run-id="${runId}"]`).click();
+      await page.waitForURL(value => value.searchParams.get('run_id') === runId);
+      await progress('group-' + groups.length + '-case-' + (index+1) + '-workbench');
+      const terminal=await waitWorkbenchTerminal(page,runId);
+      await openMenuPage(page, '实验驾驶舱', 'pqc-cockpit');
+      await progress('group-' + groups.length + '-case-' + (index+1) + '-cockpit');
+      await waitCockpitCommitted(page,runId,expected.key_establishment.expected_group,60000);
+      const actual=(await page.getByTestId('pqc-actual-tls-group').textContent())?.trim() ?? '';
+      const certificate=(await page.getByTestId('pqc-certificate-evidence').textContent()) ?? '';
+      assertGate(hasExactActualGroup(actual,expected.key_establishment.expected_group),'G05_actual_packet_group_matches_binding');
+      assertGate(certificate.includes('ECDSA P-256'),'G05_classical_certificate_remains_separate');
+      rows.push({run_id:runId,experiment_id:group.experiment_id,dataset_id:expected.dataset.dataset_id,dataset_digest:expected.dataset.dataset_digest,algorithm:expected.signature.selection,tls_profile_id:expected.key_establishment.tls_profile_id,scenario:expected.scenario,state:terminal.state,ui_counts:terminal.counts,actual_group:actual});
+      outcome.run_ids.push(runId);
+      await openMenuPage(page, '模拟付款工作台', 'pqc-experiment-settings');
+      // Preserve the unchanged 100/minute Guard policy while inspecting every
+      // child through real UI controls. No interception or limiter reset.
+      const remaining=20000-(Date.now()-caseStarted);
+      if (remaining>0) await page.waitForTimeout(remaining);
+    }
+    await waitForUiBudget(page);
+    await page.goto(`${ORIGIN}${workbenchPath}?experiment_id=${group.experiment_id}`,{waitUntil:'domcontentloaded'});
+    await page.getByTestId('pqc-group-status').waitFor({state:'visible'});
+  }
+  await selectLeaves(page,signatures,keys);
+  const first=await submitGroup(page,flow);
+  assertGate(first.group.case_count===8 && first.group.planned_item_executions===404,'G05_eight_real_Run_404_records');
+  const creationCount=outcome.request_counts[`POST ${createPostPath()}`] ?? 0;
+  const context=page.context();
+  await page.close();
+  page=await context.newPage();
+  activePage=page;
+  page.setDefaultTimeout(20000);
+  capturePage(page);
+  // Authentication is scoped to each tab by the application. A reopened tab
+  // uses the ordinary login form before restoring the saved experiment URL.
+  await realLogin(page);
+  await page.goto(`${ORIGIN}${workbenchPath}?experiment_id=${first.group.experiment_id}`,{waitUntil:'domcontentloaded'});
+  await page.getByTestId('pqc-group-status').waitFor({state:'visible'});
+  assertGate((outcome.request_counts[`POST ${createPostPath()}`] ?? 0)===creationCount,'G07_close_and_reopen_reads_the_same_persistent_group');
+  await collect(first);
+  const oldLink=rows[0];
+  await waitForUiBudget(page);
+  const cockpitPath=await openMenuPage(page,'实验驾驶舱','pqc-cockpit');
+  await page.goto(`${ORIGIN}${cockpitPath}?run_id=${oldLink.run_id}`,{waitUntil:'domcontentloaded'});
+  await waitCockpitCommitted(page,oldLink.run_id,oldLink.tls_profile_id==='tls-classical-v1'?'X25519':'X25519MLKEM768',60000);
+  assertGate((outcome.request_counts[`POST ${createPostPath()}`] ?? 0)===creationCount,'G08_old_run_only_link_restores_without_creation');
+  await waitForUiBudget(page);
+  await page.goto(`${ORIGIN}${workbenchPath}?experiment_id=${first.group.experiment_id}`,{waitUntil:'domcontentloaded'});
+  await page.getByTestId('pqc-group-status').waitFor({state:'visible'});
+  const beforeRefresh=outcome.request_counts[`POST ${createPostPath()}`] ?? 0;
+  await waitForUiBudget(page);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.getByTestId('pqc-group-status').waitFor({state:'visible'});
+  assertGate((outcome.request_counts[`POST ${createPostPath()}`] ?? 0)===beforeRefresh,'G05_refresh_is_read_only');
+  if (process.env.PQFIN_EXPERIMENT_E2E==='true') {
+    await waitForUiBudget(page);
+    await page.getByRole('button',{name:'复用配置',exact:true}).click();
+    const second=await submitGroup(page,flow);
+    assertGate(second.group.experiment_id!==first.group.experiment_id,'G10_reuse_creates_new_group');
+    assertGate(JSON.stringify(second.preview.normalized_selection)===JSON.stringify(first.preview.normalized_selection),'G10_reuse_keeps_exact_dataset_and_parameters');
+    await collect(second);
+    if (capabilityPayload.demo_mode) {
+      await waitForUiBudget(page);
+      await page.getByRole('button',{name:'复用配置',exact:true}).click();
+      await selectLeaves(page,signatures,keys,['normal','first-amount-plus-one']);
+      const faults=await submitGroup(page,flow);
+      assertGate(faults.group.case_count===16 && faults.group.planned_item_executions===808,'G10_fault_matrix_has_sixteen_cases_808_records');
+      await collect(faults);
+    }
+    assertGate(new Set(outcome.run_ids).size===outcome.run_ids.length,'G10_no_Run_identity_reused');
+  }
+  outcome.group_ids=groups.map(item=>item.experiment_id);
+  outcome.g05={experiment_group:true,groups,rows,full_e2e:process.env.PQFIN_EXPERIMENT_E2E==='true',workbench_path:workbenchPath};
 }
-
 async function runG06(page) {
   const facts = [];
   for (const viewport of VIEWPORTS) {
     await page.setViewportSize(viewport);
     await openMenuPage(page, '模拟付款工作台', 'pqc-payment-pagination-50');
-    await visibleTestIds(page, ['pqc-payment-generation-count', 'pqc-payment-generate', 'pqc-payment-freeze',
-      'pqc-payment-signature-selector', 'pqc-payment-tls-profile-selector', 'pqc-payment-start', 'pqc-payment-refresh']);
+    await visibleTestIds(page, ['pqc-experiment-settings', 'pqc-dataset-add',
+      'pqc-signatures-clear', 'pqc-keys-clear', 'pqc-experiment-start', 'pqc-payment-refresh']);
     const workbench = await layoutFacts(page, 'pqc-payment-pagination-50');
     assertGate(workbench.document_scroll_width <= workbench.viewport_width + 1, `G06_workbench_no_horizontal_overflow_${viewport.width}`);
     assertGate(workbench.table_rows <= 50, `G06_workbench_at_most_50_rows_${viewport.width}`);
@@ -876,14 +869,65 @@ async function runG06(page) {
   outcome.g06 = { layouts: facts, route_interactions: 'real authenticated route navigation' };
 }
 
+async function runReaders(page) {
+  const group = process.env.PQFIN_READ_GROUP, run = process.env.PQFIN_READ_RUN;
+  const expected = process.env.PQFIN_READ_TLS_GROUP;
+  const workbench = await openMenuPage(page, '模拟付款工作台', 'pqc-experiment-settings');
+  await waitForUiBudget(page);
+  await page.waitForLoadState('networkidle');
+  await Promise.all(responseObservations);
+  await page.goto(`${ORIGIN}${workbench}?experiment_id=${group}&run_id=${run}`, {waitUntil:'domcontentloaded'});
+  await waitWorkbenchTerminal(page, run);
+  for (let round=0; round<2; round+=1) {
+    await waitForUiBudget(page);
+    await openMenuPage(page, '实验驾驶舱', 'pqc-cockpit');
+    await waitCockpitCommitted(page, run, expected, 60000);
+    await openMenuPage(page, '模拟付款工作台', 'pqc-experiment-settings');
+    await waitWorkbenchTerminal(page, run);
+  }
+  await waitForUiBudget(page);
+  await page.waitForLoadState('networkidle');
+  await Promise.all(responseObservations);
+  await page.goto(`${ORIGIN}${workbench}?experiment_id=${group}&run_id=${run}`, {waitUntil:'domcontentloaded'});
+  await waitWorkbenchTerminal(page, run);
+  await page.waitForLoadState('networkidle');
+  await Promise.all(responseObservations);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await waitWorkbenchTerminal(page, run);
+  await waitForUiBudget(page);
+  const dataset = process.env.PQFIN_READ_DATASET;
+  const freshDataset = page.waitForResponse(response=>response.request().method()==='GET' && safePath(response.request())===`${API_PREFIX}/datasets/${dataset}`);
+  await page.locator('tr').filter({hasText:dataset.slice(0,8)}).getByRole('button',{name:'查看',exact:true}).click();
+  const datasetResponse=await freshDataset;
+  assertGate(normalizeControl(datasetResponse.status(),await datasetResponse.json()).dataset_id===dataset,'reader_fresh_dataset_response_validated_through_actual_view_control');
+  await page.waitForLoadState('networkidle');
+  await Promise.all(responseObservations);
+  assertGate(!Object.entries(outcome.request_counts).some(([key,count])=>key.startsWith('POST ') && count), 'reader_regression_is_read_only');
+  outcome.readers = {group, run, actual_group: expected};
+}
+
 async function assertNoConsoleOrPageErrors() {
   await Promise.all(responseObservations);
+  for (const row of unavailableBodies) {
+    if (row.owner?.failure === 'net::ERR_ABORTED') outcome.retired_reads.push({message:row.message,reason:'document_or_view_read_aborted'});
+    else if (row.owner?.response_end_at>0 && row.diagnostic.includes('Network.getResponseBody') && row.diagnostic.includes('No resource with given identifier found') && validatedResponses.has(row.key))
+      outcome.retired_reads.push({message:row.message,diagnostic:row.diagnostic,reason:'completed_response_evicted_from_devtools; same immutable endpoint independently validated'});
+    else outcome.errors.push({kind:'control.response',message:row.message,diagnostic:row.diagnostic});
+  }
   assertGate(outcome.errors.length === 0, 'no_console_page_or_control_request_errors',
     `${outcome.errors.length} redacted browser/API error records`);
 }
 
 async function assertRequestConcurrency() {
-  assertGate(Object.values(outcome.max_outstanding_by_interface).every(value => value <= 1),
+  // The transport serializes read promises. DevTools may deliver the cancelled
+  // request's failure event after its successor starts; keep those raw overlaps
+  // as diagnostics, and assert concurrency among reads that remain live.
+  const liveOverlaps=outcome.request_overlaps.filter(row=>{
+    if (row.previous?.failure==='net::ERR_ABORTED' || row.next?.failure==='net::ERR_ABORTED') return false;
+    return row.previous?.response_end_at==null || row.previous.response_end_at>row.next.started_at;
+  });
+  outcome.live_request_overlaps=liveOverlaps;
+  assertGate(liveOverlaps.length===0,
     'same_control_interface_has_at_most_one_uncompleted_request');
 }
 
@@ -907,7 +951,7 @@ async function main() {
   assertGate(playwrightVersion === '1.59.1', 'fixed_playwright_1_59_1', playwrightVersion);
   outcome.playwright_version = playwrightVersion;
   credentials = await readCredentials();
-  const browser = await chromium.launch({ headless: true, env: { ...process.env, LD_LIBRARY_PATH: browserLibraryPath, FONTCONFIG_FILE: process.env.PQFIN_P08_FONT_CONFIG } });
+  const browser = await chromium.launch({ headless: true, args:['--no-proxy-server'], env: { ...process.env, LD_LIBRARY_PATH: browserLibraryPath, FONTCONFIG_FILE: process.env.PQFIN_P08_FONT_CONFIG } });
   ownedBrowser = browser;
   try {
     const context = await browser.newContext({ viewport: VIEWPORTS[0], locale: 'zh-CN' });
@@ -917,13 +961,16 @@ async function main() {
     capturePage(page);
     await realLogin(page);
 
-    if (GATE === 'fixed') await fixedSmoke(page);
+    if (GATE === 'fixed' && process.env.PQFIN_EXPERIMENT_READERS === 'true') await runReaders(page);
+    else if (GATE === 'fixed') await fixedSmoke(page);
     else if (GATE === 'P08-G01') await runG01(page, readSeed());
     else if (GATE === 'P08-G02') await runG02(page, readSeed());
     else if (GATE === 'P08-G03') await runG03(page);
     else if (GATE === 'P08-G05') await runG05(page, readSeed());
     else if (GATE === 'P08-G06') await runG06(page);
 
+    await activePage.waitForLoadState('networkidle');
+    await Promise.all(responseObservations);
     await assertRequestConcurrency();
     await assertNoConsoleOrPageErrors();
     outcome.status = 'OBSERVED';

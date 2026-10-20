@@ -13,6 +13,15 @@ fmt:
 prepare-assets:
     @bash "{{justfile_directory()}}/run.sh" prepare-assets
 
+refresh-assets:
+    @bash "{{justfile_directory()}}/run.sh" refresh-assets
+
+unit:
+    @bash "{{justfile_directory()}}/run.sh" unit
+
+startup-probe:
+    @bash "{{justfile_directory()}}/run.sh" startup-probe
+
 prepare-package:
     @bash "{{justfile_directory()}}/run.sh" prepare-package
 

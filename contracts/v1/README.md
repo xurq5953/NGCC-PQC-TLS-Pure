@@ -1,7 +1,7 @@
 # PQFIN contract 1.0.0
 
-The single JSON Schema entry is `schema.json`. It declares twelve formal
-objects and the shared/internal definitions they reference. All examples
+The single JSON Schema entry is `schema.json`. It preserves the twelve core 1.0.0
+objects and adds the explicit experiment control extension 1.1.0. All examples
 are bare JSON instances; packet signatures are syntax fixtures and do not
 establish cryptographic success. P03/P04 produce genuine runtime capabilities.
 
@@ -39,7 +39,9 @@ The ASCII and Chinese `vectors/` directories include raw payload/dataset
 bytes, hex, SHA256 and offsets. They are independently constructed, then
 compared with the reference encoder; future C parsing tests reuse them.
 
-To regenerate a reviewed change, run `tools.contracts.define_common`,
+To regenerate this reviewed control extension, use `just --justfile tests/experiments/Justfile generate` in the bound runtime. The source `define_experiments.py` generates only the new experiment fragment; `generate_types` also maintains the frontend mirrors. `--check` verifies both copies.
+
+The existing core regeneration chain starts with `tools.contracts.define_common`,
 `tools.contracts.define_crypto`, `tools.contracts.assemble_schema`,
 `tools/contracts/generate_types.py`, and `tools.contracts.freeze` in order.
 Only the main Agent merges capability/business fragments. After P02 PASS,

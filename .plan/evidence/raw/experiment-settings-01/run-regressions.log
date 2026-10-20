@@ -1,0 +1,11 @@
+........................................................................ [ 26%]
+........................................................................ [ 53%]
+........................................................................ [ 80%]
+....................................................                     [100%]
+=============================== warnings summary ===============================
+tests/runs/test_attempt_timestamp_recovery.py::test_sent_attempt_microseconds_survive_snapshot_and_close_pending_recovery
+  /home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/venv/lib/python3.12/site-packages/tortoise/fields/data.py:125: DeprecationWarning: `pk` is deprecated, please use `primary_key` instead
+    super().__init__(primary_key=primary_key, **kwargs)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+268 passed, 1 warning in 78.29s (0:01:18)

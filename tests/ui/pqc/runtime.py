@@ -58,6 +58,7 @@ def environment() -> dict[str, str]:
         PNPM_HOME=str(TOOLS / "pnpm-home"),
         SKIP_INSTALL_SIMPLE_GIT_HOOKS="1",
         VITE_SERVICE_BASE_URL="http://127.0.0.1:20999/api/v1",
+        VITE_ICONIFY_URL="http://127.0.0.1:20527/iconify",
         VITE_HTTP_PROXY="Y",
         VITE_PROXY_LOG="N",
         VITE_STORAGE_PREFIX="SOY_P08_",

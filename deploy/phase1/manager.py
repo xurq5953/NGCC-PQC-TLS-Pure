@@ -12,8 +12,10 @@ import stat
 import struct
 import subprocess
 import time
+from contextlib import contextmanager
 from dataclasses import asdict
 from pathlib import Path
+from typing import Iterator
 
 from deploy.phase1 import assets
 from deploy.phase1 import lifecycle as life
@@ -302,12 +304,15 @@ def _run_action(config: life.InstanceConfig, action: str) -> dict:
         "provisioned",
         "initialized",
         "already_provisioned",
+        "upgraded",
         "reset",
         "RESET",
         "SAFE",
         "OBSERVED",
     }:
         raise RuntimeError("P10 child did not return a valid bounded status")
+    if value["status"] == "upgraded" and action != "provision":
+        raise RuntimeError("Only explicit provision may report a migration upgrade")
     if action in child_actions and (
         value.get("status") != "SAFE"
         or type(value.get("assertions")) is not int
@@ -521,7 +526,8 @@ def _new_control_server() -> tuple[socket.socket, tuple[int, int, int, int, int]
     server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     bound_identity = None
     try:
-        server.bind(str(SOCKET))
+        with _control_socket_address() as address:
+            server.bind(address)
         bound = SOCKET.lstat()
         bound_identity = (bound.st_dev, bound.st_ino, bound.st_uid, bound.st_nlink)
         os.chmod(SOCKET, 0o600)
@@ -540,6 +546,21 @@ def _new_control_server() -> tuple[socket.socket, tuple[int, int, int, int, int]
             except FileNotFoundError:
                 pass
         raise
+
+
+@contextmanager
+def _control_socket_address() -> Iterator[str]:
+    """Address the same private socket through a held directory, within sun_path."""
+    descriptor = os.open(CONTROL, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        info = os.fstat(descriptor)
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o700:
+            raise RuntimeError("P10 control directory is not owned private IPC")
+        if CONTROL.resolve(strict=True) != CONTROL:
+            raise RuntimeError("P10 control directory must be canonical")
+        yield f"/proc/self/fd/{descriptor}/{SOCKET.name}"
+    finally:
+        os.close(descriptor)
 
 
 def _serve_loop(
@@ -833,7 +854,8 @@ def request(action: str, *, yes_test_data: bool = False, deadline: float | None 
         if budget <= 0:
             raise RuntimeError("P10 internal action deadline expired")
         client.settimeout(budget)
-        client.connect(str(SOCKET))
+        with _control_socket_address() as address:
+            client.connect(address)
         client.sendall(json.dumps({"action": action, "yes_test_data": yes_test_data}).encode() + b"\n")
         chunks = bytearray()
         while block := client.recv(65537 - len(chunks)):

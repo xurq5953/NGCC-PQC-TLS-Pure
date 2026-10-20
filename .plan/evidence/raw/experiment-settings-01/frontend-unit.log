@@ -1,0 +1,131 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.5 [39m[90m/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/p08-stage/project[39m
+
+ [32m✓[39m tests/ui/pqc/unit/api-boundary.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/ui/pqc/unit/observations-projection.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m tests/ui/pqc/unit/experiment-settings.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m tests/ui/pqc/unit/store-projection.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 78[2mms[22m[39m
+ [32m✓[39m tests/ui/pqc/unit/panel-display.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[32m37 passed[39m[22m[90m (37)[39m
+[2m   Start at [22m 13:13:40
+[2m   Duration [22m 2.28s[2m (transform 885ms, setup 0ms, import 2.43s, tests 218ms, environment 1.78s)[22m
+
+[90mstderr[2m | tests/ui/pqc/unit/panel-display.test.ts[2m > [22m[2mPQC workbench G04 display boundaries[2m > [22m[2mkeeps a missing RunResult visibly uncollected and surfaces API errors without success wording
+[22m[39m[Vue warn]: injection "n-config-provider" not found. 
+  at <DataTableBody ref="bodyInstRef" bodyStyle= { maxHeight: [32m'280px'[39m, minHeight: [90mundefined[39m } showHeader=false  ... > 
+  at <MainTable ref="mainTableInstRef" > 
+  at <DataTable remote=true columns= [
+  {
+    title: [32m'指令编号'[39m,
+    key: [32m'payment_id'[39m,
+    width: [33m150[39m,
+    ellipsis: { tooltip: [33mtrue[39m },
+    render: [36m[Function: render][39m
+  },
+  {
+    title: [32m'付款方 / 收款方'[39m,
+    key: [32m'counterparties'[39m,
+    ellipsis: { tooltip: [33mtrue[39m },
+    render: [36m[Function: render][39m
+  },
+  {
+    title: [32m'金额'[39m,
+    key: [32m'amount_fen'[39m,
+    width: [33m126[39m,
+    align: [32m'right'[39m,
+    render: [36m[Function: render][39m
+  },
+  {
+    title: [32m'用途'[39m,
+    key: [32m'purpose'[39m,
+    ellipsis: { tooltip: [33mtrue[39m },
+    render: [36m[Function: render][39m
+  },
+  {
+    title: [32m'本轮结果'[39m,
+    key: [32m'result'[39m,
+    width: [33m150[39m,
+    render: [36m[Function: render][39m
+  }
+] data= []  ... > 
+  at <Card bordered=false class="surface-card table-card" size="small" > 
+  at <PqcPaymentWorkbenchPanel dataset=null payments= [] total=null  ... >
+
+[90mstderr[2m | tests/ui/pqc/unit/panel-display.test.ts[2m > [22m[2mPQC workbench G04 display boundaries[2m > [22m[2mrenders UNKNOWN as awaiting confirmation in the payment row, not as accepted
+[22m[39m[Vue warn]: injection "n-config-provider" not found. 
+  at <DataTableBody ref="bodyInstRef" bodyStyle= { maxHeight: [32m'280px'[39m, minHeight: [90mundefined[39m } showHeader=false  ... > 
+  at <MainTable ref="mainTableInstRef" > 
+  at <DataTable remote=true columns= [
+  {
+    title: [32m'指令编号'[39m,
+    key: [32m'payment_id'[39m,
+    width: [33m150[39m,
+    ellipsis: { tooltip: [33mtrue[39m },
+    render: [36m[Function: render][39m
+  },
+  {
+    title: [32m'付款方 / 收款方'[39m,
+    key: [32m'counterparties'[39m,
+    ellipsis: { tooltip: [33mtrue[39m },
+    render: [36m[Function: render][39m
+  },
+  {
+    title: [32m'金额'[39m,
+    key: [32m'amount_fen'[39m,
+    width: [33m126[39m,
+    align: [32m'right'[39m,
+    render: [36m[Function: render][39m
+  },
+  {
+    title: [32m'用途'[39m,
+    key: [32m'purpose'[39m,
+    ellipsis: { tooltip: [33mtrue[39m },
+    render: [36m[Function: render][39m
+  },
+  {
+    title: [32m'本轮结果'[39m,
+    key: [32m'result'[39m,
+    width: [33m150[39m,
+    render: [36m[Function: render][39m
+  }
+] data= [
+  {
+    amount_fen: [33m2350[39m,
+    currency: [32m'CNY'[39m,
+    payee_id: [32m'merchant-g04'[39m,
+    payer_id: [32m'customer-g04'[39m,
+    payment_id: [32m'pay-g04-unknown'[39m,
+    purpose: [32m'synthetic G04 display fixture'[39m,
+    result: {
+      duplicate: [33mfalse[39m,
+      payload_digest: [1mnull[22m,
+      payment_id: [32m'pay-g04-unknown'[39m,
+      reason_code: [32m'TLS_TRANSPORT_ERROR'[39m,
+      state: [32m'UNKNOWN'[39m,
+      valid: [1mnull[22m
+    }
+  }
+]  ... > 
+  at <Card bordered=false class="surface-card table-card" size="small" > 
+  at <PqcPaymentWorkbenchPanel dataset= {
+  created_at: [32m'2026-10-03T00:00:00Z'[39m,
+  currency: [32m'CNY'[39m,
+  dataset_digest: [32m'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'[39m,
+  dataset_id: [32m'22222222-2222-4222-8222-222222222221'[39m,
+  generator_version: [32m'g04-panel-fixture-v1'[39m,
+  schema_version: [32m'1.0.0'[39m,
+  seed: [33m7[39m,
+  state: [32m'FROZEN'[39m
+} payments= [
+  {
+    amount_fen: [33m2350[39m,
+    currency: [32m'CNY'[39m,
+    payee_id: [32m'merchant-g04'[39m,
+    payer_id: [32m'customer-g04'[39m,
+    payment_id: [32m'pay-g04-unknown'[39m,
+    purpose: [32m'synthetic G04 display fixture'[39m
+  }
+] total=1  ... >
+

@@ -13,6 +13,8 @@ from typing import Any
 sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 SCHEMA_PATH = ROOT / "contracts/v1/schema.json"
 OUTPUT_DIR = ROOT / "contracts/v1/generated"
 _PYTHON_MEMBER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -28,16 +30,21 @@ def _strict_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return value
 
 
+def _registered_formal_objects() -> set[str]:
+    from tools.contracts.assemble_schema import FORMAL
+    return set(FORMAL)
+
+
 def _load_schema() -> tuple[dict[str, Any], str]:
     raw = SCHEMA_PATH.read_bytes()
     document = json.loads(raw.decode("utf-8", errors="strict"), object_pairs_hook=_strict_pairs)
     if not isinstance(document, dict) or not isinstance(document.get("$defs"), dict):
         raise ValueError("schema.json must contain a $defs object")
     formal = document.get("x-formal-objects")
-    if (not isinstance(formal, list) or len(formal) != 12
+    if (not isinstance(formal, list) or set(formal) != _registered_formal_objects()
             or any(not isinstance(name, str) or not name for name in formal)
             or len(set(formal)) != len(formal)):
-        raise ValueError("schema.json must list exactly 12 unique x-formal-objects names")
+        raise ValueError("schema.json must list all registered unique x-formal-objects names")
     return document, hashlib.sha256(raw).hexdigest()
 
 
@@ -237,8 +244,8 @@ def _validate_type_generation_schema(schema: Any, document: dict[str, Any], path
 def _formal_objects(document: dict[str, Any]) -> dict[str, Any]:
     raw = document["x-formal-objects"]
     definitions = document["$defs"]
-    if not isinstance(raw, list) or len(raw) != 12 or len(set(raw)) != 12:
-        raise ValueError("x-formal-objects must contain exactly 12 unique definition names")
+    if not isinstance(raw, list) or set(raw) != _registered_formal_objects() or len(set(raw)) != len(raw):
+        raise ValueError("x-formal-objects must contain all registered unique definition names")
     result: dict[str, Any] = {}
     for name in raw:
         target = definitions.get(name) if isinstance(name, str) else None
@@ -521,7 +528,7 @@ def render(document: dict[str, Any], source_sha256: str) -> dict[str, bytes]:
     field_map = json.dumps(_field_map(formal, source_sha256), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     registry, errors_sha256 = _load_errors()
     bank_status = {code: record["bank_http_status"] for code, record in registry.items()}
-    boundary = _render_boundary_typescript(source_sha256, errors_sha256, bank_status)
+    boundary = _render_boundary_typescript(source_sha256, errors_sha256, bank_status).rstrip() + "\n"
     fixtures = _boundary_fixtures(document, source_sha256, errors_sha256)
     return {
         "models.py": python_output.encode("utf-8"),
@@ -731,12 +738,18 @@ def main() -> int:
     args = parser.parse_args()
     document, source_sha256 = _load_schema()
     expected = render(document, source_sha256)
+    mirror = ROOT / "web/src/service/pqc/generated"
+    mirrors = {mirror / name: expected[name] for name in ("contracts.ts", "boundary.ts")}
+    mirrors.update({mirror / name: (ROOT / "contracts/v1" / name).read_bytes() for name in ("defs.json", "errors.json")})
     if args.check:
         failures = []
         for name, content in expected.items():
             path = OUTPUT_DIR / name
             if not path.is_file() or path.read_bytes() != content:
                 failures.append(name)
+        for path, content in mirrors.items():
+            if not path.is_file() or path.read_bytes() != content:
+                failures.append(path.relative_to(ROOT).as_posix())
         if failures:
             print("generated contract types are missing or stale: " + ", ".join(failures), file=sys.stderr)
             return 1
@@ -749,6 +762,9 @@ def main() -> int:
         temporary = path.with_name(path.name + ".tmp")
         temporary.write_bytes(content)
         temporary.replace(path)
+    mirror.mkdir(parents=True, exist_ok=True)
+    for path, content in mirrors.items():
+        path.write_bytes(content)
     print(json.dumps({"status": "GENERATED", "files": sorted(expected), "source_sha256": source_sha256}))
     return 0
 

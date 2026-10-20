@@ -1586,8 +1586,12 @@ def run_packet(
     cancellation_check=None,
     process_observer=None,
     fixed_demo_fault: bool = False,
+    expected_profile: Mapping[str, Any] | None = None,
 ) -> PacketCall:
     """Submit one packet and preserve a bounded private public-facts evidence record."""
+    if expected_profile is not None:
+        if gateway.resolve_profile(registered_profile_id) != dict(expected_profile):
+            raise ContractError("CONTENT_CONFLICT", "TLS profile changed since immutable Run configuration was saved")
     observation: dict[str, Any] = {}
     call = _run_packet(
         registered_profile_id,

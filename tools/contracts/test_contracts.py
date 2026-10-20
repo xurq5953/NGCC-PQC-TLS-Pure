@@ -106,8 +106,8 @@ def _load_bundle() -> tuple[dict[str, Any], str]:
 def _gate_g01(checks: Checks) -> None:
     bundle, schema_sha = _load_bundle()
     formal = bundle["x-formal-objects"]
-    checks.equal(len(formal), 12, "schema must declare all 12 formal public objects")
-    checks.equal(len(set(formal)), 12, "formal public object names must be unique")
+    checks.equal(set(formal), set(__import__("tools.contracts.assemble_schema", fromlist=["FORMAL"]).FORMAL), "schema must retain core and register control objects")
+    checks.equal(len(set(formal)), len(formal), "formal public object names must be unique")
     definitions = bundle["$defs"]
     for reference in _walk_references(definitions):
         target = schema_validation._pointer_target(bundle, reference, "test.$ref")

@@ -5,27 +5,51 @@
   "$defs": {
     "algorithm_kind": {
       "type": "string",
-      "enum": ["signature", "kem"]
+      "enum": [
+        "signature",
+        "kem"
+      ]
     },
     "backend": {
       "type": "string",
-      "enum": ["openssl", "liboqs", "external_executable"]
+      "enum": [
+        "openssl",
+        "liboqs",
+        "external_executable"
+      ]
     },
     "operation": {
       "type": "string",
-      "enum": ["keygen", "sign_batch", "verify_batch", "kem_roundtrip", "benchmark"]
+      "enum": [
+        "keygen",
+        "sign_batch",
+        "verify_batch",
+        "kem_roundtrip",
+        "benchmark"
+      ]
     },
     "implementation": {
       "type": "string",
-      "enum": ["ref", "avx2", "auto", "unknown"]
+      "enum": [
+        "ref",
+        "avx2",
+        "auto",
+        "unknown"
+      ]
     },
     "signature_length_mode": {
       "type": "string",
-      "enum": ["fixed", "variable"]
+      "enum": [
+        "fixed",
+        "variable"
+      ]
     },
     "dataset_state": {
       "type": "string",
-      "enum": ["DRAFT", "FROZEN"]
+      "enum": [
+        "DRAFT",
+        "FROZEN"
+      ]
     },
     "run_state": {
       "type": "string",
@@ -44,15 +68,29 @@
     },
     "item_state": {
       "type": "string",
-      "enum": ["PENDING", "ACCEPTED", "REJECTED", "NOT_SENT", "UNKNOWN"]
+      "enum": [
+        "PENDING",
+        "ACCEPTED",
+        "REJECTED",
+        "NOT_SENT",
+        "UNKNOWN"
+      ]
     },
     "attempt_state": {
       "type": "string",
-      "enum": ["SENT", "CONFIRMED", "TRANSPORT_FAILED", "UNKNOWN"]
+      "enum": [
+        "SENT",
+        "CONFIRMED",
+        "TRANSPORT_FAILED",
+        "UNKNOWN"
+      ]
     },
     "display_mode": {
       "type": "string",
-      "enum": ["realtime", "history"]
+      "enum": [
+        "realtime",
+        "history"
+      ]
     },
     "event_type": {
       "type": "string",
@@ -69,7 +107,10 @@
     },
     "actual_group": {
       "type": "string",
-      "enum": ["X25519", "X25519MLKEM768"]
+      "enum": [
+        "X25519",
+        "X25519MLKEM768"
+      ]
     },
     "schema_version": {
       "type": "string",
@@ -153,7 +194,15 @@
             "SIGNATURE_INVALID",
             "PACKET_SYNTAX_INVALID",
             "INTERNAL_ERROR",
-            "DB_UNAVAILABLE"
+            "DB_UNAVAILABLE",
+            "DATASET_IN_USE",
+            "DATASET_DELETED",
+            "EXPERIMENT_NOT_FOUND",
+            "EMPTY_SELECTION",
+            "INVALID_EXPERIMENT_SELECTION",
+            "EXPERIMENT_LIMIT_EXCEEDED",
+            "PREVIEW_STALE",
+            "IDEMPOTENCY_CONFLICT"
           ]
         },
         {
@@ -263,7 +312,15 @@
             "SIGNATURE_INVALID",
             "PACKET_SYNTAX_INVALID",
             "INTERNAL_ERROR",
-            "DB_UNAVAILABLE"
+            "DB_UNAVAILABLE",
+            "DATASET_IN_USE",
+            "DATASET_DELETED",
+            "EXPERIMENT_NOT_FOUND",
+            "EMPTY_SELECTION",
+            "INVALID_EXPERIMENT_SELECTION",
+            "EXPERIMENT_LIMIT_EXCEEDED",
+            "PREVIEW_STALE",
+            "IDEMPOTENCY_CONFLICT"
           ]
         },
         "message": {
@@ -282,7 +339,11 @@
           ]
         }
       },
-      "required": ["error_code", "message", "field"],
+      "required": [
+        "error_code",
+        "message",
+        "field"
+      ],
       "description": ""
     },
     "algorithm_selection": {
@@ -299,7 +360,11 @@
           "$ref": "#/$defs/algorithm_id"
         }
       },
-      "required": ["algorithm_id", "parameter_set_id", "implementation_id"],
+      "required": [
+        "algorithm_id",
+        "parameter_set_id",
+        "implementation_id"
+      ],
       "description": ""
     },
     "payment": {
@@ -326,7 +391,14 @@
           "$ref": "#/$defs/purpose"
         }
       },
-      "required": ["payment_id", "payer_id", "payee_id", "amount_fen", "currency", "purpose"],
+      "required": [
+        "payment_id",
+        "payer_id",
+        "payee_id",
+        "amount_fen",
+        "currency",
+        "purpose"
+      ],
       "description": ""
     },
     "counts": {
@@ -356,7 +428,15 @@
           "minimum": 0
         }
       },
-      "required": ["total", "accepted", "rejected", "not_sent", "unknown", "pending", "duplicate_attempts"],
+      "required": [
+        "total",
+        "accepted",
+        "rejected",
+        "not_sent",
+        "unknown",
+        "pending",
+        "duplicate_attempts"
+      ],
       "description": ""
     },
     "timing_reasons": {
@@ -399,7 +479,10 @@
           "$ref": "#/$defs/reason_code"
         }
       },
-      "required": ["sign_compute_ns", "verify_compute_ns"],
+      "required": [
+        "sign_compute_ns",
+        "verify_compute_ns"
+      ],
       "description": ""
     },
     "timings": {
@@ -472,7 +555,14 @@
           ]
         }
       },
-      "required": ["payment_id", "state", "valid", "duplicate", "reason_code", "payload_digest"],
+      "required": [
+        "payment_id",
+        "state",
+        "valid",
+        "duplicate",
+        "reason_code",
+        "payload_digest"
+      ],
       "description": ""
     },
     "attempt": {

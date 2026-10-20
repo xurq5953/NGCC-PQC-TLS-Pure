@@ -1,0 +1,32 @@
+{
+  "scope": "Pre-commit and push validation for experiment settings and P10 lifecycle fixes",
+  "status": "PASS",
+  "verified_at": "2026-10-20T08:00:59.3073989Z",
+  "tested_base_head": "bef6beb84f1ef80be90e7445fc2083fb9206e3b6",
+  "project_check": {
+    "sha256": "d4079691d0ef6c0bd4c825297c416c0323ad66e232c36d514a04b55892f84f3e",
+    "log": ".plan/evidence/raw/experiment-settings-01/precommit-check.log",
+    "frontend_passed": 28,
+    "exit_code": 0,
+    "command": "just --justfile tests/experiments/Justfile check",
+    "delegates_to": "just check",
+    "backend_skipped": 1,
+    "backend_passed": 540
+  },
+  "source_inventory": {
+    "verified_files": 743,
+    "mismatches": 0,
+    "path": "deploy/phase1/source-files.json",
+    "sha256": "530b35921176a5824fd995c38ac3315de50daa0f77d4d7d984162c70fd3b55ee"
+  },
+  "credential_scan": {
+    "matches": 0,
+    "scope": "Changed and untracked text files plus the 16 included acceptance logs",
+    "patterns": "Private keys, bearer credentials, JWTs, nonempty JSON password/token values"
+  },
+  "notes": [
+    "Original acceptance logs and Plan document bytes are retained, including their original whitespace.",
+    "Historical acceptance tested_head and source snapshots are not relabeled as this new commit.",
+    "Runtime databases, actor credentials and private keys remain outside Git."
+  ]
+}

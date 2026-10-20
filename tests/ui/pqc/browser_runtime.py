@@ -14,6 +14,7 @@ from pathlib import Path
 from native.core.process_control import stop_group
 from tests.ui.pqc.frontend import running_frontend
 from tests.ui.pqc.runtime import NODE, ROOT, STAGE, WEB, environment, private_directory, sync_sources
+from tests.experiments.browser_network import isolated_frontend_network
 
 
 def observe(gate: str, output: Path, *, seed: int = 0x5080001) -> dict:
@@ -33,15 +34,17 @@ def observe(gate: str, output: Path, *, seed: int = 0x5080001) -> dict:
         os.chmod(tools, 0o700)
     private_directory(tools)
     shutil.copyfile(ROOT / "tests/ui/pqc/browser/driver.mjs", tools / "driver.mjs")
+    shutil.copyfile(ROOT / "tests/experiments/experiment-flow.mjs", tools / "experiment-flow.mjs")
     shutil.copyfile(ROOT / "web/src/service/pqc/generated/boundary.ts", tools / "boundary.ts")
     env = environment()
     from tests.ui.pqc.browser_fonts import font_config
 
     env["PQFIN_P08_FONT_CONFIG"] = font_config()
     env.update(PQFIN_P08_GATE=gate, PQFIN_P08_OUTPUT=str(output), PQFIN_P08_CREDENTIALS=str(STAGE / "actor.json"), PQFIN_P08_SEED=str(seed))
-    with running_frontend(capability_fixture=gate == "P08-G03") as identity:
+    env["PYTHONPATH"] = str(ROOT) + os.pathsep + env.get("PYTHONPATH", "")
+    with running_frontend(capability_fixture=gate == "P08-G03") as identity, isolated_frontend_network() as prefix:
         process = subprocess.Popen(
-            [str(NODE), str(tools / "driver.mjs")], cwd=WEB, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True, umask=0o077
+            [*prefix, str(NODE), str(tools / "driver.mjs")], cwd=WEB, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True, umask=0o077
         )
         try:
             stdout, stderr = process.communicate(timeout=1800 if gate == "P08-G05" else 1200)
@@ -68,6 +71,7 @@ def observe(gate: str, output: Path, *, seed: int = 0x5080001) -> dict:
             raise RuntimeError("P08 browser exited without an observation; bounded sanitized driver diagnostics retained")
     value = json.loads((output / "browser-observation.json").read_text())
     value["frontend_identity"] = identity
+    value["network_transport"] = dict(browser_loopback_namespace=True, private_unix_bridge=True, target="127.0.0.1:20527", traffic_modified=False, native_tls_namespace_changed=False)
     value["driver_exit_code"] = returncode
     (output / "browser-observation.json").write_text(json.dumps(value, indent=2) + "\n")
     if returncode or value.get("status") != "OBSERVED":

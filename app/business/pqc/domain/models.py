@@ -22,6 +22,8 @@ class Dataset(BaseModel, AuditMixin):
     currency = fields.CharField(max_length=3, default="CNY", description="Integer fen currency")
     dataset_digest = fields.CharField(max_length=64, null=True, description="SHA256 of exact B05 dataset bytes")
     frozen_bytes = fields.BinaryField(null=True, description="Exact immutable B05 content snapshot")
+    display_name = fields.CharField(max_length=128, null=True, description="Management name, excluded from signed B05 bytes")
+    deleted_at = fields.DatetimeField(null=True, description="Removed from new selections, history retained")
 
     class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
         table = "biz_pqc_dataset"
@@ -111,3 +113,60 @@ class RunEventRecord(BaseModel):
     class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
         table = "biz_pqc_run_event"
         unique_together = (("run", "seq"),)
+
+
+class DatasetCreationRequest(BaseModel, AuditMixin):
+    owner_id = fields.CharField(max_length=64, description="Authenticated batch creator")
+    client_request_id = fields.UUIDField(description="Client retry identity")
+    request_hash = fields.CharField(max_length=64, description="Canonical request SHA256")
+    dataset_ids = fields.JSONField(description="Atomic response identities")
+
+    class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
+        table = "biz_pqc_dataset_request"
+        unique_together = (("owner_id", "client_request_id"),)
+
+
+class ExperimentAdmission(BaseModel):
+    control_id = fields.CharField(primary_key=True, max_length=32, description="Singleton serial experiment admission gate")
+    accepting = fields.BooleanField(default=True, description="Explicit normal stop closes admission before cancelling Groups")
+
+    class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
+        table = "biz_pqc_experiment_admission"
+
+
+class ExperimentGroup(BaseModel, AuditMixin):
+    experiment_id = fields.UUIDField(primary_key=True, default=uuid4, description="Persistent experiment identity")
+    owner_id = fields.CharField(max_length=64, description="Authenticated experiment owner")
+    client_request_id = fields.UUIDField(description="Client retry identity")
+    request_hash = fields.CharField(max_length=64, description="Canonical selection and preview hash")
+    preview_hash = fields.CharField(max_length=64, description="Validated preview digest")
+    control_contract_version = fields.CharField(max_length=16, default="1.1.0", description="Control extension version")
+    selection_snapshot = fields.JSONField(description="Immutable normalized selection")
+    catalog_snapshot = fields.JSONField(description="Public capability and policy snapshot")
+    cancel_requested_at = fields.DatetimeField(null=True, description="Durable cancellation intent")
+
+    class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
+        table = "biz_pqc_experiment_group"
+        unique_together = (("owner_id", "client_request_id"),)
+        indexes = (("owner_id", "created_at"),)
+
+
+class ExperimentCase(BaseModel):
+    case_id = fields.UUIDField(primary_key=True, default=uuid4, description="Immutable combination identity")
+    group_id: UUID
+    group = fields.ForeignKeyField("app_system.ExperimentGroup", related_name="cases", on_delete=fields.RESTRICT, description="Owning experiment")
+    dataset_id: UUID
+    dataset = fields.ForeignKeyField("app_system.Dataset", related_name="experiment_cases", on_delete=fields.RESTRICT, description="Shared immutable workload")
+    ordinal = fields.IntField(description="Stable one-based B S K F order")
+    combination_hash = fields.CharField(max_length=64, description="Unique canonical combination")
+    planned_run_id = fields.UUIDField(unique=True, description="Reserved once, unchanged across recovery")
+    run_id: UUID | None
+    run = fields.OneToOneField("app_system.RunMetadata", related_name="experiment_case", on_delete=fields.RESTRICT, null=True, description="Lazily materialized Run")
+    phase = fields.CharField(max_length=16, default="PLANNED", description="PLANNED MATERIALIZED READY CANCELLED BLOCKED")
+    run_config_snapshot = fields.JSONField(description="Authoritative public RunConfig")
+    execution_metadata_snapshot = fields.JSONField(description="Authoritative public experiment inputs and selected leaves")
+    materialization_error = fields.JSONField(null=True, description="Preserved conflict diagnostic")
+
+    class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
+        table = "biz_pqc_experiment_case"
+        unique_together = (("group", "ordinal"), ("group", "combination_hash"))

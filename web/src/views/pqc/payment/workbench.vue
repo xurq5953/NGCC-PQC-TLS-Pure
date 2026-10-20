@@ -6,14 +6,45 @@ import definitions from '@/service/pqc/generated/defs.json';
 import { usePqcRunStore } from '@/service/pqc/store';
 import type { RunView, StartSelection } from '@/service/pqc/types';
 import WorkbenchPanel from './modules/workbench-panel.vue';
+import ExperimentSettings from './modules/experiment-settings.vue';
+import ExperimentResults from '../dashboard/modules/experiment-results.vue';
+import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
 
 defineOptions({ name: 'PqcPaymentWorkbench' });
 
 const route = useRoute();
 const router = useRouter();
 const store = usePqcRunStore();
-
+const experiments = usePqcExperimentStore();
 const UUID_PATTERN = new RegExp(definitions.$defs.uuid.pattern);
+const routeError = ref<string | null>(null);
+const viewActive = ref(false);
+
+function restoreExperiment(): void {
+  if (!viewActive.value) return;
+  const id = route.query.experiment_id;
+  if (typeof id === 'string' && UUID_PATTERN.test(id)) void experiments.openGroup(id);
+  else if (experiments.selectedExperimentId) void experiments.refreshGroup();
+}
+watch(() => route.query.experiment_id, restoreExperiment);
+
+function openGroup(id: string): void {
+  if (route.query.experiment_id === id) void experiments.openGroup(id);
+  else void router.replace({ query: { experiment_id: id } });
+}
+async function openChild(id: string): Promise<void> {
+  const groupId = experiments.selectedExperimentId;
+  if (groupId) {
+    // Verify membership before using the old Run detail endpoint, including URL restores.
+    const found = await experiments.isChild(groupId, id);
+    if (!found || groupId !== experiments.selectedExperimentId) {
+      routeError.value = '子 Run 不属于当前实验组';
+      return;
+    }
+  }
+  experiments.selectedChildRunId = id;
+  await router.replace({ query: { ...(groupId ? { experiment_id: groupId } : {}), run_id: id } });
+}
 
 function parseRouteRunId(value: unknown): Uuid | null {
   if (typeof value !== 'string' || !UUID_PATTERN.test(value)) return null;
@@ -22,19 +53,20 @@ function parseRouteRunId(value: unknown): Uuid | null {
 
 const routeRunId = computed(() => parseRouteRunId(route.query.run_id));
 const routeHasRunQuery = computed(() => route.query.run_id !== undefined);
-const routeError = ref<string | null>(null);
+
 const restoreLoading = ref(false);
 const refreshing = ref(false);
-const viewActive = ref(false);
 const localStartedRunId = ref<Uuid | null>(null);
 const restoreGeneration = ref(0);
 
 const selectedRunId = computed<Uuid | null>(() => {
   if (routeHasRunQuery.value) return routeRunId.value;
+  if (route.query.experiment_id !== undefined) return null;
   return store.selectedRunId;
 });
 
 const currentRunView = computed<RunView | null>(() => {
+  if (routeError.value) return null;
   const runView = store.runView;
   if (!runView || selectedRunId.value !== runView.summary.run_id) return null;
   return runView;
@@ -91,6 +123,25 @@ async function restoreRun(runId: Uuid): Promise<void> {
   const generation = ++restoreGeneration.value;
   restoreLoading.value = true;
   routeError.value = null;
+  if (route.query.experiment_id !== undefined) {
+    const id = parseRouteRunId(route.query.experiment_id);
+    try {
+      if (!id || !(await experiments.isChild(id, runId))) {
+        if (generation === restoreGeneration.value) {
+          routeError.value = '子 Run 不属于当前实验组或尚未物化';
+          restoreLoading.value = false;
+        }
+        return;
+      }
+    } catch {
+      if (generation === restoreGeneration.value) {
+        routeError.value = '无法验证实验组与子 Run 关联';
+        restoreLoading.value = false;
+      }
+      return;
+    }
+    if (!viewActive.value || generation !== restoreGeneration.value) return;
+  }
   await store.openRunFromUrl(runId, true);
   if (generation === restoreGeneration.value && viewActive.value && selectedRunId.value === runId) {
     restoreLoading.value = false;
@@ -121,7 +172,7 @@ function reconcileRouteRun(): void {
   }
 
   routeError.value = null;
-  const runId = store.selectedRunId;
+  const runId = selectedRunId.value;
   if (runId) void restoreRun(runId);
   else {
     restoreGeneration.value += 1;
@@ -129,11 +180,15 @@ function reconcileRouteRun(): void {
   }
 }
 
-watch(() => route.query.run_id, reconcileRouteRun);
+watch(() => [route.query.run_id, route.query.experiment_id], reconcileRouteRun);
 
 function activateView(): void {
   if (viewActive.value) return;
   viewActive.value = true;
+  void experiments.loadOptions();
+  void experiments.loadDatasets();
+  void experiments.loadHistory();
+  restoreExperiment();
   void store.loadCapabilities();
   reconcileRouteRun();
   void store.refreshRecentRuns();
@@ -145,6 +200,7 @@ function releaseView(): void {
   restoreGeneration.value += 1;
   restoreLoading.value = false;
   store.releaseView();
+  experiments.release();
 }
 
 onMounted(activateView);
@@ -200,26 +256,30 @@ async function refreshView(): Promise<void> {
 </script>
 
 <template>
-  <WorkbenchPanel
-    :dataset="store.dataset"
-    :payments="datasetPayments"
-    :total="datasetTotal"
-    :page="datasetPageNumber"
-    :items-ready="itemsReady"
-    :capabilities="store.capabilities?.algorithms ?? []"
-    :profiles="store.capabilities?.tls_profiles ?? []"
-    :run-view="panelRunView"
-    :busy="busy"
-    :refreshing="refreshing"
-    :run-loading="restoreLoading"
-    :error="panelError"
-    :demo-available="store.demoAvailable"
-    :capability-loading="store.capabilitiesLoading"
-    @generate="generateDataset"
-    @freeze="freezeDataset"
-    @start="startRun"
-    @cancel="cancelRun"
-    @page="changePage"
-    @refresh="refreshView"
-  />
+  <div>
+    <ExperimentSettings @preview-dataset="id => store.loadDataset(id)" @submitted="openGroup" />
+    <ExperimentResults @open-group="openGroup" @open-run="openChild" />
+    <WorkbenchPanel
+      :dataset="store.dataset"
+      :payments="datasetPayments"
+      :total="datasetTotal"
+      :page="datasetPageNumber"
+      :items-ready="itemsReady"
+      :capabilities="store.capabilities?.algorithms ?? []"
+      :profiles="store.capabilities?.tls_profiles ?? []"
+      :run-view="panelRunView"
+      :busy="busy"
+      :refreshing="refreshing"
+      :run-loading="restoreLoading"
+      :error="panelError"
+      :demo-available="store.demoAvailable"
+      :capability-loading="store.capabilitiesLoading"
+      @generate="generateDataset"
+      @freeze="freezeDataset"
+      @start="startRun"
+      @cancel="cancelRun"
+      @page="changePage"
+      @refresh="refreshView"
+    />
+  </div>
 </template>

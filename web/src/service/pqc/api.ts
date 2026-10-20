@@ -45,7 +45,7 @@ function cancelDeferredToast(error: unknown): void {
  * `flat.data` is already unwrapped by the shared request transform and is
  * camelCase; only `flat.response.status` + `flat.response.data` are canonical.
  */
-async function control<T>(config: CustomAxiosRequestConfig, options: PqcRequestOptions = {}): Promise<T> {
+async function executeControl<T>(config: CustomAxiosRequestConfig, options: PqcRequestOptions = {}): Promise<T> {
   const flat = await request<unknown>({ ...config, ...(options.signal ? { signal: options.signal } : {}) });
   const rawResponse = flat.response;
 
@@ -85,6 +85,118 @@ async function control<T>(config: CustomAxiosRequestConfig, options: PqcRequestO
     }
     throw error;
   }
+}
+
+const pendingReads = new Map<string, Promise<unknown>>();
+
+async function control<T>(config: CustomAxiosRequestConfig, options: PqcRequestOptions = {}): Promise<T> {
+  if (String(config.method ?? 'get').toLowerCase() !== 'get') return executeControl<T>(config, options);
+  const key = String(config.url);
+  const previous = pendingReads.get(key);
+  const current = (async () => {
+    if (previous) await previous.catch(() => {});
+    if (options.signal?.aborted) throw new DOMException('PQC read scope closed', 'AbortError');
+    return executeControl<T>(config, options);
+  })();
+  pendingReads.set(key, current);
+  try {
+    return await current;
+  } finally {
+    if (pendingReads.get(key) === current) pendingReads.delete(key);
+  }
+}
+
+export function createManagedDatasets(
+  data: import('./generated/contracts').ManagedDatasetCreateRequest,
+  options?: PqcRequestOptions
+): Promise<import('./generated/contracts').ManagedDatasetCreateResult> {
+  return control({ url: `${CONTROL_ROOT}/datasets`, method: 'post', data }, options);
+}
+
+export function fetchDatasets(
+  page: number,
+  options?: PqcRequestOptions
+): Promise<import('./generated/contracts').DatasetPage> {
+  return control({ url: `${CONTROL_ROOT}/datasets`, method: 'get', params: { page, page_size: 20 } }, options);
+}
+
+export function fetchDatasetSummary(
+  id: string,
+  options?: PqcRequestOptions
+): Promise<import('./generated/contracts').DatasetSummary> {
+  return control({ url: `${CONTROL_ROOT}/datasets/${segment(id)}/summary`, method: 'get' }, options);
+}
+
+export function deleteDataset(
+  id: string,
+  options?: PqcRequestOptions
+): Promise<{ dataset_id: string; deleted_at: string }> {
+  return control({ url: `${CONTROL_ROOT}/datasets/${segment(id)}`, method: 'delete' }, options);
+}
+
+export function fetchExperimentOptions(
+  options?: PqcRequestOptions
+): Promise<import('./generated/contracts').ExperimentOptions> {
+  return control({ url: `${CONTROL_ROOT}/experiment-options`, method: 'get' }, options);
+}
+
+export function previewExperiment(
+  data: import('./generated/contracts').ExperimentSelection,
+  options?: PqcRequestOptions
+): Promise<import('./generated/contracts').ExperimentPreview> {
+  return control({ url: `${CONTROL_ROOT}/experiments/preview`, method: 'post', data }, options);
+}
+
+export function createExperiment(
+  data: import('./generated/contracts').ExperimentCreateRequest,
+  options?: PqcRequestOptions
+): Promise<import('./generated/contracts').ExperimentGroupSummary> {
+  return control({ url: `${CONTROL_ROOT}/experiments`, method: 'post', data }, options);
+}
+
+export function fetchExperiment(
+  id: string,
+  options?: PqcRequestOptions
+): Promise<import('./generated/contracts').ExperimentGroupSummary> {
+  return control({ url: `${CONTROL_ROOT}/experiments/${segment(id)}`, method: 'get' }, options);
+}
+
+export function fetchExperiments(
+  page: number,
+  options?: PqcRequestOptions
+): Promise<import('./generated/contracts').ExperimentPage> {
+  return control({ url: `${CONTROL_ROOT}/experiments`, method: 'get', params: { page, page_size: 20 } }, options);
+}
+
+export function fetchExperimentResults(
+  id: string,
+  page: number,
+  options?: PqcRequestOptions
+): Promise<import('./generated/contracts').ExperimentResultPage> {
+  return control(
+    { url: `${CONTROL_ROOT}/experiments/${segment(id)}/results`, method: 'get', params: { page, page_size: 20 } },
+    options
+  );
+}
+
+export function cancelExperiment(
+  id: string,
+  options?: PqcRequestOptions
+): Promise<import('./generated/contracts').ExperimentGroupSummary> {
+  return control({ url: `${CONTROL_ROOT}/experiments/${segment(id)}/cancel`, method: 'post' }, options);
+}
+
+export async function isExperimentChild(
+  experimentId: string,
+  runId: string,
+  options?: PqcRequestOptions
+): Promise<boolean> {
+  for (let page = 1; page <= 10; page += 1) {
+    const value = await fetchExperimentResults(experimentId, page, options);
+    if (value.items.some(item => item.run_materialized && item.planned_run_id === runId)) return true;
+    if (page * 20 >= value.total) break;
+  }
+  return false;
 }
 
 export function fetchCapabilities(options?: PqcRequestOptions): Promise<CapabilitiesResponse> {

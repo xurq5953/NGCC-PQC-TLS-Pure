@@ -1,0 +1,3 @@
+just _typecheck-frontend
+cd web && pnpm typecheck
+$ vue-tsc --noEmit --skipLibCheck

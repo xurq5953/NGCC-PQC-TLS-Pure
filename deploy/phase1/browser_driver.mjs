@@ -15,10 +15,12 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { normalizeControl } from './boundary.ts';
+import { createManagedBatches, selectLeaves, submitGroup, openOnlyChild } from './experiment-flow.mjs';
 
 const require = createRequire(import.meta.url);
 const ORIGIN = 'http://127.0.0.1:19528';
 const API_PREFIX = '/api/v1/business/pqc/v1';
+const flow = { normalizeControl, safePath, prefix: API_PREFIX };
 const PHASE = process.env.PQFIN_P10_DEMO_PHASE;
 const OUTPUT = process.env.PQFIN_P10_DEMO_OUTPUT;
 const CREDENTIALS = process.env.PQFIN_P10_DEMO_ACTOR_FILE;
@@ -546,101 +548,26 @@ function exactCapabilityTriple(configured, classification) {
   return { ...configured, label: `${configured.algorithm_id} / ${configured.parameter_set_id} / ${configured.implementation_id}` };
 }
 
-async function selectCapability(page, triple) {
-  const control = page.getByTestId('pqc-payment-signature-selector');
-  await control.click();
-  const options = visibleSelectOptions(page);
-  await options.first().waitFor({ state: 'visible', timeout: boundedTimeoutMs(20_000) });
-  const matchingOptions = async () => await options.evaluateAll(nodes => nodes.map((node, index) => ({
-    index,
-    text: (node.textContent ?? '').replace(/\s+/g, ' ').trim(),
-    disabled: node.classList.contains('n-base-select-option--disabled') || node.getAttribute('aria-disabled') === 'true'
-  })));
-  let rows = await matchingOptions();
-  let matches = rows.flatMap(row => !row.disabled && row.text.startsWith(triple.label) && row.text.includes('· 可用') ? [row.index] : []);
-  if (matches.length === 0) {
-    await control.locator('input').fill(triple.label);
-    await options.first().waitFor({ state: 'visible', timeout: boundedTimeoutMs(5_000) });
-    rows = await matchingOptions();
-    matches = rows.flatMap(row => !row.disabled && row.text.startsWith(triple.label) && row.text.includes('· 可用') ? [row.index] : []);
-  }
-  check(matches.length === 1, `registry_option_exactly_matches_${triple.algorithm_id}`);
-  await options.nth(matches[0]).click();
+async function selectDatasetCount(page, count, _legacySeed) {
+  const [dataset] = await createManagedBatches(page, [count], flow);
+  outcome.dataset_ids.push(dataset.dataset_id);
+  return {dataset_id:dataset.dataset_id,dataset_digest:dataset.dataset_digest,item_count:count,seed:dataset.seed};
 }
 
-async function selectConfiguration(page, configured, profileId) {
-  const triple = exactCapabilityTriple(configured, configured.algorithm_id === 'ecdsa' ? 'classical' : 'post-quantum');
-  await selectCapability(page, triple);
-  const profile = capabilities.tls_profiles.find(item => item.id === profileId);
-  if (!profile) throw new Error(`real capability response omitted fixed profile ${profileId}`);
-  await page.getByTestId('pqc-payment-tls-profile-selector').click();
-  const tlsLabel = `${profile.id} · TLS ${profile.tls_version} / ${profile.expected_group}`;
-  const options = visibleSelectOptions(page);
-  await options.first().waitFor({ state: 'visible', timeout: boundedTimeoutMs(20_000) });
-  const tlsMatches = await options.evaluateAll((nodes, expected) => nodes.flatMap((node, index) =>
-    (node.textContent ?? '').replace(/\s+/g, ' ').trim() === expected &&
-      !node.classList.contains('n-base-select-option--disabled') && node.getAttribute('aria-disabled') !== 'true' ? [index] : []
-  ), tlsLabel);
-  if (tlsMatches.length !== 1) throw new Error('fixed TLS profile is not one available real Select option');
-  await options.nth(tlsMatches[0]).click();
-  return { algorithm: { ...configured }, tls_profile_id: profile.id, expected_group: profile.expected_group };
+async function createRun(page, dataset, configuration, {tamper=false}={}) {
+  const configured = configuration.algorithm;
+  const triple = exactCapabilityTriple(configured,configured.algorithm_id === 'ecdsa' ? 'classical' : 'post-quantum');
+  const profile = capabilities.tls_profiles.find(item => item.id === configuration.profile_id);
+  if (!profile) throw new Error('Verified TLS profile unavailable');
+  await selectLeaves(page, [triple], [profile.id === 'tls-classical-v1' ? 'ke-classical-x25519' : 'ke-hybrid-x25519-mlkem768'], [tamper ? 'first-amount-plus-one' : 'normal']);
+  const before = outcome.request_counts[`POST ${API_PREFIX}/experiments`] ?? 0;
+  const {group} = await submitGroup(page,flow);
+  const child = await openOnlyChild(page,group,flow);
+  check((outcome.request_counts[`POST ${API_PREFIX}/experiments`] ?? 0)-before === 1,'one_persistent_group_submission');
+  check(child.dataset_id === dataset.dataset_id,'child_reuses_selected_dataset');
+  outcome.group_ids ??= []; outcome.group_ids.push(group.experiment_id); outcome.run_ids.push(child.run_id);
+  return {...child,dataset_digest:dataset.dataset_digest,algorithm:{...configured},tls_profile_id:profile.id,expected_group:profile.expected_group,tamper};
 }
-
-async function selectDatasetCount(page, count, seed) {
-  const label = count === 1000 ? '1,000 笔' : '100 笔';
-  await page.getByTestId('pqc-payment-generation-count').getByText(label, { exact: true }).click();
-  const seedInput = page.getByTestId('pqc-payment-seed').locator('input');
-  await seedInput.fill(String(seed));
-  await seedInput.press('Tab');
-  await waitButtonEnabled(page, 'pqc-payment-generate');
-  const generated = waitForResponse(page, response => response.request().method() === 'POST' &&
-    safePath(response.request()) === `${API_PREFIX}/datasets/generate`);
-  await page.getByTestId('pqc-payment-generate').click();
-  const response = await generated;
-  if (response.status() < 200 || response.status() >= 300) throw new Error('real Dataset generation failed');
-  const value = normalizeControl(response.status(), await response.json());
-  if (!Array.isArray(value?.items) || value.items.length !== count || value.state !== 'DRAFT' || value.seed !== seed) {
-    throw new Error('actual generated Dataset does not match the selected size and seed');
-  }
-  await page.getByTestId('pqc-payment-freeze').waitFor({ state: 'visible', timeout: boundedTimeoutMs(20_000) });
-  await waitButtonEnabled(page, 'pqc-payment-freeze');
-  const frozenResponsePromise = waitForResponse(page, reply => reply.request().method() === 'POST' &&
-    safePath(reply.request()) === `${API_PREFIX}/datasets/${value.dataset_id}/freeze`);
-  await page.getByTestId('pqc-payment-freeze').click();
-  const frozenResponse = await frozenResponsePromise;
-  if (frozenResponse.status() < 200 || frozenResponse.status() >= 300) throw new Error('real Dataset freeze failed');
-  const frozen = normalizeControl(frozenResponse.status(), await frozenResponse.json());
-  if (frozen.dataset_id !== value.dataset_id || frozen.state !== 'FROZEN' || !/^[0-9a-f]{64}$/.test(frozen.dataset_digest ?? '')) {
-    throw new Error('actual frozen Dataset identity or digest is invalid');
-  }
-  outcome.dataset_ids.push(value.dataset_id);
-  return { dataset_id: value.dataset_id, dataset_digest: frozen.dataset_digest, item_count: count, seed };
-}
-
-async function createRun(page, dataset, configuration, { tamper = false } = {}) {
-  const selected = await selectConfiguration(page, configuration.algorithm, configuration.profile_id);
-  if (tamper) {
-    if (capabilities.demo_mode !== true) throw new Error('fixed tamper Run requires real DEMO_MODE capability');
-    const checkbox = page.getByRole('checkbox', { name: '选择固定故障', exact: true });
-    await checkbox.check();
-  }
-  const postKey = `POST ${API_PREFIX}/runs`;
-  const before = outcome.request_counts[postKey] ?? 0;
-  const responsePromise = waitForResponse(page, response => response.request().method() === 'POST' &&
-    safePath(response.request()) === `${API_PREFIX}/runs`);
-  await page.getByTestId('pqc-payment-start').click();
-  const response = await responsePromise;
-  if (response.status() < 200 || response.status() >= 300) throw new Error(`actual Run create HTTP ${response.status()}`);
-  const value = normalizeControl(response.status(), await response.json());
-  if (typeof value.run_id !== 'string' || value.dataset_id !== dataset.dataset_id) throw new Error('real Run create response differs from selected Dataset');
-  const after = outcome.request_counts[postKey] ?? 0;
-  check(after - before === 1, 'exactly_one_actual_create_POST_per_run');
-  outcome.run_ids.push(value.run_id);
-  return { run_id: value.run_id, dataset_id: dataset.dataset_id, dataset_digest: dataset.dataset_digest,
-    algorithm: selected.algorithm, tls_profile_id: selected.tls_profile_id,
-    expected_group: selected.expected_group, tamper };
-}
-
 async function summaryCounts(page, runId) {
   await page.locator('.run-identity').filter({ hasText: runId }).waitFor({ state: 'visible', timeout: boundedTimeoutMs(30_000) });
   const rows = await page.locator('.summary-card .metric-tile').evaluateAll(nodes => nodes.map(node => ({
@@ -680,7 +607,7 @@ async function waitTerminal(page, runId, timeoutMs = Math.min(RUN_WAIT_TIMEOUT_M
 function countValue(counts, label) { return Number(counts[label].replaceAll(',', '')); }
 
 async function executeCreate(page) {
-  await openMenuPage(page, '模拟付款工作台', 'pqc-payment-generation-count');
+  await openMenuPage(page, '模拟付款工作台', 'pqc-experiment-settings');
   const small = await selectDatasetCount(page, 100, demoPlan.dataset_seed_100);
   const tamperRun = await createRun(page, small, {
     algorithm: demoPlan.classical_algorithm, profile_id: 'tls-classical-v1'

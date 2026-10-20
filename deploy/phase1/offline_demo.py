@@ -41,6 +41,7 @@ SOURCE_HASH_FILES = {
     "namespace.py": Path("deploy/phase1/namespace.py"),
     "browser_driver.mjs": Path("deploy/phase1/browser_driver.mjs"),
     "boundary.ts": Path("web/src/service/pqc/generated/boundary.ts"),
+    "experiment-flow.mjs": Path("tests/experiments/experiment-flow.mjs"),
 }
 CREATE_SCREENSHOTS = (
     "tamper-100-terminal.png",
@@ -351,7 +352,8 @@ def _prepare_browser_tooling(repo_root: Path, web_root: Path, attempt_root: Path
     """Copy the integrated fixed driver/boundary into private staged WEB tooling."""
     driver = repo_root / "deploy/phase1/browser_driver.mjs"
     boundary = repo_root / "web/src/service/pqc/generated/boundary.ts"
-    for source in (driver, boundary):
+    experiment_flow = repo_root / "tests/experiments/experiment-flow.mjs"
+    for source in (driver, boundary, experiment_flow):
         if source.is_symlink() or source.resolve(strict=True) != source or not source.is_file():
             raise DemoPreparationError("integrated browser driver or generated boundary source is not canonical")
 
@@ -413,6 +415,7 @@ def _prepare_browser_tooling(repo_root: Path, web_root: Path, attempt_root: Path
                 raise DemoPreparationError("browser tooling directory changed during its open")
             _copy_private_tooling_file(driver, destination_descriptor, "driver.mjs")
             _copy_private_tooling_file(boundary, destination_descriptor, "boundary.ts")
+            _copy_private_tooling_file(experiment_flow, destination_descriptor, "experiment-flow.mjs")
         finally:
             os.close(destination_descriptor)
         final_info = destination.lstat()
@@ -517,7 +520,7 @@ def _remove_browser_tooling(
         info = tooling.lstat()
         if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o700 or tooling.is_symlink():
             raise DemoPreparationError("new tooling directory could not be safely normalized for rollback")
-    allowed_names = {"driver.mjs", "boundary.ts"}
+    allowed_names = {"driver.mjs", "boundary.ts", "experiment-flow.mjs"}
     children = list(tooling.iterdir())
     if any(child.name not in allowed_names for child in children):
         raise DemoPreparationError("private browser tooling contains an unexpected cleanup entry")
@@ -922,8 +925,8 @@ def _g04_projection(
     from deploy.phase1 import assets
 
     build_inputs = assets._expected_build_inputs()
-    source_snapshot_sha256 = build_inputs.get("p08_source_snapshot_sha256")
-    source_evidence_sha256 = build_inputs.get("p08_evidence_sha256")
+    source_snapshot_sha256 = build_inputs.get("ui_source_snapshot_sha256")
+    source_evidence_sha256 = build_inputs.get("ui_evidence_sha256")
     if any(not isinstance(value, str) or len(value) != 64 or any(char not in "0123456789abcdef" for char in value) for value in (source_snapshot_sha256, source_evidence_sha256)):
         raise DemoPreparationError("frozen P08 source snapshot or evidence digest is invalid")
     if UUID(browser_attempt_id).hex != browser_attempt_id:

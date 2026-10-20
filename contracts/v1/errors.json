@@ -233,5 +233,45 @@
     "bank_http_status": 503,
     "native_exit_code": 4,
     "control_wrapper_code": "4400"
+  },
+  "DATASET_IN_USE": {
+    "bank_http_status": 409,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "DATASET_DELETED": {
+    "bank_http_status": 409,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "EXPERIMENT_NOT_FOUND": {
+    "bank_http_status": 409,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "EMPTY_SELECTION": {
+    "bank_http_status": 409,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "INVALID_EXPERIMENT_SELECTION": {
+    "bank_http_status": 409,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "EXPERIMENT_LIMIT_EXCEEDED": {
+    "bank_http_status": 409,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "PREVIEW_STALE": {
+    "bank_http_status": 409,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
+  },
+  "IDEMPOTENCY_CONFLICT": {
+    "bank_http_status": 409,
+    "native_exit_code": 2,
+    "control_wrapper_code": "4400"
   }
 }

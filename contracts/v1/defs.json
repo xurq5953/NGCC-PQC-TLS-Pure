@@ -194,7 +194,15 @@
             "SIGNATURE_INVALID",
             "PACKET_SYNTAX_INVALID",
             "INTERNAL_ERROR",
-            "DB_UNAVAILABLE"
+            "DB_UNAVAILABLE",
+            "DATASET_IN_USE",
+            "DATASET_DELETED",
+            "EXPERIMENT_NOT_FOUND",
+            "EMPTY_SELECTION",
+            "INVALID_EXPERIMENT_SELECTION",
+            "EXPERIMENT_LIMIT_EXCEEDED",
+            "PREVIEW_STALE",
+            "IDEMPOTENCY_CONFLICT"
           ]
         },
         {
@@ -304,7 +312,15 @@
             "SIGNATURE_INVALID",
             "PACKET_SYNTAX_INVALID",
             "INTERNAL_ERROR",
-            "DB_UNAVAILABLE"
+            "DB_UNAVAILABLE",
+            "DATASET_IN_USE",
+            "DATASET_DELETED",
+            "EXPERIMENT_NOT_FOUND",
+            "EMPTY_SELECTION",
+            "INVALID_EXPERIMENT_SELECTION",
+            "EXPERIMENT_LIMIT_EXCEEDED",
+            "PREVIEW_STALE",
+            "IDEMPOTENCY_CONFLICT"
           ]
         },
         "message": {

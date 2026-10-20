@@ -1,0 +1,27 @@
+{
+  "scope": "Post-acceptance owned service shutdown and stale P10 record recovery",
+  "verified_at": "2026-10-20T15:22:17+08:00",
+  "status": "PASS",
+  "diagnosis": {
+    "old_main_manager_pid": 23162,
+    "old_main_manager_absent": true,
+    "blocking_pid": 991,
+    "blocking_process": "Identity-matching private TLS Nginx started for acceptance",
+    "acceptance_api_pid": 223164,
+    "reason": "Dead P10 main records coexisted with live acceptance services on shared ports; recovery correctly refused to archive live ownership"
+  },
+  "commands": [
+    {"command": "just --justfile deploy/pqfin-tls/Justfile stop", "exit_code": 0, "tls": "stopped", "api": "stopped"},
+    {"command": "./experiment.sh stop", "exit_code": 0, "status": "stopped", "retained_record_count": 7},
+    {"command": "./experiment.sh status", "exit_code": 0, "status": "stopped"},
+    {"command": "./experiment.sh stop", "exit_code": 0, "status": "stopped", "repeat_stop": true},
+    {"command": "just --justfile deploy/pqfin-tls/Justfile status", "exit_code": 0, "tls": "stopped", "api": "stopped"}
+  ],
+  "archive_relative_to_runtime": "p10-recovery-private/962d7e776a5e486c85983ded4eb46b2c",
+  "release_ports_without_listeners": [19528, 20999, 20443, 21443],
+  "redis": {"port": 16379, "pid": 834, "state": "listening"},
+  "production_code_modified": false,
+  "ownership_checks_weakened": false,
+  "business_data_keys_or_results_modified": false,
+  "note": "Live acceptance services were stopped through existing identity-checked lifecycle commands before dead-record recovery. This record does not claim a new P10 startup or end-to-end release acceptance."
+}

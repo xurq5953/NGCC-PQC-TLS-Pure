@@ -112,9 +112,8 @@ def _validate_generated_items(items: Any) -> list[dict[str, Any]]:
     return canonical
 
 
-async def generate(actor: ControlActor, n: int, seed: int) -> dict[str, Any]:
-    """Create one deterministic synthetic DRAFT Dataset with n records."""
-    owner_id = _actor_id(actor)
+def generate_items(n: int, seed: int) -> list[dict[str, Any]]:
+    """The single deterministic business generator, independent of cryptographic RNG."""
     if type(n) is not int or not 1 <= n <= 1000:
         raise ContractError("LIMIT_EXCEEDED", "n must be an integer in 1..1000", "n")
     if type(seed) is not int or not 0 <= seed <= 0xFFFFFFFF:
@@ -132,7 +131,13 @@ async def generate(actor: ControlActor, n: int, seed: int) -> dict[str, Any]:
         }
         for index in range(1, n + 1)
     ]
-    items = _validate_generated_items(proposed)
+    return _validate_generated_items(proposed)
+
+
+async def generate(actor: ControlActor, n: int, seed: int) -> dict[str, Any]:
+    """Compatibility entry: create an explicit-seed DRAFT."""
+    owner_id = _actor_id(actor)
+    items = generate_items(n, seed)
 
     connection = get_db_conn(Dataset)
     async with in_transaction(connection) as transaction:

@@ -1,0 +1,52 @@
+{
+  "schema": "P08_BROWSER_OBSERVATION_1",
+  "gate": "fixed",
+  "status": "ERROR",
+  "formal_pass": false,
+  "assertions": [
+    {
+      "name": "fixed_playwright_1_59_1",
+      "passed": true,
+      "detail": "1.59.1"
+    }
+  ],
+  "run_ids": [],
+  "dataset_ids": [],
+  "screenshots": [
+    "failure-page.png"
+  ],
+  "request_counts": {},
+  "max_outstanding_by_interface": {},
+  "errors": [
+    {
+      "kind": "console.error",
+      "message": "Failed to load resource: net::ERR_NETWORK_CHANGED"
+    },
+    {
+      "kind": "driver",
+      "message": "locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('form').first() to be visible\u001b[22m\n"
+    }
+  ],
+  "notes": [
+    "Observed through the normal authenticated browser session.",
+    "No request bodies, credentials, storage state, trace, or video are retained.",
+    "This browser output is evidence input; root owns formal gate evaluation."
+  ],
+  "required_external_evidence": [],
+  "request_overlaps": [],
+  "playwright_version": "1.59.1",
+  "failure_context": {
+    "url": "http://127.0.0.1:20527/login",
+    "pathname": "/login",
+    "public_menu_text": [],
+    "screenshot": "failure-page.png"
+  },
+  "frontend_identity": {
+    "pid": 488312,
+    "pgid": 488312,
+    "start_time": "711968",
+    "uid": 1000,
+    "command_sha256": "0dce94a68f739feca96c71cd4b7518341545607049729d45a6f65032d58b742f"
+  },
+  "driver_exit_code": 1
+}

@@ -1,4 +1,4 @@
-# Generated from contracts/v1/schema.json; sha256: 6d46909302fa66d259aa51f8ae944f9e8752bdec4e7232a2f9bf263edc37258e
+# Generated from contracts/v1/schema.json; sha256: 9d96889c5d089a81443c44bc9b83635c7df1eb4b85dca17818ae2f70823f8597
 
 # Regenerate with tools/contracts/generate_types.py.
 
@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Any, Literal, NotRequired, TypeAlias, TypedDict
 
-schema_source_sha256 = '6d46909302fa66d259aa51f8ae944f9e8752bdec4e7232a2f9bf263edc37258e'
+schema_source_sha256 = '9d96889c5d089a81443c44bc9b83635c7df1eb4b85dca17818ae2f70823f8597'
 
 
 
@@ -25,6 +25,20 @@ class AlgorithmManifestLengthBoundsInline(TypedDict):
 class AlgorithmManifestSecurityClaimAnyOf1Inline(TypedDict):
     claim: str
     source_ref: ControlledRef
+
+class ExperimentOptionsLimitsInline(TypedDict):
+    cases: int
+    datasets: int
+    item_executions: int
+
+class ExperimentOptionsScenariosItemsInline(TypedDict):
+    available: bool
+    id: str
+    reason: str | None
+
+class KeyEstablishmentOptionKemAnyOf0Inline(TypedDict):
+    algorithm_id: AlgorithmId
+    parameter_set_id: AlgorithmId
 
 class PaymentPacketRecordsItemsInline(TypedDict):
     payload_b64: PayloadB64
@@ -175,6 +189,27 @@ class Dataset(TypedDict):
     seed: int
     state: DatasetState
 
+class DatasetPage(TypedDict):
+    items: list[DatasetSummary]
+    page: int
+    page_size: int
+    total: int
+
+class DatasetSummary(TypedDict):
+    active_reference_count: int
+    control_contract_version: Literal['1.1.0']
+    created_at: Timestamp
+    dataset_digest: Sha256 | None
+    dataset_id: Uuid
+    deleted_at: Timestamp | None
+    display_name: str
+    generator_version: str
+    item_count: int
+    needs_freeze: bool
+    run_count: int
+    seed: int
+    state: DatasetState
+
 class EffectiveCapabilities(TypedDict):
     actual_implementation: Implementation
     algorithm_id: AlgorithmId
@@ -193,9 +228,138 @@ class EffectiveCapabilities(TypedDict):
     selftest_passed: bool
 
 class Error(TypedDict):
-    error_code: Literal['INVALID_JSON', 'DUPLICATE_JSON_KEY', 'SCHEMA_INVALID', 'UNKNOWN_FIELD', 'INVALID_ENCODING', 'INVALID_BASE64', 'INVALID_ID', 'INVALID_AMOUNT', 'INVALID_PURPOSE', 'LIMIT_EXCEEDED', 'TRAILING_BYTES', 'KEY_REF_INVALID', 'DATASET_NOT_FROZEN', 'DATASET_CONFLICT', 'CONTENT_CONFLICT', 'RUN_CONTEXT_MISMATCH', 'RUN_NOT_FOUND', 'UNAUTHORIZED', 'PROFILE_MISMATCH', 'PROFILE_UNVERIFIED', 'TLS_CERTIFICATE_ERROR', 'TLS_HANDSHAKE_FAILED', 'TLS_TRANSPORT_ERROR', 'NATIVE_INPUT_INVALID', 'NATIVE_UNAVAILABLE', 'NATIVE_FAILURE', 'NATIVE_TIMEOUT', 'IMPLEMENTATION_UNAVAILABLE', 'IMPLEMENTATION_UNVERIFIED', 'CPU_INCOMPATIBLE', 'UNKNOWN_IMPLEMENTATION', 'NOT_BUILT', 'NOT_DECLARED', 'SELFTEST_FAILED', 'SOURCE_UNVERIFIED', 'NOT_MEASURED', 'CANCELLED', 'RECOVERY_REQUIRED', 'HTTP_ERROR', 'CONTROL_API_ERROR', 'RESULT_INCOMPLETE', 'INVALID_STATE_TRANSITION', 'RUN_ALREADY_ACTIVE', 'SIGNATURE_INVALID', 'PACKET_SYNTAX_INVALID', 'INTERNAL_ERROR', 'DB_UNAVAILABLE']
+    error_code: Literal['INVALID_JSON', 'DUPLICATE_JSON_KEY', 'SCHEMA_INVALID', 'UNKNOWN_FIELD', 'INVALID_ENCODING', 'INVALID_BASE64', 'INVALID_ID', 'INVALID_AMOUNT', 'INVALID_PURPOSE', 'LIMIT_EXCEEDED', 'TRAILING_BYTES', 'KEY_REF_INVALID', 'DATASET_NOT_FROZEN', 'DATASET_CONFLICT', 'CONTENT_CONFLICT', 'RUN_CONTEXT_MISMATCH', 'RUN_NOT_FOUND', 'UNAUTHORIZED', 'PROFILE_MISMATCH', 'PROFILE_UNVERIFIED', 'TLS_CERTIFICATE_ERROR', 'TLS_HANDSHAKE_FAILED', 'TLS_TRANSPORT_ERROR', 'NATIVE_INPUT_INVALID', 'NATIVE_UNAVAILABLE', 'NATIVE_FAILURE', 'NATIVE_TIMEOUT', 'IMPLEMENTATION_UNAVAILABLE', 'IMPLEMENTATION_UNVERIFIED', 'CPU_INCOMPATIBLE', 'UNKNOWN_IMPLEMENTATION', 'NOT_BUILT', 'NOT_DECLARED', 'SELFTEST_FAILED', 'SOURCE_UNVERIFIED', 'NOT_MEASURED', 'CANCELLED', 'RECOVERY_REQUIRED', 'HTTP_ERROR', 'CONTROL_API_ERROR', 'RESULT_INCOMPLETE', 'INVALID_STATE_TRANSITION', 'RUN_ALREADY_ACTIVE', 'SIGNATURE_INVALID', 'PACKET_SYNTAX_INVALID', 'INTERNAL_ERROR', 'DB_UNAVAILABLE', 'DATASET_IN_USE', 'DATASET_DELETED', 'EXPERIMENT_NOT_FOUND', 'EMPTY_SELECTION', 'INVALID_EXPERIMENT_SELECTION', 'EXPERIMENT_LIMIT_EXCEEDED', 'PREVIEW_STALE', 'IDEMPOTENCY_CONFLICT']
     field: str | None
     message: str
+
+class ExperimentCasePage(TypedDict):
+    items: list[ExperimentCaseView]
+    page: int
+    page_size: int
+    total: int
+
+class ExperimentCaseView(TypedDict):
+    case_id: Uuid
+    counts: Counts | None
+    dataset: DatasetSummary
+    key_establishment: KeyEstablishmentOption
+    materialization_error: Error | None
+    ordinal: int
+    phase: Literal['PLANNED', 'MATERIALIZED', 'READY', 'CANCELLED', 'BLOCKED']
+    planned_run_id: Uuid
+    run_materialized: bool
+    run_state: RunState | None
+    scenario: str
+    signature: SignatureOption
+
+class ExperimentCreateRequest(TypedDict):
+    client_request_id: Uuid
+    control_contract_version: ControlContractVersion
+    dataset_ids: list[Uuid]
+    key_establishment_ids: list[AlgorithmId]
+    preview_hash: Sha256
+    scenarios: list[Literal['normal', 'first-amount-plus-one']]
+    signatures: list[AlgorithmSelection]
+
+class ExperimentGroupSummary(TypedDict):
+    active_count: int
+    cancel_requested_at: Timestamp | None
+    cancelled_count: int
+    case_count: int
+    completed_count: int
+    control_contract_version: Literal['1.1.0']
+    created_at: Timestamp
+    experiment_id: Uuid
+    failed_count: int
+    pending_count: int
+    planned_item_executions: int
+    recovery_required_count: int
+    rejected_run_count: int
+    selection_snapshot: ExperimentSelection
+    status: Literal['QUEUED', 'RUNNING', 'CANCELLING', 'CANCELLED', 'RECOVERY_REQUIRED', 'FAILED', 'PARTIAL_FAILED', 'PARTIAL_CANCELLED', 'COMPLETED_WITH_REJECTIONS', 'COMPLETED']
+
+class ExperimentOptions(TypedDict):
+    catalog_revision: Sha256
+    control_contract_version: Literal['1.1.0']
+    fixed_policy: FixedRunPolicy
+    key_establishments: list[KeyEstablishmentOption]
+    limits: ExperimentOptionsLimitsInline
+    scenarios: list[ExperimentOptionsScenariosItemsInline]
+    signatures: list[SignatureOption]
+
+class ExperimentPage(TypedDict):
+    items: list[ExperimentGroupSummary]
+    page: int
+    page_size: int
+    total: int
+
+class ExperimentPreview(TypedDict):
+    can_execute: bool
+    case_count: int
+    cases: list[ExperimentPreviewCase]
+    catalog_revision: Sha256
+    control_contract_version: Literal['1.1.0']
+    fixed_policy: FixedRunPolicy
+    invalid_selections: list[Error]
+    normalized_selection: ExperimentSelection
+    planned_item_executions: int
+    preview_hash: Sha256 | None
+
+class ExperimentPreviewCase(TypedDict):
+    combination_hash: Sha256
+    dataset: DatasetSummary
+    key_establishment: KeyEstablishmentOption
+    ordinal: int
+    scenario: str
+    signature: SignatureOption
+
+class ExperimentPreviewRequest(TypedDict):
+    control_contract_version: ControlContractVersion
+    dataset_ids: list[Uuid]
+    key_establishment_ids: list[AlgorithmId]
+    scenarios: list[Literal['normal', 'first-amount-plus-one']]
+    signatures: list[AlgorithmSelection]
+
+class ExperimentResultEntry(TypedDict):
+    case_id: Uuid
+    counts: Counts | None
+    dataset: DatasetSummary
+    key_establishment: KeyEstablishmentOption
+    materialization_error: Error | None
+    observations_reason_code: ReasonCode
+    observed_groups: list[ActualGroup] | None
+    ordinal: int
+    phase: Literal['PLANNED', 'MATERIALIZED', 'READY', 'CANCELLED', 'BLOCKED']
+    planned_run_id: Uuid
+    result: RunResult | None
+    result_reason_code: ReasonCode
+    run_materialized: bool
+    run_state: RunState | None
+    scenario: str
+    signature: SignatureOption
+
+class ExperimentResultPage(TypedDict):
+    items: list[ExperimentResultEntry]
+    page: int
+    page_size: int
+    total: int
+
+class ExperimentSelection(TypedDict):
+    control_contract_version: ControlContractVersion
+    dataset_ids: list[Uuid]
+    key_establishment_ids: list[AlgorithmId]
+    scenarios: list[Literal['normal', 'first-amount-plus-one']]
+    signatures: list[AlgorithmSelection]
+
+class FixedRunPolicy(TypedDict):
+    concurrency: Literal[1]
+    connect_timeout_s: Literal[10]
+    connection_policy: Literal['fresh_per_packet']
+    packet_size: Literal[100]
+    packet_timeout_s: Literal[120]
+    run_timeout_s: Literal[600]
+    threads: Literal[1]
+    timing_policy: Literal['batch-monotonic-v1']
 
 class GatewayContext(TypedDict):
     actual_group: ActualGroup
@@ -217,6 +381,28 @@ class ItemResult(TypedDict):
     reason_code: ReasonCode
     state: ItemState
     valid: bool | None
+
+class KeyEstablishmentOption(TypedDict):
+    available: bool
+    classical_component: str
+    expected_group: str
+    kem: KeyEstablishmentOptionKemAnyOf0Inline | None
+    key_establishment_id: AlgorithmId
+    label: str
+    reason_code: ReasonCode
+    security_classification: SecurityClassification
+    tls_profile: TlsProfile | None
+    tls_profile_id: AlgorithmId
+
+class ManagedDatasetCreateRequest(TypedDict):
+    client_request_id: Uuid
+    control_contract_version: Literal['1.1.0']
+    counts: list[Literal[1, 100, 1000]]
+    name_prefix: NotRequired[str]
+
+class ManagedDatasetCreateResult(TypedDict):
+    control_contract_version: Literal['1.1.0']
+    datasets: list[DatasetSummary]
 
 class NativeEvent(TypedDict):
     event_type: Literal['STARTED', 'ITEM_PROCESSED', 'RESULT_WRITTEN', 'ERROR']
@@ -315,6 +501,19 @@ class RunResult(TypedDict):
     throughput_reason_code: ReasonCode
     timings: Timings
 
+class SecurityClassification(TypedDict):
+    classification_id: str
+    label: str
+    scheme: Literal['nist_category', 'classical_bits', 'vendor_claim', 'unknown', 'not_applicable']
+    source_ref: ControlledRef | None
+    value: int | str | None
+
+class SignatureOption(TypedDict):
+    capability: EffectiveCapabilities
+    manifest: AlgorithmManifest
+    security_classification: SecurityClassification
+    selection: AlgorithmSelection
+
 class TimingReasons(TypedDict):
     batch_elapsed_ms: ReasonCode
     native_wall_ms: ReasonCode
@@ -396,6 +595,8 @@ Backend: TypeAlias = Literal['openssl', 'liboqs', 'external_executable']
 
 ComputeNs: TypeAlias = int | None
 
+ControlContractVersion: TypeAlias = Literal['1.1.0']
+
 ControlledRef: TypeAlias = str
 
 Count: TypeAlias = int
@@ -420,7 +621,7 @@ PayloadB64: TypeAlias = str
 
 Purpose: TypeAlias = str
 
-ReasonCode: TypeAlias = Literal['INVALID_JSON', 'DUPLICATE_JSON_KEY', 'SCHEMA_INVALID', 'UNKNOWN_FIELD', 'INVALID_ENCODING', 'INVALID_BASE64', 'INVALID_ID', 'INVALID_AMOUNT', 'INVALID_PURPOSE', 'LIMIT_EXCEEDED', 'TRAILING_BYTES', 'KEY_REF_INVALID', 'DATASET_NOT_FROZEN', 'DATASET_CONFLICT', 'CONTENT_CONFLICT', 'RUN_CONTEXT_MISMATCH', 'RUN_NOT_FOUND', 'UNAUTHORIZED', 'PROFILE_MISMATCH', 'PROFILE_UNVERIFIED', 'TLS_CERTIFICATE_ERROR', 'TLS_HANDSHAKE_FAILED', 'TLS_TRANSPORT_ERROR', 'NATIVE_INPUT_INVALID', 'NATIVE_UNAVAILABLE', 'NATIVE_FAILURE', 'NATIVE_TIMEOUT', 'IMPLEMENTATION_UNAVAILABLE', 'IMPLEMENTATION_UNVERIFIED', 'CPU_INCOMPATIBLE', 'UNKNOWN_IMPLEMENTATION', 'NOT_BUILT', 'NOT_DECLARED', 'SELFTEST_FAILED', 'SOURCE_UNVERIFIED', 'NOT_MEASURED', 'CANCELLED', 'RECOVERY_REQUIRED', 'HTTP_ERROR', 'CONTROL_API_ERROR', 'RESULT_INCOMPLETE', 'INVALID_STATE_TRANSITION', 'RUN_ALREADY_ACTIVE', 'SIGNATURE_INVALID', 'PACKET_SYNTAX_INVALID', 'INTERNAL_ERROR', 'DB_UNAVAILABLE'] | None
+ReasonCode: TypeAlias = Literal['INVALID_JSON', 'DUPLICATE_JSON_KEY', 'SCHEMA_INVALID', 'UNKNOWN_FIELD', 'INVALID_ENCODING', 'INVALID_BASE64', 'INVALID_ID', 'INVALID_AMOUNT', 'INVALID_PURPOSE', 'LIMIT_EXCEEDED', 'TRAILING_BYTES', 'KEY_REF_INVALID', 'DATASET_NOT_FROZEN', 'DATASET_CONFLICT', 'CONTENT_CONFLICT', 'RUN_CONTEXT_MISMATCH', 'RUN_NOT_FOUND', 'UNAUTHORIZED', 'PROFILE_MISMATCH', 'PROFILE_UNVERIFIED', 'TLS_CERTIFICATE_ERROR', 'TLS_HANDSHAKE_FAILED', 'TLS_TRANSPORT_ERROR', 'NATIVE_INPUT_INVALID', 'NATIVE_UNAVAILABLE', 'NATIVE_FAILURE', 'NATIVE_TIMEOUT', 'IMPLEMENTATION_UNAVAILABLE', 'IMPLEMENTATION_UNVERIFIED', 'CPU_INCOMPATIBLE', 'UNKNOWN_IMPLEMENTATION', 'NOT_BUILT', 'NOT_DECLARED', 'SELFTEST_FAILED', 'SOURCE_UNVERIFIED', 'NOT_MEASURED', 'CANCELLED', 'RECOVERY_REQUIRED', 'HTTP_ERROR', 'CONTROL_API_ERROR', 'RESULT_INCOMPLETE', 'INVALID_STATE_TRANSITION', 'RUN_ALREADY_ACTIVE', 'SIGNATURE_INVALID', 'PACKET_SYNTAX_INVALID', 'INTERNAL_ERROR', 'DB_UNAVAILABLE', 'DATASET_IN_USE', 'DATASET_DELETED', 'EXPERIMENT_NOT_FOUND', 'EMPTY_SELECTION', 'INVALID_EXPERIMENT_SELECTION', 'EXPERIMENT_LIMIT_EXCEEDED', 'PREVIEW_STALE', 'IDEMPOTENCY_CONFLICT'] | None
 
 RunState: TypeAlias = Literal['QUEUED', 'PREFLIGHT', 'PREPARING', 'RUNNING', 'FINALIZING', 'COMPLETED', 'COMPLETED_WITH_REJECTIONS', 'FAILED', 'CANCELLED', 'RECOVERY_REQUIRED']
 

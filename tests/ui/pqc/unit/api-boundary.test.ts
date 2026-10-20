@@ -9,6 +9,24 @@ import { fetchRunResult, PqcControlError } from '@/service/pqc/api';
 describe('PQC control HTTP boundary', () => {
   beforeEach(() => mockRequest.mockReset());
 
+  it('waits for the prior read to settle and never starts an already closed queued scope', async () => {
+    let finish!: (value: unknown) => void;
+    mockRequest.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    const id = '11111111-1111-4111-8111-111111111111';
+    const first = fetchRunResult(id);
+    const closed = new AbortController();
+    const skipped = fetchRunResult(id, { signal: closed.signal }).catch(error => error);
+    closed.abort();
+    expect(mockRequest).toHaveBeenCalledTimes(1);
+    finish({ response: { status: 200, data: { code: '0000', msg: 'ok', data: null } }, error: null });
+    await expect(first).resolves.toBeNull();
+    expect(await skipped).toMatchObject({ name: 'AbortError' });
+    expect(mockRequest).toHaveBeenCalledTimes(1);
+    mockRequest.mockResolvedValue({ response: { status: 200, data: { code: '0000', msg: 'ok', data: null } }, error: null });
+    await expect(fetchRunResult(id)).resolves.toBeNull();
+    expect(mockRequest).toHaveBeenCalledTimes(2);
+  });
+
   it('preserves a null result as unavailable data instead of converting it to zero', async () => {
     mockRequest.mockResolvedValue({
       response: { status: 200, data: { code: '0000', msg: 'ok', data: null } },

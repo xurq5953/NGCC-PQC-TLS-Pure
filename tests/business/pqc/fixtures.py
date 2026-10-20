@@ -129,7 +129,7 @@ _LAST_ORM_CONFIG: dict[str, Any] | None = None
 _MIGRATION_PACKAGE: str | None = None
 
 
-async def open_test_database(label: str) -> Path:
+async def open_test_database(label: str, *, migration_target: str | None = None) -> Path:
     """Apply the frozen framework migration chain to a private SQLite file."""
     global _LAST_ORM_CONFIG, _MIGRATION_PACKAGE
     if not label or any(char not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for char in label):
@@ -157,7 +157,11 @@ async def open_test_database(label: str) -> Path:
     }
     await Tortoise.init(config=_LAST_ORM_CONFIG)
     executor = MigrationExecutor(connections.get("conn_system"), _LAST_ORM_CONFIG["apps"])
-    await executor.migrate()
+    if migration_target is None:
+        await executor.migrate()
+    else:
+        from tortoise.migrations.executor import MigrationTarget
+        await executor.migrate([MigrationTarget("app_system", migration_target)], direction="forward")
     return database_path
 
 

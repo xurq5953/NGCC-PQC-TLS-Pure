@@ -1,0 +1,30 @@
+{
+  "plan_id": "EXPERIMENT-SETTINGS-01",
+  "authorized_action": "User approved backup, 0003 forward migration and test service startup",
+  "backed_up_at": "2026-10-20T02:31:35.622897+00:00",
+  "target": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/application/application.sqlite3",
+  "backup": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/experiment-settings-backups/application-pre-0003-fead1072ac654db9869a7367067c9a75.sqlite3",
+  "backup_sha256": "c150f490b8f250b342a53b5d16b23139c8d0284b71c9b60b8fc5954ae11b51f0",
+  "backup_bytes": 78446592,
+  "backup_quick_check": "ok",
+  "migrated": true,
+  "migrated_at": "2026-10-20T02:31:56.247785+00:00",
+  "demo_mode": true,
+  "stale_tls_audit": {
+    "pid": 23165,
+    "process_absent": true,
+    "group_absent": true,
+    "ports_available": true,
+    "archive": "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/tls-payments/experiment-stale-tls-20b1344925004a998961368f40d74371",
+    "owner_sha256": "ded2c5d74ae39f62c816ccff04668e065985f0668e5735e75646c5780709c730"
+  },
+  "tls_status": {
+    "status": "running",
+    "pid": 991,
+    "ports": [
+      20443,
+      21443
+    ]
+  },
+  "started_at": "2026-10-20T04:04:06.575611+00:00"
+}

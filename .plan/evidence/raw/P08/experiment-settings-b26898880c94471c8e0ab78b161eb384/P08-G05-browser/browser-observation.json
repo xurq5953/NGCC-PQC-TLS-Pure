@@ -1,0 +1,289 @@
+{
+  "schema": "P08_BROWSER_OBSERVATION_1",
+  "gate": "P08-G05",
+  "status": "ERROR",
+  "formal_pass": false,
+  "assertions": [
+    {
+      "name": "fixed_playwright_1_59_1",
+      "passed": true,
+      "detail": "1.59.1"
+    },
+    {
+      "name": "real_login_form_completed",
+      "passed": true
+    },
+    {
+      "name": "G05_eight_real_Run_404_records",
+      "passed": true
+    },
+    {
+      "name": "real_login_form_completed",
+      "passed": true
+    },
+    {
+      "name": "G07_close_and_reopen_reads_the_same_persistent_group",
+      "passed": true
+    },
+    {
+      "name": "G05_group_completed_without_execution_failure",
+      "passed": true
+    },
+    {
+      "name": "G05_all_combinations_visible",
+      "passed": true
+    },
+    {
+      "name": "G05_unique_reserved_Run_IDs",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G08_old_run_only_link_restores_without_creation",
+      "passed": true
+    }
+  ],
+  "run_ids": [
+    "231005e5-0c00-4698-abc6-6a0e056cf865",
+    "a5f013fc-0a24-473a-a46c-623af7ae0321",
+    "cad765c7-0670-422f-b9de-2fbf57c1c80d",
+    "dd68fe85-16d8-4f53-81b7-d50ea3785256",
+    "f978a04c-709f-4dd3-8dd9-84fd6d98ab2b",
+    "c535fff9-7ce2-453a-b706-c1cf86f2a3e8",
+    "9308bdb6-ea09-4d83-877a-b12af970caec",
+    "e6d1e856-8272-4fa4-937c-f15c0faa30b1"
+  ],
+  "dataset_ids": [
+    "15e04937-330b-4a32-b42c-73ef23970671",
+    "2541388b-6a43-44cd-a71e-2b91b4398e3a"
+  ],
+  "screenshots": [
+    "failure-page.png"
+  ],
+  "request_counts": {
+    "GET /api/v1/business/pqc/v1/experiment-options": 13,
+    "GET /api/v1/business/pqc/v1/datasets": 14,
+    "GET /api/v1/business/pqc/v1/experiments": 23,
+    "GET /api/v1/business/pqc/v1/capabilities": 23,
+    "GET /api/v1/business/pqc/v1/runs": 32,
+    "POST /api/v1/business/pqc/v1/datasets": 1,
+    "POST /api/v1/business/pqc/v1/experiments/preview": 1,
+    "POST /api/v1/business/pqc/v1/experiments": 1,
+    "GET /api/v1/business/pqc/v1/experiments/4218971e-a80b-4ade-a490-6805726fda3f": 32,
+    "GET /api/v1/business/pqc/v1/experiments/4218971e-a80b-4ade-a490-6805726fda3f/results": 32,
+    "GET /api/v1/business/pqc/v1/runs/231005e5-0c00-4698-abc6-6a0e056cf865": 4,
+    "GET /api/v1/business/pqc/v1/runs/231005e5-0c00-4698-abc6-6a0e056cf865/events": 4,
+    "GET /api/v1/business/pqc/v1/datasets/15e04937-330b-4a32-b42c-73ef23970671": 8,
+    "GET /api/v1/business/pqc/v1/datasets/15e04937-330b-4a32-b42c-73ef23970671/items": 6,
+    "GET /api/v1/business/pqc/v1/runs/231005e5-0c00-4698-abc6-6a0e056cf865/result": 4,
+    "GET /api/v1/business/pqc/v1/runs/231005e5-0c00-4698-abc6-6a0e056cf865/artifacts": 4,
+    "GET /api/v1/business/pqc/v1/runs/231005e5-0c00-4698-abc6-6a0e056cf865/items": 4,
+    "GET /api/v1/business/pqc/v1/runs/231005e5-0c00-4698-abc6-6a0e056cf865/artifacts/observations": 3,
+    "GET /api/v1/business/pqc/v1/runs/a5f013fc-0a24-473a-a46c-623af7ae0321": 3,
+    "GET /api/v1/business/pqc/v1/runs/a5f013fc-0a24-473a-a46c-623af7ae0321/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/a5f013fc-0a24-473a-a46c-623af7ae0321/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/a5f013fc-0a24-473a-a46c-623af7ae0321/result": 2,
+    "GET /api/v1/business/pqc/v1/runs/a5f013fc-0a24-473a-a46c-623af7ae0321/artifacts": 2,
+    "GET /api/v1/business/pqc/v1/runs/a5f013fc-0a24-473a-a46c-623af7ae0321/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/cad765c7-0670-422f-b9de-2fbf57c1c80d": 3,
+    "GET /api/v1/business/pqc/v1/runs/cad765c7-0670-422f-b9de-2fbf57c1c80d/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/cad765c7-0670-422f-b9de-2fbf57c1c80d/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/cad765c7-0670-422f-b9de-2fbf57c1c80d/result": 2,
+    "GET /api/v1/business/pqc/v1/runs/cad765c7-0670-422f-b9de-2fbf57c1c80d/artifacts": 2,
+    "GET /api/v1/business/pqc/v1/runs/cad765c7-0670-422f-b9de-2fbf57c1c80d/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/dd68fe85-16d8-4f53-81b7-d50ea3785256": 3,
+    "GET /api/v1/business/pqc/v1/runs/dd68fe85-16d8-4f53-81b7-d50ea3785256/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/dd68fe85-16d8-4f53-81b7-d50ea3785256/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/dd68fe85-16d8-4f53-81b7-d50ea3785256/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/dd68fe85-16d8-4f53-81b7-d50ea3785256/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/dd68fe85-16d8-4f53-81b7-d50ea3785256/artifacts/observations": 3,
+    "GET /api/v1/business/pqc/v1/runs/f978a04c-709f-4dd3-8dd9-84fd6d98ab2b": 3,
+    "GET /api/v1/business/pqc/v1/runs/f978a04c-709f-4dd3-8dd9-84fd6d98ab2b/events": 3,
+    "GET /api/v1/business/pqc/v1/datasets/2541388b-6a43-44cd-a71e-2b91b4398e3a": 8,
+    "GET /api/v1/business/pqc/v1/runs/f978a04c-709f-4dd3-8dd9-84fd6d98ab2b/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/f978a04c-709f-4dd3-8dd9-84fd6d98ab2b/result": 2,
+    "GET /api/v1/business/pqc/v1/runs/f978a04c-709f-4dd3-8dd9-84fd6d98ab2b/artifacts": 2,
+    "GET /api/v1/business/pqc/v1/runs/f978a04c-709f-4dd3-8dd9-84fd6d98ab2b/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/datasets/2541388b-6a43-44cd-a71e-2b91b4398e3a/items": 6,
+    "GET /api/v1/business/pqc/v1/runs/c535fff9-7ce2-453a-b706-c1cf86f2a3e8": 3,
+    "GET /api/v1/business/pqc/v1/runs/c535fff9-7ce2-453a-b706-c1cf86f2a3e8/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/c535fff9-7ce2-453a-b706-c1cf86f2a3e8/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/c535fff9-7ce2-453a-b706-c1cf86f2a3e8/result": 2,
+    "GET /api/v1/business/pqc/v1/runs/c535fff9-7ce2-453a-b706-c1cf86f2a3e8/artifacts": 2,
+    "GET /api/v1/business/pqc/v1/runs/c535fff9-7ce2-453a-b706-c1cf86f2a3e8/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/9308bdb6-ea09-4d83-877a-b12af970caec": 3,
+    "GET /api/v1/business/pqc/v1/runs/9308bdb6-ea09-4d83-877a-b12af970caec/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/9308bdb6-ea09-4d83-877a-b12af970caec/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/9308bdb6-ea09-4d83-877a-b12af970caec/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/9308bdb6-ea09-4d83-877a-b12af970caec/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/9308bdb6-ea09-4d83-877a-b12af970caec/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/e6d1e856-8272-4fa4-937c-f15c0faa30b1": 3,
+    "GET /api/v1/business/pqc/v1/runs/e6d1e856-8272-4fa4-937c-f15c0faa30b1/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/e6d1e856-8272-4fa4-937c-f15c0faa30b1/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/e6d1e856-8272-4fa4-937c-f15c0faa30b1/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/e6d1e856-8272-4fa4-937c-f15c0faa30b1/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/e6d1e856-8272-4fa4-937c-f15c0faa30b1/artifacts/observations": 2
+  },
+  "max_outstanding_by_interface": {
+    "GET /api/v1/business/pqc/v1/experiment-options": 1,
+    "GET /api/v1/business/pqc/v1/datasets": 1,
+    "GET /api/v1/business/pqc/v1/experiments": 1,
+    "GET /api/v1/business/pqc/v1/capabilities": 1,
+    "GET /api/v1/business/pqc/v1/runs": 2,
+    "POST /api/v1/business/pqc/v1/datasets": 1,
+    "POST /api/v1/business/pqc/v1/experiments/preview": 1,
+    "POST /api/v1/business/pqc/v1/experiments": 1,
+    "GET /api/v1/business/pqc/v1/experiments/4218971e-a80b-4ade-a490-6805726fda3f": 2,
+    "GET /api/v1/business/pqc/v1/experiments/4218971e-a80b-4ade-a490-6805726fda3f/results": 2,
+    "GET /api/v1/business/pqc/v1/runs/231005e5-0c00-4698-abc6-6a0e056cf865": 1,
+    "GET /api/v1/business/pqc/v1/runs/231005e5-0c00-4698-abc6-6a0e056cf865/events": 1,
+    "GET /api/v1/business/pqc/v1/datasets/15e04937-330b-4a32-b42c-73ef23970671": 1,
+    "GET /api/v1/business/pqc/v1/datasets/15e04937-330b-4a32-b42c-73ef23970671/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/231005e5-0c00-4698-abc6-6a0e056cf865/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/231005e5-0c00-4698-abc6-6a0e056cf865/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/231005e5-0c00-4698-abc6-6a0e056cf865/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/231005e5-0c00-4698-abc6-6a0e056cf865/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/a5f013fc-0a24-473a-a46c-623af7ae0321": 1,
+    "GET /api/v1/business/pqc/v1/runs/a5f013fc-0a24-473a-a46c-623af7ae0321/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/a5f013fc-0a24-473a-a46c-623af7ae0321/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/a5f013fc-0a24-473a-a46c-623af7ae0321/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/a5f013fc-0a24-473a-a46c-623af7ae0321/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/a5f013fc-0a24-473a-a46c-623af7ae0321/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/cad765c7-0670-422f-b9de-2fbf57c1c80d": 1,
+    "GET /api/v1/business/pqc/v1/runs/cad765c7-0670-422f-b9de-2fbf57c1c80d/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/cad765c7-0670-422f-b9de-2fbf57c1c80d/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/cad765c7-0670-422f-b9de-2fbf57c1c80d/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/cad765c7-0670-422f-b9de-2fbf57c1c80d/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/cad765c7-0670-422f-b9de-2fbf57c1c80d/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/dd68fe85-16d8-4f53-81b7-d50ea3785256": 1,
+    "GET /api/v1/business/pqc/v1/runs/dd68fe85-16d8-4f53-81b7-d50ea3785256/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/dd68fe85-16d8-4f53-81b7-d50ea3785256/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/dd68fe85-16d8-4f53-81b7-d50ea3785256/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/dd68fe85-16d8-4f53-81b7-d50ea3785256/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/dd68fe85-16d8-4f53-81b7-d50ea3785256/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/f978a04c-709f-4dd3-8dd9-84fd6d98ab2b": 1,
+    "GET /api/v1/business/pqc/v1/runs/f978a04c-709f-4dd3-8dd9-84fd6d98ab2b/events": 1,
+    "GET /api/v1/business/pqc/v1/datasets/2541388b-6a43-44cd-a71e-2b91b4398e3a": 1,
+    "GET /api/v1/business/pqc/v1/runs/f978a04c-709f-4dd3-8dd9-84fd6d98ab2b/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/f978a04c-709f-4dd3-8dd9-84fd6d98ab2b/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/f978a04c-709f-4dd3-8dd9-84fd6d98ab2b/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/f978a04c-709f-4dd3-8dd9-84fd6d98ab2b/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/datasets/2541388b-6a43-44cd-a71e-2b91b4398e3a/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/c535fff9-7ce2-453a-b706-c1cf86f2a3e8": 1,
+    "GET /api/v1/business/pqc/v1/runs/c535fff9-7ce2-453a-b706-c1cf86f2a3e8/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/c535fff9-7ce2-453a-b706-c1cf86f2a3e8/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/c535fff9-7ce2-453a-b706-c1cf86f2a3e8/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/c535fff9-7ce2-453a-b706-c1cf86f2a3e8/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/c535fff9-7ce2-453a-b706-c1cf86f2a3e8/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/9308bdb6-ea09-4d83-877a-b12af970caec": 1,
+    "GET /api/v1/business/pqc/v1/runs/9308bdb6-ea09-4d83-877a-b12af970caec/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/9308bdb6-ea09-4d83-877a-b12af970caec/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/9308bdb6-ea09-4d83-877a-b12af970caec/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/9308bdb6-ea09-4d83-877a-b12af970caec/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/9308bdb6-ea09-4d83-877a-b12af970caec/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/e6d1e856-8272-4fa4-937c-f15c0faa30b1": 1,
+    "GET /api/v1/business/pqc/v1/runs/e6d1e856-8272-4fa4-937c-f15c0faa30b1/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/e6d1e856-8272-4fa4-937c-f15c0faa30b1/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/e6d1e856-8272-4fa4-937c-f15c0faa30b1/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/e6d1e856-8272-4fa4-937c-f15c0faa30b1/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/e6d1e856-8272-4fa4-937c-f15c0faa30b1/artifacts/observations": 1
+  },
+  "errors": [
+    {
+      "kind": "control.response",
+      "message": "GET /api/v1/business/pqc/v1/datasets HTTP 200 code 2500"
+    },
+    {
+      "kind": "control.response",
+      "message": "GET /api/v1/business/pqc/v1/runs HTTP 200 code 2500"
+    },
+    {
+      "kind": "driver",
+      "message": "locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('pqc-group-status') to be visible\u001b[22m\n"
+    }
+  ],
+  "notes": [
+    "Observed through the normal authenticated browser session.",
+    "No request bodies, credentials, storage state, trace, or video are retained.",
+    "This browser output is evidence input; root owns formal gate evaluation."
+  ],
+  "required_external_evidence": [],
+  "playwright_version": "1.59.1",
+  "failure_context": {
+    "url": "http://127.0.0.1:20527/pqc/payment/workbench",
+    "pathname": "/pqc/payment/workbench",
+    "public_menu_text": [],
+    "screenshot": "failure-page.png"
+  },
+  "frontend_identity": {
+    "pid": 154477,
+    "pgid": 154477,
+    "start_time": "467603",
+    "uid": 1000,
+    "command_sha256": "0dce94a68f739feca96c71cd4b7518341545607049729d45a6f65032d58b742f"
+  },
+  "driver_exit_code": 1
+}

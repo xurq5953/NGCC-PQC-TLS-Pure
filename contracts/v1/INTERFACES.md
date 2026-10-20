@@ -1,5 +1,9 @@
 # Contract 1.0.0 ownership and semantic assertions
 
+Experiment control extension 1.1.0 adds management, selection, preview and Group/Case DTOs in experiment-fragments.json. Its DTOs require control_contract_version="1.1.0"; the bundle and existing Dataset/RunConfig/RunResult remain schema_version="1.0.0". No management field enters B05 or the signed payment payload. Unknown fields and simultaneous snake/camel aliases are rejected.
+
+The server canonicalizes B/S/K/F leaves, validates the full selection, and saves every Case atomically before any execution. Request UUIDs are owner-scoped idempotency keys. A Case reserves a permanent Run UUID; MATERIALIZED inputs must reach READY before claiming execution. Group results paginate all Cases and keep null timings/reasons for unexecuted or uncertain observations. Dataset deletion preserves historical bytes and refuses active references. Security classification is versioned metadata backed by a controlled source token, separate from the unchanged security_claim shape.
+
 The single entry is `schema.json`; `defs.json` supplies shared definitions.
 Object fragments are merged deterministically. Python/TypeScript types are
 generated from the entry, never maintained independently. Runtime data records

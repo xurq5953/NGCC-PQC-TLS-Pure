@@ -1,0 +1,115 @@
+{
+  "schema": "P08_BROWSER_OBSERVATION_1",
+  "gate": "fixed",
+  "status": "ERROR",
+  "formal_pass": false,
+  "assertions": [
+    {
+      "name": "fixed_playwright_1_59_1",
+      "passed": true,
+      "detail": "1.59.1"
+    },
+    {
+      "name": "real_login_form_completed",
+      "passed": true
+    }
+  ],
+  "run_ids": [],
+  "dataset_ids": [],
+  "screenshots": [
+    "failure-page.png"
+  ],
+  "request_counts": {
+    "GET /api/v1/business/pqc/v1/experiment-options": 5,
+    "GET /api/v1/business/pqc/v1/datasets": 5,
+    "GET /api/v1/business/pqc/v1/experiments": 7,
+    "GET /api/v1/business/pqc/v1/capabilities": 7,
+    "GET /api/v1/business/pqc/v1/runs": 8,
+    "GET /api/v1/business/pqc/v1/experiments/ee257df4-68bc-4c7c-b0a5-29d8aa0dc222": 4,
+    "GET /api/v1/business/pqc/v1/experiments/ee257df4-68bc-4c7c-b0a5-29d8aa0dc222/results": 4,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c": 5,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/events": 5,
+    "GET /api/v1/business/pqc/v1/datasets/af4c54f6-578a-404e-b40f-bd7498cd1007": 3,
+    "GET /api/v1/business/pqc/v1/datasets/af4c54f6-578a-404e-b40f-bd7498cd1007/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/result": 4,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/artifacts": 4,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/artifacts/observations": 3
+  },
+  "max_outstanding_by_interface": {
+    "GET /api/v1/business/pqc/v1/experiment-options": 1,
+    "GET /api/v1/business/pqc/v1/datasets": 1,
+    "GET /api/v1/business/pqc/v1/experiments": 1,
+    "GET /api/v1/business/pqc/v1/capabilities": 1,
+    "GET /api/v1/business/pqc/v1/runs": 2,
+    "GET /api/v1/business/pqc/v1/experiments/ee257df4-68bc-4c7c-b0a5-29d8aa0dc222": 1,
+    "GET /api/v1/business/pqc/v1/experiments/ee257df4-68bc-4c7c-b0a5-29d8aa0dc222/results": 1,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c": 1,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/events": 1,
+    "GET /api/v1/business/pqc/v1/datasets/af4c54f6-578a-404e-b40f-bd7498cd1007": 1,
+    "GET /api/v1/business/pqc/v1/datasets/af4c54f6-578a-404e-b40f-bd7498cd1007/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/artifacts/observations": 1
+  },
+  "errors": [
+    {
+      "kind": "console.error",
+      "message": "Failed to load resource: net::ERR_PROXY_CONNECTION_FAILED"
+    },
+    {
+      "kind": "control.response",
+      "message": "GET /api/v1/business/pqc/v1/datasets/af4c54f6-578a-404e-b40f-bd7498cd1007 HTTP 200 invalid JSON envelope"
+    },
+    {
+      "kind": "driver",
+      "message": "A control response failed while opening the Run; recorded response metadata is authoritative"
+    }
+  ],
+  "notes": [
+    "Observed through the normal authenticated browser session.",
+    "No request bodies, credentials, storage state, trace, or video are retained.",
+    "This browser output is evidence input; root owns formal gate evaluation."
+  ],
+  "required_external_evidence": [],
+  "request_overlaps": [
+    {
+      "interface": "GET /api/v1/business/pqc/v1/runs",
+      "previous": {
+        "page": 1,
+        "document": 2,
+        "response_seen": false,
+        "failure": "net::ERR_ABORTED"
+      },
+      "next": {
+        "page": 1,
+        "document": 2,
+        "response_seen": true,
+        "failure": null
+      }
+    }
+  ],
+  "playwright_version": "1.59.1",
+  "failure_context": {
+    "url": "http://127.0.0.1:20527/pqc/payment/workbench",
+    "pathname": "/pqc/payment/workbench",
+    "public_menu_text": [],
+    "screenshot": "failure-page.png"
+  },
+  "frontend_identity": {
+    "pid": 489447,
+    "pgid": 489447,
+    "start_time": "737831",
+    "uid": 1000,
+    "command_sha256": "0dce94a68f739feca96c71cd4b7518341545607049729d45a6f65032d58b742f"
+  },
+  "network_transport": {
+    "browser_loopback_namespace": true,
+    "private_unix_bridge": true,
+    "target": "127.0.0.1:20527",
+    "traffic_modified": false,
+    "native_tls_namespace_changed": false
+  },
+  "driver_exit_code": 1
+}

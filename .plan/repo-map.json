@@ -497,7 +497,8 @@
       "web/tsconfig.json",
       "web/uno.config.ts",
       "web/vite.config.ts",
-      "web/vitest.config.ts"
+      "web/vitest.config.ts",
+      "ruff.toml"
     ],
     "deploy_base": [
       "deploy/pqfin-base"
@@ -565,10 +566,13 @@
       "worker/pqc"
     ],
     "orchestration": [
-      "app/business/pqc/orchestration"
+      "app/business/pqc/orchestration",
+      "app/business/pqc/experiments",
+      "profiles/algorithms"
     ],
     "run_tests": [
-      "tests/runs"
+      "tests/runs",
+      "tests/experiments"
     ],
     "frontend_pqc": [
       "web/src/views/pqc",

@@ -11,11 +11,32 @@ from pydantic import ConfigDict, Field, StrictInt
 from app.utils import DependAuth, Fail, SchemaBase, Success, to_camel_case
 from tools.contracts.errors import ContractError
 
-from ..domain import service
+from ..domain import management, service
+from ..experiments.schemas import ManagedDatasetRequest
 from . import repository
 from .interfaces import ControlActor
 
 router = APIRouter(tags=["PQC simulated instructions"])
+
+
+@router.post("/datasets", name="pqc.dataset.create")
+async def create_datasets(body: ManagedDatasetRequest, user=DependAuth):
+    return await control_response(management.create_managed_datasets(actor_from_user(user), body.model_dump()))
+
+
+@router.get("/datasets", name="pqc.dataset.list")
+async def list_datasets(page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100), user=DependAuth):
+    return await control_response(management.list_datasets(actor_from_user(user), page, page_size))
+
+
+@router.get("/datasets/{dataset_id}/summary", name="pqc.dataset.summary")
+async def dataset_summary(dataset_id: UUID, user=DependAuth):
+    return await control_response(management.get_summary(actor_from_user(user), dataset_id))
+
+
+@router.delete("/datasets/{dataset_id}", name="pqc.dataset.delete")
+async def delete_dataset(dataset_id: UUID, user=DependAuth):
+    return await control_response(management.delete_dataset(actor_from_user(user), dataset_id))
 
 
 class GenerateRequest(SchemaBase):

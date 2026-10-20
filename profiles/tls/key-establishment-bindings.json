@@ -1,0 +1,4 @@
+[
+  {"key_establishment_id":"ke-classical-x25519","label":"经典对照：X25519（无 PQ KEM）","classical_component":"X25519","kem":null,"tls_profile_id":"tls-classical-v1","expected_group":"X25519"},
+  {"key_establishment_id":"ke-hybrid-x25519-mlkem768","label":"混合建立：X25519 + ML-KEM-768","classical_component":"X25519","kem":{"algorithm_id":"ml-kem","parameter_set_id":"768"},"tls_profile_id":"tls-hybrid-v1","expected_group":"X25519MLKEM768"}
+]

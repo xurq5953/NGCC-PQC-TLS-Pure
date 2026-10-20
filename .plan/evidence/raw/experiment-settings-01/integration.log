@@ -1,0 +1,4 @@
+{"gate": "G02/G03/G05 isolated integration subset", "status": "PASS", "assertions": 106}
+{"gate": "G06 eight subprocess persistence windows and two-worker lease exclusion", "status": "PASS", "assertions": 94}
+[guard_core.handlers.redis] 2026-10-20 11:31:45,196 - INFO - Redis connection established
+[guard_core.handlers.ratelimit] 2026-10-20 11:31:45,196 - INFO - Rate limiting Lua script loaded successfully

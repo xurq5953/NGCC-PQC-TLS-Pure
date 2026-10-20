@@ -231,7 +231,16 @@ async def dispatch(gate: str, checks: runs.Checks, artifacts: list[str]) -> None
         checks.assertions += len(observed["assertions"])
         checks.equal(observed["errors"], [], "no browser console/page/control error was silently ignored")
         if gate == "P08-G05":
-            checks.equal(set(observed["run_ids"]), {observed["g05"]["classical_run_id"], observed["g05"]["pqc_run_id"]}, "browser comparison identities exactly match the two created Runs")
+            expected_cases = sum(group["case_count"] for group in observed["g05"]["groups"])
+            checks.equal(len(set(observed["run_ids"])), expected_cases, "complete matrices have distinct independent Runs")
+            from app.business.pqc.domain.models import ExperimentCase, ExperimentGroup
+            associated = set()
+            for entry in observed["g05"]["groups"]:
+                group = await ExperimentGroup.get(experiment_id=UUID(entry["experiment_id"]), owner_id=str(user.id))
+                cases = await ExperimentCase.filter(group_id=group.experiment_id).order_by("ordinal")
+                associated.update(str(case.run_id) for case in cases)
+                checks.equal(len(cases), entry["case_count"], "no combination is omitted")
+            checks.equal(associated, set(observed["run_ids"]), "browser and persistent Case identities match exactly")
         for run_id in observed["run_ids"]:
             run = await RunMetadata.get(run_id=UUID(run_id), owner_id=str(user.id))
             runs._GATE_RUN_IDS.add(run_id)
@@ -243,10 +252,9 @@ async def dispatch(gate: str, checks: runs.Checks, artifacts: list[str]) -> None
                 visible, algorithm, profile = record["ui_counts"], record["algorithm"], record["tls_profile_id"]
                 checks.equal(record["state"], run.state, "browser terminal state equals durable Run state")
             else:
-                record = observed["g05"]
-                prefix = "classical" if run_id == record["classical_run_id"] else "pqc"
-                visible, algorithm, profile = record[prefix + "_ui_counts"], record[prefix + "_algorithm"], record[prefix + "_profile"]
-                checks.equal(record[prefix + "_state"], run.state, "comparison browser terminal state equals durable Run state")
+                record = next(item for item in observed["g05"]["rows"] if item["run_id"] == run_id)
+                visible, algorithm, profile = record["ui_counts"], record["algorithm"], record["tls_profile_id"]
+                checks.equal(record["state"], run.state, "combination browser state equals durable Run state")
             checks.equal(str(run.dataset_id), record["dataset_id"], "browser Run references the exact observed Dataset")
             checks.equal(run.config_snapshot["dataset_digest"], record["dataset_digest"], "browser frozen digest equals immutable Run config")
             checks.equal(run.config_snapshot["algorithm"], algorithm, "browser selected exact native triple equals immutable Run config")
@@ -256,6 +264,11 @@ async def dispatch(gate: str, checks: runs.Checks, artifacts: list[str]) -> None
             rejected = await Acceptance.filter(run_id=UUID(run_id), state="REJECTED").count()
             checks.equal(accepted, result["counts"]["accepted"], "database accepted rows equal the actual published Run counts")
             checks.equal(rejected, result["counts"]["rejected"], "database rejected rows equal the actual published Run counts")
+            if gate == "P08-G05":
+                expected_rejected = 1 if record["scenario"] == "first-amount-plus-one" else 0
+                checks.equal(result["counts"]["rejected"], expected_rejected, "only the selected fixed first-record fault is rejected")
+                checks.equal(result["counts"]["accepted"], result["counts"]["total"] - expected_rejected, "all other records are actually accepted")
+                checks.equal(result["counts"]["unknown"] + result["counts"]["not_sent"], 0, "no unconfirmed or unexpectedly unsent records")
             for state, key in (("NOT_SENT", "not_sent"), ("UNKNOWN", "unknown"), ("PENDING", "pending")):
                 checks.equal(await Acceptance.filter(run_id=UUID(run_id), state=state).count(), result["counts"][key], "database " + state + " rows equal the actual published Run counts")
             if gate == "P08-G01":
@@ -264,7 +277,7 @@ async def dispatch(gate: str, checks: runs.Checks, artifacts: list[str]) -> None
             if gate == "P08-G02":
                 checks.equal(result["counts"]["total"], 1000, "refresh/page/cancel scenario uses the real 1000-item Dataset")
                 checks.equal(run.state, "CANCELLED", "same browser Run was genuinely cancelled without duplicate creation")
-        expected_runs = {"P08-G01": 1, "P08-G02": 1, "P08-G03": 0, "P08-G05": 2, "P08-G06": 0}[gate]
+        expected_runs = sum(group["case_count"] for group in observed["g05"]["groups"]) if gate == "P08-G05" else {"P08-G01": 1, "P08-G02": 1, "P08-G03": 0, "P08-G06": 0}[gate]
         checks.equal(len(observed["run_ids"]), expected_runs, "browser creates exactly the mandatory number of Runs")
     finally:
         try:

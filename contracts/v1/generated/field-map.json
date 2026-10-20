@@ -367,6 +367,118 @@
       ],
       "type_name": "Dataset"
     },
+    "dataset_page": {
+      "fields": [
+        {
+          "name": "items",
+          "python_type": "list[DatasetSummary]",
+          "required": true,
+          "typescript_type": "Array<DatasetSummary>"
+        },
+        {
+          "name": "page",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "page_size",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "total",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        }
+      ],
+      "type_name": "DatasetPage"
+    },
+    "dataset_summary": {
+      "fields": [
+        {
+          "name": "active_reference_count",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "control_contract_version",
+          "python_type": "Literal['1.1.0']",
+          "required": true,
+          "typescript_type": "\"1.1.0\""
+        },
+        {
+          "name": "created_at",
+          "python_type": "Timestamp",
+          "required": true,
+          "typescript_type": "Timestamp"
+        },
+        {
+          "name": "dataset_digest",
+          "python_type": "Sha256 | None",
+          "required": true,
+          "typescript_type": "Sha256 | null"
+        },
+        {
+          "name": "dataset_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "deleted_at",
+          "python_type": "Timestamp | None",
+          "required": true,
+          "typescript_type": "Timestamp | null"
+        },
+        {
+          "name": "display_name",
+          "python_type": "str",
+          "required": true,
+          "typescript_type": "string"
+        },
+        {
+          "name": "generator_version",
+          "python_type": "str",
+          "required": true,
+          "typescript_type": "string"
+        },
+        {
+          "name": "item_count",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "needs_freeze",
+          "python_type": "bool",
+          "required": true,
+          "typescript_type": "boolean"
+        },
+        {
+          "name": "run_count",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "seed",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "state",
+          "python_type": "DatasetState",
+          "required": true,
+          "typescript_type": "DatasetState"
+        }
+      ],
+      "type_name": "DatasetSummary"
+    },
     "effective_capabilities": {
       "fields": [
         {
@@ -461,6 +573,706 @@
         }
       ],
       "type_name": "EffectiveCapabilities"
+    },
+    "experiment_case_page": {
+      "fields": [
+        {
+          "name": "items",
+          "python_type": "list[ExperimentCaseView]",
+          "required": true,
+          "typescript_type": "Array<ExperimentCaseView>"
+        },
+        {
+          "name": "page",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "page_size",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "total",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        }
+      ],
+      "type_name": "ExperimentCasePage"
+    },
+    "experiment_case_view": {
+      "fields": [
+        {
+          "name": "case_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "counts",
+          "python_type": "Counts | None",
+          "required": true,
+          "typescript_type": "Counts | null"
+        },
+        {
+          "name": "dataset",
+          "python_type": "DatasetSummary",
+          "required": true,
+          "typescript_type": "DatasetSummary"
+        },
+        {
+          "name": "key_establishment",
+          "python_type": "KeyEstablishmentOption",
+          "required": true,
+          "typescript_type": "KeyEstablishmentOption"
+        },
+        {
+          "name": "materialization_error",
+          "python_type": "Error | None",
+          "required": true,
+          "typescript_type": "Error | null"
+        },
+        {
+          "name": "ordinal",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "phase",
+          "python_type": "Literal['PLANNED', 'MATERIALIZED', 'READY', 'CANCELLED', 'BLOCKED']",
+          "required": true,
+          "typescript_type": "\"PLANNED\" | \"MATERIALIZED\" | \"READY\" | \"CANCELLED\" | \"BLOCKED\""
+        },
+        {
+          "name": "planned_run_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "run_materialized",
+          "python_type": "bool",
+          "required": true,
+          "typescript_type": "boolean"
+        },
+        {
+          "name": "run_state",
+          "python_type": "RunState | None",
+          "required": true,
+          "typescript_type": "RunState | null"
+        },
+        {
+          "name": "scenario",
+          "python_type": "str",
+          "required": true,
+          "typescript_type": "string"
+        },
+        {
+          "name": "signature",
+          "python_type": "SignatureOption",
+          "required": true,
+          "typescript_type": "SignatureOption"
+        }
+      ],
+      "type_name": "ExperimentCaseView"
+    },
+    "experiment_create_request": {
+      "fields": [
+        {
+          "name": "client_request_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "control_contract_version",
+          "python_type": "ControlContractVersion",
+          "required": true,
+          "typescript_type": "ControlContractVersion"
+        },
+        {
+          "name": "dataset_ids",
+          "python_type": "list[Uuid]",
+          "required": true,
+          "typescript_type": "Array<Uuid>"
+        },
+        {
+          "name": "key_establishment_ids",
+          "python_type": "list[AlgorithmId]",
+          "required": true,
+          "typescript_type": "Array<AlgorithmId>"
+        },
+        {
+          "name": "preview_hash",
+          "python_type": "Sha256",
+          "required": true,
+          "typescript_type": "Sha256"
+        },
+        {
+          "name": "scenarios",
+          "python_type": "list[Literal['normal', 'first-amount-plus-one']]",
+          "required": true,
+          "typescript_type": "Array<\"normal\" | \"first-amount-plus-one\">"
+        },
+        {
+          "name": "signatures",
+          "python_type": "list[AlgorithmSelection]",
+          "required": true,
+          "typescript_type": "Array<AlgorithmSelection>"
+        }
+      ],
+      "type_name": "ExperimentCreateRequest"
+    },
+    "experiment_group_summary": {
+      "fields": [
+        {
+          "name": "active_count",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "cancel_requested_at",
+          "python_type": "Timestamp | None",
+          "required": true,
+          "typescript_type": "Timestamp | null"
+        },
+        {
+          "name": "cancelled_count",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "case_count",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "completed_count",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "control_contract_version",
+          "python_type": "Literal['1.1.0']",
+          "required": true,
+          "typescript_type": "\"1.1.0\""
+        },
+        {
+          "name": "created_at",
+          "python_type": "Timestamp",
+          "required": true,
+          "typescript_type": "Timestamp"
+        },
+        {
+          "name": "experiment_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "failed_count",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "pending_count",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "planned_item_executions",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "recovery_required_count",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "rejected_run_count",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "selection_snapshot",
+          "python_type": "ExperimentSelection",
+          "required": true,
+          "typescript_type": "ExperimentSelection"
+        },
+        {
+          "name": "status",
+          "python_type": "Literal['QUEUED', 'RUNNING', 'CANCELLING', 'CANCELLED', 'RECOVERY_REQUIRED', 'FAILED', 'PARTIAL_FAILED', 'PARTIAL_CANCELLED', 'COMPLETED_WITH_REJECTIONS', 'COMPLETED']",
+          "required": true,
+          "typescript_type": "\"QUEUED\" | \"RUNNING\" | \"CANCELLING\" | \"CANCELLED\" | \"RECOVERY_REQUIRED\" | \"FAILED\" | \"PARTIAL_FAILED\" | \"PARTIAL_CANCELLED\" | \"COMPLETED_WITH_REJECTIONS\" | \"COMPLETED\""
+        }
+      ],
+      "type_name": "ExperimentGroupSummary"
+    },
+    "experiment_options": {
+      "fields": [
+        {
+          "name": "catalog_revision",
+          "python_type": "Sha256",
+          "required": true,
+          "typescript_type": "Sha256"
+        },
+        {
+          "name": "control_contract_version",
+          "python_type": "Literal['1.1.0']",
+          "required": true,
+          "typescript_type": "\"1.1.0\""
+        },
+        {
+          "name": "fixed_policy",
+          "python_type": "FixedRunPolicy",
+          "required": true,
+          "typescript_type": "FixedRunPolicy"
+        },
+        {
+          "name": "key_establishments",
+          "python_type": "list[KeyEstablishmentOption]",
+          "required": true,
+          "typescript_type": "Array<KeyEstablishmentOption>"
+        },
+        {
+          "name": "limits",
+          "python_type": "ExperimentOptionsLimitsInline",
+          "required": true,
+          "typescript_type": "ExperimentOptionsLimitsInline"
+        },
+        {
+          "name": "scenarios",
+          "python_type": "list[ExperimentOptionsScenariosItemsInline]",
+          "required": true,
+          "typescript_type": "Array<ExperimentOptionsScenariosItemsInline>"
+        },
+        {
+          "name": "signatures",
+          "python_type": "list[SignatureOption]",
+          "required": true,
+          "typescript_type": "Array<SignatureOption>"
+        }
+      ],
+      "type_name": "ExperimentOptions"
+    },
+    "experiment_page": {
+      "fields": [
+        {
+          "name": "items",
+          "python_type": "list[ExperimentGroupSummary]",
+          "required": true,
+          "typescript_type": "Array<ExperimentGroupSummary>"
+        },
+        {
+          "name": "page",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "page_size",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "total",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        }
+      ],
+      "type_name": "ExperimentPage"
+    },
+    "experiment_preview": {
+      "fields": [
+        {
+          "name": "can_execute",
+          "python_type": "bool",
+          "required": true,
+          "typescript_type": "boolean"
+        },
+        {
+          "name": "case_count",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "cases",
+          "python_type": "list[ExperimentPreviewCase]",
+          "required": true,
+          "typescript_type": "Array<ExperimentPreviewCase>"
+        },
+        {
+          "name": "catalog_revision",
+          "python_type": "Sha256",
+          "required": true,
+          "typescript_type": "Sha256"
+        },
+        {
+          "name": "control_contract_version",
+          "python_type": "Literal['1.1.0']",
+          "required": true,
+          "typescript_type": "\"1.1.0\""
+        },
+        {
+          "name": "fixed_policy",
+          "python_type": "FixedRunPolicy",
+          "required": true,
+          "typescript_type": "FixedRunPolicy"
+        },
+        {
+          "name": "invalid_selections",
+          "python_type": "list[Error]",
+          "required": true,
+          "typescript_type": "Array<Error>"
+        },
+        {
+          "name": "normalized_selection",
+          "python_type": "ExperimentSelection",
+          "required": true,
+          "typescript_type": "ExperimentSelection"
+        },
+        {
+          "name": "planned_item_executions",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "preview_hash",
+          "python_type": "Sha256 | None",
+          "required": true,
+          "typescript_type": "Sha256 | null"
+        }
+      ],
+      "type_name": "ExperimentPreview"
+    },
+    "experiment_preview_request": {
+      "fields": [
+        {
+          "name": "control_contract_version",
+          "python_type": "ControlContractVersion",
+          "required": true,
+          "typescript_type": "ControlContractVersion"
+        },
+        {
+          "name": "dataset_ids",
+          "python_type": "list[Uuid]",
+          "required": true,
+          "typescript_type": "Array<Uuid>"
+        },
+        {
+          "name": "key_establishment_ids",
+          "python_type": "list[AlgorithmId]",
+          "required": true,
+          "typescript_type": "Array<AlgorithmId>"
+        },
+        {
+          "name": "scenarios",
+          "python_type": "list[Literal['normal', 'first-amount-plus-one']]",
+          "required": true,
+          "typescript_type": "Array<\"normal\" | \"first-amount-plus-one\">"
+        },
+        {
+          "name": "signatures",
+          "python_type": "list[AlgorithmSelection]",
+          "required": true,
+          "typescript_type": "Array<AlgorithmSelection>"
+        }
+      ],
+      "type_name": "ExperimentPreviewRequest"
+    },
+    "experiment_result_entry": {
+      "fields": [
+        {
+          "name": "case_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "counts",
+          "python_type": "Counts | None",
+          "required": true,
+          "typescript_type": "Counts | null"
+        },
+        {
+          "name": "dataset",
+          "python_type": "DatasetSummary",
+          "required": true,
+          "typescript_type": "DatasetSummary"
+        },
+        {
+          "name": "key_establishment",
+          "python_type": "KeyEstablishmentOption",
+          "required": true,
+          "typescript_type": "KeyEstablishmentOption"
+        },
+        {
+          "name": "materialization_error",
+          "python_type": "Error | None",
+          "required": true,
+          "typescript_type": "Error | null"
+        },
+        {
+          "name": "observations_reason_code",
+          "python_type": "ReasonCode",
+          "required": true,
+          "typescript_type": "ReasonCode"
+        },
+        {
+          "name": "observed_groups",
+          "python_type": "list[ActualGroup] | None",
+          "required": true,
+          "typescript_type": "Array<ActualGroup> | null"
+        },
+        {
+          "name": "ordinal",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "phase",
+          "python_type": "Literal['PLANNED', 'MATERIALIZED', 'READY', 'CANCELLED', 'BLOCKED']",
+          "required": true,
+          "typescript_type": "\"PLANNED\" | \"MATERIALIZED\" | \"READY\" | \"CANCELLED\" | \"BLOCKED\""
+        },
+        {
+          "name": "planned_run_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "result",
+          "python_type": "RunResult | None",
+          "required": true,
+          "typescript_type": "RunResult | null"
+        },
+        {
+          "name": "result_reason_code",
+          "python_type": "ReasonCode",
+          "required": true,
+          "typescript_type": "ReasonCode"
+        },
+        {
+          "name": "run_materialized",
+          "python_type": "bool",
+          "required": true,
+          "typescript_type": "boolean"
+        },
+        {
+          "name": "run_state",
+          "python_type": "RunState | None",
+          "required": true,
+          "typescript_type": "RunState | null"
+        },
+        {
+          "name": "scenario",
+          "python_type": "str",
+          "required": true,
+          "typescript_type": "string"
+        },
+        {
+          "name": "signature",
+          "python_type": "SignatureOption",
+          "required": true,
+          "typescript_type": "SignatureOption"
+        }
+      ],
+      "type_name": "ExperimentResultEntry"
+    },
+    "experiment_result_page": {
+      "fields": [
+        {
+          "name": "items",
+          "python_type": "list[ExperimentResultEntry]",
+          "required": true,
+          "typescript_type": "Array<ExperimentResultEntry>"
+        },
+        {
+          "name": "page",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "page_size",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        },
+        {
+          "name": "total",
+          "python_type": "int",
+          "required": true,
+          "typescript_type": "number"
+        }
+      ],
+      "type_name": "ExperimentResultPage"
+    },
+    "experiment_selection": {
+      "fields": [
+        {
+          "name": "control_contract_version",
+          "python_type": "ControlContractVersion",
+          "required": true,
+          "typescript_type": "ControlContractVersion"
+        },
+        {
+          "name": "dataset_ids",
+          "python_type": "list[Uuid]",
+          "required": true,
+          "typescript_type": "Array<Uuid>"
+        },
+        {
+          "name": "key_establishment_ids",
+          "python_type": "list[AlgorithmId]",
+          "required": true,
+          "typescript_type": "Array<AlgorithmId>"
+        },
+        {
+          "name": "scenarios",
+          "python_type": "list[Literal['normal', 'first-amount-plus-one']]",
+          "required": true,
+          "typescript_type": "Array<\"normal\" | \"first-amount-plus-one\">"
+        },
+        {
+          "name": "signatures",
+          "python_type": "list[AlgorithmSelection]",
+          "required": true,
+          "typescript_type": "Array<AlgorithmSelection>"
+        }
+      ],
+      "type_name": "ExperimentSelection"
+    },
+    "key_establishment_option": {
+      "fields": [
+        {
+          "name": "available",
+          "python_type": "bool",
+          "required": true,
+          "typescript_type": "boolean"
+        },
+        {
+          "name": "classical_component",
+          "python_type": "str",
+          "required": true,
+          "typescript_type": "string"
+        },
+        {
+          "name": "expected_group",
+          "python_type": "str",
+          "required": true,
+          "typescript_type": "string"
+        },
+        {
+          "name": "kem",
+          "python_type": "KeyEstablishmentOptionKemAnyOf0Inline | None",
+          "required": true,
+          "typescript_type": "KeyEstablishmentOptionKemAnyOf0Inline | null"
+        },
+        {
+          "name": "key_establishment_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        },
+        {
+          "name": "label",
+          "python_type": "str",
+          "required": true,
+          "typescript_type": "string"
+        },
+        {
+          "name": "reason_code",
+          "python_type": "ReasonCode",
+          "required": true,
+          "typescript_type": "ReasonCode"
+        },
+        {
+          "name": "security_classification",
+          "python_type": "SecurityClassification",
+          "required": true,
+          "typescript_type": "SecurityClassification"
+        },
+        {
+          "name": "tls_profile",
+          "python_type": "TlsProfile | None",
+          "required": true,
+          "typescript_type": "TlsProfile | null"
+        },
+        {
+          "name": "tls_profile_id",
+          "python_type": "AlgorithmId",
+          "required": true,
+          "typescript_type": "AlgorithmId"
+        }
+      ],
+      "type_name": "KeyEstablishmentOption"
+    },
+    "managed_dataset_create_request": {
+      "fields": [
+        {
+          "name": "client_request_id",
+          "python_type": "Uuid",
+          "required": true,
+          "typescript_type": "Uuid"
+        },
+        {
+          "name": "control_contract_version",
+          "python_type": "Literal['1.1.0']",
+          "required": true,
+          "typescript_type": "\"1.1.0\""
+        },
+        {
+          "name": "counts",
+          "python_type": "list[Literal[1, 100, 1000]]",
+          "required": true,
+          "typescript_type": "Array<1 | 100 | 1000>"
+        },
+        {
+          "name": "name_prefix",
+          "python_type": "str",
+          "required": false,
+          "typescript_type": "string"
+        }
+      ],
+      "type_name": "ManagedDatasetCreateRequest"
+    },
+    "managed_dataset_create_result": {
+      "fields": [
+        {
+          "name": "control_contract_version",
+          "python_type": "Literal['1.1.0']",
+          "required": true,
+          "typescript_type": "\"1.1.0\""
+        },
+        {
+          "name": "datasets",
+          "python_type": "list[DatasetSummary]",
+          "required": true,
+          "typescript_type": "Array<DatasetSummary>"
+        }
+      ],
+      "type_name": "ManagedDatasetCreateResult"
     },
     "payment_packet": {
       "fields": [
@@ -853,6 +1665,41 @@
       ],
       "type_name": "RunResult"
     },
+    "security_classification": {
+      "fields": [
+        {
+          "name": "classification_id",
+          "python_type": "str",
+          "required": true,
+          "typescript_type": "string"
+        },
+        {
+          "name": "label",
+          "python_type": "str",
+          "required": true,
+          "typescript_type": "string"
+        },
+        {
+          "name": "scheme",
+          "python_type": "Literal['nist_category', 'classical_bits', 'vendor_claim', 'unknown', 'not_applicable']",
+          "required": true,
+          "typescript_type": "\"nist_category\" | \"classical_bits\" | \"vendor_claim\" | \"unknown\" | \"not_applicable\""
+        },
+        {
+          "name": "source_ref",
+          "python_type": "ControlledRef | None",
+          "required": true,
+          "typescript_type": "ControlledRef | null"
+        },
+        {
+          "name": "value",
+          "python_type": "int | str | None",
+          "required": true,
+          "typescript_type": "number | string | null"
+        }
+      ],
+      "type_name": "SecurityClassification"
+    },
     "tls_profile": {
       "fields": [
         {
@@ -955,5 +1802,5 @@
       "type_name": "TlsProfile"
     }
   },
-  "schema_source_sha256": "6d46909302fa66d259aa51f8ae944f9e8752bdec4e7232a2f9bf263edc37258e"
+  "schema_source_sha256": "9d96889c5d089a81443c44bc9b83635c7df1eb4b85dca17818ae2f70823f8597"
 }

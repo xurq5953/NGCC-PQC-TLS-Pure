@@ -28,7 +28,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "README.md",
-      "sha256": "c06d66869660a601fd68fdb453542afd6716f071579f70186776b1fc54b45696"
+      "sha256": "ed2c9de2b0b9e810aec978582b5c49a575f454876c9b17d3750b6b764c8a16ea"
     },
     {
       "kind": "source",
@@ -58,7 +58,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "app/business/pqc/bank_transport/auth.py",
-      "sha256": "c57265488622b23d22dcaf9711f0d505058584349bc55c0373d720ac3f12db52"
+      "sha256": "227ff13da541ea665b1c928417492164c399ce894b0f3d559665672c565e9b6d"
     },
     {
       "kind": "source",
@@ -70,7 +70,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "app/business/pqc/bank_transport/service.py",
-      "sha256": "e76e24de6ec2bf95e4502649d8c094f3e081a3f2ad018eaf1ebb0cf9b63ecddc"
+      "sha256": "58c1799fdd3bc41cbfbc68338b584e0ce7a13cf9f4a143ca0e94384b7b4703d5"
     },
     {
       "kind": "source",
@@ -88,25 +88,31 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "app/business/pqc/business/control.py",
-      "sha256": "db1f805cb03760afcd41f2d055e95bfacce7e1efa1d1b88212d90f9c1afabfa3"
+      "sha256": "37e091d7c9646194cf03234e00048634d4062b05544472c2db8855732a8f6d5f"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "app/business/pqc/business/interfaces.py",
-      "sha256": "5ea129f8fe3bc965926e3d963aa56e1c8969c7ae124dc3f4b0d7ccaecd88fa4a"
+      "sha256": "cd96ef11a694b1ca735f22021e6dff7142c6cb99a9bcf101a50db4ac0181af75"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "app/business/pqc/business/migration_support.py",
-      "sha256": "548995462067395ad3552326dd75a300c06ea42f31be3809ca399a083f4bb8c1"
+      "sha256": "0e63c22c58e3d49fb8d76d40c919a450d89e4ed647839140cb534aad333dcde9"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "app/business/pqc/business/migrations/0002_pqc_business.py",
       "sha256": "16e32754c6cdffb9e82304857144bd27983d682f011a06bc3a048dd95cef0689"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/business/migrations/0003_experiment_settings.py",
+      "sha256": "137869faaea750776f5df7c4af0e058bcfdedbf747f0bce3d104771f1b3262a5"
     },
     {
       "kind": "source",
@@ -124,7 +130,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "app/business/pqc/business/repository.py",
-      "sha256": "211f988bc934b0a61cd34b2ba1ee9f8afddec857f027a96929bce6a42daa9365"
+      "sha256": "40dd5a12ce31ec12dcf6a19859bc3e295b242480b60cf839a11553d902156343"
     },
     {
       "kind": "source",
@@ -135,38 +141,110 @@
     {
       "kind": "source",
       "license_path": "LICENSE",
+      "path": "app/business/pqc/domain/management.py",
+      "sha256": "0c543aabc7f58f7a0081dc5a6e51cffbaf7bc1d9740e9ef0fc74994b2f8e72ed"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
       "path": "app/business/pqc/domain/models.py",
-      "sha256": "4af2a6fccbac86347b82619f7ade44d9c5f9e53da4366bb7171ca8cb3e5e3889"
+      "sha256": "a9277851d3ef49e2fab5187b2d60884fb62edb31b3d6d9497c220389a430d5d8"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "app/business/pqc/domain/service.py",
-      "sha256": "fee66b6e538a161d791460ac7b3200cc3e18b37e1f613214eadfd07cba8b70ac"
+      "sha256": "543f038592c76806cec058083f3dc71e007ae99b6cb305911e63f04f8296ef33"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "app/business/pqc/entrypoint.py",
-      "sha256": "068a1a5c956d8e195cb73069b83f54a72317a352f8d3de4b37afeb15e4f999b4"
+      "sha256": "4807141555ae038f0a06e6f2afb06c2e3f23789fbb91934877012b697f446f0c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/experiments/__init__.py",
+      "sha256": "d0bda35442def7e02e3e3581db185a0721dc98550b9586c965f132b9ff02c869"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/experiments/admission.py",
+      "sha256": "6a4a50e390bdef102dec3537ea5ecb2b0584367b7d5cc9c584db8cd9c87fbef3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/experiments/catalog.py",
+      "sha256": "1d4341b88827ce01309953da944717c2859a8ae9c5044cb61661784e821e1a3b"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/experiments/control.py",
+      "sha256": "0ba312eaa0e1482816809881e927bf6430528081952e973b59dd5dfbb3f58624"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/experiments/inputs.py",
+      "sha256": "035c577aed5beddcb9b544c1b072b098eeb9f5d7fb31984b566f78be080aa617"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/experiments/matrix.py",
+      "sha256": "72c57e6e532945f5ef09679df876851bb4868817b799fa284321d423eb0218a1"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/experiments/projection.py",
+      "sha256": "86b073b83d541f2fd52af0fa0eb2eca697d94493b3b7611f50f40fbf3f051428"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/experiments/scheduler.py",
+      "sha256": "562678a41faeea4db36165dff9c5b1a25a6fc54fcf956250a74b96ae989cba35"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/experiments/schemas.py",
+      "sha256": "f46b2943658a56ad95cb2175fedd9a4d669133cc9efa3dafb834ceb84ba8f3ce"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/experiments/service.py",
+      "sha256": "733c8b7197935a20b0144785b3853f42caa858b1bae3f8afbd7abf592ed44ae1"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "app/business/pqc/experiments/transactions.py",
+      "sha256": "4433c3a09301cb38c4feb9cf51f6d5da3f438a5c6ba143b28a2430add550e946"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "app/business/pqc/init_data.py",
-      "sha256": "62d9cf902ebbcd157ddb625150c6eee613ad83ebaebd001f518c85297e4aeb6a"
+      "sha256": "da95e4cf72f4ab4f0aa6bf201e12d93b0df0bbc074d2882898ac6b36cbae9026"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "app/business/pqc/models.py",
-      "sha256": "63f2c99c4587baefdff05fe01cdc758d9ed61b947e8ec0f7ef06063cde57033d"
+      "sha256": "b3cdccc481d6d16e0cd4e132b43f110b57d834e471c59bbcf669354ebfc575df"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "app/business/pqc/module.py",
-      "sha256": "c03ef978faa67f6289e8fdf3a10ed9e46865e5803215607b1bb8530a753edb04"
+      "sha256": "869c252e56ee67de24c60f45683c1eeee48e88cba6f45aefa29dee5f7e6ff766"
     },
     {
       "kind": "source",
@@ -184,7 +262,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "app/business/pqc/orchestration/artifacts.py",
-      "sha256": "349bed5e4f6e2ae04bbbd40ab934d779411aba5c4a6aecc11dc2f2aa6d29ff9b"
+      "sha256": "63021a81744e98db336e1596ac58468640f34720165b96fa2f091bd7cb672a82"
     },
     {
       "kind": "source",
@@ -208,13 +286,13 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "app/business/pqc/orchestration/read_routes.py",
-      "sha256": "e7c49b3fcbc3abe939784e3372e1ff8248c94c4f35b33c61a292c6b7c6e717aa"
+      "sha256": "2e681602b9f40f981790bbddb3bf8c6db303031a3f11c96695e08bc901fd7eba"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "app/business/pqc/orchestration/repository.py",
-      "sha256": "3214018d68244b80fb342f90102796234f3f1fc2457bd435a1a6fc281043be87"
+      "sha256": "4f919f6ab908f51629e2ac61f3d754c923117018976201321c0797e1168913e7"
     },
     {
       "kind": "source",
@@ -226,7 +304,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "app/business/pqc/orchestration/service.py",
-      "sha256": "9b041e3f81fdc16a3417337e61fceecf829f3bce6a2f39824cfd594a5561f0d2"
+      "sha256": "bd7b432528b9357c41fa6cee20add729283778602611674f8ee12733005fccd8"
     },
     {
       "kind": "source",
@@ -244,7 +322,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "app/business/pqc/transport/client.py",
-      "sha256": "584306d4df1f60af0b23aa20c9644c7f00285301d81b3aa4b7871328b9fec725"
+      "sha256": "d69db38322e69cf42d385cdcd5f2e08bf9d89316e9a6fa3f27c936db360608f4"
     },
     {
       "kind": "source",
@@ -820,13 +898,13 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "contracts/v1/INTERFACES.md",
-      "sha256": "9e8e3bed80b14a4560d903dfd51e841cfb3208b6a3ec4d8191c402cfb41ba8f1"
+      "sha256": "9a86a01ae9a011e1c6c3295d96153d38d6a5ca5e091a444a67b8e6a39add31ac"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "contracts/v1/README.md",
-      "sha256": "92e8c76fb743300120e3930c492aa269e350693c0aa724407c98a2c62e6e481c"
+      "sha256": "3c1cffffd96336cae75108b3137a6a7e1b7099c3b77ab6cde5518e605c2485e0"
     },
     {
       "kind": "source",
@@ -844,31 +922,31 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "contracts/v1/contract.lock.json",
-      "sha256": "d89f4ba81b6d7a6968e2b6816c8792dc837f918abb802ca043160ed76a533131"
+      "sha256": "4e3d72e1ef6d6db2ef3a67ae8ec58905e859a61218643355722ea5f95b3392a8"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "contracts/v1/control-api-map.json",
-      "sha256": "92dff8cfcbb0b1e6d9c305fb104dfe861e4482175401672a5bf66558c2969d6c"
+      "sha256": "ffd0550df8b8a17fc3f958630b3754a7bddfb1351837d4f7a935510cda884b81"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "contracts/v1/crypto-fragments.json",
-      "sha256": "fba02670f681b28c9c1152109250f9a995f892ec02520fb0e10f8193b31e67b5"
+      "sha256": "fc6d1154879d77b6e4cab4a52c6f3308e35b38d5008cfe04efb7fab6fd1ec4fc"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "contracts/v1/defs.json",
-      "sha256": "e0cc1df58945eb487e7575931e882ec2fbc160f4be3a92d2fffbdad7d2bed4a0"
+      "sha256": "becbdfef967862bfa8603e9689612846ec3132b271b7da40ed4efaff489ffdcb"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "contracts/v1/errors.json",
-      "sha256": "e7766f5542f02ee2dcd6dd6874f1090548db31797c8c1dce18b9fc1bdd5e8f7b"
+      "sha256": "75d6233807a23af331579d0f8c162957810d1ed0732555d3328e9294c001333e"
     },
     {
       "kind": "source",
@@ -903,8 +981,104 @@
     {
       "kind": "source",
       "license_path": "LICENSE",
+      "path": "contracts/v1/examples/dataset_page.json",
+      "sha256": "5f343d8a93f97753a84e873dcb674a2e249e278e3dc2ee10e50c62523a9cb82f"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/dataset_summary.json",
+      "sha256": "b5ab553e4ad8166a8601054bdd029f6d1fb0bf75b678f6576344a25b7d487767"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
       "path": "contracts/v1/examples/effective_capabilities.json",
       "sha256": "0707cea2f30bb033008b3b3b7f046e91e6d11bcc8e4bdc445ca78d8506666e47"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/experiment_case_page.json",
+      "sha256": "82055d9233dd5c2c4a08bff425d5c29b8eb7f3cb17cdc495a5453c6ac01d3287"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/experiment_case_view.json",
+      "sha256": "f6c9a2e9b99ad7f6e44921171d651b70961bb577ba0f68133647f54525c1aad3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/experiment_create_request.json",
+      "sha256": "3814e670636e769e0425a135d132dca4930067408db92cbde9f9dd896eb035ca"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/experiment_group_summary.json",
+      "sha256": "28410700e4c5b421c5dbc5f9615746cf5a7b336d615c8b2572e0ecca14c33505"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/experiment_options.json",
+      "sha256": "7ec0fb8c101168fa4348a2e3740320131adc0ede7cbcce26eefcc38f90d97fb7"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/experiment_page.json",
+      "sha256": "e4284f2311d769ae6bb13621299c2e716f142cf3539e925a1107012a24bc9823"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/experiment_preview.json",
+      "sha256": "79f94977733e47d61c1e1386079f0e97dee2371e6091d74bd0884b06522f3c22"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/experiment_preview_request.json",
+      "sha256": "35f3ae90d68ca344e2c4035a299df766c9ba1f6420a27395cd9bd4beb8bc9376"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/experiment_result_entry.json",
+      "sha256": "d1eb8b46192445154a26f2b5e69679cf7a4c152ce73d02f750d2e9a5037158ab"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/experiment_result_page.json",
+      "sha256": "3e89e714c48c1cb0cd309109db66bdec9941ff7984a9a94d816d22ec7a9bb2be"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/experiment_selection.json",
+      "sha256": "35f3ae90d68ca344e2c4035a299df766c9ba1f6420a27395cd9bd4beb8bc9376"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/key_establishment_option.json",
+      "sha256": "20441308a4038748a2642bdedc9f55e6ecc98dd832466e9534a8fef0e5f80803"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/managed_dataset_create_request.json",
+      "sha256": "1058768517c46a51cf32efedc87e3f365ec5e8c8dc5efc6de9b50dc413b14112"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "contracts/v1/examples/managed_dataset_create_result.json",
+      "sha256": "783a5ad5efabeaf19192e054d6469408a634550d69b6cc741896ee9fca4feb73"
     },
     {
       "kind": "source",
@@ -945,62 +1119,74 @@
     {
       "kind": "source",
       "license_path": "LICENSE",
+      "path": "contracts/v1/examples/security_classification.json",
+      "sha256": "f9966ec765ea1e985e3baf5025398ce8587fe64fe10ea7afb3b40e19d7686d8e"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
       "path": "contracts/v1/examples/tls_profile.json",
       "sha256": "26574e0b08c7279c3ace3146334746576e26d8ca5a15856dbd22c1b97317fcda"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
+      "path": "contracts/v1/experiment-fragments.json",
+      "sha256": "05cfe6b1fb7fd271ebb79a4596f8127c9fc1402f746474ca633b157f7e34bb24"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
       "path": "contracts/v1/generated/boundary-fixtures.json",
-      "sha256": "f20279edccb9b5a85281a33ae6bd7a7527d1bd2af4b5288a704fb1d3c6188baf"
+      "sha256": "f842b24ee32aacf2bbbfa7a1c8485a1f98e766b4e058f29b41a2ab602b769789"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "contracts/v1/generated/boundary.ts",
-      "sha256": "b7da3f61e7f556384582d3c3ff987fb03532a2d217119016d268e8a011a12ada"
+      "sha256": "999d76473ed572c70a282956f87dc28933974e5d49b18b41fd25846bbfcc0ab0"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "contracts/v1/generated/contracts.ts",
-      "sha256": "5119ac5cd3e885568374b0236fdc73397b9055ae5e32a0a24b319b9f8c7a3393"
+      "sha256": "e5397403a7754bbf247f30330169f4d8fb68f96aa6530e362f7e42eb0d73e961"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "contracts/v1/generated/field-map.json",
-      "sha256": "9dc2b4cba460f86e1931ea780818f7d25b72ee9f9560f9ee46c5c329fbd001aa"
+      "sha256": "53ddf07c00b46aae09dbe4429b552a2ce79291ab7ffb8648d4457e1cec7bc3a5"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "contracts/v1/generated/models.py",
-      "sha256": "fd2c7edda1a579fba8e0ec6edf6da55f4e88044bce28bc21240d4a3265f35160"
+      "sha256": "e30b178d397eb048e1025c34e8462d67d1478697e9e3a41630930f7510f8fa3c"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "contracts/v1/schema.json",
-      "sha256": "6d46909302fa66d259aa51f8ae944f9e8752bdec4e7232a2f9bf263edc37258e"
+      "sha256": "9d96889c5d089a81443c44bc9b83635c7df1eb4b85dca17818ae2f70823f8597"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "contracts/v1/vectors/ascii/fields.json",
-      "sha256": "78c3e87ab7485d3e15ab70cceba786d88fed76955bca9bc5c2d1178a3d395528"
+      "sha256": "41602e3177bd9773e5e0a418f8b486bc50c991d99af6f62ce22f920d69cfa138"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "contracts/v1/vectors/chinese/fields.json",
-      "sha256": "c18c765c0e2ba50544dd8ee84b6afc46d1a4fcd311c66940fb6fca381aaec39a"
+      "sha256": "5343fd45a45d3357ef313bad51da1523d72143a738ed77a05da5181587c9eabb"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "deploy/phase1/Justfile",
-      "sha256": "195aea463035cbdfbe049b002e7e779ebe83549f7b7de69ebff8a5d227fd1f5f"
+      "sha256": "1ae19268ddf29106c84a8154fd69875517ba9bb36dc2883e69f8944d1b9ab4ae"
     },
     {
       "kind": "source",
@@ -1012,37 +1198,37 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "deploy/phase1/acceptance.py",
-      "sha256": "c68ae7753cfc49a0c574a08b18fdcb643236fd2e0befffb6124b88ae5bc465b2"
+      "sha256": "ac60e47bafd03e464adc9a8cd131ab1c2d308c946d93b93867b065ce7952fbc5"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "deploy/phase1/acceptance_actions.py",
-      "sha256": "275ea75e5d022ccebb3b66840a40a8480284e8268275e4e5343a6e1b96c0b412"
+      "sha256": "0b82414e37708f8534df18638468956302dc518528eb4e5be47a9fb43b124cbd"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "deploy/phase1/assets.py",
-      "sha256": "a2681e83698b5f6f6aa0437c4d7133051e0e3382b66f7905f3a43fe057d48af5"
+      "sha256": "22d41b2605541dc7e610a81d35cc99d95eb97973d8914b5c17b1339ff6333b91"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "deploy/phase1/browser_driver.mjs",
-      "sha256": "10635b52e9ec3f4b809120aad7db6fd8adb89a454cc2d5a0d2aecb5613127243"
+      "sha256": "c08217e3915f24b38c9ed8866bbb46f611d45624a181f2283fa45c2ff217a87a"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "deploy/phase1/cli.py",
-      "sha256": "245d3c4e3583f5fdc4a5a6de11b54f68ecb7db14039b44da04e720cc31593f28"
+      "sha256": "255eb10f574c31ad5486df2cf040249d44554fea68c540feccf385831a1df55c"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "deploy/phase1/config.py",
-      "sha256": "6fe96dc670d6824f20a0cc40b294f4ac6f5e8a5b59a796f5cd8917e591511065"
+      "sha256": "7524b310ac4eda848b072bc3184a5ee504bc9fba7f2dacd7472cdf51a04254cd"
     },
     {
       "kind": "source",
@@ -1054,7 +1240,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "deploy/phase1/gates.py",
-      "sha256": "52f465de051a2e8660930f5377f90e080d86494b2a0006b517a3aa97383d76be"
+      "sha256": "44d6fe07c6c6f5e5d0fe321006efb390234b7db1863d764f5a22fc27e5d071b1"
     },
     {
       "kind": "license",
@@ -1066,13 +1252,13 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "deploy/phase1/lifecycle.py",
-      "sha256": "496a9fe7153df419e471ae68deb91424015f56a255ea99e59902b08bf118537f"
+      "sha256": "a891bc3b01c6bbc3fcff4ce4a4223b480d0aeed1258665122c600be9877821cb"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "deploy/phase1/manager.py",
-      "sha256": "94b8fe9afb623860c7a4da11829f35cd4b580e4126a88ba77d6849292cf6f08e"
+      "sha256": "af0c7701cd4f9f14941aa8a95315f28d344fe883009b7f6859fda711718cff75"
     },
     {
       "kind": "source",
@@ -1084,13 +1270,19 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "deploy/phase1/offline_demo.py",
-      "sha256": "7a2499a499e29ac47d6b5129e46a5853a156e9723df2ec66e93d558aec8f174f"
+      "sha256": "ffb9a372213570daf9d8947bb50a01efdb4a8f9fba389a2c0553cf2cb62f2b19"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/operator.py",
+      "sha256": "ea2e5b82ad6ddfb067b902b0ea6978c1f7def813d45b0d96ad709fd5669ab047"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "deploy/phase1/package_material.py",
-      "sha256": "2a50322c374d5847acbe004b42d65ff5c60bdc0434211bc8161cdfea91c6620a"
+      "sha256": "4a4547afe0de338725a6fcd2d92f822b90bd6b38ce50616ba5b5cf0299096bcf"
     },
     {
       "kind": "source",
@@ -1102,7 +1294,13 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "deploy/phase1/provision.py",
-      "sha256": "276185928755019aac0cdc87d0b0c30c906ac0550f0d5a184a2686f779ff1f86"
+      "sha256": "853254b09112d16d3f9acf1c22e073728f893a2e9b931d3388c6a0eeb3137af9"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "deploy/phase1/recovery.py",
+      "sha256": "be1590cc23b505cba376b33f22773245407f7c2c2e4de560021dfe4999eaa223"
     },
     {
       "kind": "source",
@@ -1120,7 +1318,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "deploy/phase1/run.sh",
-      "sha256": "e75d1420822f53b299f895e90b5961fca570f9cd5b82e9ecb80f63a3437879f9"
+      "sha256": "f87ee7776ddcc1fc58b23ae3af7e12fced3a84e330eaf1c5e179b6dc66bdb3eb"
     },
     {
       "kind": "source",
@@ -1449,6 +1647,18 @@
     {
       "kind": "source",
       "license_path": "LICENSE",
+      "path": "profiles/algorithms/parameter-metadata.json",
+      "sha256": "c9e0e7b66d9991e617775b95b331b34881c142dad36aec2ffc63f871880b7ffd"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "profiles/algorithms/security-sources.json",
+      "sha256": "5813250245495948644e98e76f82bff854e693e45e44edd6391d0e3c5df3499f"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
       "path": "profiles/tls/README.md",
       "sha256": "a2cecf667c3ae57b95a0d93311a84d482631c38bfdc4e1ec6c4c75c9d93dd076"
     },
@@ -1462,7 +1672,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "profiles/tls/gateway.py",
-      "sha256": "cff9e959a5f65660e1c59dc8c89b29048e88e7b3e9e66ff136c7113899b59eb5"
+      "sha256": "fe4f8eedf33992361ea8e7995cb680fa1dcc82c609561b2c33965bb22ec9b0ea"
     },
     {
       "kind": "source",
@@ -1473,8 +1683,14 @@
     {
       "kind": "source",
       "license_path": "LICENSE",
+      "path": "profiles/tls/key-establishment-bindings.json",
+      "sha256": "4d061182d833c84b3c4e6000a0a1bc899e30f68b38177be3745f61205bee68c0"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
       "path": "profiles/tls/profiles.json",
-      "sha256": "537b55fcb9ee32286d42efabb531dae7803fb1b456c8633c4844ebdfaf307c7d"
+      "sha256": "db06a961b9f611a99f56d618302cc8ac128db417db9ded24ad5ca8941b2e848f"
     },
     {
       "kind": "source",
@@ -1516,7 +1732,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "scripts/bootstrap/framework/Justfile",
-      "sha256": "d326bccc5539848a48e1951cac8966d47c2cd2aa355d9a51e09b626f7e6ab20f"
+      "sha256": "a99dc5aa83987f76d0666c88b2e73383f41cf86a3826ffc6bfcdecf8b4dea373"
     },
     {
       "kind": "source",
@@ -1540,7 +1756,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "scripts/bootstrap/framework/manage.sh",
-      "sha256": "d68856bad2d271300284733197d86486ac370f89355430d40755c7d992cc4fa4"
+      "sha256": "af248b23a05f29f50196f8d9700840258c86dd23b1d080417c755f9529a22cda"
     },
     {
       "kind": "source",
@@ -1559,6 +1775,138 @@
       "license_path": "LICENSE",
       "path": "tests/__init__.py",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/Justfile",
+      "sha256": "1f1d547c356223948b08f38a609bdcb605f6078a1808a69748ff25c25e70ed98"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/__init__.py",
+      "sha256": "89ee69e734cf142af23aff37c03c201b3480472331d4c8296c27dc536e9b1b2c"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/browser_network.py",
+      "sha256": "2ba8766ebebadcec7db446895e62271480cc26859025ba4f2d26ccc39f16fcb3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/checks.py",
+      "sha256": "d193db18f98e213d22549110cb381c5a0442b54d7b847d6c647507ceb1f9708a"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/crash_child.py",
+      "sha256": "36b7ede5bec694f2d30bdd777e2f430187b21857555e124876d7ec3fea7ba7d8"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/evidence.py",
+      "sha256": "682dc46a591997a9a793adf787a455f155e2016bbb098d1327323e8b11f05827"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/experiment-flow.mjs",
+      "sha256": "929015673b4e19a8dcaee18b683a0df48f7cf9afb09775a1b168633974bdd856"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/gates.py",
+      "sha256": "2a1602e2a875e275514b1fbd92c73890da6c41784353435769c536b03df903a6"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/http_checks.py",
+      "sha256": "cc78480488da373c5e8e551ed43ac89ec714ab4dd10798a5adbf972c7f5f18ff"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/live_child.py",
+      "sha256": "be810c191da563ed958eb3c5d136c7beaf1b988493ac71eef25083aaacb8dfb6"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/migration.py",
+      "sha256": "0fafd2ced330206b1ee1a45e940f0a9879b6aed1f881cc526df94d619088b403"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/redis_fixture.py",
+      "sha256": "b2b21807a47ca8e992b2e3858bd6114be5b556432bd3c8fd1a73f9dd426b4094"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/run.sh",
+      "sha256": "95627e93e981aa11389f9e2dc5e41cdddac9c1f81046b5ef9f35e4b5f166ddf5"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/target_runtime.py",
+      "sha256": "be284823703f0f668674c872ad2a6069fc55b9036b57fd90d082649d489e16bd"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/test_e2e.py",
+      "sha256": "20b68caf3ead68c6973cceee543a5b6d77b6304b0df1660362fc9c86e23eae0d"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/test_integration.py",
+      "sha256": "fa98e2f277d44aafc05a699f13ddcfe1bb76bba27c9734a37730f7c69b2da0bf"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/test_live_process.py",
+      "sha256": "a25cd5f271e88b4859e23c132f937b48d12b133f9885b1ed6d7ed7b1504652b5"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/test_process.py",
+      "sha256": "57457f3d9e1494e782310242365ef9ce51187dbd77943804b4d7706057702de6"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/test_readers.py",
+      "sha256": "3aebf101747aa5e6c9cfa3054fcff4866e6960397594c6cc0e8ed47b8a2009ed"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/test_recheck.py",
+      "sha256": "0a3d9df479c4f0325b5af40b7e2f61b265da6c609f0c7f813b864deac856b2c6"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/test_unit.py",
+      "sha256": "53bdbdca9d1ca49bf42617f722f42f8e44cb1660798d3f44a87cccf619eacaf1"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/experiments/upgrade.py",
+      "sha256": "0e2d0ca00b4628233c33f3163646a0bfa71ebd1fec943955036cb72a1e0ffe5a"
     },
     {
       "kind": "source",
@@ -1677,6 +2025,24 @@
     {
       "kind": "source",
       "license_path": "LICENSE",
+      "path": "tests/phase1/__init__.py",
+      "sha256": "e19d87ff82ec7c9d8361676d622dabf424d2030bf8f7b39e52431f7a64eb1ff0"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/phase1/p10_startup_probe.py",
+      "sha256": "e8e7a3e462067eed91f09d7bb9d98f648298f750b1b3d0c6910b30b956e9f1ba"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tests/phase1/test_p10_startup.py",
+      "sha256": "64abdcfd393882644f45adee675ce5f181c4f574f37df517634bb21bde91daaa"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
       "path": "tests/ui/pqc/__init__.py",
       "sha256": "fa87ef6839806a787ffe453620120b55819dd69366c0407d12704cd9cb4c71dd"
     },
@@ -1690,7 +2056,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "tests/ui/pqc/runtime.py",
-      "sha256": "2718b37c221deb26a58c0d8ff2510cdacb9bd397fda5c5f2f036c99996ec5e99"
+      "sha256": "07845503791839dfe38426d8540ec1fb9a52759a47e01882e3ea4c43b1af73c1"
     },
     {
       "kind": "source",
@@ -1702,7 +2068,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "tools/contracts/assemble_schema.py",
-      "sha256": "89bd27d2d466027e7f985cf92b89e260d4a7643edfdccd74cbc762642d90f7f3"
+      "sha256": "9f5438168aa6f8d02e3e286f19071c1ce14ecd406c2200c149dc8e19e32f93d9"
     },
     {
       "kind": "source",
@@ -1732,7 +2098,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "tools/contracts/define_common.py",
-      "sha256": "18cddd5f232746f2a7509690526d910a82f82f01271a722e967a25fe3d930766"
+      "sha256": "2edf7d8958bc60350d22ee556e48f8346c049e9139f9933cdfc33db599b1b371"
     },
     {
       "kind": "source",
@@ -1743,8 +2109,20 @@
     {
       "kind": "source",
       "license_path": "LICENSE",
+      "path": "tools/contracts/define_experiments.py",
+      "sha256": "a7dc59e56843a4604b880958408af849e396c9e7bcb84a89d5cd6b180183697e"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
       "path": "tools/contracts/errors.py",
       "sha256": "bafb409a1a1c99f1b88e5f1aec5799c9826131b665c390726beb4a40be1eb3c3"
+    },
+    {
+      "kind": "source",
+      "license_path": "LICENSE",
+      "path": "tools/contracts/experiment_validation.py",
+      "sha256": "9bab0f5d1b971c21873ede6681a130419f89fa46dea94dc8da6e9dfa6e588586"
     },
     {
       "kind": "source",
@@ -1756,7 +2134,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "tools/contracts/generate_types.py",
-      "sha256": "68773bd6e0dacb7c3759dad3742d121f5fe472b65b5bfe20db6808e113c643d9"
+      "sha256": "8d2b89e9e1f8526cd95f82b92324feec0a84a3341e5413412496037c8222faa4"
     },
     {
       "kind": "source",
@@ -1780,13 +2158,13 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "tools/contracts/test_contracts.py",
-      "sha256": "bdbc0591e2644eb4d119658c6dde84324b25a729fb729b6cbb6e3e47bc0d5dda"
+      "sha256": "600b1ab37826d62228486e6f0e50fe27808f80190e5d8167691b8302b8d874be"
     },
     {
       "kind": "source",
       "license_path": "LICENSE",
       "path": "tools/contracts/validate.py",
-      "sha256": "c54c712f27805dc3abf91c3b96e66d6d3d57ce4934a7440f77ff5a2608b3d2c4"
+      "sha256": "b1ed60ba661f683c825ba76a1d82557cfcd3c3afeac2cf8a3aaab169828a3121"
     },
     {
       "kind": "source",
@@ -1828,7 +2206,7 @@
       "kind": "source",
       "license_path": "web/LICENSE",
       "path": "web/.oxfmtrc.json",
-      "sha256": "bc35bac38c0733eecf5b580f9a081d760a1d72ae6166854492aba5f638ac7cd6"
+      "sha256": "104126385d82ff2deb6e8f3afbfa83050bdfde26cea6b316f6e30051fd8962a0"
     },
     {
       "kind": "source",
@@ -3328,49 +3706,61 @@
       "kind": "source",
       "license_path": "web/LICENSE",
       "path": "web/src/service/pqc/api.ts",
-      "sha256": "1af073798da60fc420afc93d5562799ba1ab83b4e0704050e8cf1bb10aabe493"
+      "sha256": "0fb1f9a39325954e65697b1a23cbe2bdc7d156202bc46636830a2a27e97f34e5"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/pqc/experiment-comparison.ts",
+      "sha256": "3dd4751bbb7f60b01dfc18e793069372b10a831ab2cd45f59f984a71c05dd6eb"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/service/pqc/experiment-store.ts",
+      "sha256": "93dee78c5f7d47c082bc41c6276494ee4b6cf91b67c0ef0d7d28e5509a58fa1e"
     },
     {
       "kind": "source",
       "license_path": "web/LICENSE",
       "path": "web/src/service/pqc/generated/boundary.ts",
-      "sha256": "b7da3f61e7f556384582d3c3ff987fb03532a2d217119016d268e8a011a12ada"
+      "sha256": "999d76473ed572c70a282956f87dc28933974e5d49b18b41fd25846bbfcc0ab0"
     },
     {
       "kind": "source",
       "license_path": "web/LICENSE",
       "path": "web/src/service/pqc/generated/contracts.ts",
-      "sha256": "5119ac5cd3e885568374b0236fdc73397b9055ae5e32a0a24b319b9f8c7a3393"
+      "sha256": "e5397403a7754bbf247f30330169f4d8fb68f96aa6530e362f7e42eb0d73e961"
     },
     {
       "kind": "source",
       "license_path": "web/LICENSE",
       "path": "web/src/service/pqc/generated/defs.json",
-      "sha256": "e0cc1df58945eb487e7575931e882ec2fbc160f4be3a92d2fffbdad7d2bed4a0"
+      "sha256": "becbdfef967862bfa8603e9689612846ec3132b271b7da40ed4efaff489ffdcb"
     },
     {
       "kind": "source",
       "license_path": "web/LICENSE",
       "path": "web/src/service/pqc/generated/errors.json",
-      "sha256": "e7766f5542f02ee2dcd6dd6874f1090548db31797c8c1dce18b9fc1bdd5e8f7b"
+      "sha256": "75d6233807a23af331579d0f8c162957810d1ed0732555d3328e9294c001333e"
     },
     {
       "kind": "source",
       "license_path": "web/LICENSE",
       "path": "web/src/service/pqc/observations.ts",
-      "sha256": "73c842675811d6c64991d1d661ff8316373624fa339752bb377495ea5e8e3c84"
+      "sha256": "12aab5fa39c7d7fdb86d42d67084ed3bf89ffd59d5aaa898ce810abc9947e2ef"
     },
     {
       "kind": "source",
       "license_path": "web/LICENSE",
       "path": "web/src/service/pqc/store.ts",
-      "sha256": "bd5577e8c0e346fe416963d7960c43d888b7e28e2955f57613e281bd653f99d5"
+      "sha256": "b8051be5af3d1141fae66da86fff8d89e22a41b4120b2d04c44c5f60c71614ef"
     },
     {
       "kind": "source",
       "license_path": "web/LICENSE",
       "path": "web/src/service/pqc/types.ts",
-      "sha256": "094d3298b7234ec09c05f8e6708aae49a46435652c7ebb42b77e9725159ed111"
+      "sha256": "3e79ca75bd09df15b3b8def755ad164615e55942b0006de2b851a6b887ce0b3a"
     },
     {
       "kind": "source",
@@ -3928,7 +4318,7 @@
       "kind": "source",
       "license_path": "web/LICENSE",
       "path": "web/src/views/pqc/dashboard/cockpit.vue",
-      "sha256": "11e36ee7ef03055cd73b488e1ad62ac177de328e30570984e84e8f1bcdbe7caa"
+      "sha256": "0cfdcccc1d271bd41c65578de85fd343edca6d6c85e42f78f18d28b1b69fdf20"
     },
     {
       "kind": "source",
@@ -3940,37 +4330,49 @@
       "kind": "source",
       "license_path": "web/LICENSE",
       "path": "web/src/views/pqc/dashboard/modules/acceptance-curve.vue",
-      "sha256": "a80c0e5c23579e097acbac489214eebeef8185e0369cfed52354675914848ee0"
+      "sha256": "ea3d8e4f78a99d8f4380b43fb754283972c34ea08ea384bb5e03213155c411d4"
     },
     {
       "kind": "source",
       "license_path": "web/LICENSE",
       "path": "web/src/views/pqc/dashboard/modules/cockpit-panel.vue",
-      "sha256": "3ef07ac7ba34b6194be972c76645d1c82d53e61f381f37474ab9773bb5ee6498"
+      "sha256": "32f64c6847c3fc3cdf98d4f78c71248a8823e2bf849e12084e2c260231524707"
     },
     {
       "kind": "source",
       "license_path": "web/LICENSE",
       "path": "web/src/views/pqc/dashboard/modules/comparison-panel.vue",
-      "sha256": "7938e90bca63c27a440858cd8004454fdf626fa7b0398c26a5529fee77dbb154"
+      "sha256": "84cac5cfa8be502e96c3be47f9f21013b27268b7489e73f46dbff64f22fa6610"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/pqc/dashboard/modules/experiment-results.vue",
+      "sha256": "103203ad162d60122b2712547888ffb782a276107e61321d1d196c02ffa50b05"
     },
     {
       "kind": "source",
       "license_path": "web/LICENSE",
       "path": "web/src/views/pqc/dashboard/modules/processing-chain.vue",
-      "sha256": "759ab0e4fea03e143f003aa992be884a56e5c65817834b4ee781b5f649d002b6"
+      "sha256": "8da341efb377fc538946138a84ec842f7eb68cae569fa81f599314240badb6a7"
+    },
+    {
+      "kind": "source",
+      "license_path": "web/LICENSE",
+      "path": "web/src/views/pqc/payment/modules/experiment-settings.vue",
+      "sha256": "38eed4e4d276df945a4b963c8628fa7ab93f5a597a4bdbf2ed885da0fc031e20"
     },
     {
       "kind": "source",
       "license_path": "web/LICENSE",
       "path": "web/src/views/pqc/payment/modules/workbench-panel.vue",
-      "sha256": "e41a0e3fcd974bccdc3983136aa0422c6f075e26cb9e102848f4a4407aec8617"
+      "sha256": "da6d2681eee8e8a2b27d45c1cf945ba1ec7087bd9fae14048736b37fdf69f5a9"
     },
     {
       "kind": "source",
       "license_path": "web/LICENSE",
       "path": "web/src/views/pqc/payment/workbench.vue",
-      "sha256": "6e40aeee35d352ce1b915158e0cc87abe6cb0a6be57b6d1354d6197ff8565e10"
+      "sha256": "943dbb2907bdb07a5750dc364a89bd800db2542723b9ad364e33ed39abe132e5"
     },
     {
       "kind": "source",
@@ -4012,7 +4414,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "worker/pqc/README.md",
-      "sha256": "6f48ab3f99c01a98228a143794b2b1d7f33daca80cbe57f9c85d0cf75c0712dc"
+      "sha256": "a11912271fd1a211508260cb7f4e5054f1a60c6a74c2fa16ae2b9f3be752c1ee"
     },
     {
       "kind": "source",
@@ -4030,7 +4432,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "worker/pqc/engine.py",
-      "sha256": "65455c52172b1f80da61dcfb642ad2a1177c9d1a8de7ab7f464ada46dafbf3f0"
+      "sha256": "4ad0f407193f221f746a9273f6803f5fcc623c92aeeb4ef7d0900992cb55b60c"
     },
     {
       "kind": "source",
@@ -4054,7 +4456,7 @@
       "kind": "source",
       "license_path": "LICENSE",
       "path": "worker/pqc/runtime.py",
-      "sha256": "467234709d9ef8ceed05c124047b19a4c07bf2af404933ca7e0f828386d682bf"
+      "sha256": "d4ff332fffd9eb71efb772543f61f17d11076ba29a23b720a5d6bb06c3c99043"
     }
   ],
   "project_id": "75254d37-4d73-4381-a770-e906c23fa76c",

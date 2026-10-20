@@ -35,7 +35,7 @@ def stage_migrations(runtime_directory: Path) -> str:
         (parent / "__init__.py", b""),
         (app / "__init__.py", b""),
         (app / "0001_initial.py", INITIAL.read_bytes()),
-        (app / "0002_pqc_business.py", INCREMENT.read_bytes()),
+        *((app / source.name, source.read_bytes()) for source in sorted(INCREMENT.parent.glob("[0-9][0-9][0-9][0-9]_*.py"))),
     ):
         with path.open("xb") as output:
             output.write(content)

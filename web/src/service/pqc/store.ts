@@ -606,20 +606,10 @@ export const usePqcRunStore = defineStore('pqc-run', () => {
           return;
         }
         recentRuns.value = summaries;
-        const complete: ComparedRun[] = [];
-        // A queued or failed recent Run may have no committed result. Keep
-        // scanning the bounded history until two actual results are found.
-        for (const candidate of summaries.slice(0, 20)) {
-          if (controller.signal.aborted || !isRunScopeCurrent(generation) || requestGeneration !== recentGeneration)
-            return;
-          const committed = await readRunResultOnce(candidate.run_id, controller.signal);
-          if (committed?.run_id === candidate.run_id) complete.push({ result: committed, displayMode: 'history' });
-          if (complete.length === 2) break;
-        }
-        if (controller.signal.aborted || !isRunScopeCurrent(generation) || requestGeneration !== recentGeneration) {
-          return;
-        }
-        comparisons.value = complete;
+        // The Group result endpoint owns complete comparison pagination.
+        // The legacy Run picker needs summaries only; opening a page must not
+        // download twenty unrelated historical result payloads.
+        comparisons.value = [];
       } catch (caught) {
         if (isRunScopeCurrent(generation) && requestGeneration === recentGeneration) setError(caught, generation);
       }

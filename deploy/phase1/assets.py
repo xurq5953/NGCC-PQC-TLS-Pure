@@ -1,4 +1,4 @@
-"""P10 offline assets, bound to current P08 evidence and frozen build inputs.
+"""P10 offline assets, bound to current UI evidence and frozen build inputs.
 
 Preparation draft only. ``prepare`` is an explicit offline build operation;
 normal service startup only validates the already-published asset tree.
@@ -7,6 +7,7 @@ normal service startup only validates the already-published asset tree.
 from __future__ import annotations
 
 import ctypes
+import fcntl
 import hashlib
 import importlib.util
 import json
@@ -28,6 +29,7 @@ ASSETS = RUNTIME / "p10-assets"
 STAGE_WEB = DATA / "framework/p08-stage/project/web"
 TOOLS = ROOT / ".runtime/tools"
 P08_EVIDENCE = ROOT / ".plan/evidence/P08.json"
+EXPERIMENT_EVIDENCE = ROOT / ".plan/evidence/experiment-settings-01.json"
 ROUTE_PLAN = ROOT / "Plan/tools/route_plan.py"
 NODE_REL = ".runtime/tools/node-v24.16.0-linux-x64/bin/node"
 PNPM_REL = ".runtime/tools/pnpm"
@@ -254,11 +256,12 @@ def _expected_build_inputs() -> dict[str, Any]:
     lockfiles = lock.get("framework_lockfiles")
     if not isinstance(lockfiles, dict) or lockfiles.get("web/pnpm-lock.yaml") != pnpm_lock_sha:
         raise RuntimeError("The frontend lockfile differs from the frozen environment lock")
-    snapshot, evidence_sha, snapshot_sha = _p08_source_snapshot()
+    snapshot, evidence_sha, snapshot_sha, evidence_plan = _ui_source_snapshot()
     return {
-        "p08_source_snapshot": snapshot,
-        "p08_evidence_sha256": evidence_sha,
-        "p08_source_snapshot_sha256": snapshot_sha,
+        "ui_source_snapshot": snapshot,
+        "ui_evidence_sha256": evidence_sha,
+        "ui_source_snapshot_sha256": snapshot_sha,
+        "ui_evidence_plan_id": evidence_plan,
         "frontend_source_sha256": _input_tree_sha256(ROOT / "web"),
         "justfile_sha256": _digest_file(ROOT / "justfile"),
         "frontend_lock_sha256": pnpm_lock_sha,
@@ -267,6 +270,39 @@ def _expected_build_inputs() -> dict[str, Any]:
         "frontend_build": dict(_BUILD_SETTINGS),
         "iconify_prefixes": list(ICONS),
     }
+
+
+def _ui_source_snapshot() -> tuple[dict[str, Any], str, str, str]:
+    if not EXPERIMENT_EVIDENCE.exists():
+        snapshot, evidence_sha, snapshot_sha = _p08_source_snapshot()
+        return snapshot, evidence_sha, snapshot_sha, "P08"
+    evidence, raw = _load_json(EXPERIMENT_EVIDENCE, maximum=_MAX_EVIDENCE)
+    if evidence.get("plan_id") != "EXPERIMENT-SETTINGS-01" or evidence.get("status") != "PASS":
+        raise RuntimeError("Current experiment-settings acceptance must pass before preparing assets")
+    gates = evidence.get("gates", [])
+    if {item.get("id") for item in gates if item.get("status") == "PASS"} != {f"G{number:02}" for number in range(1, 11)}:
+        raise RuntimeError("Experiment-settings acceptance gates are incomplete")
+    recorded = evidence.get("source_snapshot", {}).get("files")
+    if not isinstance(recorded, list):
+        raise RuntimeError("Experiment-settings acceptance has no source inventory")
+    # Lifecycle/build tooling has its own regression checks. Do not relabel
+    # historic P08 evidence or treat those checks as new crypto execution.
+    scopes = ("app/business/pqc/", "worker/pqc/", "profiles/", "contracts/v1/", "tools/contracts/", "web/src/service/pqc/", "web/src/views/pqc/")
+    rows = [row for row in recorded if isinstance(row, dict) and isinstance(row.get("path"), str) and row["path"].startswith(scopes)]
+    names = {row["path"] for row in rows}
+    current = set()
+    for scope in scopes:
+        for path in (ROOT / scope).rglob("*"):
+            if path.is_file() and not any(part in {"__pycache__", ".pytest_cache"} for part in path.parts):
+                current.add(path.relative_to(ROOT).as_posix())
+    if not rows or len(names) != len(rows) or names != current:
+        raise RuntimeError("Experiment-settings acceptance source inventory is incomplete or stale")
+    for row in rows:
+        path = ROOT / row["path"]
+        if path.resolve(strict=True) != path or _digest_file(path) != row.get("sha256"):
+            raise RuntimeError("Experiment-settings accepted production source changed: " + row["path"])
+    snapshot = {"plan_id": "EXPERIMENT-SETTINGS-01", "files": rows}
+    return snapshot, hashlib.sha256(raw).hexdigest(), _canonical_json_sha256(snapshot), "EXPERIMENT-SETTINGS-01"
 
 
 def _verify_staged_sources(project: Path, inputs: dict[str, Any]) -> None:
@@ -728,6 +764,48 @@ def prepare() -> dict[str, Any]:
                 if original_error is None:
                     raise RuntimeError("P10 private staging cleanup was blocked; diagnostics remain in staging") from cleanup_error
                 raise RuntimeError("P10 preparation failed and safe staging cleanup was blocked") from original_error
+
+
+def refresh() -> dict[str, Any]:
+    """Retain a verified old build before an explicit offline rebuild, while stopped."""
+    from . import manager
+
+    manager._private_control()
+    descriptor = os.open(manager.CONTROL / "deployment.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    archive = None
+    try:
+        info = os.fstat(descriptor)
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) != 0o600:
+            raise RuntimeError("P10 deployment lock is not private")
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if manager.MARKER.exists() or manager.MARKER.is_symlink() or manager.SOCKET.exists() or manager.SOCKET.is_symlink():
+            raise RuntimeError("Stop and recover the P10 manager before refreshing assets")
+        for profile in ("main", "clean"):
+            if any(
+                (RUNTIME / relative).exists() or (RUNTIME / relative).is_symlink()
+                for relative in (
+                    f"application-p10-{profile}/process.json",
+                    f"runs-p10-{profile}/active-worker.json",
+                    *(f"p10-{profile}/services/{role}.owner.json" for role in ("api", "serial-worker", "static-ui")),
+                )
+            ):
+                raise RuntimeError("P10 service ownership remains; refusing to refresh assets")
+        inputs = _expected_build_inputs()
+        if ASSETS.exists() or ASSETS.is_symlink():
+            prior, _ = _load_json(ASSETS / "manifest.json", maximum=_MAX_MANIFEST)
+            _manifest_at(ASSETS, prior.get("build_inputs"))
+            if prior["build_inputs"] == inputs:
+                return {"status": "PREPARED", "manifest": prior, "reused": True}
+            archive = RUNTIME / ("p10-assets-retained-" + uuid.uuid4().hex)
+            _rename_noreplace(ASSETS, archive)
+        try:
+            return prepare()
+        except BaseException:
+            if archive is not None and not ASSETS.exists() and not ASSETS.is_symlink():
+                _rename_noreplace(archive, ASSETS)
+            raise
+    finally:
+        os.close(descriptor)
 
 
 def instance_config(profile: str) -> life.InstanceConfig:

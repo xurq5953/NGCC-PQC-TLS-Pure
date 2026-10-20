@@ -254,6 +254,10 @@ def _check_provisioned(paths: dict[str, Any]) -> None:
     source_migration = Path(p07_runtime.ROOT) / "app/business/pqc/business/migrations/0002_pqc_business.py"
     if bank.read(migration_path, 1024 * 1024) != source_migration.read_bytes():
         raise RuntimeError("P10 staged P06 migration differs from the reviewed source")
+    for source in sorted(source_migration.parent.glob("[0-9][0-9][0-9][0-9]_*.py")):
+        staged = migration_path.parent / source.name
+        if not staged.is_file() or staged.is_symlink() or bank.read(staged, 1024 * 1024) != source.read_bytes():
+            raise RuntimeError("Experiment settings migration must be explicitly provisioned before startup")
     try:
         completion = json.loads(bank.read(completion_path, 4096).decode("utf-8"), object_pairs_hook=_pairs_no_duplicates)
     except (FileNotFoundError, RuntimeError, json.JSONDecodeError) as exc:

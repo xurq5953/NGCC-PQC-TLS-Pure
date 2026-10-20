@@ -153,13 +153,15 @@ def publish_result(run_id: str, result: dict[str, Any]) -> dict[str, Any]:
     return published
 
 
-def list_public_artifacts(run_id: str, *, committed_result: bytes | None) -> list[dict[str, Any]]:
+def list_public_artifacts(run_id: str, *, committed_result: bytes | None, inputs_confirmed: bool = True) -> list[dict[str, Any]]:
     """List fixed resources, using only already verified committed result bytes."""
     from . import runtime_files as files
 
     root = files.run_directory(run_id)
     values = []
     for artifact_id, name in PUBLIC_ARTIFACT_IDS.items():
+        if not inputs_confirmed and artifact_id != "result":
+            continue
         if artifact_id == "result":
             if committed_result is None:
                 continue

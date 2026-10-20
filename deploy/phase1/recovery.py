@@ -649,7 +649,7 @@ def _assert_socket_endpoint_absent() -> None:
         raise RuntimeError("the kernel Unix-socket table cannot be inspected") from error
     for line in rows:
         fields = line.split()
-        if len(fields) >= 8 and fields[-1] == str(manager.SOCKET):
+        if len(fields) >= 8 and (fields[-1] == str(manager.SOCKET) or fields[-1].startswith("/proc/self/fd/") and fields[-1].endswith("/" + manager.SOCKET.name)):
             raise RuntimeError("P10 control socket still has a kernel endpoint")
 
 

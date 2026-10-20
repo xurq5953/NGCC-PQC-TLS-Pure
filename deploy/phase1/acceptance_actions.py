@@ -791,8 +791,8 @@ def demo_audit() -> dict[str, Any]:
         raise ActionBlocked("private screenshot bytes do not match the exact G03 projection hashes")
     assertions[0] += 1
     inputs = assets._expected_build_inputs()
-    source_sha = inputs.get("p08_source_snapshot_sha256")
-    evidence_sha = inputs.get("p08_evidence_sha256")
+    source_sha = inputs.get("ui_source_snapshot_sha256")
+    evidence_sha = inputs.get("ui_evidence_sha256")
     if (
         not _SHA.fullmatch(str(source_sha))
         or not _SHA.fullmatch(str(evidence_sha))

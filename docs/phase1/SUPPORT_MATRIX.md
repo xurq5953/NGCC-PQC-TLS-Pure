@@ -41,3 +41,7 @@ Profile 独立于付款签名三元组。`tls-hybrid-v1` 的预期 group 是混�
 |Python|`3.12.15`|PSF-2.0 with included notices。|
 
 `oqs-demos` 在锁定 commit 的许可证为 `NOASSERTION`，只作为参考并明确排除交付。不能从 `source-selection.json`、表格或历史 report 手工推断当前 gate PASS；P10-G06 要在实际展开包中核对许可证、来源、hash 和排除项。
+
+## 实验控制扩展 1.1.0
+
+核心签名与结果契约仍为1.0.0。批次管理、多签名/密钥建立/场景选择、B×S×K×F矩阵、组级幂等、延迟物化与完整分页结果使用控制扩展1.1.0。当前TLS绑定仍仅X25519与X25519MLKEM768。安全分类按精确算法/参数关联来源；元数据包含某个等级不表示当前原生库或TLS已接入它。Aigis MODE2 SM3来源未登记时显示未知，不套用其他Aigis参数声明。

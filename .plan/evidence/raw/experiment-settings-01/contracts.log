@@ -1,0 +1,9 @@
+contract assembly verified
+{"status": "PASS", "files_checked": ["boundary-fixtures.json", "boundary.ts", "contracts.ts", "field-map.json", "models.py"], "source_sha256": "9d96889c5d089a81443c44bc9b83635c7df1eb4b85dca17818ae2f70823f8597"}
+contract digest verified
+{"assertions": 341, "gate_id": "P02-G01", "known_limits": [], "skipped": 0, "status": "PASS"}
+{"assertions": 57, "gate_id": "P02-G02", "known_limits": [], "skipped": 0, "status": "PASS"}
+{"assertions": 131, "gate_id": "P02-G03", "known_limits": [], "skipped": 0, "status": "PASS"}
+{"assertions": 17, "gate_id": "P02-G04", "known_limits": [], "skipped": 0, "status": "PASS"}
+{"assertions": 19, "gate_id": "P02-G05", "known_limits": [], "skipped": 0, "status": "PASS"}
+{"assertions": 347, "gate_id": "P02-G06", "known_limits": [], "skipped": 0, "status": "PASS"}

@@ -13,7 +13,10 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTRACTS = ROOT / "contracts/v1"
 FORMAL = ["algorithm_manifest", "effective_capabilities", "crypto_task", "crypto_result", "dataset", "run_config",
           "run_event", "run_result", "payment_packet", "acceptance_result", "tls_profile", "run_context"]
-SOURCES = ["defs.json", "capability-fragments.json", "crypto-fragments.json", "business-fragments.json"]
+CORE_FORMAL = tuple(FORMAL)
+from .define_experiments import FORMAL as CONTROL_FORMAL
+FORMAL = [*CORE_FORMAL, *CONTROL_FORMAL]
+SOURCES = ["defs.json", "capability-fragments.json", "crypto-fragments.json", "business-fragments.json", "experiment-fragments.json"]
 
 
 def serialize(value):

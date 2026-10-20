@@ -1,6 +1,6 @@
 <!-- Presentational panel. Route state and IO are owned by workbench.vue. -->
 <script setup lang="ts">
-import { computed, h, ref } from 'vue';
+import { computed, h } from 'vue';
 import { NTag } from 'naive-ui';
 import type { DataTableColumns } from 'naive-ui';
 import type { Payment, TlsProfile } from '@/service/pqc/generated/contracts';
@@ -40,79 +40,13 @@ const emit = defineEmits<{
   refresh: [];
 }>();
 
-const generationCount = ref<1 | 100 | 1000>(100);
-const seed = ref<number | null>(null);
-const selectedCapabilityKey = ref<string | null>(null);
-const selectedProfileId = ref<TlsProfile['id'] | null>(null);
-const faultSelected = ref(false);
-
 const ACTIVE_RUN_STATES = new Set(['QUEUED', 'PREFLIGHT', 'PREPARING', 'RUNNING', 'FINALIZING']);
-
-function capabilityKey(entry: CapabilityEntry): string {
-  const manifest = entry.manifest;
-  return `${manifest.algorithm_id}::${manifest.parameter_set_id}::${manifest.implementation_id}`;
-}
-
-const signatureCapabilities = computed(() =>
-  props.capabilities.filter(
-    ({ manifest, capability }) =>
-      manifest.kind === 'signature' &&
-      manifest.algorithm_id === capability.algorithm_id &&
-      manifest.parameter_set_id === capability.parameter_set_id &&
-      manifest.implementation_id === capability.implementation_id
-  )
-);
-
-const signatureOptions = computed(() =>
-  signatureCapabilities.value.map(entry => {
-    const { algorithm_id, parameter_set_id, implementation_id } = entry.manifest;
-    const status = entry.capability.available
-      ? '可用'
-      : `不可用 · 原因：${entry.capability.reason_code ?? '未提供原因'}`;
-
-    return {
-      label: `${algorithm_id} / ${parameter_set_id} / ${implementation_id} · ${status}`,
-      value: capabilityKey(entry),
-      disabled: !entry.capability.available
-    };
-  })
-);
-
-const selectedCapability = computed(
-  () => signatureCapabilities.value.find(entry => capabilityKey(entry) === selectedCapabilityKey.value) ?? null
-);
-
-const selectedProfile = computed(() => props.profiles.find(profile => profile.id === selectedProfileId.value) ?? null);
 
 const runHasActiveState = computed(() => {
   const state = props.runView?.summary.state;
   return state !== undefined && ACTIVE_RUN_STATES.has(state);
 });
 const canCancel = computed(() => props.runView?.displayMode === 'realtime' && runHasActiveState.value && !props.busy);
-
-const validSeed = computed(
-  () => seed.value !== null && Number.isInteger(seed.value) && seed.value >= 0 && seed.value <= 0xffffffff
-);
-
-const canGenerate = computed(() => !props.busy && validSeed.value);
-const canFreeze = computed(
-  () => !props.busy && props.itemsReady && props.total !== null && props.dataset?.state === 'DRAFT' && props.total > 0
-);
-const canStart = computed(
-  () =>
-    !props.busy &&
-    !props.runLoading &&
-    !props.capabilityLoading &&
-    !runHasActiveState.value &&
-    props.dataset?.state === 'FROZEN' &&
-    selectedCapability.value?.capability.available === true &&
-    selectedProfile.value !== null &&
-    (!faultSelected.value || props.demoAvailable)
-);
-
-const faultPlan = computed<StartSelection['fault_plan']>(() =>
-  faultSelected.value && props.demoAvailable ? 'first-amount-plus-one' : null
-);
 
 const runDatasetMatches = computed(() => {
   const dataset = props.dataset;
@@ -283,33 +217,6 @@ function stateLabel(state: NonNullable<RunView['summary']>['state']): string {
   return labels[state];
 }
 
-function emitGenerate(): void {
-  if (props.busy || !validSeed.value || seed.value === null) return;
-  emit('generate', generationCount.value, seed.value);
-}
-
-function emitFreeze(): void {
-  if (!canFreeze.value) return;
-  emit('freeze');
-}
-
-function emitStart(): void {
-  const capability = selectedCapability.value;
-  const profile = selectedProfile.value;
-  if (!canStart.value || !capability || !profile) return;
-
-  emit('start', {
-    algorithm: {
-      algorithm_id: capability.capability.algorithm_id,
-      parameter_set_id: capability.capability.parameter_set_id,
-      implementation_id: capability.capability.implementation_id
-    },
-    tls_profile_id: profile.id,
-    packet_size: 100,
-    fault_plan: faultPlan.value
-  });
-}
-
 function emitCancel(): void {
   const runId = summary.value?.run_id;
   if (props.busy || props.runView?.displayMode !== 'realtime' || !runHasActiveState.value || !runId) return;
@@ -328,11 +235,11 @@ function emitRefresh(): void {
       <div class="page-heading">
         <div class="eyebrow">PQC · 实验控制台</div>
         <h1>模拟付款指令工作台</h1>
-        <p>生成并冻结模拟批次，选择付款签名能力与独立 TLS Profile，再查看真实受理结果。</p>
+        <p>查看批次明细或独立子 Run 的真实受理结果。实验组配置由上方实验设置管理。</p>
       </div>
       <div class="header-status">
         <NTag :type="dataset?.state === 'FROZEN' ? 'success' : 'default'" size="small">
-          {{ dataset?.state === 'FROZEN' ? '批次已冻结' : dataset ? '批次待冻结' : '尚无批次' }}
+          {{ dataset?.state === 'FROZEN' ? '批次已冻结' : dataset ? '开始实验时自动固化' : '尚无批次' }}
         </NTag>
         <NTag v-if="runView" :type="runView.displayMode === 'history' ? 'warning' : 'info'" size="small">
           {{ runView.displayMode === 'history' ? '历史结果' : '实时运行' }}
@@ -354,182 +261,10 @@ function emitRefresh(): void {
     </NAlert>
 
     <section class="top-grid">
-      <div class="control-column">
-        <NCard :bordered="false" class="surface-card" size="small">
-          <template #header>
-            <div class="card-heading">
-              <span class="card-index">01</span>
-              <div>
-                <h2>准备模拟批次</h2>
-                <p>使用固定种子可复现业务数据；数据生成不代表真实资金交易。</p>
-              </div>
-            </div>
-          </template>
-
-          <div class="batch-controls">
-            <div class="field-block count-field">
-              <label>生成笔数</label>
-              <NRadioGroup
-                v-model:value="generationCount"
-                data-testid="pqc-payment-generation-count"
-                size="small"
-                :disabled="busy"
-              >
-                <NRadioButton :value="1">1 笔</NRadioButton>
-                <NRadioButton :value="100">100 笔</NRadioButton>
-                <NRadioButton :value="1000">1,000 笔</NRadioButton>
-              </NRadioGroup>
-            </div>
-            <div class="field-block seed-field">
-              <label for="business-seed">业务种子（uint32）</label>
-              <NInputNumber
-                id="business-seed"
-                v-model:value="seed"
-                data-testid="pqc-payment-seed"
-                :min="0"
-                :max="4294967295"
-                :precision="0"
-                :show-button="false"
-                :disabled="busy"
-                placeholder="请输入种子"
-                size="small"
-              />
-            </div>
-            <NButton
-              data-testid="pqc-payment-generate"
-              type="primary"
-              :disabled="!canGenerate"
-              :loading="busy && !error"
-              @click="emitGenerate"
-            >
-              生成模拟指令
-            </NButton>
-          </div>
-
-          <div class="dataset-strip">
-            <div class="dataset-identity">
-              <span class="meta-label">当前 Dataset</span>
-              <span v-if="dataset" class="mono-text">{{ dataset.dataset_id }}</span>
-              <span v-else class="muted-text">尚未生成</span>
-            </div>
-            <div class="dataset-identity compact-identity">
-              <span class="meta-label">记录数</span>
-              <strong>{{ total === null ? '尚未加载' : total.toLocaleString() }}</strong>
-            </div>
-            <NButton
-              data-testid="pqc-payment-freeze"
-              size="small"
-              :disabled="!canFreeze"
-              :loading="busy && !error"
-              @click="emitFreeze"
-            >
-              冻结批次
-            </NButton>
-          </div>
-        </NCard>
-
-        <NCard :bordered="false" class="surface-card capability-card" size="small">
-          <template #header>
-            <div class="card-heading">
-              <span class="card-index">02</span>
-              <div>
-                <h2>选择实验能力</h2>
-                <p>付款签名与 TLS Profile 分别选择，算法选项来自当前能力记录。</p>
-              </div>
-            </div>
-          </template>
-
-          <div class="selection-grid">
-            <div class="field-block">
-              <label>付款签名实现</label>
-              <NSelect
-                v-model:value="selectedCapabilityKey"
-                data-testid="pqc-payment-signature-selector"
-                :options="signatureOptions"
-                :loading="capabilityLoading"
-                :disabled="busy || capabilityLoading || signatureOptions.length === 0"
-                size="small"
-                filterable
-                placeholder="选择可用的签名三元组"
-              />
-              <div v-if="selectedCapability" class="selection-note">
-                请求实现：{{ selectedCapability.capability.requested_implementation }}
-                <span>·</span>
-                实际实现：{{ selectedCapability.capability.actual_implementation }}
-              </div>
-              <NAlert
-                v-else-if="!capabilityLoading && signatureOptions.length === 0"
-                class="inline-alert"
-                type="warning"
-                :show-icon="false"
-              >
-                暂无签名能力记录。KEM 能力不会显示在付款签名选项中。
-              </NAlert>
-            </div>
-
-            <div class="field-block">
-              <label>TLS Profile</label>
-              <NSelect
-                v-model:value="selectedProfileId"
-                data-testid="pqc-payment-tls-profile-selector"
-                :options="
-                  profiles.map(profile => ({
-                    label: `${profile.id} · TLS ${profile.tls_version} / ${profile.expected_group}`,
-                    value: profile.id
-                  }))
-                "
-                :disabled="busy || profiles.length === 0"
-                size="small"
-                placeholder="选择 TLS Profile"
-              />
-              <div v-if="selectedProfile" class="selection-note">
-                TLS {{ selectedProfile.tls_version }}
-                <span>·</span>
-                预期组 {{ selectedProfile.expected_group }}
-              </div>
-              <div v-else-if="profiles.length === 0" class="selection-note">尚无可选 Profile</div>
-            </div>
-          </div>
-
-          <div class="demo-row">
-            <div class="demo-copy">
-              <strong>受控篡改演示</strong>
-              <span>仅在支持 DEMO_MODE 时可选；会修改已签名传输副本金额 +1 分，不改冻结 Dataset。</span>
-            </div>
-            <NCheckbox
-              v-model:checked="faultSelected"
-              :disabled="busy || !demoAvailable"
-              aria-label="选择固定首笔金额增加一分的演示故障"
-            >
-              {{ demoAvailable ? '选择固定故障' : '当前不可用' }}
-            </NCheckbox>
-          </div>
-          <div class="start-row">
-            <span class="packet-note">固定包大小：100 笔 · 顺序执行</span>
-            <NButton
-              data-testid="pqc-payment-start"
-              type="primary"
-              :disabled="!canStart"
-              :loading="busy && !error"
-              @click="emitStart"
-            >
-              开始实验
-            </NButton>
-            <NButton
-              v-if="runView?.displayMode === 'realtime' && runHasActiveState"
-              data-testid="pqc-payment-cancel"
-              type="warning"
-              :disabled="!canCancel"
-              :loading="busy && !error"
-              @click="emitCancel"
-            >
-              取消运行
-            </NButton>
-          </div>
-        </NCard>
-      </div>
-
-      <aside class="result-column">
+      <aside class="result-column" style="grid-column: 1 / -1">
+        <NButton v-if="canCancel" data-testid="pqc-payment-cancel" type="warning" class="mb-3" @click="emitCancel">
+          取消当前子 Run
+        </NButton>
         <NCard :bordered="false" class="surface-card summary-card" size="small">
           <template #header>
             <div class="summary-heading">

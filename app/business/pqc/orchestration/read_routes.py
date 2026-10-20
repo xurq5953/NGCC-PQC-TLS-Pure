@@ -38,9 +38,15 @@ async def run_artifacts(run_id: UUID, user=DependAuth):
     actor = actor_from_user(user)
 
     async def operation():
-        await business.get_run(actor, run_id)
+        run = await business.get_run(actor, run_id)
         committed = await authoritative_result(actor, run_id)
-        artifacts = list_public_artifacts(str(run_id), committed_result=committed)
+        from ..domain.models import ExperimentCase
+
+        case = await ExperimentCase.filter(run_id=run_id, phase="CANCELLED").first() if run.get("state") == "CANCELLED" else None
+        if case is None or case.materialization_error is None:
+            artifacts = list_public_artifacts(str(run_id), committed_result=committed)
+        else:
+            artifacts = list_public_artifacts(str(run_id), committed_result=committed, inputs_confirmed=False)
         return {"run_id": str(run_id), "artifacts": artifacts}
 
     return await control_response(operation())
@@ -51,8 +57,13 @@ async def run_artifact(run_id: UUID, artifact_id: str, user=DependAuth):
     actor = actor_from_user(user)
 
     async def operation():
-        await business.get_run(actor, run_id)
+        run = await business.get_run(actor, run_id)
         name = public_artifact_name(artifact_id)
+        from ..domain.models import ExperimentCase
+
+        case = await ExperimentCase.filter(run_id=run_id, phase="CANCELLED").first() if run.get("state") == "CANCELLED" else None
+        if case is not None and case.materialization_error is not None and name != "result.json":
+            raise ContractError("CONTENT_CONFLICT", "Cancelled before input confirmation; preserved input is not an executed artifact")
         if name == "result.json":
             raw = await authoritative_result(actor, run_id)
             if raw is None:

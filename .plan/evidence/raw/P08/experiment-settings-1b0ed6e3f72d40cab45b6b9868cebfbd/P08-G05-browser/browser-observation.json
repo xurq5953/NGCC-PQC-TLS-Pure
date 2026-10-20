@@ -1,0 +1,1590 @@
+{
+  "schema": "P08_BROWSER_OBSERVATION_1",
+  "gate": "P08-G05",
+  "status": "ERROR",
+  "formal_pass": false,
+  "assertions": [
+    {
+      "name": "fixed_playwright_1_59_1",
+      "passed": true,
+      "detail": "1.59.1"
+    },
+    {
+      "name": "real_login_form_completed",
+      "passed": true
+    },
+    {
+      "name": "G05_eight_real_Run_404_records",
+      "passed": true
+    },
+    {
+      "name": "real_login_form_completed",
+      "passed": true
+    },
+    {
+      "name": "G07_close_and_reopen_reads_the_same_persistent_group",
+      "passed": true
+    },
+    {
+      "name": "G05_group_completed_without_execution_failure",
+      "passed": true
+    },
+    {
+      "name": "G05_all_combinations_visible",
+      "passed": true
+    },
+    {
+      "name": "G05_unique_reserved_Run_IDs",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G08_old_run_only_link_restores_without_creation",
+      "passed": true
+    },
+    {
+      "name": "G05_refresh_is_read_only",
+      "passed": true
+    },
+    {
+      "name": "G10_reuse_creates_new_group",
+      "passed": true
+    },
+    {
+      "name": "G10_reuse_keeps_exact_dataset_and_parameters",
+      "passed": true
+    },
+    {
+      "name": "G05_group_completed_without_execution_failure",
+      "passed": true
+    },
+    {
+      "name": "G05_all_combinations_visible",
+      "passed": true
+    },
+    {
+      "name": "G05_unique_reserved_Run_IDs",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G10_fault_matrix_has_sixteen_cases_808_records",
+      "passed": true
+    },
+    {
+      "name": "G05_group_completed_without_execution_failure",
+      "passed": true
+    },
+    {
+      "name": "G05_all_combinations_visible",
+      "passed": true
+    },
+    {
+      "name": "G05_unique_reserved_Run_IDs",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G05_actual_packet_group_matches_binding",
+      "passed": true
+    },
+    {
+      "name": "G05_classical_certificate_remains_separate",
+      "passed": true
+    },
+    {
+      "name": "G10_no_Run_identity_reused",
+      "passed": true
+    },
+    {
+      "name": "same_control_interface_has_at_most_one_uncompleted_request",
+      "passed": false
+    }
+  ],
+  "run_ids": [
+    "c1eee70b-5f0d-47bb-b5c4-4b76dbfc2b13",
+    "eb7962c1-8f29-46cc-86c6-c83f1cd8350f",
+    "d48da30c-d6f4-415d-abb4-77ff872e754f",
+    "a4ea7246-1d37-4984-92c8-67817fb0edb5",
+    "83954896-c212-4e8f-a1d1-d3625bd15a90",
+    "6785e4ea-a7e4-417a-8faf-df298060d15b",
+    "ab647869-f219-4087-a0bc-e0222ce834d0",
+    "457a88d3-4137-4456-a53e-806655d74ee0",
+    "cbac53ca-08c5-47f1-ba83-583b46beb37e",
+    "ec1aae1c-29f5-413f-ada9-6f1a0f8f0572",
+    "463e43cb-1865-4684-94f9-e1fdf23c2799",
+    "37c484a5-bbc0-4054-863d-a94b8d6c0c74",
+    "475940b2-ff4d-47e4-8b4f-f21d911c25ef",
+    "0449d63a-07e3-4653-a2e9-35496397458d",
+    "f396fb5b-2d5b-4d64-a27a-d3cb2bfe2d7f",
+    "c9c674bf-06cf-4ca0-a627-5ea616ac39dd",
+    "cfd75273-a694-416e-a86b-8c0ef1a4e95c",
+    "83ddacba-33ce-4cfa-a074-399c1a8eb110",
+    "18e987ba-9e98-4c59-a541-348054b44357",
+    "0e214c2d-dea9-4102-a960-7aa5d4f96066",
+    "4e5df757-e4aa-4033-a3a2-2d94e319e003",
+    "0829888f-80c5-4aa1-a27d-234cf65c70f3",
+    "1de9aeb6-21fd-4088-9ba0-bd19be559f94",
+    "b6516b9e-7392-4fc0-94aa-06d59737963f",
+    "05038584-1448-43a2-871a-7b00a7c047de",
+    "9ef15351-caec-47c5-be72-a61a0d699306",
+    "30a32941-2203-42ef-ae3c-76f2db2c688c",
+    "a3ebffa6-bd35-4a46-a238-de997b1087bf",
+    "8526187f-e26a-4ff2-a429-fdf2fb2ae916",
+    "ded6b257-fbed-4522-9c97-37674cfd2812",
+    "0aed6ef2-b6d5-4f93-98bb-e478593b6c18",
+    "89a87619-92ae-4609-ae9c-516ccffc938d"
+  ],
+  "dataset_ids": [
+    "af4c54f6-578a-404e-b40f-bd7498cd1007",
+    "c6be2271-7417-46a3-9f98-906306ca5da0"
+  ],
+  "screenshots": [
+    "failure-page.png"
+  ],
+  "request_counts": {
+    "GET /api/v1/business/pqc/v1/experiment-options": 42,
+    "GET /api/v1/business/pqc/v1/datasets": 41,
+    "GET /api/v1/business/pqc/v1/experiments": 76,
+    "GET /api/v1/business/pqc/v1/capabilities": 74,
+    "GET /api/v1/business/pqc/v1/runs": 106,
+    "POST /api/v1/business/pqc/v1/datasets": 1,
+    "POST /api/v1/business/pqc/v1/experiments/preview": 3,
+    "POST /api/v1/business/pqc/v1/experiments": 3,
+    "GET /api/v1/business/pqc/v1/experiments/2024f9e6-5d2f-4cca-a343-7bcc6c9f8e74": 33,
+    "GET /api/v1/business/pqc/v1/experiments/2024f9e6-5d2f-4cca-a343-7bcc6c9f8e74/results": 33,
+    "GET /api/v1/business/pqc/v1/runs/c1eee70b-5f0d-47bb-b5c4-4b76dbfc2b13": 4,
+    "GET /api/v1/business/pqc/v1/runs/c1eee70b-5f0d-47bb-b5c4-4b76dbfc2b13/events": 4,
+    "GET /api/v1/business/pqc/v1/datasets/af4c54f6-578a-404e-b40f-bd7498cd1007": 32,
+    "GET /api/v1/business/pqc/v1/datasets/af4c54f6-578a-404e-b40f-bd7498cd1007/items": 28,
+    "GET /api/v1/business/pqc/v1/runs/c1eee70b-5f0d-47bb-b5c4-4b76dbfc2b13/result": 4,
+    "GET /api/v1/business/pqc/v1/runs/c1eee70b-5f0d-47bb-b5c4-4b76dbfc2b13/artifacts": 4,
+    "GET /api/v1/business/pqc/v1/runs/c1eee70b-5f0d-47bb-b5c4-4b76dbfc2b13/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/c1eee70b-5f0d-47bb-b5c4-4b76dbfc2b13/artifacts/observations": 3,
+    "GET /api/v1/business/pqc/v1/runs/eb7962c1-8f29-46cc-86c6-c83f1cd8350f": 3,
+    "GET /api/v1/business/pqc/v1/runs/eb7962c1-8f29-46cc-86c6-c83f1cd8350f/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/eb7962c1-8f29-46cc-86c6-c83f1cd8350f/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/eb7962c1-8f29-46cc-86c6-c83f1cd8350f/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/eb7962c1-8f29-46cc-86c6-c83f1cd8350f/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/eb7962c1-8f29-46cc-86c6-c83f1cd8350f/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/d48da30c-d6f4-415d-abb4-77ff872e754f": 3,
+    "GET /api/v1/business/pqc/v1/runs/d48da30c-d6f4-415d-abb4-77ff872e754f/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/d48da30c-d6f4-415d-abb4-77ff872e754f/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/d48da30c-d6f4-415d-abb4-77ff872e754f/result": 2,
+    "GET /api/v1/business/pqc/v1/runs/d48da30c-d6f4-415d-abb4-77ff872e754f/artifacts": 2,
+    "GET /api/v1/business/pqc/v1/runs/d48da30c-d6f4-415d-abb4-77ff872e754f/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/a4ea7246-1d37-4984-92c8-67817fb0edb5": 3,
+    "GET /api/v1/business/pqc/v1/runs/a4ea7246-1d37-4984-92c8-67817fb0edb5/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/a4ea7246-1d37-4984-92c8-67817fb0edb5/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/a4ea7246-1d37-4984-92c8-67817fb0edb5/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/a4ea7246-1d37-4984-92c8-67817fb0edb5/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/a4ea7246-1d37-4984-92c8-67817fb0edb5/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/83954896-c212-4e8f-a1d1-d3625bd15a90": 3,
+    "GET /api/v1/business/pqc/v1/runs/83954896-c212-4e8f-a1d1-d3625bd15a90/events": 3,
+    "GET /api/v1/business/pqc/v1/datasets/c6be2271-7417-46a3-9f98-906306ca5da0": 32,
+    "GET /api/v1/business/pqc/v1/runs/83954896-c212-4e8f-a1d1-d3625bd15a90/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/83954896-c212-4e8f-a1d1-d3625bd15a90/result": 2,
+    "GET /api/v1/business/pqc/v1/runs/83954896-c212-4e8f-a1d1-d3625bd15a90/artifacts": 2,
+    "GET /api/v1/business/pqc/v1/runs/83954896-c212-4e8f-a1d1-d3625bd15a90/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/datasets/c6be2271-7417-46a3-9f98-906306ca5da0/items": 29,
+    "GET /api/v1/business/pqc/v1/runs/6785e4ea-a7e4-417a-8faf-df298060d15b": 3,
+    "GET /api/v1/business/pqc/v1/runs/6785e4ea-a7e4-417a-8faf-df298060d15b/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/6785e4ea-a7e4-417a-8faf-df298060d15b/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/6785e4ea-a7e4-417a-8faf-df298060d15b/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/6785e4ea-a7e4-417a-8faf-df298060d15b/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/6785e4ea-a7e4-417a-8faf-df298060d15b/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/ab647869-f219-4087-a0bc-e0222ce834d0": 3,
+    "GET /api/v1/business/pqc/v1/runs/ab647869-f219-4087-a0bc-e0222ce834d0/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/ab647869-f219-4087-a0bc-e0222ce834d0/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/ab647869-f219-4087-a0bc-e0222ce834d0/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/ab647869-f219-4087-a0bc-e0222ce834d0/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/ab647869-f219-4087-a0bc-e0222ce834d0/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/457a88d3-4137-4456-a53e-806655d74ee0": 3,
+    "GET /api/v1/business/pqc/v1/runs/457a88d3-4137-4456-a53e-806655d74ee0/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/457a88d3-4137-4456-a53e-806655d74ee0/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/457a88d3-4137-4456-a53e-806655d74ee0/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/457a88d3-4137-4456-a53e-806655d74ee0/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/457a88d3-4137-4456-a53e-806655d74ee0/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/datasets/af4c54f6-578a-404e-b40f-bd7498cd1007/summary": 2,
+    "GET /api/v1/business/pqc/v1/datasets/c6be2271-7417-46a3-9f98-906306ca5da0/summary": 2,
+    "GET /api/v1/business/pqc/v1/experiments/372e3a14-9988-4d38-b44c-c83e8d12a888": 32,
+    "GET /api/v1/business/pqc/v1/experiments/372e3a14-9988-4d38-b44c-c83e8d12a888/results": 32,
+    "GET /api/v1/business/pqc/v1/runs/cbac53ca-08c5-47f1-ba83-583b46beb37e": 3,
+    "GET /api/v1/business/pqc/v1/runs/cbac53ca-08c5-47f1-ba83-583b46beb37e/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/cbac53ca-08c5-47f1-ba83-583b46beb37e/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/cbac53ca-08c5-47f1-ba83-583b46beb37e/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/cbac53ca-08c5-47f1-ba83-583b46beb37e/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/cbac53ca-08c5-47f1-ba83-583b46beb37e/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/ec1aae1c-29f5-413f-ada9-6f1a0f8f0572": 3,
+    "GET /api/v1/business/pqc/v1/runs/ec1aae1c-29f5-413f-ada9-6f1a0f8f0572/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/ec1aae1c-29f5-413f-ada9-6f1a0f8f0572/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/ec1aae1c-29f5-413f-ada9-6f1a0f8f0572/result": 2,
+    "GET /api/v1/business/pqc/v1/runs/ec1aae1c-29f5-413f-ada9-6f1a0f8f0572/artifacts": 2,
+    "GET /api/v1/business/pqc/v1/runs/ec1aae1c-29f5-413f-ada9-6f1a0f8f0572/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/463e43cb-1865-4684-94f9-e1fdf23c2799": 3,
+    "GET /api/v1/business/pqc/v1/runs/463e43cb-1865-4684-94f9-e1fdf23c2799/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/463e43cb-1865-4684-94f9-e1fdf23c2799/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/463e43cb-1865-4684-94f9-e1fdf23c2799/result": 2,
+    "GET /api/v1/business/pqc/v1/runs/463e43cb-1865-4684-94f9-e1fdf23c2799/artifacts": 2,
+    "GET /api/v1/business/pqc/v1/runs/463e43cb-1865-4684-94f9-e1fdf23c2799/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/37c484a5-bbc0-4054-863d-a94b8d6c0c74": 3,
+    "GET /api/v1/business/pqc/v1/runs/37c484a5-bbc0-4054-863d-a94b8d6c0c74/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/37c484a5-bbc0-4054-863d-a94b8d6c0c74/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/37c484a5-bbc0-4054-863d-a94b8d6c0c74/result": 2,
+    "GET /api/v1/business/pqc/v1/runs/37c484a5-bbc0-4054-863d-a94b8d6c0c74/artifacts": 2,
+    "GET /api/v1/business/pqc/v1/runs/37c484a5-bbc0-4054-863d-a94b8d6c0c74/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/475940b2-ff4d-47e4-8b4f-f21d911c25ef": 3,
+    "GET /api/v1/business/pqc/v1/runs/475940b2-ff4d-47e4-8b4f-f21d911c25ef/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/475940b2-ff4d-47e4-8b4f-f21d911c25ef/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/475940b2-ff4d-47e4-8b4f-f21d911c25ef/result": 2,
+    "GET /api/v1/business/pqc/v1/runs/475940b2-ff4d-47e4-8b4f-f21d911c25ef/artifacts": 2,
+    "GET /api/v1/business/pqc/v1/runs/475940b2-ff4d-47e4-8b4f-f21d911c25ef/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/0449d63a-07e3-4653-a2e9-35496397458d": 3,
+    "GET /api/v1/business/pqc/v1/runs/0449d63a-07e3-4653-a2e9-35496397458d/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/0449d63a-07e3-4653-a2e9-35496397458d/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/0449d63a-07e3-4653-a2e9-35496397458d/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/0449d63a-07e3-4653-a2e9-35496397458d/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/0449d63a-07e3-4653-a2e9-35496397458d/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/f396fb5b-2d5b-4d64-a27a-d3cb2bfe2d7f": 3,
+    "GET /api/v1/business/pqc/v1/runs/f396fb5b-2d5b-4d64-a27a-d3cb2bfe2d7f/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/f396fb5b-2d5b-4d64-a27a-d3cb2bfe2d7f/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/f396fb5b-2d5b-4d64-a27a-d3cb2bfe2d7f/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/f396fb5b-2d5b-4d64-a27a-d3cb2bfe2d7f/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/f396fb5b-2d5b-4d64-a27a-d3cb2bfe2d7f/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/c9c674bf-06cf-4ca0-a627-5ea616ac39dd": 3,
+    "GET /api/v1/business/pqc/v1/runs/c9c674bf-06cf-4ca0-a627-5ea616ac39dd/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/c9c674bf-06cf-4ca0-a627-5ea616ac39dd/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/c9c674bf-06cf-4ca0-a627-5ea616ac39dd/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/c9c674bf-06cf-4ca0-a627-5ea616ac39dd/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/c9c674bf-06cf-4ca0-a627-5ea616ac39dd/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/experiments/ee257df4-68bc-4c7c-b0a5-29d8aa0dc222": 60,
+    "GET /api/v1/business/pqc/v1/experiments/ee257df4-68bc-4c7c-b0a5-29d8aa0dc222/results": 60,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c": 3,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/83ddacba-33ce-4cfa-a074-399c1a8eb110": 3,
+    "GET /api/v1/business/pqc/v1/runs/83ddacba-33ce-4cfa-a074-399c1a8eb110/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/83ddacba-33ce-4cfa-a074-399c1a8eb110/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/83ddacba-33ce-4cfa-a074-399c1a8eb110/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/83ddacba-33ce-4cfa-a074-399c1a8eb110/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/83ddacba-33ce-4cfa-a074-399c1a8eb110/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/18e987ba-9e98-4c59-a541-348054b44357": 3,
+    "GET /api/v1/business/pqc/v1/runs/18e987ba-9e98-4c59-a541-348054b44357/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/18e987ba-9e98-4c59-a541-348054b44357/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/18e987ba-9e98-4c59-a541-348054b44357/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/18e987ba-9e98-4c59-a541-348054b44357/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/18e987ba-9e98-4c59-a541-348054b44357/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/0e214c2d-dea9-4102-a960-7aa5d4f96066": 3,
+    "GET /api/v1/business/pqc/v1/runs/0e214c2d-dea9-4102-a960-7aa5d4f96066/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/0e214c2d-dea9-4102-a960-7aa5d4f96066/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/0e214c2d-dea9-4102-a960-7aa5d4f96066/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/0e214c2d-dea9-4102-a960-7aa5d4f96066/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/0e214c2d-dea9-4102-a960-7aa5d4f96066/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/4e5df757-e4aa-4033-a3a2-2d94e319e003": 3,
+    "GET /api/v1/business/pqc/v1/runs/4e5df757-e4aa-4033-a3a2-2d94e319e003/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/4e5df757-e4aa-4033-a3a2-2d94e319e003/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/4e5df757-e4aa-4033-a3a2-2d94e319e003/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/4e5df757-e4aa-4033-a3a2-2d94e319e003/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/4e5df757-e4aa-4033-a3a2-2d94e319e003/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/0829888f-80c5-4aa1-a27d-234cf65c70f3": 3,
+    "GET /api/v1/business/pqc/v1/runs/0829888f-80c5-4aa1-a27d-234cf65c70f3/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/0829888f-80c5-4aa1-a27d-234cf65c70f3/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/0829888f-80c5-4aa1-a27d-234cf65c70f3/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/0829888f-80c5-4aa1-a27d-234cf65c70f3/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/0829888f-80c5-4aa1-a27d-234cf65c70f3/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/1de9aeb6-21fd-4088-9ba0-bd19be559f94": 3,
+    "GET /api/v1/business/pqc/v1/runs/1de9aeb6-21fd-4088-9ba0-bd19be559f94/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/1de9aeb6-21fd-4088-9ba0-bd19be559f94/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/1de9aeb6-21fd-4088-9ba0-bd19be559f94/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/1de9aeb6-21fd-4088-9ba0-bd19be559f94/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/1de9aeb6-21fd-4088-9ba0-bd19be559f94/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/b6516b9e-7392-4fc0-94aa-06d59737963f": 3,
+    "GET /api/v1/business/pqc/v1/runs/b6516b9e-7392-4fc0-94aa-06d59737963f/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/b6516b9e-7392-4fc0-94aa-06d59737963f/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/b6516b9e-7392-4fc0-94aa-06d59737963f/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/b6516b9e-7392-4fc0-94aa-06d59737963f/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/b6516b9e-7392-4fc0-94aa-06d59737963f/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/05038584-1448-43a2-871a-7b00a7c047de": 3,
+    "GET /api/v1/business/pqc/v1/runs/05038584-1448-43a2-871a-7b00a7c047de/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/05038584-1448-43a2-871a-7b00a7c047de/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/05038584-1448-43a2-871a-7b00a7c047de/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/05038584-1448-43a2-871a-7b00a7c047de/items": 3,
+    "GET /api/v1/business/pqc/v1/runs/05038584-1448-43a2-871a-7b00a7c047de/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/9ef15351-caec-47c5-be72-a61a0d699306": 3,
+    "GET /api/v1/business/pqc/v1/runs/9ef15351-caec-47c5-be72-a61a0d699306/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/9ef15351-caec-47c5-be72-a61a0d699306/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/9ef15351-caec-47c5-be72-a61a0d699306/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/9ef15351-caec-47c5-be72-a61a0d699306/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/9ef15351-caec-47c5-be72-a61a0d699306/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/30a32941-2203-42ef-ae3c-76f2db2c688c": 3,
+    "GET /api/v1/business/pqc/v1/runs/30a32941-2203-42ef-ae3c-76f2db2c688c/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/30a32941-2203-42ef-ae3c-76f2db2c688c/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/30a32941-2203-42ef-ae3c-76f2db2c688c/result": 2,
+    "GET /api/v1/business/pqc/v1/runs/30a32941-2203-42ef-ae3c-76f2db2c688c/artifacts": 2,
+    "GET /api/v1/business/pqc/v1/runs/30a32941-2203-42ef-ae3c-76f2db2c688c/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/a3ebffa6-bd35-4a46-a238-de997b1087bf": 3,
+    "GET /api/v1/business/pqc/v1/runs/a3ebffa6-bd35-4a46-a238-de997b1087bf/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/a3ebffa6-bd35-4a46-a238-de997b1087bf/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/a3ebffa6-bd35-4a46-a238-de997b1087bf/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/a3ebffa6-bd35-4a46-a238-de997b1087bf/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/a3ebffa6-bd35-4a46-a238-de997b1087bf/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/8526187f-e26a-4ff2-a429-fdf2fb2ae916": 3,
+    "GET /api/v1/business/pqc/v1/runs/8526187f-e26a-4ff2-a429-fdf2fb2ae916/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/8526187f-e26a-4ff2-a429-fdf2fb2ae916/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/8526187f-e26a-4ff2-a429-fdf2fb2ae916/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/8526187f-e26a-4ff2-a429-fdf2fb2ae916/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/8526187f-e26a-4ff2-a429-fdf2fb2ae916/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/ded6b257-fbed-4522-9c97-37674cfd2812": 3,
+    "GET /api/v1/business/pqc/v1/runs/ded6b257-fbed-4522-9c97-37674cfd2812/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/ded6b257-fbed-4522-9c97-37674cfd2812/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/ded6b257-fbed-4522-9c97-37674cfd2812/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/ded6b257-fbed-4522-9c97-37674cfd2812/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/ded6b257-fbed-4522-9c97-37674cfd2812/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/0aed6ef2-b6d5-4f93-98bb-e478593b6c18": 3,
+    "GET /api/v1/business/pqc/v1/runs/0aed6ef2-b6d5-4f93-98bb-e478593b6c18/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/0aed6ef2-b6d5-4f93-98bb-e478593b6c18/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/0aed6ef2-b6d5-4f93-98bb-e478593b6c18/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/0aed6ef2-b6d5-4f93-98bb-e478593b6c18/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/0aed6ef2-b6d5-4f93-98bb-e478593b6c18/artifacts/observations": 2,
+    "GET /api/v1/business/pqc/v1/runs/89a87619-92ae-4609-ae9c-516ccffc938d": 3,
+    "GET /api/v1/business/pqc/v1/runs/89a87619-92ae-4609-ae9c-516ccffc938d/events": 3,
+    "GET /api/v1/business/pqc/v1/runs/89a87619-92ae-4609-ae9c-516ccffc938d/result": 3,
+    "GET /api/v1/business/pqc/v1/runs/89a87619-92ae-4609-ae9c-516ccffc938d/artifacts": 3,
+    "GET /api/v1/business/pqc/v1/runs/89a87619-92ae-4609-ae9c-516ccffc938d/items": 2,
+    "GET /api/v1/business/pqc/v1/runs/89a87619-92ae-4609-ae9c-516ccffc938d/artifacts/observations": 2
+  },
+  "max_outstanding_by_interface": {
+    "GET /api/v1/business/pqc/v1/experiment-options": 1,
+    "GET /api/v1/business/pqc/v1/datasets": 2,
+    "GET /api/v1/business/pqc/v1/experiments": 1,
+    "GET /api/v1/business/pqc/v1/capabilities": 1,
+    "GET /api/v1/business/pqc/v1/runs": 2,
+    "POST /api/v1/business/pqc/v1/datasets": 1,
+    "POST /api/v1/business/pqc/v1/experiments/preview": 1,
+    "POST /api/v1/business/pqc/v1/experiments": 1,
+    "GET /api/v1/business/pqc/v1/experiments/2024f9e6-5d2f-4cca-a343-7bcc6c9f8e74": 2,
+    "GET /api/v1/business/pqc/v1/experiments/2024f9e6-5d2f-4cca-a343-7bcc6c9f8e74/results": 2,
+    "GET /api/v1/business/pqc/v1/runs/c1eee70b-5f0d-47bb-b5c4-4b76dbfc2b13": 1,
+    "GET /api/v1/business/pqc/v1/runs/c1eee70b-5f0d-47bb-b5c4-4b76dbfc2b13/events": 1,
+    "GET /api/v1/business/pqc/v1/datasets/af4c54f6-578a-404e-b40f-bd7498cd1007": 1,
+    "GET /api/v1/business/pqc/v1/datasets/af4c54f6-578a-404e-b40f-bd7498cd1007/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/c1eee70b-5f0d-47bb-b5c4-4b76dbfc2b13/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/c1eee70b-5f0d-47bb-b5c4-4b76dbfc2b13/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/c1eee70b-5f0d-47bb-b5c4-4b76dbfc2b13/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/c1eee70b-5f0d-47bb-b5c4-4b76dbfc2b13/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/eb7962c1-8f29-46cc-86c6-c83f1cd8350f": 1,
+    "GET /api/v1/business/pqc/v1/runs/eb7962c1-8f29-46cc-86c6-c83f1cd8350f/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/eb7962c1-8f29-46cc-86c6-c83f1cd8350f/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/eb7962c1-8f29-46cc-86c6-c83f1cd8350f/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/eb7962c1-8f29-46cc-86c6-c83f1cd8350f/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/eb7962c1-8f29-46cc-86c6-c83f1cd8350f/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/d48da30c-d6f4-415d-abb4-77ff872e754f": 1,
+    "GET /api/v1/business/pqc/v1/runs/d48da30c-d6f4-415d-abb4-77ff872e754f/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/d48da30c-d6f4-415d-abb4-77ff872e754f/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/d48da30c-d6f4-415d-abb4-77ff872e754f/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/d48da30c-d6f4-415d-abb4-77ff872e754f/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/d48da30c-d6f4-415d-abb4-77ff872e754f/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/a4ea7246-1d37-4984-92c8-67817fb0edb5": 1,
+    "GET /api/v1/business/pqc/v1/runs/a4ea7246-1d37-4984-92c8-67817fb0edb5/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/a4ea7246-1d37-4984-92c8-67817fb0edb5/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/a4ea7246-1d37-4984-92c8-67817fb0edb5/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/a4ea7246-1d37-4984-92c8-67817fb0edb5/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/a4ea7246-1d37-4984-92c8-67817fb0edb5/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/83954896-c212-4e8f-a1d1-d3625bd15a90": 1,
+    "GET /api/v1/business/pqc/v1/runs/83954896-c212-4e8f-a1d1-d3625bd15a90/events": 1,
+    "GET /api/v1/business/pqc/v1/datasets/c6be2271-7417-46a3-9f98-906306ca5da0": 1,
+    "GET /api/v1/business/pqc/v1/runs/83954896-c212-4e8f-a1d1-d3625bd15a90/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/83954896-c212-4e8f-a1d1-d3625bd15a90/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/83954896-c212-4e8f-a1d1-d3625bd15a90/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/83954896-c212-4e8f-a1d1-d3625bd15a90/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/datasets/c6be2271-7417-46a3-9f98-906306ca5da0/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/6785e4ea-a7e4-417a-8faf-df298060d15b": 1,
+    "GET /api/v1/business/pqc/v1/runs/6785e4ea-a7e4-417a-8faf-df298060d15b/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/6785e4ea-a7e4-417a-8faf-df298060d15b/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/6785e4ea-a7e4-417a-8faf-df298060d15b/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/6785e4ea-a7e4-417a-8faf-df298060d15b/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/6785e4ea-a7e4-417a-8faf-df298060d15b/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/ab647869-f219-4087-a0bc-e0222ce834d0": 1,
+    "GET /api/v1/business/pqc/v1/runs/ab647869-f219-4087-a0bc-e0222ce834d0/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/ab647869-f219-4087-a0bc-e0222ce834d0/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/ab647869-f219-4087-a0bc-e0222ce834d0/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/ab647869-f219-4087-a0bc-e0222ce834d0/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/ab647869-f219-4087-a0bc-e0222ce834d0/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/457a88d3-4137-4456-a53e-806655d74ee0": 1,
+    "GET /api/v1/business/pqc/v1/runs/457a88d3-4137-4456-a53e-806655d74ee0/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/457a88d3-4137-4456-a53e-806655d74ee0/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/457a88d3-4137-4456-a53e-806655d74ee0/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/457a88d3-4137-4456-a53e-806655d74ee0/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/457a88d3-4137-4456-a53e-806655d74ee0/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/datasets/af4c54f6-578a-404e-b40f-bd7498cd1007/summary": 1,
+    "GET /api/v1/business/pqc/v1/datasets/c6be2271-7417-46a3-9f98-906306ca5da0/summary": 1,
+    "GET /api/v1/business/pqc/v1/experiments/372e3a14-9988-4d38-b44c-c83e8d12a888": 1,
+    "GET /api/v1/business/pqc/v1/experiments/372e3a14-9988-4d38-b44c-c83e8d12a888/results": 1,
+    "GET /api/v1/business/pqc/v1/runs/cbac53ca-08c5-47f1-ba83-583b46beb37e": 1,
+    "GET /api/v1/business/pqc/v1/runs/cbac53ca-08c5-47f1-ba83-583b46beb37e/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/cbac53ca-08c5-47f1-ba83-583b46beb37e/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/cbac53ca-08c5-47f1-ba83-583b46beb37e/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/cbac53ca-08c5-47f1-ba83-583b46beb37e/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/cbac53ca-08c5-47f1-ba83-583b46beb37e/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/ec1aae1c-29f5-413f-ada9-6f1a0f8f0572": 1,
+    "GET /api/v1/business/pqc/v1/runs/ec1aae1c-29f5-413f-ada9-6f1a0f8f0572/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/ec1aae1c-29f5-413f-ada9-6f1a0f8f0572/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/ec1aae1c-29f5-413f-ada9-6f1a0f8f0572/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/ec1aae1c-29f5-413f-ada9-6f1a0f8f0572/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/ec1aae1c-29f5-413f-ada9-6f1a0f8f0572/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/463e43cb-1865-4684-94f9-e1fdf23c2799": 1,
+    "GET /api/v1/business/pqc/v1/runs/463e43cb-1865-4684-94f9-e1fdf23c2799/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/463e43cb-1865-4684-94f9-e1fdf23c2799/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/463e43cb-1865-4684-94f9-e1fdf23c2799/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/463e43cb-1865-4684-94f9-e1fdf23c2799/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/463e43cb-1865-4684-94f9-e1fdf23c2799/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/37c484a5-bbc0-4054-863d-a94b8d6c0c74": 1,
+    "GET /api/v1/business/pqc/v1/runs/37c484a5-bbc0-4054-863d-a94b8d6c0c74/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/37c484a5-bbc0-4054-863d-a94b8d6c0c74/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/37c484a5-bbc0-4054-863d-a94b8d6c0c74/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/37c484a5-bbc0-4054-863d-a94b8d6c0c74/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/37c484a5-bbc0-4054-863d-a94b8d6c0c74/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/475940b2-ff4d-47e4-8b4f-f21d911c25ef": 1,
+    "GET /api/v1/business/pqc/v1/runs/475940b2-ff4d-47e4-8b4f-f21d911c25ef/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/475940b2-ff4d-47e4-8b4f-f21d911c25ef/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/475940b2-ff4d-47e4-8b4f-f21d911c25ef/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/475940b2-ff4d-47e4-8b4f-f21d911c25ef/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/475940b2-ff4d-47e4-8b4f-f21d911c25ef/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/0449d63a-07e3-4653-a2e9-35496397458d": 1,
+    "GET /api/v1/business/pqc/v1/runs/0449d63a-07e3-4653-a2e9-35496397458d/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/0449d63a-07e3-4653-a2e9-35496397458d/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/0449d63a-07e3-4653-a2e9-35496397458d/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/0449d63a-07e3-4653-a2e9-35496397458d/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/0449d63a-07e3-4653-a2e9-35496397458d/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/f396fb5b-2d5b-4d64-a27a-d3cb2bfe2d7f": 1,
+    "GET /api/v1/business/pqc/v1/runs/f396fb5b-2d5b-4d64-a27a-d3cb2bfe2d7f/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/f396fb5b-2d5b-4d64-a27a-d3cb2bfe2d7f/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/f396fb5b-2d5b-4d64-a27a-d3cb2bfe2d7f/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/f396fb5b-2d5b-4d64-a27a-d3cb2bfe2d7f/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/f396fb5b-2d5b-4d64-a27a-d3cb2bfe2d7f/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/c9c674bf-06cf-4ca0-a627-5ea616ac39dd": 1,
+    "GET /api/v1/business/pqc/v1/runs/c9c674bf-06cf-4ca0-a627-5ea616ac39dd/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/c9c674bf-06cf-4ca0-a627-5ea616ac39dd/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/c9c674bf-06cf-4ca0-a627-5ea616ac39dd/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/c9c674bf-06cf-4ca0-a627-5ea616ac39dd/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/c9c674bf-06cf-4ca0-a627-5ea616ac39dd/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/experiments/ee257df4-68bc-4c7c-b0a5-29d8aa0dc222": 1,
+    "GET /api/v1/business/pqc/v1/experiments/ee257df4-68bc-4c7c-b0a5-29d8aa0dc222/results": 1,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c": 1,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/cfd75273-a694-416e-a86b-8c0ef1a4e95c/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/83ddacba-33ce-4cfa-a074-399c1a8eb110": 1,
+    "GET /api/v1/business/pqc/v1/runs/83ddacba-33ce-4cfa-a074-399c1a8eb110/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/83ddacba-33ce-4cfa-a074-399c1a8eb110/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/83ddacba-33ce-4cfa-a074-399c1a8eb110/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/83ddacba-33ce-4cfa-a074-399c1a8eb110/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/83ddacba-33ce-4cfa-a074-399c1a8eb110/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/18e987ba-9e98-4c59-a541-348054b44357": 1,
+    "GET /api/v1/business/pqc/v1/runs/18e987ba-9e98-4c59-a541-348054b44357/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/18e987ba-9e98-4c59-a541-348054b44357/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/18e987ba-9e98-4c59-a541-348054b44357/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/18e987ba-9e98-4c59-a541-348054b44357/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/18e987ba-9e98-4c59-a541-348054b44357/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/0e214c2d-dea9-4102-a960-7aa5d4f96066": 1,
+    "GET /api/v1/business/pqc/v1/runs/0e214c2d-dea9-4102-a960-7aa5d4f96066/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/0e214c2d-dea9-4102-a960-7aa5d4f96066/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/0e214c2d-dea9-4102-a960-7aa5d4f96066/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/0e214c2d-dea9-4102-a960-7aa5d4f96066/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/0e214c2d-dea9-4102-a960-7aa5d4f96066/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/4e5df757-e4aa-4033-a3a2-2d94e319e003": 1,
+    "GET /api/v1/business/pqc/v1/runs/4e5df757-e4aa-4033-a3a2-2d94e319e003/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/4e5df757-e4aa-4033-a3a2-2d94e319e003/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/4e5df757-e4aa-4033-a3a2-2d94e319e003/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/4e5df757-e4aa-4033-a3a2-2d94e319e003/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/4e5df757-e4aa-4033-a3a2-2d94e319e003/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/0829888f-80c5-4aa1-a27d-234cf65c70f3": 1,
+    "GET /api/v1/business/pqc/v1/runs/0829888f-80c5-4aa1-a27d-234cf65c70f3/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/0829888f-80c5-4aa1-a27d-234cf65c70f3/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/0829888f-80c5-4aa1-a27d-234cf65c70f3/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/0829888f-80c5-4aa1-a27d-234cf65c70f3/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/0829888f-80c5-4aa1-a27d-234cf65c70f3/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/1de9aeb6-21fd-4088-9ba0-bd19be559f94": 1,
+    "GET /api/v1/business/pqc/v1/runs/1de9aeb6-21fd-4088-9ba0-bd19be559f94/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/1de9aeb6-21fd-4088-9ba0-bd19be559f94/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/1de9aeb6-21fd-4088-9ba0-bd19be559f94/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/1de9aeb6-21fd-4088-9ba0-bd19be559f94/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/1de9aeb6-21fd-4088-9ba0-bd19be559f94/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/b6516b9e-7392-4fc0-94aa-06d59737963f": 1,
+    "GET /api/v1/business/pqc/v1/runs/b6516b9e-7392-4fc0-94aa-06d59737963f/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/b6516b9e-7392-4fc0-94aa-06d59737963f/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/b6516b9e-7392-4fc0-94aa-06d59737963f/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/b6516b9e-7392-4fc0-94aa-06d59737963f/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/b6516b9e-7392-4fc0-94aa-06d59737963f/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/05038584-1448-43a2-871a-7b00a7c047de": 1,
+    "GET /api/v1/business/pqc/v1/runs/05038584-1448-43a2-871a-7b00a7c047de/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/05038584-1448-43a2-871a-7b00a7c047de/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/05038584-1448-43a2-871a-7b00a7c047de/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/05038584-1448-43a2-871a-7b00a7c047de/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/05038584-1448-43a2-871a-7b00a7c047de/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/9ef15351-caec-47c5-be72-a61a0d699306": 1,
+    "GET /api/v1/business/pqc/v1/runs/9ef15351-caec-47c5-be72-a61a0d699306/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/9ef15351-caec-47c5-be72-a61a0d699306/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/9ef15351-caec-47c5-be72-a61a0d699306/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/9ef15351-caec-47c5-be72-a61a0d699306/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/9ef15351-caec-47c5-be72-a61a0d699306/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/30a32941-2203-42ef-ae3c-76f2db2c688c": 1,
+    "GET /api/v1/business/pqc/v1/runs/30a32941-2203-42ef-ae3c-76f2db2c688c/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/30a32941-2203-42ef-ae3c-76f2db2c688c/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/30a32941-2203-42ef-ae3c-76f2db2c688c/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/30a32941-2203-42ef-ae3c-76f2db2c688c/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/30a32941-2203-42ef-ae3c-76f2db2c688c/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/a3ebffa6-bd35-4a46-a238-de997b1087bf": 1,
+    "GET /api/v1/business/pqc/v1/runs/a3ebffa6-bd35-4a46-a238-de997b1087bf/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/a3ebffa6-bd35-4a46-a238-de997b1087bf/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/a3ebffa6-bd35-4a46-a238-de997b1087bf/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/a3ebffa6-bd35-4a46-a238-de997b1087bf/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/a3ebffa6-bd35-4a46-a238-de997b1087bf/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/8526187f-e26a-4ff2-a429-fdf2fb2ae916": 1,
+    "GET /api/v1/business/pqc/v1/runs/8526187f-e26a-4ff2-a429-fdf2fb2ae916/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/8526187f-e26a-4ff2-a429-fdf2fb2ae916/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/8526187f-e26a-4ff2-a429-fdf2fb2ae916/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/8526187f-e26a-4ff2-a429-fdf2fb2ae916/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/8526187f-e26a-4ff2-a429-fdf2fb2ae916/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/ded6b257-fbed-4522-9c97-37674cfd2812": 1,
+    "GET /api/v1/business/pqc/v1/runs/ded6b257-fbed-4522-9c97-37674cfd2812/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/ded6b257-fbed-4522-9c97-37674cfd2812/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/ded6b257-fbed-4522-9c97-37674cfd2812/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/ded6b257-fbed-4522-9c97-37674cfd2812/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/ded6b257-fbed-4522-9c97-37674cfd2812/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/0aed6ef2-b6d5-4f93-98bb-e478593b6c18": 1,
+    "GET /api/v1/business/pqc/v1/runs/0aed6ef2-b6d5-4f93-98bb-e478593b6c18/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/0aed6ef2-b6d5-4f93-98bb-e478593b6c18/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/0aed6ef2-b6d5-4f93-98bb-e478593b6c18/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/0aed6ef2-b6d5-4f93-98bb-e478593b6c18/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/0aed6ef2-b6d5-4f93-98bb-e478593b6c18/artifacts/observations": 1,
+    "GET /api/v1/business/pqc/v1/runs/89a87619-92ae-4609-ae9c-516ccffc938d": 1,
+    "GET /api/v1/business/pqc/v1/runs/89a87619-92ae-4609-ae9c-516ccffc938d/events": 1,
+    "GET /api/v1/business/pqc/v1/runs/89a87619-92ae-4609-ae9c-516ccffc938d/result": 1,
+    "GET /api/v1/business/pqc/v1/runs/89a87619-92ae-4609-ae9c-516ccffc938d/artifacts": 1,
+    "GET /api/v1/business/pqc/v1/runs/89a87619-92ae-4609-ae9c-516ccffc938d/items": 1,
+    "GET /api/v1/business/pqc/v1/runs/89a87619-92ae-4609-ae9c-516ccffc938d/artifacts/observations": 1
+  },
+  "errors": [
+    {
+      "kind": "requestfailed:GET /api/v1/business/pqc/v1/runs",
+      "message": "PQC control request failed; response details omitted"
+    },
+    {
+      "kind": "console.error",
+      "message": "Failed to load resource: net::ERR_NETWORK_CHANGED"
+    },
+    {
+      "kind": "pageerror",
+      "message": "Failed to fetch dynamically imported module: http://127.0.0.1:20527/src/layouts/modules/global-menu/index.vue"
+    },
+    {
+      "kind": "driver",
+      "message": "browser assertion failed: same_control_interface_has_at_most_one_uncompleted_request"
+    }
+  ],
+  "notes": [
+    "Observed through the normal authenticated browser session.",
+    "No request bodies, credentials, storage state, trace, or video are retained.",
+    "This browser output is evidence input; root owns formal gate evaluation."
+  ],
+  "required_external_evidence": [],
+  "playwright_version": "1.59.1",
+  "group_ids": [
+    "2024f9e6-5d2f-4cca-a343-7bcc6c9f8e74",
+    "372e3a14-9988-4d38-b44c-c83e8d12a888",
+    "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222"
+  ],
+  "g05": {
+    "experiment_group": true,
+    "groups": [
+      {
+        "experiment_id": "2024f9e6-5d2f-4cca-a343-7bcc6c9f8e74",
+        "case_count": 8,
+        "planned_item_executions": 404
+      },
+      {
+        "experiment_id": "372e3a14-9988-4d38-b44c-c83e8d12a888",
+        "case_count": 8,
+        "planned_item_executions": 404
+      },
+      {
+        "experiment_id": "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222",
+        "case_count": 16,
+        "planned_item_executions": 808
+      }
+    ],
+    "rows": [
+      {
+        "run_id": "c1eee70b-5f0d-47bb-b5c4-4b76dbfc2b13",
+        "experiment_id": "2024f9e6-5d2f-4cca-a343-7bcc6c9f8e74",
+        "dataset_id": "af4c54f6-578a-404e-b40f-bd7498cd1007",
+        "dataset_digest": "1da06b498879473b200853db3ef7d149edea2696c0f3253b7ac036c24c55b011",
+        "algorithm": {
+          "algorithm_id": "ecdsa",
+          "parameter_set_id": "p256-sha256",
+          "implementation_id": "openssl-auto"
+        },
+        "tls_profile_id": "tls-classical-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "1",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519"
+      },
+      {
+        "run_id": "eb7962c1-8f29-46cc-86c6-c83f1cd8350f",
+        "experiment_id": "2024f9e6-5d2f-4cca-a343-7bcc6c9f8e74",
+        "dataset_id": "af4c54f6-578a-404e-b40f-bd7498cd1007",
+        "dataset_digest": "1da06b498879473b200853db3ef7d149edea2696c0f3253b7ac036c24c55b011",
+        "algorithm": {
+          "algorithm_id": "ecdsa",
+          "parameter_set_id": "p256-sha256",
+          "implementation_id": "openssl-auto"
+        },
+        "tls_profile_id": "tls-hybrid-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "1",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519MLKEM768"
+      },
+      {
+        "run_id": "d48da30c-d6f4-415d-abb4-77ff872e754f",
+        "experiment_id": "2024f9e6-5d2f-4cca-a343-7bcc6c9f8e74",
+        "dataset_id": "af4c54f6-578a-404e-b40f-bd7498cd1007",
+        "dataset_digest": "1da06b498879473b200853db3ef7d149edea2696c0f3253b7ac036c24c55b011",
+        "algorithm": {
+          "algorithm_id": "ml-dsa",
+          "parameter_set_id": "65",
+          "implementation_id": "liboqs-auto"
+        },
+        "tls_profile_id": "tls-classical-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "1",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519"
+      },
+      {
+        "run_id": "a4ea7246-1d37-4984-92c8-67817fb0edb5",
+        "experiment_id": "2024f9e6-5d2f-4cca-a343-7bcc6c9f8e74",
+        "dataset_id": "af4c54f6-578a-404e-b40f-bd7498cd1007",
+        "dataset_digest": "1da06b498879473b200853db3ef7d149edea2696c0f3253b7ac036c24c55b011",
+        "algorithm": {
+          "algorithm_id": "ml-dsa",
+          "parameter_set_id": "65",
+          "implementation_id": "liboqs-auto"
+        },
+        "tls_profile_id": "tls-hybrid-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "1",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519MLKEM768"
+      },
+      {
+        "run_id": "83954896-c212-4e8f-a1d1-d3625bd15a90",
+        "experiment_id": "2024f9e6-5d2f-4cca-a343-7bcc6c9f8e74",
+        "dataset_id": "c6be2271-7417-46a3-9f98-906306ca5da0",
+        "dataset_digest": "98273f6f2063562f34efad61313ffb000de9dbd8b68d9181f6ea6669ed36484f",
+        "algorithm": {
+          "algorithm_id": "ecdsa",
+          "parameter_set_id": "p256-sha256",
+          "implementation_id": "openssl-auto"
+        },
+        "tls_profile_id": "tls-classical-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "100",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519"
+      },
+      {
+        "run_id": "6785e4ea-a7e4-417a-8faf-df298060d15b",
+        "experiment_id": "2024f9e6-5d2f-4cca-a343-7bcc6c9f8e74",
+        "dataset_id": "c6be2271-7417-46a3-9f98-906306ca5da0",
+        "dataset_digest": "98273f6f2063562f34efad61313ffb000de9dbd8b68d9181f6ea6669ed36484f",
+        "algorithm": {
+          "algorithm_id": "ecdsa",
+          "parameter_set_id": "p256-sha256",
+          "implementation_id": "openssl-auto"
+        },
+        "tls_profile_id": "tls-hybrid-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "100",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519MLKEM768"
+      },
+      {
+        "run_id": "ab647869-f219-4087-a0bc-e0222ce834d0",
+        "experiment_id": "2024f9e6-5d2f-4cca-a343-7bcc6c9f8e74",
+        "dataset_id": "c6be2271-7417-46a3-9f98-906306ca5da0",
+        "dataset_digest": "98273f6f2063562f34efad61313ffb000de9dbd8b68d9181f6ea6669ed36484f",
+        "algorithm": {
+          "algorithm_id": "ml-dsa",
+          "parameter_set_id": "65",
+          "implementation_id": "liboqs-auto"
+        },
+        "tls_profile_id": "tls-classical-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "100",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519"
+      },
+      {
+        "run_id": "457a88d3-4137-4456-a53e-806655d74ee0",
+        "experiment_id": "2024f9e6-5d2f-4cca-a343-7bcc6c9f8e74",
+        "dataset_id": "c6be2271-7417-46a3-9f98-906306ca5da0",
+        "dataset_digest": "98273f6f2063562f34efad61313ffb000de9dbd8b68d9181f6ea6669ed36484f",
+        "algorithm": {
+          "algorithm_id": "ml-dsa",
+          "parameter_set_id": "65",
+          "implementation_id": "liboqs-auto"
+        },
+        "tls_profile_id": "tls-hybrid-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "100",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519MLKEM768"
+      },
+      {
+        "run_id": "cbac53ca-08c5-47f1-ba83-583b46beb37e",
+        "experiment_id": "372e3a14-9988-4d38-b44c-c83e8d12a888",
+        "dataset_id": "af4c54f6-578a-404e-b40f-bd7498cd1007",
+        "dataset_digest": "1da06b498879473b200853db3ef7d149edea2696c0f3253b7ac036c24c55b011",
+        "algorithm": {
+          "algorithm_id": "ecdsa",
+          "parameter_set_id": "p256-sha256",
+          "implementation_id": "openssl-auto"
+        },
+        "tls_profile_id": "tls-classical-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "1",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519"
+      },
+      {
+        "run_id": "ec1aae1c-29f5-413f-ada9-6f1a0f8f0572",
+        "experiment_id": "372e3a14-9988-4d38-b44c-c83e8d12a888",
+        "dataset_id": "af4c54f6-578a-404e-b40f-bd7498cd1007",
+        "dataset_digest": "1da06b498879473b200853db3ef7d149edea2696c0f3253b7ac036c24c55b011",
+        "algorithm": {
+          "algorithm_id": "ecdsa",
+          "parameter_set_id": "p256-sha256",
+          "implementation_id": "openssl-auto"
+        },
+        "tls_profile_id": "tls-hybrid-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "1",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519MLKEM768"
+      },
+      {
+        "run_id": "463e43cb-1865-4684-94f9-e1fdf23c2799",
+        "experiment_id": "372e3a14-9988-4d38-b44c-c83e8d12a888",
+        "dataset_id": "af4c54f6-578a-404e-b40f-bd7498cd1007",
+        "dataset_digest": "1da06b498879473b200853db3ef7d149edea2696c0f3253b7ac036c24c55b011",
+        "algorithm": {
+          "algorithm_id": "ml-dsa",
+          "parameter_set_id": "65",
+          "implementation_id": "liboqs-auto"
+        },
+        "tls_profile_id": "tls-classical-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "1",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519"
+      },
+      {
+        "run_id": "37c484a5-bbc0-4054-863d-a94b8d6c0c74",
+        "experiment_id": "372e3a14-9988-4d38-b44c-c83e8d12a888",
+        "dataset_id": "af4c54f6-578a-404e-b40f-bd7498cd1007",
+        "dataset_digest": "1da06b498879473b200853db3ef7d149edea2696c0f3253b7ac036c24c55b011",
+        "algorithm": {
+          "algorithm_id": "ml-dsa",
+          "parameter_set_id": "65",
+          "implementation_id": "liboqs-auto"
+        },
+        "tls_profile_id": "tls-hybrid-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "1",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519MLKEM768"
+      },
+      {
+        "run_id": "475940b2-ff4d-47e4-8b4f-f21d911c25ef",
+        "experiment_id": "372e3a14-9988-4d38-b44c-c83e8d12a888",
+        "dataset_id": "c6be2271-7417-46a3-9f98-906306ca5da0",
+        "dataset_digest": "98273f6f2063562f34efad61313ffb000de9dbd8b68d9181f6ea6669ed36484f",
+        "algorithm": {
+          "algorithm_id": "ecdsa",
+          "parameter_set_id": "p256-sha256",
+          "implementation_id": "openssl-auto"
+        },
+        "tls_profile_id": "tls-classical-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "100",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519"
+      },
+      {
+        "run_id": "0449d63a-07e3-4653-a2e9-35496397458d",
+        "experiment_id": "372e3a14-9988-4d38-b44c-c83e8d12a888",
+        "dataset_id": "c6be2271-7417-46a3-9f98-906306ca5da0",
+        "dataset_digest": "98273f6f2063562f34efad61313ffb000de9dbd8b68d9181f6ea6669ed36484f",
+        "algorithm": {
+          "algorithm_id": "ecdsa",
+          "parameter_set_id": "p256-sha256",
+          "implementation_id": "openssl-auto"
+        },
+        "tls_profile_id": "tls-hybrid-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "100",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519MLKEM768"
+      },
+      {
+        "run_id": "f396fb5b-2d5b-4d64-a27a-d3cb2bfe2d7f",
+        "experiment_id": "372e3a14-9988-4d38-b44c-c83e8d12a888",
+        "dataset_id": "c6be2271-7417-46a3-9f98-906306ca5da0",
+        "dataset_digest": "98273f6f2063562f34efad61313ffb000de9dbd8b68d9181f6ea6669ed36484f",
+        "algorithm": {
+          "algorithm_id": "ml-dsa",
+          "parameter_set_id": "65",
+          "implementation_id": "liboqs-auto"
+        },
+        "tls_profile_id": "tls-classical-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "100",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519"
+      },
+      {
+        "run_id": "c9c674bf-06cf-4ca0-a627-5ea616ac39dd",
+        "experiment_id": "372e3a14-9988-4d38-b44c-c83e8d12a888",
+        "dataset_id": "c6be2271-7417-46a3-9f98-906306ca5da0",
+        "dataset_digest": "98273f6f2063562f34efad61313ffb000de9dbd8b68d9181f6ea6669ed36484f",
+        "algorithm": {
+          "algorithm_id": "ml-dsa",
+          "parameter_set_id": "65",
+          "implementation_id": "liboqs-auto"
+        },
+        "tls_profile_id": "tls-hybrid-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "100",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519MLKEM768"
+      },
+      {
+        "run_id": "cfd75273-a694-416e-a86b-8c0ef1a4e95c",
+        "experiment_id": "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222",
+        "dataset_id": "af4c54f6-578a-404e-b40f-bd7498cd1007",
+        "dataset_digest": "1da06b498879473b200853db3ef7d149edea2696c0f3253b7ac036c24c55b011",
+        "algorithm": {
+          "algorithm_id": "ecdsa",
+          "parameter_set_id": "p256-sha256",
+          "implementation_id": "openssl-auto"
+        },
+        "tls_profile_id": "tls-classical-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "1",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519"
+      },
+      {
+        "run_id": "83ddacba-33ce-4cfa-a074-399c1a8eb110",
+        "experiment_id": "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222",
+        "dataset_id": "af4c54f6-578a-404e-b40f-bd7498cd1007",
+        "dataset_digest": "1da06b498879473b200853db3ef7d149edea2696c0f3253b7ac036c24c55b011",
+        "algorithm": {
+          "algorithm_id": "ecdsa",
+          "parameter_set_id": "p256-sha256",
+          "implementation_id": "openssl-auto"
+        },
+        "tls_profile_id": "tls-classical-v1",
+        "scenario": "first-amount-plus-one",
+        "state": "COMPLETED_WITH_REJECTIONS",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "0",
+          "\u9a8c\u7b7e\u62d2\u7edd": "1",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519"
+      },
+      {
+        "run_id": "18e987ba-9e98-4c59-a541-348054b44357",
+        "experiment_id": "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222",
+        "dataset_id": "af4c54f6-578a-404e-b40f-bd7498cd1007",
+        "dataset_digest": "1da06b498879473b200853db3ef7d149edea2696c0f3253b7ac036c24c55b011",
+        "algorithm": {
+          "algorithm_id": "ecdsa",
+          "parameter_set_id": "p256-sha256",
+          "implementation_id": "openssl-auto"
+        },
+        "tls_profile_id": "tls-hybrid-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "1",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519MLKEM768"
+      },
+      {
+        "run_id": "0e214c2d-dea9-4102-a960-7aa5d4f96066",
+        "experiment_id": "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222",
+        "dataset_id": "af4c54f6-578a-404e-b40f-bd7498cd1007",
+        "dataset_digest": "1da06b498879473b200853db3ef7d149edea2696c0f3253b7ac036c24c55b011",
+        "algorithm": {
+          "algorithm_id": "ecdsa",
+          "parameter_set_id": "p256-sha256",
+          "implementation_id": "openssl-auto"
+        },
+        "tls_profile_id": "tls-hybrid-v1",
+        "scenario": "first-amount-plus-one",
+        "state": "COMPLETED_WITH_REJECTIONS",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "0",
+          "\u9a8c\u7b7e\u62d2\u7edd": "1",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519MLKEM768"
+      },
+      {
+        "run_id": "4e5df757-e4aa-4033-a3a2-2d94e319e003",
+        "experiment_id": "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222",
+        "dataset_id": "af4c54f6-578a-404e-b40f-bd7498cd1007",
+        "dataset_digest": "1da06b498879473b200853db3ef7d149edea2696c0f3253b7ac036c24c55b011",
+        "algorithm": {
+          "algorithm_id": "ml-dsa",
+          "parameter_set_id": "65",
+          "implementation_id": "liboqs-auto"
+        },
+        "tls_profile_id": "tls-classical-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "1",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519"
+      },
+      {
+        "run_id": "0829888f-80c5-4aa1-a27d-234cf65c70f3",
+        "experiment_id": "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222",
+        "dataset_id": "af4c54f6-578a-404e-b40f-bd7498cd1007",
+        "dataset_digest": "1da06b498879473b200853db3ef7d149edea2696c0f3253b7ac036c24c55b011",
+        "algorithm": {
+          "algorithm_id": "ml-dsa",
+          "parameter_set_id": "65",
+          "implementation_id": "liboqs-auto"
+        },
+        "tls_profile_id": "tls-classical-v1",
+        "scenario": "first-amount-plus-one",
+        "state": "COMPLETED_WITH_REJECTIONS",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "0",
+          "\u9a8c\u7b7e\u62d2\u7edd": "1",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519"
+      },
+      {
+        "run_id": "1de9aeb6-21fd-4088-9ba0-bd19be559f94",
+        "experiment_id": "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222",
+        "dataset_id": "af4c54f6-578a-404e-b40f-bd7498cd1007",
+        "dataset_digest": "1da06b498879473b200853db3ef7d149edea2696c0f3253b7ac036c24c55b011",
+        "algorithm": {
+          "algorithm_id": "ml-dsa",
+          "parameter_set_id": "65",
+          "implementation_id": "liboqs-auto"
+        },
+        "tls_profile_id": "tls-hybrid-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "1",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519MLKEM768"
+      },
+      {
+        "run_id": "b6516b9e-7392-4fc0-94aa-06d59737963f",
+        "experiment_id": "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222",
+        "dataset_id": "af4c54f6-578a-404e-b40f-bd7498cd1007",
+        "dataset_digest": "1da06b498879473b200853db3ef7d149edea2696c0f3253b7ac036c24c55b011",
+        "algorithm": {
+          "algorithm_id": "ml-dsa",
+          "parameter_set_id": "65",
+          "implementation_id": "liboqs-auto"
+        },
+        "tls_profile_id": "tls-hybrid-v1",
+        "scenario": "first-amount-plus-one",
+        "state": "COMPLETED_WITH_REJECTIONS",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "0",
+          "\u9a8c\u7b7e\u62d2\u7edd": "1",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519MLKEM768"
+      },
+      {
+        "run_id": "05038584-1448-43a2-871a-7b00a7c047de",
+        "experiment_id": "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222",
+        "dataset_id": "c6be2271-7417-46a3-9f98-906306ca5da0",
+        "dataset_digest": "98273f6f2063562f34efad61313ffb000de9dbd8b68d9181f6ea6669ed36484f",
+        "algorithm": {
+          "algorithm_id": "ecdsa",
+          "parameter_set_id": "p256-sha256",
+          "implementation_id": "openssl-auto"
+        },
+        "tls_profile_id": "tls-classical-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "100",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519"
+      },
+      {
+        "run_id": "9ef15351-caec-47c5-be72-a61a0d699306",
+        "experiment_id": "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222",
+        "dataset_id": "c6be2271-7417-46a3-9f98-906306ca5da0",
+        "dataset_digest": "98273f6f2063562f34efad61313ffb000de9dbd8b68d9181f6ea6669ed36484f",
+        "algorithm": {
+          "algorithm_id": "ecdsa",
+          "parameter_set_id": "p256-sha256",
+          "implementation_id": "openssl-auto"
+        },
+        "tls_profile_id": "tls-classical-v1",
+        "scenario": "first-amount-plus-one",
+        "state": "COMPLETED_WITH_REJECTIONS",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "99",
+          "\u9a8c\u7b7e\u62d2\u7edd": "1",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519"
+      },
+      {
+        "run_id": "30a32941-2203-42ef-ae3c-76f2db2c688c",
+        "experiment_id": "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222",
+        "dataset_id": "c6be2271-7417-46a3-9f98-906306ca5da0",
+        "dataset_digest": "98273f6f2063562f34efad61313ffb000de9dbd8b68d9181f6ea6669ed36484f",
+        "algorithm": {
+          "algorithm_id": "ecdsa",
+          "parameter_set_id": "p256-sha256",
+          "implementation_id": "openssl-auto"
+        },
+        "tls_profile_id": "tls-hybrid-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "100",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519MLKEM768"
+      },
+      {
+        "run_id": "a3ebffa6-bd35-4a46-a238-de997b1087bf",
+        "experiment_id": "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222",
+        "dataset_id": "c6be2271-7417-46a3-9f98-906306ca5da0",
+        "dataset_digest": "98273f6f2063562f34efad61313ffb000de9dbd8b68d9181f6ea6669ed36484f",
+        "algorithm": {
+          "algorithm_id": "ecdsa",
+          "parameter_set_id": "p256-sha256",
+          "implementation_id": "openssl-auto"
+        },
+        "tls_profile_id": "tls-hybrid-v1",
+        "scenario": "first-amount-plus-one",
+        "state": "COMPLETED_WITH_REJECTIONS",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "99",
+          "\u9a8c\u7b7e\u62d2\u7edd": "1",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519MLKEM768"
+      },
+      {
+        "run_id": "8526187f-e26a-4ff2-a429-fdf2fb2ae916",
+        "experiment_id": "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222",
+        "dataset_id": "c6be2271-7417-46a3-9f98-906306ca5da0",
+        "dataset_digest": "98273f6f2063562f34efad61313ffb000de9dbd8b68d9181f6ea6669ed36484f",
+        "algorithm": {
+          "algorithm_id": "ml-dsa",
+          "parameter_set_id": "65",
+          "implementation_id": "liboqs-auto"
+        },
+        "tls_profile_id": "tls-classical-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "100",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519"
+      },
+      {
+        "run_id": "ded6b257-fbed-4522-9c97-37674cfd2812",
+        "experiment_id": "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222",
+        "dataset_id": "c6be2271-7417-46a3-9f98-906306ca5da0",
+        "dataset_digest": "98273f6f2063562f34efad61313ffb000de9dbd8b68d9181f6ea6669ed36484f",
+        "algorithm": {
+          "algorithm_id": "ml-dsa",
+          "parameter_set_id": "65",
+          "implementation_id": "liboqs-auto"
+        },
+        "tls_profile_id": "tls-classical-v1",
+        "scenario": "first-amount-plus-one",
+        "state": "COMPLETED_WITH_REJECTIONS",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "99",
+          "\u9a8c\u7b7e\u62d2\u7edd": "1",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519"
+      },
+      {
+        "run_id": "0aed6ef2-b6d5-4f93-98bb-e478593b6c18",
+        "experiment_id": "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222",
+        "dataset_id": "c6be2271-7417-46a3-9f98-906306ca5da0",
+        "dataset_digest": "98273f6f2063562f34efad61313ffb000de9dbd8b68d9181f6ea6669ed36484f",
+        "algorithm": {
+          "algorithm_id": "ml-dsa",
+          "parameter_set_id": "65",
+          "implementation_id": "liboqs-auto"
+        },
+        "tls_profile_id": "tls-hybrid-v1",
+        "scenario": "normal",
+        "state": "COMPLETED",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "100",
+          "\u9a8c\u7b7e\u62d2\u7edd": "0",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519MLKEM768"
+      },
+      {
+        "run_id": "89a87619-92ae-4609-ae9c-516ccffc938d",
+        "experiment_id": "ee257df4-68bc-4c7c-b0a5-29d8aa0dc222",
+        "dataset_id": "c6be2271-7417-46a3-9f98-906306ca5da0",
+        "dataset_digest": "98273f6f2063562f34efad61313ffb000de9dbd8b68d9181f6ea6669ed36484f",
+        "algorithm": {
+          "algorithm_id": "ml-dsa",
+          "parameter_set_id": "65",
+          "implementation_id": "liboqs-auto"
+        },
+        "tls_profile_id": "tls-hybrid-v1",
+        "scenario": "first-amount-plus-one",
+        "state": "COMPLETED_WITH_REJECTIONS",
+        "ui_counts": {
+          "\u6307\u4ee4\u5df2\u53d7\u7406": "99",
+          "\u9a8c\u7b7e\u62d2\u7edd": "1",
+          "\u672a\u53d1\u9001": "0",
+          "\u7ed3\u679c\u5f85\u786e\u8ba4": "0",
+          "\u5c1a\u5f85\u5904\u7406": "0"
+        },
+        "actual_group": "TLS \u5b9e\u9645\u534f\u5546\u7ec4X25519MLKEM768"
+      }
+    ],
+    "full_e2e": true,
+    "workbench_path": "/pqc/payment/workbench"
+  },
+  "failure_context": {
+    "url": "http://127.0.0.1:20527/pqc/payment/workbench",
+    "pathname": "/pqc/payment/workbench",
+    "public_menu_text": [],
+    "screenshot": "failure-page.png"
+  },
+  "frontend_identity": {
+    "pid": 223972,
+    "pgid": 223972,
+    "start_time": "522617",
+    "uid": 1000,
+    "command_sha256": "0dce94a68f739feca96c71cd4b7518341545607049729d45a6f65032d58b742f"
+  },
+  "driver_exit_code": 1
+}

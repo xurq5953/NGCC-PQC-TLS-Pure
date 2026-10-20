@@ -1,0 +1,80 @@
+{
+  "schema": "P08_BROWSER_OBSERVATION_1",
+  "gate": "P08-G05",
+  "status": "ERROR",
+  "formal_pass": false,
+  "assertions": [
+    {
+      "name": "fixed_playwright_1_59_1",
+      "passed": true,
+      "detail": "1.59.1"
+    },
+    {
+      "name": "real_login_form_completed",
+      "passed": true
+    },
+    {
+      "name": "G05_eight_real_Run_404_records",
+      "passed": true
+    }
+  ],
+  "run_ids": [],
+  "dataset_ids": [
+    "28e93642-4f34-422a-8108-ef2ab3c8bcfe",
+    "8570f84f-c1a3-4f40-b4c6-3f5daf7fec70"
+  ],
+  "screenshots": [
+    "failure-page.png"
+  ],
+  "request_counts": {
+    "GET /api/v1/business/pqc/v1/experiment-options": 1,
+    "GET /api/v1/business/pqc/v1/datasets": 2,
+    "GET /api/v1/business/pqc/v1/experiments": 1,
+    "GET /api/v1/business/pqc/v1/capabilities": 1,
+    "GET /api/v1/business/pqc/v1/runs": 1,
+    "POST /api/v1/business/pqc/v1/datasets": 1,
+    "POST /api/v1/business/pqc/v1/experiments/preview": 1,
+    "POST /api/v1/business/pqc/v1/experiments": 1,
+    "GET /api/v1/business/pqc/v1/experiments/56947c4c-4e99-4af5-a1fc-2c88393082a0": 1,
+    "GET /api/v1/business/pqc/v1/experiments/56947c4c-4e99-4af5-a1fc-2c88393082a0/results": 1
+  },
+  "max_outstanding_by_interface": {
+    "GET /api/v1/business/pqc/v1/experiment-options": 1,
+    "GET /api/v1/business/pqc/v1/datasets": 1,
+    "GET /api/v1/business/pqc/v1/experiments": 1,
+    "GET /api/v1/business/pqc/v1/capabilities": 1,
+    "GET /api/v1/business/pqc/v1/runs": 1,
+    "POST /api/v1/business/pqc/v1/datasets": 1,
+    "POST /api/v1/business/pqc/v1/experiments/preview": 1,
+    "POST /api/v1/business/pqc/v1/experiments": 1,
+    "GET /api/v1/business/pqc/v1/experiments/56947c4c-4e99-4af5-a1fc-2c88393082a0": 1,
+    "GET /api/v1/business/pqc/v1/experiments/56947c4c-4e99-4af5-a1fc-2c88393082a0/results": 1
+  },
+  "errors": [
+    {
+      "kind": "driver",
+      "message": "locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('pqc-group-status') to be visible\u001b[22m\n"
+    }
+  ],
+  "notes": [
+    "Observed through the normal authenticated browser session.",
+    "No request bodies, credentials, storage state, trace, or video are retained.",
+    "This browser output is evidence input; root owns formal gate evaluation."
+  ],
+  "required_external_evidence": [],
+  "playwright_version": "1.59.1",
+  "failure_context": {
+    "url": "http://127.0.0.1:20527/login",
+    "pathname": "/login",
+    "public_menu_text": [],
+    "screenshot": "failure-page.png"
+  },
+  "frontend_identity": {
+    "pid": 138200,
+    "pgid": 138200,
+    "start_time": "376474",
+    "uid": 1000,
+    "command_sha256": "0dce94a68f739feca96c71cd4b7518341545607049729d45a6f65032d58b742f"
+  },
+  "driver_exit_code": 1
+}

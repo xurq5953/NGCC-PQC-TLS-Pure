@@ -143,6 +143,11 @@ def _allowed_route(method: str, route: str, *, login: bool = False) -> bool:
         return method == "POST" and route == "/api/v1/auth/login"
     if method == "GET" and route == "/api/v1/business/pqc/v1/capabilities":
         return True
+    if method == "GET" and re.fullmatch(r"/api/v1/business/pqc/v1/experiments\?page=[1-9][0-9]{0,5}&page_size=100", route):
+        return True
+    experiment = re.fullmatch(r"/api/v1/business/pqc/v1/experiments/([0-9a-f-]{36})(/cancel)?", route)
+    if experiment and _UUID_RE.fullmatch(experiment.group(1)):
+        return method == ("POST" if experiment.group(2) else "GET")
     if method == "POST" and route == "/api/v1/business/pqc/v1/datasets/generate":
         return True
     if method == "GET" and re.fullmatch(r"/api/v1/business/pqc/v1/datasets/[0-9a-f-]{36}", route):
@@ -842,8 +847,37 @@ def _prepare_stop() -> dict[str, Any]:
     _config, instance, paths = _fixed_profile()
     api, _gateway = _check_live_owners(instance)
     checks.require(api.status(instance).get("status") == "running")
+
+    async def close_experiment_admission() -> None:
+        from tortoise import Tortoise
+
+        from app.business.pqc.experiments.admission import set_accepting
+        from app.utils import APP_SETTINGS
+
+        await Tortoise.init(config=APP_SETTINGS.TORTOISE_ORM)
+        try:
+            await set_accepting(False)
+        finally:
+            await Tortoise.close_connections()
+
+    import asyncio
+
+    asyncio.run(close_experiment_admission())
     token = _login(paths, checks)
     try:
+        # Cancel durable Groups first: a PLANNED-only group has no RunMetadata.
+        # Use the same authenticated operator API as the ordinary stop flow.
+        group_ids = []
+        page = 1
+        while True:
+            groups = _data(_api_request("GET", f"/api/v1/business/pqc/v1/experiments?page={page}&page_size=100", token=token))
+            for group in groups["items"]:
+                if group["status"] not in {"COMPLETED", "COMPLETED_WITH_REJECTIONS", "FAILED", "PARTIAL_FAILED", "CANCELLED", "PARTIAL_CANCELLED"}:
+                    group_ids.append(group["experiment_id"])
+                    _data(_api_request("POST", f"/api/v1/business/pqc/v1/experiments/{group['experiment_id']}/cancel", token=token))
+            if page * 100 >= groups["total"]:
+                break
+            page += 1
         run_ids = _owned_nonterminal_runs(paths)
         checks.require(len(run_ids) <= MAX_HEALTH_RUNS)
         states: dict[str, str] = {}
@@ -876,6 +910,9 @@ def _prepare_stop() -> dict[str, Any]:
         checks.require(not remaining)
         still_nonterminal = _owned_nonterminal_runs(paths)
         checks.require(not still_nonterminal)
+        for group_id in group_ids:
+            current = _data(_api_request("GET", f"/api/v1/business/pqc/v1/experiments/{group_id}", token=token))
+            checks.require(current["status"] in {"CANCELLED", "COMPLETED", "COMPLETED_WITH_REJECTIONS", "FAILED", "PARTIAL_FAILED", "PARTIAL_CANCELLED"})
         # life.stop_release_services consumes this exact boolean before it may
         # stop the registered worker/API. Nothing here signals a process.
         return {

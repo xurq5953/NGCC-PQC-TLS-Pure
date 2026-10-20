@@ -42,13 +42,13 @@ def initialize(*, demo_mode: bool = False) -> dict:
         bank.write(policy, content)
     elif bank.read(policy) != content:
         raise RuntimeError("Existing P07 runtime policy differs; refusing an implicit overwrite")
-    target = bank.APPLICATION / "migrations/app_system/0002_pqc_business.py"
-    source = ROOT / "app/business/pqc/business/migrations/0002_pqc_business.py"
-    content = source.read_bytes()
-    if not target.exists():
-        bank.write(target, content)
-    elif bank.read(target, 1024 * 1024) != content:
-        raise RuntimeError("Reviewed P06 migration differs from the staged copy")
+    for source in sorted((ROOT / "app/business/pqc/business/migrations").glob("[0-9][0-9][0-9][0-9]_*.py")):
+        target = bank.APPLICATION / "migrations/app_system" / source.name
+        content = source.read_bytes()
+        if not target.exists():
+            bank.write(target, content)
+        elif bank.read(target, 1024 * 1024) != content:
+            raise RuntimeError("Reviewed business migration differs from the staged copy")
     configure()
     asyncio.run(bank.initialize_database())
     return {"status": "initialized", "demo_mode": demo_mode}
@@ -65,8 +65,8 @@ def start() -> dict:
         if b"worker.pqc.entrypoint:app" not in cmd:
             raise RuntimeError("Existing bank entrypoint is P05; stop it explicitly before P07 startup")
         return bank.status()
-    if not (bank.APPLICATION / "migrations/app_system/0002_pqc_business.py").exists():
-        raise RuntimeError("Initialize the reviewed P06 business migration before P07 startup")
+    if not (bank.APPLICATION / "migrations/app_system/0003_experiment_settings.py").exists():
+        raise RuntimeError("Initialize the reviewed experiment settings migration before startup")
     path = bank.APPLICATION / "process.json"
     if path.exists():
         old = json.loads(bank.read(path))

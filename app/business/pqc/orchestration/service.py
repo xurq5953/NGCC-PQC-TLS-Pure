@@ -50,26 +50,15 @@ def preflight(triple: dict, profile_id: str, *, native=None):
     return deepcopy(manifest), deepcopy(cap), gateway.resolve_profile(profile_id)
 
 
-async def create(actor: ControlActor, dataset_id: str, algorithm: dict, tls_profile_id: str, *, packet_size: int = 100, fault_plan: str | None = None) -> dict:
-    dataset = await datasets.get_dataset(actor, dataset_id)
-    if dataset["state"] != "FROZEN" or not 1 <= len(dataset["items"]) <= 1000:
-        raise ContractError("DATASET_NOT_FROZEN", "Run requires a frozen 1..1000-item Dataset")
-    if type(packet_size) is not int or not 1 <= packet_size <= 100:
-        raise ContractError("LIMIT_EXCEEDED", "Packet size must be 1..100")
-    manifest, cap, profile = preflight(algorithm, tls_profile_id)
-    if fault_plan is not None and (fault_plan != FAULT or os.environ.get("DEMO_MODE") != "true"):
-        raise ContractError("UNAUTHORIZED", "Fixed amount demonstration requires DEMO_MODE")
-    if fault_plan and dataset["items"][0]["amount_fen"] >= 10**12:
-        raise ContractError("LIMIT_EXCEEDED", "Demonstration amount exceeds the canonical bound")
-    run_id = str(uuid4())
+def build_run_config(run_id: str, dataset: dict, algorithm: dict, profile: dict, *, packet_size: int = 100) -> dict:
     config = dict(
         schema_version="1.0.0",
         run_id=run_id,
-        dataset_id=dataset_id,
+        dataset_id=dataset["dataset_id"],
         dataset_digest=dataset["dataset_digest"],
         generator_version=dataset["generator_version"],
         algorithm=deepcopy(algorithm),
-        tls_profile_id=tls_profile_id,
+        tls_profile_id=profile["id"],
         tls_profile=profile,
         packet_size=packet_size,
         concurrency=1,
@@ -81,6 +70,26 @@ async def create(actor: ControlActor, dataset_id: str, algorithm: dict, tls_prof
         timing_policy="batch-monotonic-v1",
     )
     validate("run_config", config)
+    return config
+
+
+async def create(actor: ControlActor, dataset_id: str, algorithm: dict, tls_profile_id: str, *, packet_size: int = 100, fault_plan: str | None = None) -> dict:
+    from app.business.pqc.domain.management import get_summary
+
+    if (await get_summary(actor, dataset_id))["deleted_at"] is not None:
+        raise ContractError("DATASET_DELETED", "Batch has been removed from new experiments")
+    dataset = await datasets.get_dataset(actor, dataset_id)
+    if dataset["state"] != "FROZEN" or not 1 <= len(dataset["items"]) <= 1000:
+        raise ContractError("DATASET_NOT_FROZEN", "Run requires a frozen 1..1000-item Dataset")
+    if type(packet_size) is not int or not 1 <= packet_size <= 100:
+        raise ContractError("LIMIT_EXCEEDED", "Packet size must be 1..100")
+    manifest, cap, profile = preflight(algorithm, tls_profile_id)
+    if fault_plan is not None and (fault_plan != FAULT or os.environ.get("DEMO_MODE") != "true"):
+        raise ContractError("UNAUTHORIZED", "Fixed amount demonstration requires DEMO_MODE")
+    if fault_plan and dataset["items"][0]["amount_fen"] >= 10**12:
+        raise ContractError("LIMIT_EXCEEDED", "Demonstration amount exceeds the canonical bound")
+    run_id = str(uuid4())
+    config = build_run_config(run_id, dataset, algorithm, profile, packet_size=packet_size)
     root = files.run_directory(run_id, create=True)
     files.write_once(root / "config.json", files.json_bytes(config))
     files.write_once(
@@ -106,10 +115,13 @@ async def prepare(run_id: str, *, cancellation_check=None, process_observer=None
     def initialize_native():
         with execution_scope(cancellation_check=cancellation_check, process_observer=process_observer):
             native = RegistryRunner()
-            manifest, cap, _ = preflight(config["algorithm"], config["tls_profile_id"], native=native)
-            return native, manifest, cap
+            manifest, cap, profile = preflight(config["algorithm"], config["tls_profile_id"], native=native)
+            return native, manifest, cap, profile
 
-    native, manifest, cap = await asyncio.to_thread(initialize_native)
+    native, manifest, cap, profile = await asyncio.to_thread(initialize_native)
+    from app.business.pqc.experiments.scheduler import verify_execution
+
+    await verify_execution(run_id, manifest, cap, profile)
     records = snapshot["dataset"]["items"]
     root = files.run_directory(run_id)
 

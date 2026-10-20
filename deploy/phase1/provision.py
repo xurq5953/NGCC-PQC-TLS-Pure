@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import os
 import secrets
+import sqlite3
 import stat
 import string
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from .config import PROJECT_ID, _pairs_no_duplicates, configure, configured_runtime, profile_paths
 
@@ -207,6 +210,18 @@ def provision() -> dict[str, Any]:
     paths = profile_paths()
     completion_path = paths["application"] / "p10-provisioned.json"
     if completion_path.exists() or completion_path.is_symlink():
+        migration = paths["application"] / "migrations/app_system/0003_experiment_settings.py"
+        if not migration.exists() and not migration.is_symlink():
+            # Explicit provision is the migration entry; ordinary startup does
+            # not migrate. Preserve the existing actor, seeds and business rows.
+            configure(allow_unprovisioned=True)
+            runtime_module = configured_runtime()
+            if runtime_module.bank.status() != {"status": "stopped"}:
+                raise RuntimeError("Stop the P10 application before its explicit migration")
+            backup_path = _backup_upgrade_database(paths)
+            runtime_module.initialize(demo_mode=True)
+            configure()
+            return {"status": "upgraded", "profile_id": paths["profile_id"], "actor_created": False, "backup": str(backup_path)}
         configure()
         return {"status": "already_provisioned", "profile_id": paths["profile_id"], "actor_created": False}
 
@@ -242,6 +257,38 @@ def provision() -> dict[str, Any]:
     # Never return or print the actor username/password; the mode-0600 actor
     # file is the one private handoff to the separately approved UI runner.
     return {"status": result["status"], "profile_id": result["profile_id"], "actor_created": result["actor_created"]}
+
+
+def _backup_upgrade_database(paths: dict[str, Any]) -> Path:
+    from . import lifecycle as life
+
+    database = paths["database"]
+    if database.parent != paths["application"] or database.resolve(strict=True) != database:
+        raise RuntimeError("P10 migration database is outside its canonical profile")
+    info = database.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) != 0o600:
+        raise RuntimeError("P10 migration database is not owned private data")
+    backup_root = paths["application"] / "migration-backups"
+    life._private_tree(backup_root, boundary=paths["application"])
+    destination = backup_root / ("pre-0003-" + uuid4().hex + ".sqlite3")
+    descriptor = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    os.close(descriptor)
+    with sqlite3.connect(database.as_uri() + "?mode=ro", uri=True) as source, sqlite3.connect(destination) as target:
+        source.backup(target)
+        if target.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
+            raise RuntimeError("P10 migration backup failed its consistency check; retained for inspection")
+    life._write_new_private(
+        destination.with_suffix(".json"),
+        {
+            "profile_id": paths["profile_id"],
+            "database": str(database),
+            "backup": str(destination),
+            "sha256": hashlib.sha256(destination.read_bytes()).hexdigest(),
+            "quick_check": "ok",
+            "migration": "0003_experiment_settings.py",
+        },
+    )
+    return destination
 
 
 def main() -> None:

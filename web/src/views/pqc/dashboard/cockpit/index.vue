@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import Cockpit from '../cockpit.vue';
+import Workbench from '../../payment/workbench.vue';
 </script>
 
 <template>
-  <Cockpit />
+  <Workbench default-page="results" />
 </template>

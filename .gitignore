@@ -118,3 +118,7 @@ skills-lock.json
 !web/.env
 !web/.env.test
 !web/.env.prod
+
+# Vite build configuration is source, not generated build output.
+!web/build/
+!web/build/**

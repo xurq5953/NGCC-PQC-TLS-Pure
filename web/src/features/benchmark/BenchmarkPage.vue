@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
 import SettingsPage from './SettingsPage.vue';
 import BenchmarkResults from './BenchmarkResults.vue';
+import LabShell from './LabShell.vue';
 const store = usePqcExperimentStore();
 withDefaults(defineProps<{ formatPayload?: (value: string) => string; confirmationLabel?: string }>(), {
   confirmationLabel: '已确认消息',
@@ -51,11 +52,13 @@ onBeforeUnmount(release);
 </script>
 
 <template>
-  <div>
-    <NSpace class="mb-4">
-      <NButton @click="router.replace({ query: {} })">新建实验</NButton>
-      <NButton @click="router.replace({ query: { view: 'history' } })">实验历史</NButton>
-    </NSpace>
+  <LabShell title="PQC 实验工作台" description="配置实验组合、比较实际观测、查看运行证据">
+    <template #navigation>
+      <NSpace>
+        <NButton @click="router.replace({ query: {} })">新建实验</NButton>
+        <NButton @click="router.replace({ query: { view: 'history' } })">实验历史</NButton>
+      </NSpace>
+    </template>
     <SettingsPage
       v-if="!route.query.group_id && route.query.view !== 'history'"
       :format-payload="formatPayload"
@@ -96,5 +99,5 @@ onBeforeUnmount(release);
       </NCard>
       <BenchmarkResults :confirmation-label="confirmationLabel" />
     </template>
-  </div>
+  </LabShell>
 </template>

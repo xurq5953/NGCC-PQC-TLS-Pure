@@ -6,7 +6,7 @@ ACTION="$1"
 case "$ACTION" in
     operate) [[ $# -eq 2 ]] && [[ "$2" == start || "$2" == restart || "$2" == stop || "$2" == status ]] || exit 2 ;;
     reset-demo) [[ $# -eq 2 && "$2" == --yes-test-data ]] || exit 2 ;;
-    P10-G0[1-6]|fmt|refresh-assets|startup-probe|unit|prepare-assets|prepare-package|provision-main|provision-clean|start-demo|stop-demo|health-check|status) [[ $# -eq 1 ]] || exit 2 ;;
+    P10-G0[1-6]|fmt|refresh-benchmark-assets|refresh-assets|startup-probe|unit|prepare-assets|prepare-package|provision-main|provision-clean|start-demo|stop-demo|health-check|status) [[ $# -eq 1 ]] || exit 2 ;;
     *) printf 'Unknown fixed P10 operation\n' >&2; exit 2 ;;
 esac
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"

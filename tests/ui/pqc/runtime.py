@@ -87,6 +87,8 @@ def sync_sources() -> None:
         }
 
     shutil.copytree(ROOT / "web", WEB, ignore=ignored, dirs_exist_ok=True)
+    if (ROOT / "applications").exists():
+        shutil.copytree(ROOT / "applications", PROJECT / "applications", ignore=ignored, dirs_exist_ok=True)
     os.chmod(WEB, 0o700)
     # This obsolete view helper was copied by this stage before the assigned
     # view owner consolidated its types into the unique service boundary.

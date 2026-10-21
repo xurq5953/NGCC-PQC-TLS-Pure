@@ -20,7 +20,8 @@ import subprocess
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Literal, Mapping, Protocol
+from typing import Any, Literal, Mapping, Protocol, cast
+from uuid import uuid4
 
 UI_PORT = 19528
 API_PORT = 20999
@@ -475,6 +476,8 @@ def _worker_environment(config: InstanceConfig) -> dict[str, str]:
         "UV_MANAGED_PYTHON": "1",
         "UV_PYTHON": str(config.python_binary),
         "PQFIN_DEMO_PROFILE": config.profile,
+        "PQC_PAYMENT_ENABLED": os.environ.get("PQC_PAYMENT_ENABLED", "true"),
+        "PQC_LEGACY_HISTORY_ENABLED": os.environ.get("PQC_LEGACY_HISTORY_ENABLED", "true"),
         "DEMO_MODE": "true",
     }
 
@@ -673,11 +676,52 @@ def _group_members(pgid: int) -> list[tuple[int, str]]:
     return members
 
 
+def reap_exited_child(process: subprocess.Popen, record: Mapping[str, object]) -> bool:
+    """Use a retained direct-child handle, never a bare stale PID, for cleanup."""
+    if process.pid != record.get("pid"):
+        return False
+    if process.returncode is not None:
+        if Path(f"/proc/{process.pid}").exists() or any(state not in {"Z", "X"} for _, state in _group_members(process.pid)):
+            raise RuntimeError("Exited child PID/group has been reused; preserving its owner")
+        return True
+    event = os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+    if event is None:
+        return False
+    proc = Path(f"/proc/{process.pid}")
+    fields = (proc / "stat").read_text().rpartition(")")[2].split()
+    if fields[19] != record.get("start_time") or proc.stat().st_uid != record.get("uid") or int(fields[2]) != record.get("pgid") or int(fields[3]) != record.get("session"):
+        raise RuntimeError("Exited direct-child identity changed; preserving its owner")
+    from native.core.process_control import stop_group
+
+    stop_group(process, kind="p10-exited-child")
+    return True
+
+
+def retain_exited_record(path: Path, raw: bytes) -> None:
+    if _private_file(path) != raw:
+        raise RuntimeError("Exited child owner changed during cleanup")
+    path.rename(path.with_name(path.name + ".exited-" + uuid4().hex))
+
+
 def _stop_owned_locked(config: InstanceConfig, role: str) -> None:
     """Stop only a verified owner group; ambiguous or reused PIDs fail closed."""
-    record, identity = _verify_owned(config, role)
     key = (config.profile, role)
     process = _PROCESSES.get(key)
+    owner_path = _owner_path(config, role)
+    raw = _private_file(owner_path)
+    recorded = json.loads(raw)
+    if process is not None and reap_exited_child(process, recorded["process"]):
+        if role == "static-ui":
+            pid_path = config.nginx_root / "nginx.pid"
+            if pid_path.exists():
+                pid_raw = _private_file(pid_path)
+                if pid_raw.strip() != str(process.pid).encode():
+                    raise RuntimeError("Exited UI PID file changed")
+                retain_exited_record(pid_path, pid_raw)
+        retain_exited_record(owner_path, raw)
+        _PROCESSES.pop(key, None)
+        return
+    record, identity = _verify_owned(config, role)
     if process is None or process.pid != identity.pid:
         raise RuntimeError("P10 owner is not this persistent manager's waitable direct child")
     from native.core.process_control import stop_group
@@ -705,7 +749,11 @@ def adapter_identity(record: Mapping[str, object]) -> ProcessIdentity:
     required = set(ProcessIdentity.__dataclass_fields__)
     if set(record) != required:
         raise RuntimeError("P10 API adapter identity schema changed; fail closed")
-    return ProcessIdentity(**record)
+    for key in required:
+        expected_type = int if key in {"pid", "uid", "pgid", "session", "netns_inode"} else str
+        if type(record[key]) is not expected_type:
+            raise RuntimeError("P10 API adapter identity field type changed")
+    return ProcessIdentity(**cast(dict[str, Any], dict(record)))
 
 
 def validate_p07_api_record(record: Mapping[str, object], config: InstanceConfig) -> ProcessIdentity:
@@ -766,7 +814,8 @@ def validate_p05_gateway_status(status: Mapping[str, object], config: InstanceCo
 def require_owned_tls_ports(gateway: P05GatewayAdapter, config: InstanceConfig) -> Mapping[str, object]:
     """TLS ports remain P05-owned; P10 validates its adapter and never binds a proxy."""
     status = gateway.status(config)
-    if status.get("status") != "running" or tuple(status.get("ports", ())) != TLS_PORTS:
+    ports = status.get("ports")
+    if status.get("status") != "running" or not isinstance(ports, (list, tuple)) or tuple(ports) != TLS_PORTS:
         raise RuntimeError("P10 requires the project-owned P05 TLS gateway on 20443/21443")
     validate_p05_gateway_status(status, config)
     return status

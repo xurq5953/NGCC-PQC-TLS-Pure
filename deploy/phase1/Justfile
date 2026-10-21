@@ -16,6 +16,10 @@ prepare-assets:
 refresh-assets:
     @bash "{{justfile_directory()}}/run.sh" refresh-assets
 
+# Explicitly register a new bench-1 build; legacy evidence stays unchanged.
+refresh-benchmark-assets:
+    @bash "{{justfile_directory()}}/run.sh" refresh-benchmark-assets
+
 unit:
     @bash "{{justfile_directory()}}/run.sh" unit
 

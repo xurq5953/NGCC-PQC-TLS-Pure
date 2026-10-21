@@ -111,15 +111,15 @@ def _canonical_uuid(value: Any) -> str:
     return value
 
 
-def _fixed_profile() -> tuple[Any, Any, dict[str, Any]]:
+def _fixed_profile(*, for_stop: bool = False) -> tuple[Any, Any, dict[str, Any]]:
     """Bind the exact selected profile before importing app/ORM state."""
     from . import assets, config
 
-    paths = config.configure()
+    paths = config.configure(for_stop=for_stop)
     selected = paths.get("profile_id")
     if selected not in {"main", "clean"} or paths.get("project_id") != PROJECT_ID:
         raise AcceptanceBlocked("P10 profile selection does not match the fixed project")
-    instance = assets.instance_config(selected)
+    instance = assets.instance_config(selected, for_stop=True) if for_stop else assets.instance_config(selected)
     return config, instance, paths
 
 
@@ -844,9 +844,22 @@ def _owned_nonterminal_runs(paths: dict[str, Any]) -> list[str]:
 
 def _prepare_stop() -> dict[str, Any]:
     checks = Checks()
-    _config, instance, paths = _fixed_profile()
-    api, _gateway = _check_live_owners(instance)
-    checks.require(api.status(instance).get("status") == "running")
+    _config, instance, paths = _fixed_profile(for_stop=True)
+    from . import lifecycle
+    from .manager import Api, Gateway
+
+    api_state = Api().status(instance)
+    # Stop must also work after an owned API or TLS child has exited and its
+    # exact records have been retired by the parent. Health checks still require
+    # every listener; cancellation itself needs only the authenticated API.
+    Gateway().status(instance)
+    if api_state.get("status") == "stopped":
+        lifecycle._assert_port_free(20999)
+        app_owner = instance.application_root / "process.json"
+        checks.require(not app_owner.exists() and not app_owner.is_symlink())
+        _prove_idle_without_api()
+        return {"status": "SAFE", "safe_to_stop": True, "profile_id": paths["profile_id"], "assertions": checks.assertions, "idle_without_api": True}
+    checks.require(api_state.get("status") == "running")
 
     async def close_experiment_admission() -> None:
         from tortoise import Tortoise
@@ -927,6 +940,32 @@ def _prepare_stop() -> dict[str, Any]:
         }
     finally:
         token = ""
+
+
+def _prove_idle_without_api() -> None:
+    """Close legacy admission and inspect only bounded lifecycle predicates."""
+    import asyncio
+
+    async def operation() -> None:
+        from tortoise import Tortoise
+
+        from app.business.pqc.domain.models import ExperimentCase, RunMetadata
+        from app.business.pqc.experiments.admission import set_accepting
+        from app.utils import APP_SETTINGS
+
+        await Tortoise.init(config=APP_SETTINGS.TORTOISE_ORM)
+        try:
+            await set_accepting(False)
+            # EXISTS selects a constant with LIMIT 1, never business payloads.
+            active_run = await RunMetadata.exclude(state__in=sorted(TERMINAL_STATES)).exists()
+            pending_case = await ExperimentCase.exclude(phase__in=["READY", "CANCELLED"]).exists()
+            missing_run = await ExperimentCase.filter(phase="READY", run_id=None).exists()
+            if active_run or pending_case or missing_run:
+                raise AcceptanceBlocked("API is absent and legacy work is not terminal; preserving recovery state")
+        finally:
+            await Tortoise.close_connections()
+
+    asyncio.run(operation())
 
 
 def _demo() -> dict[str, Any]:

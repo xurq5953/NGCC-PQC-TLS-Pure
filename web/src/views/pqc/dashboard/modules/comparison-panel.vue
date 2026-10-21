@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import type { ComparedRun } from '@/service/pqc/types';
-import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
+import { usePqcExperimentStore } from '@/service/pqc/legacy-experiment-store';
 import ExperimentResults from './experiment-results.vue';
 
 defineProps<{ comparisons: ComparedRun[] }>();

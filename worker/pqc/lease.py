@@ -5,59 +5,17 @@ from __future__ import annotations
 import fcntl
 import hashlib
 import os
-import signal
 import stat
 import time
 from pathlib import Path
+from typing import Any
 
 from app.business.pqc.orchestration import runtime_files as files
 from native.core.process_control import _live_group
 from tools.contracts.canonical_encoding import load_json
 from tools.contracts.errors import ContractError
-
-
-def identity(pid: int) -> dict | None:
-    root = Path("/proc") / str(pid)
-    try:
-        raw = (root / "stat").read_text()
-        fields = raw[raw.rfind(")") + 2 :].split()
-        if fields[0] == "Z":
-            return None
-        return dict(pid=pid, pgid=int(fields[2]), start_time=fields[19], uid=root.stat().st_uid, command_sha256=hashlib.sha256((root / "cmdline").read_bytes()).hexdigest())
-    except (FileNotFoundError, ProcessLookupError, PermissionError, ValueError, IndexError):
-        return None
-
-
-def stop_previous_child(child: dict) -> None:
-    """Only an exact recorded child leader may authorize group termination."""
-    saved = child["identity"]
-    pgid = saved["pgid"]
-    if not _live_group(pgid):
-        return
-    if saved["pid"] != pgid or saved["uid"] != os.getuid() or identity(saved["pid"]) != saved:
-        raise ContractError("RECOVERY_REQUIRED", "Live previous group lacks its recorded owned leader identity")
-    try:
-        os.killpg(pgid, signal.SIGTERM)
-    except ProcessLookupError:
-        return
-    deadline = time.monotonic() + 5
-    while _live_group(pgid) and time.monotonic() < deadline:
-        time.sleep(0.05)
-    if _live_group(pgid):
-        # The same group remains allocated while any original member lives.
-        # If its leader survives, it must still have the recorded identity.
-        live_leader = identity(saved["pid"])
-        if live_leader is not None and live_leader != saved:
-            raise ContractError("RECOVERY_REQUIRED", "Previous group leader identity changed during shutdown")
-        try:
-            os.killpg(pgid, signal.SIGKILL)
-        except ProcessLookupError:
-            return
-    deadline = time.monotonic() + 5
-    while _live_group(pgid) and time.monotonic() < deadline:
-        time.sleep(0.05)
-    if _live_group(pgid):
-        raise ContractError("RECOVERY_REQUIRED", "Owned previous group remains executing after bounded shutdown")
+from tools.transport.process import identity as identity
+from tools.transport.process import stop_previous_child as stop_previous_child
 
 
 def process_workspace(event: dict) -> dict:
@@ -72,7 +30,14 @@ def process_workspace(event: dict) -> dict:
     elif kind == "curl":
         argv = (proc / "cmdline").read_bytes().split(b"\0")
         workspace = Path(os.fsdecode(argv[argv.index(b"--output") + 1])).parent
-        if workspace.parent != files.RUNS.parent / "transport/calls" or workspace.resolve() != workspace or len(workspace.name) != 32 or any(c not in "0123456789abcdef" for c in workspace.name):
+        from profiles.tls.gateway import RUNTIME
+
+        if (
+            workspace.parent not in {files.RUNS.parent / "transport/calls", RUNTIME.parent / "benchmark/transport/calls"}
+            or workspace.resolve() != workspace
+            or len(workspace.name) != 32
+            or any(c not in "0123456789abcdef" for c in workspace.name)
+        ):
             raise ContractError("RECOVERY_REQUIRED", "Curl child workspace escaped the controlled transport root")
     else:
         raise ContractError("RECOVERY_REQUIRED", "Unexpected controlled child kind")
@@ -130,9 +95,11 @@ def cleanup_workspaces(saved: dict) -> None:
 
             _remove_task_workspace(path)
         elif entry["kind"] == "curl":
-            from app.business.pqc.transport.client import _cleanup_call_dir
+            from profiles.tls.gateway import RUNTIME
+            from tools.transport.curl import _cleanup_call_dir
 
-            _cleanup_call_dir(path, files.RUNS.parent)
+            boundary = RUNTIME.parent / "benchmark" if path.is_relative_to(RUNTIME.parent / "benchmark") else files.RUNS.parent
+            _cleanup_call_dir(path, boundary)
             if path.exists():
                 raise ContractError("RECOVERY_REQUIRED", "Controlled curl workspace could not be safely removed")
         else:
@@ -185,8 +152,8 @@ class SingleWorkerLease:
         self.pid = os.getpid()
         self.owner = identity(self.pid)
         self.active_path = files.RUNS / "active-worker.json"
-        self.record = None
-        self.previous = None
+        self.record: dict[str, Any] | None = None
+        self.previous: dict[str, Any] | None = None
 
     def __enter__(self):
         files.directory(files.RUNS)
@@ -205,8 +172,14 @@ class SingleWorkerLease:
         try:
             if self.active_path.exists():
                 self.previous = load_json(files.read(self.active_path, 65536))
+                if not isinstance(self.previous, dict):
+                    raise ContractError("RECOVERY_REQUIRED", "Worker recovery record is not an object")
                 if identity(self.previous["worker"]["pid"]) == self.previous["worker"]:
                     raise ContractError("RECOVERY_REQUIRED", "Previous worker is still executing; lease cannot be reused")
+                if self.previous.get("kind") == "benchmark":
+                    from benchmark.network import recover_group_network
+
+                    recover_group_network(self.previous["run_id"])
                 discover_prepared(self.previous)
                 files.publish_json(self.active_path, self.previous)
                 for child in self.previous["children"]:
@@ -221,23 +194,37 @@ class SingleWorkerLease:
         if self.fd is None or os.getpid() != self.pid or identity(self.pid) != self.owner:
             raise ContractError("UNAUTHORIZED", "A current owned worker lease is required")
 
-    def begin(self, run_id: str) -> None:
+    def begin(self, run_id: str, *, kind: str = "legacy") -> None:
         self.require_owned()
         if self.previous is not None:
             raise ContractError("RECOVERY_REQUIRED", "Recover the previous Run before executing a new one")
         self.record = dict(worker=self.owner, run_id=run_id, children=[], workspaces=[], pending_launches=[])
+        if kind == "benchmark":
+            self.record["kind"] = "benchmark"
+        elif kind != "legacy":
+            raise ContractError("RECOVERY_REQUIRED", "Unknown worker resource kind")
         files.publish_json(self.active_path, self.record)
 
     def observe(self, event: dict) -> None:
         self.require_owned()
         if self.record is None:
             raise ContractError("RECOVERY_REQUIRED", "Process started without an active Run lease")
+        # Repeats may reach 1000. Completed, removed workspaces are no longer
+        # recovery obligations; do not grow the owned-process record forever.
+        self.record["pending_launches"] = [p for p in self.record["pending_launches"] if Path(p["workspace"]["path"]).exists()]
+        referenced = [c["workspace"] for c in self.record["children"]] + [p["workspace"] for p in self.record["pending_launches"]]
+        self.record["workspaces"] = [w for w in self.record["workspaces"] if Path(w["path"]).exists() or w in referenced]
         if event["phase"] == "prepared":
             workspace = dict(kind=event["kind"], path=event["workspace"])
             path = Path(workspace["path"])
             from native.core.launcher import PRIVATE_ROOT
+            from profiles.tls.gateway import RUNTIME
 
-            if path.resolve() != path or (workspace["kind"] == "native" and path.parent != PRIVATE_ROOT) or (workspace["kind"] == "curl" and path.parent != files.RUNS.parent / "transport/calls"):
+            if (
+                path.resolve() != path
+                or (workspace["kind"] == "native" and path.parent != PRIVATE_ROOT)
+                or (workspace["kind"] == "curl" and path.parent not in {files.RUNS.parent / "transport/calls", RUNTIME.parent / "benchmark/transport/calls"})
+            ):
                 raise ContractError("RECOVERY_REQUIRED", "Prepared process workspace is outside its controlled root")
             if workspace["kind"] not in {"native", "curl"}:
                 raise ContractError("RECOVERY_REQUIRED", "Prepared process kind is unknown")

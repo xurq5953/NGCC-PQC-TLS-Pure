@@ -1,93 +1,91 @@
-/** Editable settings and submitted Group reads have independent request scopes. */
+/** Shared editable bench-1 draft and bounded reads; legacy history lives separately. */
 import { computed, ref, watch } from 'vue';
 import { defineStore } from 'pinia';
-import type {
-  AlgorithmSelection,
-  DatasetSummary,
-  ExperimentCreateRequest,
-  ExperimentGroupSummary,
-  ExperimentOptions,
-  ExperimentPreview,
-  ExperimentResultPage,
-  ExperimentSelection
-} from './generated/contracts';
-import * as api from './api';
+import type { AlgorithmSelection } from './generated/contracts';
+import * as api from './benchmark-api';
+import { PqcControlError } from './control-api';
 
-export function signatureKey(value: AlgorithmSelection): string {
-  return `${value.algorithm_id} / ${value.parameter_set_id} / ${value.implementation_id}`;
-}
-
-const TERMINAL = new Set([
-  'COMPLETED',
-  'COMPLETED_WITH_REJECTIONS',
-  'FAILED',
-  'PARTIAL_FAILED',
-  'CANCELLED',
-  'PARTIAL_CANCELLED'
-]);
-const message = (value: unknown): string => (value instanceof Error ? value.message : '请求失败');
-
-export const usePqcExperimentStore = defineStore('pqc-experiments', () => {
+export const signatureKey = (value: AlgorithmSelection): string =>
+  `${value.algorithm_id} / ${value.parameter_set_id} / ${value.implementation_id}`;
+const message = (error: unknown): string => (error instanceof Error ? error.message : '请求失败');
+const terminal = new Set(['completed', 'completed_with_failures', 'failed', 'cancelled', 'interrupted']);
+export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
+  const datasetSource = ref<'auto' | 'existing'>('auto');
+  const datasetName = ref('');
   const selectedDatasetIds = ref<string[]>([]);
-  const previewDatasetId = ref<string | null>(null);
   const selectedSignatures = ref<AlgorithmSelection[]>([]);
   const selectedKeyEstablishmentIds = ref<string[]>([]);
-  const selectedScenarios = ref<ExperimentSelection['scenarios']>(['normal']);
-  const selectedExperimentId = ref<string | null>(null);
-  const selectedChildRunId = ref<string | null>(null);
-  const options = ref<ExperimentOptions | null>(null);
-  const datasets = ref<DatasetSummary[]>([]);
-  const knownDatasets = ref<Record<string, DatasetSummary>>({});
+  const selectedAuthenticationIds = ref(['auth-ecdsa-p256']);
+  const selectedNetworkIds = ref(['local']);
+  const repetitions = ref(5);
+  const options = ref<api.Options | null>(null);
+  const datasets = ref<api.Dataset[]>([]);
+  const knownDatasets = ref<Record<string, api.Dataset>>({});
   const datasetPage = ref(1);
   const datasetTotal = ref(0);
-  const history = ref<ExperimentGroupSummary[]>([]);
-  const historyPage = ref(1);
-  const historyTotal = ref(0);
-  const preview = ref<ExperimentPreview | null>(null);
-  const group = ref<ExperimentGroupSummary | null>(null);
-  const results = ref<ExperimentResultPage | null>(null);
-  const resultPage = ref(1);
+  const datasetQuery = ref('');
   const optionsLoading = ref(false);
   const datasetsLoading = ref(false);
-  const previewLoading = ref(false);
-  const submitting = ref(false);
   const creating = ref(false);
-  const groupLoading = ref(false);
-  const cancelLoading = ref(false);
+  const starting = ref(false);
+  const startPhase = ref('开始实验');
   const settingsError = ref<string | null>(null);
   const datasetError = ref<string | null>(null);
+  const preview = ref<api.Preview | null>(null);
+  const previewLoading = ref(false);
+  const group = ref<api.Group | null>(null);
   const groupError = ref<string | null>(null);
-  let previewController: AbortController | null = null;
-  let datasetsController: AbortController | null = null;
-  let optionsController: AbortController | null = null;
-  let groupController: AbortController | null = null;
-  let historyController: AbortController | null = null;
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  let generation = 0;
-  let groupFlight: Promise<void> | null = null;
-  let groupFlightKey = '';
-  const membershipScopes = new Set<AbortController>();
-  let submission: ExperimentCreateRequest | null = null;
-  let batchRequest: { fingerprint: string; client_request_id: string } | null = null;
-
-  const selection = computed<ExperimentSelection>(() => ({
-    control_contract_version: '1.1.0',
-    dataset_ids: [...selectedDatasetIds.value],
-    signatures: selectedSignatures.value.map(value => ({ ...value })),
+  const history = ref<api.History[]>([]);
+  const historyPage = ref(1);
+  const historyTotal = ref(0);
+  const samplePage = ref<api.Page<Record<string, unknown>> | null>(null);
+  const baselineCaseId = ref<string | null>(null);
+  const sampleCaseId = ref<string | null>(null);
+  let active = true;
+  let settingsActive = true;
+  let initialized = false;
+  let revision = 0;
+  let previewScope: AbortController | null = null;
+  let groupScope: AbortController | null = null;
+  let previewTimer: ReturnType<typeof setTimeout> | null = null;
+  let pollTimer: ReturnType<typeof setTimeout> | null = null;
+  let pending: { id: string; fingerprint: string; draft: api.Draft } | null = null;
+  const draft = computed<api.Draft>(() => ({
+    spec_version: 'bench-1',
+    dataset: {
+      source: datasetSource.value,
+      dataset_id: datasetSource.value === 'existing' ? (selectedDatasetIds.value[0] ?? null) : null
+    },
+    message_signatures: selectedSignatures.value.map(item => ({ ...item })),
     key_establishment_ids: [...selectedKeyEstablishmentIds.value],
-    scenarios: [...selectedScenarios.value]
+    tls_authentication_ids: [...selectedAuthenticationIds.value],
+    network_profile_ids: [...selectedNetworkIds.value],
+    repetitions: repetitions.value
   }));
-  const invalidSelection = computed(() => {
+  const caseCount = computed(
+    () =>
+      selectedSignatures.value.length *
+      selectedKeyEstablishmentIds.value.length *
+      selectedAuthenticationIds.value.length *
+      selectedNetworkIds.value.length
+  );
+  const submitReason = computed(() => {
     if (!options.value) return '实验能力尚未加载';
+    if (!Number.isInteger(repetitions.value) || repetitions.value < 1 || repetitions.value > 100)
+      return '重复次数须为1至100的整数';
+    if (!caseCount.value) return '请选择消息签名、密钥建立、认证和网络';
     if (
-      !selectedDatasetIds.value.length ||
-      !selectedSignatures.value.length ||
-      !selectedKeyEstablishmentIds.value.length ||
-      !selectedScenarios.value.length
+      caseCount.value > options.value.limits.cases ||
+      caseCount.value * repetitions.value > options.value.limits.repeats
     )
-      return '请勾选批次、签名参数、密钥建立配置和场景';
-    if (selectedDatasetIds.value.some(id => !knownDatasets.value[id] || knownDatasets.value[id].deleted_at))
-      return '已选批次已删除或不可访问，请修正选择';
+      return '组合或总轮数超过当前环境上限';
+    if (
+      datasetSource.value === 'existing' &&
+      (selectedDatasetIds.value.length !== 1 ||
+        !knownDatasets.value[selectedDatasetIds.value[0]!] ||
+        knownDatasets.value[selectedDatasetIds.value[0]!]?.deleted_at)
+    )
+      return '请选择一份可访问的100条数据';
     if (
       selectedSignatures.value.some(
         sig =>
@@ -96,364 +94,283 @@ export const usePqcExperimentStore = defineStore('pqc-experiments', () => {
       )
     )
       return '已选签名已失效，请修正选择';
-    if (
-      selectedKeyEstablishmentIds.value.some(
-        id => !options.value?.key_establishments.find(item => item.key_establishment_id === id)?.available
-      )
-    )
-      return '已选密钥建立配置已失效，请修正选择';
-    if (selectedScenarios.value.some(id => !options.value?.scenarios.find(item => item.id === id)?.available))
-      return '已选场景不可用，请修正选择';
+    for (const [ids, choices] of [
+      [selectedKeyEstablishmentIds.value, options.value.key_establishments],
+      [selectedAuthenticationIds.value, options.value.tls_authentications],
+      [selectedNetworkIds.value, options.value.network_profiles]
+    ] as [string[], api.Choice[]][]) {
+      if (ids.some(id => !choices.find(item => item.id === id)?.available)) return '已选配置暂不可用，请修正选择';
+    }
     return null;
   });
-  const submitReason = computed(
-    () =>
-      invalidSelection.value ?? (preview.value?.can_execute && preview.value.preview_hash ? null : '请先预览全部组合')
-  );
-
-  watch(
-    selection,
-    () => {
-      previewController?.abort();
-      preview.value = null;
-      previewLoading.value = false;
-      submission = null;
-    },
-    { deep: true, flush: 'sync' }
-  );
-
-  async function loadOptions(): Promise<void> {
-    optionsController?.abort();
+  async function makePreview(): Promise<void> {
+    if (submitReason.value || !active || !settingsActive) return;
+    previewScope?.abort();
     const scope = new AbortController();
-    optionsController = scope;
-    optionsLoading.value = true;
+    previewScope = scope;
+    const current = ++revision;
+    const snapshot = JSON.stringify(draft.value);
+    previewLoading.value = true;
+    settingsError.value = null;
     try {
-      const value = await api.fetchExperimentOptions({ signal: scope.signal });
-      if (scope.signal.aborted) return;
-      if (options.value?.catalog_revision !== value.catalog_revision) {
-        previewController?.abort();
-        preview.value = null;
-      }
-      options.value = value;
+      const value = await api.preview(draft.value, { signal: scope.signal });
+      if (!scope.signal.aborted && revision === current && snapshot === JSON.stringify(draft.value))
+        preview.value = value;
     } catch (error) {
-      if (!scope.signal.aborted) settingsError.value = message(error);
+      if (!scope.signal.aborted && current === revision) settingsError.value = message(error);
     } finally {
-      if (optionsController === scope) optionsLoading.value = false;
+      if (previewScope === scope) previewLoading.value = false;
     }
   }
-
+  watch(
+    draft,
+    () => {
+      revision += 1;
+      previewScope?.abort();
+      preview.value = null;
+      previewLoading.value = false;
+      if (!starting.value) pending = null;
+      if (previewTimer) clearTimeout(previewTimer);
+      if (active && settingsActive && !starting.value) previewTimer = setTimeout(() => void makePreview(), 300);
+      try {
+        localStorage.setItem('ngcc-benchmark-bench-1-draft', JSON.stringify(draft.value));
+      } catch {
+        /* optional persistence */
+      }
+    },
+    { deep: true }
+  );
   async function loadDatasets(page = datasetPage.value): Promise<void> {
-    datasetsController?.abort();
-    const scope = new AbortController();
-    datasetsController = scope;
     datasetsLoading.value = true;
     datasetError.value = null;
     try {
-      const value = await api.fetchDatasets(page, { signal: scope.signal });
-      if (scope.signal.aborted) return;
+      const value = await api.datasets(page, datasetQuery.value);
       datasets.value = value.items;
       datasetPage.value = page;
       datasetTotal.value = value.total;
       for (const item of value.items) knownDatasets.value[item.dataset_id] = item;
     } catch (error) {
-      if (!scope.signal.aborted) datasetError.value = message(error);
+      datasetError.value = message(error);
     } finally {
-      if (datasetsController === scope) datasetsLoading.value = false;
+      datasetsLoading.value = false;
     }
   }
-
-  async function createBatches(counts: number[], namePrefix: string): Promise<boolean> {
+  function selectDataset(id: string | null): void {
+    datasetSource.value = id ? 'existing' : 'auto';
+    selectedDatasetIds.value = id ? [id] : [];
+  }
+  async function createBatches(_counts: number[], name: string): Promise<boolean> {
     if (creating.value) return false;
-    const fingerprint = JSON.stringify({
-      counts: [...new Set(counts)].sort((a, b) => a - b),
-      namePrefix: namePrefix.trim()
-    });
-    if (batchRequest?.fingerprint !== fingerprint)
-      batchRequest = { fingerprint, client_request_id: crypto.randomUUID() };
     creating.value = true;
     datasetError.value = null;
     try {
-      const value = await api.createManagedDatasets({
-        control_contract_version: '1.1.0',
-        client_request_id: batchRequest.client_request_id,
-        counts: counts as (1 | 100 | 1000)[],
-        name_prefix: namePrefix
-      });
-      for (const item of value.datasets) knownDatasets.value[item.dataset_id] = item;
-      selectedDatasetIds.value = [
-        ...new Set([...selectedDatasetIds.value, ...value.datasets.map(item => item.dataset_id)])
-      ];
-      batchRequest = null;
+      const value = await api.createDataset(name);
+      knownDatasets.value[value.dataset_id] = value;
+      selectDataset(value.dataset_id);
       await loadDatasets(1);
       return true;
     } catch (error) {
       datasetError.value = message(error);
-      if (error instanceof api.PqcControlError) batchRequest = null;
       return false;
     } finally {
       creating.value = false;
     }
   }
-
   async function removeDataset(id: string): Promise<void> {
-    datasetError.value = null;
     try {
-      const value = await api.deleteDataset(id);
+      const value = await api.removeDataset(id);
       if (knownDatasets.value[id]) knownDatasets.value[id].deleted_at = value.deleted_at;
-      selectedDatasetIds.value = selectedDatasetIds.value.filter(key => key !== id);
       await loadDatasets();
     } catch (error) {
       datasetError.value = message(error);
     }
   }
-
-  async function makePreview(): Promise<void> {
-    if (previewLoading.value || invalidSelection.value) return;
-    previewController?.abort();
-    const scope = new AbortController();
-    previewController = scope;
-    previewLoading.value = true;
-    settingsError.value = null;
+  async function initializeSettings(): Promise<void> {
+    activateReadOnly();
+    settingsActive = true;
+    optionsLoading.value = true;
     try {
-      const value = await api.previewExperiment(selection.value, { signal: scope.signal });
-      if (!scope.signal.aborted) preview.value = value;
-    } catch (error) {
-      if (!scope.signal.aborted) settingsError.value = message(error);
-    } finally {
-      if (previewController === scope) previewLoading.value = false;
-    }
-  }
-
-  async function submit(): Promise<string | null> {
-    if (submitting.value || submitReason.value || !preview.value?.preview_hash) return null;
-    submission ??= {
-      ...selection.value,
-      client_request_id: crypto.randomUUID(),
-      preview_hash: preview.value.preview_hash
-    };
-    const scopeGeneration = generation;
-    submitting.value = true;
-    settingsError.value = null;
-    try {
-      const value = await api.createExperiment(submission);
-      submission = null;
-      if (scopeGeneration === generation) {
-        await openGroup(value.experiment_id);
-        await loadHistory();
+      options.value = await api.options();
+      if (!initialized) {
+        initialized = true;
+        let restored = false;
+        try {
+          const saved = JSON.parse(localStorage.getItem('ngcc-benchmark-bench-1-draft') ?? 'null') as api.Draft | null;
+          if (
+            saved?.spec_version === 'bench-1' &&
+            Array.isArray(saved.message_signatures) &&
+            Array.isArray(saved.key_establishment_ids) &&
+            Array.isArray(saved.tls_authentication_ids) &&
+            Array.isArray(saved.network_profile_ids)
+          ) {
+            restored = true;
+            datasetSource.value = saved.dataset.source;
+            selectedDatasetIds.value = saved.dataset.dataset_id ? [saved.dataset.dataset_id] : [];
+            selectedSignatures.value = saved.message_signatures;
+            selectedKeyEstablishmentIds.value = saved.key_establishment_ids;
+            selectedAuthenticationIds.value = saved.tls_authentication_ids;
+            selectedNetworkIds.value = saved.network_profile_ids;
+            repetitions.value = saved.repetitions;
+          }
+        } catch {
+          /* obsolete draft */
+        }
+        if (!restored && !selectedSignatures.value.length) {
+          const sig =
+            options.value.signatures.find(
+              item =>
+                item.capability.available &&
+                item.selection.algorithm_id === 'ml-dsa' &&
+                item.selection.parameter_set_id === '65'
+            ) ?? options.value.signatures.find(item => item.capability.available);
+          if (sig) selectedSignatures.value = [sig.selection];
+        }
+        if (!restored && !selectedKeyEstablishmentIds.value.length)
+          selectedKeyEstablishmentIds.value = ['ke-x25519-mlkem768'];
       }
-      return value.experiment_id;
+      await loadDatasets();
+      for (const id of selectedDatasetIds.value) {
+        try {
+          knownDatasets.value[id] = (await api.dataset(id)).metadata;
+        } catch {
+          delete knownDatasets.value[id];
+        }
+      }
+      await makePreview();
     } catch (error) {
       settingsError.value = message(error);
-      if (error instanceof api.PqcControlError) {
-        submission = null;
-        preview.value = null;
-      }
-      return null;
     } finally {
-      submitting.value = false;
+      optionsLoading.value = false;
     }
   }
-
-  async function loadHistory(page = historyPage.value): Promise<void> {
-    historyController?.abort();
-    const scope = new AbortController();
-    historyController = scope;
+  async function start(): Promise<string | null> {
+    if (starting.value || submitReason.value) return null;
+    starting.value = true;
+    startPhase.value = '提交中';
+    settingsError.value = null;
+    const fingerprint = JSON.stringify(draft.value);
+    if (!pending || pending.fingerprint !== fingerprint)
+      pending = { id: crypto.randomUUID(), fingerprint, draft: JSON.parse(fingerprint) as api.Draft };
     try {
-      const value = await api.fetchExperiments(page, { signal: scope.signal });
-      if (!scope.signal.aborted) {
-        history.value = value.items;
-        historyPage.value = page;
-        historyTotal.value = value.total;
-      }
+      const value = await api.create(pending.id, pending.draft);
+      pending = null;
+      await loadDatasets(1);
+      return value.group_id;
+    } catch (error) {
+      settingsError.value = message(error);
+      if (error instanceof PqcControlError) pending = null;
+      return null;
+    } finally {
+      starting.value = false;
+      startPhase.value = '开始实验';
+    }
+  }
+  async function loadHistory(page = historyPage.value): Promise<void> {
+    try {
+      const value = await api.history(page);
+      history.value = value.items;
+      historyPage.value = page;
+      historyTotal.value = value.total;
+    } catch (error) {
+      groupError.value = message(error);
+    }
+  }
+  async function openGroup(id: string, page = 1): Promise<void> {
+    if (group.value && group.value.group_id !== id) {
+      baselineCaseId.value = null;
+      sampleCaseId.value = null;
+    }
+    groupScope?.abort();
+    if (pollTimer) clearTimeout(pollTimer);
+    const scope = new AbortController();
+    groupScope = scope;
+    groupError.value = null;
+    try {
+      const [value, samples] = await Promise.all([
+        api.group(id, { signal: scope.signal }, baselineCaseId.value),
+        api.samples(id, page, { signal: scope.signal }, sampleCaseId.value)
+      ]);
+      if (scope.signal.aborted || !active) return;
+      group.value = value;
+      samplePage.value = samples;
+      if (!terminal.has(value.status)) pollTimer = setTimeout(() => void openGroup(id, page), 1000);
     } catch (error) {
       if (!scope.signal.aborted) groupError.value = message(error);
     }
   }
-
-  async function refreshGroup(): Promise<void> {
-    const id = selectedExperimentId.value;
-    if (!id) return;
-    const scopeGeneration = generation;
-    const pageNumber = resultPage.value;
-    const key = `${scopeGeneration}:${id}:${pageNumber}`;
-    if (groupFlight) {
-      if (groupFlightKey === key) return groupFlight;
-      groupController?.abort();
-      await groupFlight.catch(() => {});
-      if (generation !== scopeGeneration || selectedExperimentId.value !== id || resultPage.value !== pageNumber)
-        return;
-    }
-    const flight = readGroup(id, scopeGeneration, pageNumber);
-    groupFlight = flight;
-    groupFlightKey = key;
-    try {
-      await flight;
-    } finally {
-      if (groupFlight === flight) groupFlight = null;
-    }
-  }
-
-  async function readGroup(id: string, scopeGeneration: number, pageNumber: number): Promise<void> {
-    groupController?.abort();
-    const scope = new AbortController();
-    groupController = scope;
-    groupLoading.value = true;
-    groupError.value = null;
-    if (timer) clearTimeout(timer);
-    try {
-      const [value, page] = await Promise.all([
-        api.fetchExperiment(id, { signal: scope.signal }),
-        api.fetchExperimentResults(id, pageNumber, { signal: scope.signal })
-      ]);
-      if (scope.signal.aborted || scopeGeneration !== generation) return;
-      group.value = value;
-      results.value = page;
-      if (!TERMINAL.has(value.status) && value.status !== 'RECOVERY_REQUIRED')
-        timer = setTimeout(() => void refreshGroup(), 5000);
-    } catch (error) {
-      if (!scope.signal.aborted && scopeGeneration === generation) {
-        groupError.value = message(error);
-        timer = setTimeout(() => void refreshGroup(), 5000);
-      }
-    } finally {
-      if (groupController === scope) groupLoading.value = false;
-    }
-  }
-
-  async function isChild(experimentId: string, runId: string): Promise<boolean> {
-    const scope = new AbortController();
-    membershipScopes.add(scope);
-    try {
-      if (selectedExperimentId.value === experimentId) {
-        let pending = groupFlight;
-        while (pending) {
-          await pending;
-          if (scope.signal.aborted) throw new DOMException('Membership read aborted', 'AbortError');
-          pending = groupFlight;
-        }
-        if (
-          group.value?.experiment_id === experimentId &&
-          results.value?.items.some(item => item.run_materialized && item.planned_run_id === runId)
-        )
-          return true;
-      }
-      if (scope.signal.aborted) throw new DOMException('Membership read aborted', 'AbortError');
-      return await api.isExperimentChild(experimentId, runId, { signal: scope.signal });
-    } finally {
-      membershipScopes.delete(scope);
-    }
-  }
-
-  async function openGroup(id: string): Promise<void> {
-    membershipScopes.forEach(scope => scope.abort());
-    generation += 1;
-    groupController?.abort();
-    selectedExperimentId.value = id;
-    selectedChildRunId.value = null;
-    group.value = null;
-    results.value = null;
-    resultPage.value = 1;
-    await refreshGroup();
-  }
-
-  async function setResultPage(page: number): Promise<void> {
-    resultPage.value = page;
-    results.value = null;
-    await refreshGroup();
-  }
-
   async function cancelGroup(): Promise<void> {
-    if (!selectedExperimentId.value || cancelLoading.value) return;
-    const id = selectedExperimentId.value;
-    cancelLoading.value = true;
-    try {
-      await api.cancelExperiment(id);
-      if (id === selectedExperimentId.value) await refreshGroup();
-    } catch (error) {
-      if (id === selectedExperimentId.value) groupError.value = message(error);
-    } finally {
-      cancelLoading.value = false;
+    if (group.value) {
+      try {
+        await api.cancel(group.value.group_id);
+        await openGroup(group.value.group_id);
+      } catch (error) {
+        groupError.value = message(error);
+      }
     }
   }
-
-  async function reuse(): Promise<void> {
-    if (!group.value || submitting.value) return;
-    const value = group.value.selection_snapshot;
-    selectedDatasetIds.value = [...value.dataset_ids];
-    selectedSignatures.value = value.signatures.map(item => ({ ...item }));
-    selectedKeyEstablishmentIds.value = [...value.key_establishment_ids];
-    selectedScenarios.value = [...value.scenarios];
-    await Promise.all(
-      value.dataset_ids.map(async id => {
-        try {
-          knownDatasets.value[id] = await api.fetchDatasetSummary(id);
-        } catch {
-          /* retain inaccessible selection and block submission */ delete knownDatasets.value[id];
-        }
-      })
-    );
-    await loadOptions();
-  }
-
   function release(): void {
-    membershipScopes.forEach(scope => scope.abort());
-    generation += 1;
-    [previewController, datasetsController, optionsController, groupController, historyController].forEach(scope =>
-      scope?.abort()
-    );
-    if (timer) clearTimeout(timer);
-    timer = null;
-    previewLoading.value = false;
-    datasetsLoading.value = false;
-    optionsLoading.value = false;
-    groupLoading.value = false;
+    active = false;
+    revision += 1;
+    previewScope?.abort();
+    groupScope?.abort();
+    if (previewTimer) clearTimeout(previewTimer);
+    if (pollTimer) clearTimeout(pollTimer);
+  }
+  function activateReadOnly(): void {
+    active = true;
+    settingsActive = false;
+    revision += 1;
+    previewScope?.abort();
+    groupScope?.abort();
+    if (previewTimer) clearTimeout(previewTimer);
+    if (pollTimer) clearTimeout(pollTimer);
   }
   return {
-    isChild,
+    datasetSource,
+    datasetName,
     selectedDatasetIds,
-    previewDatasetId,
     selectedSignatures,
     selectedKeyEstablishmentIds,
-    selectedScenarios,
-    selectedExperimentId,
-    selectedChildRunId,
+    selectedAuthenticationIds,
+    selectedNetworkIds,
+    repetitions,
     options,
     datasets,
     knownDatasets,
     datasetPage,
     datasetTotal,
+    datasetQuery,
+    optionsLoading,
+    datasetsLoading,
+    creating,
+    starting,
+    startPhase,
+    settingsError,
+    datasetError,
+    preview,
+    previewLoading,
+    group,
+    groupError,
     history,
     historyPage,
     historyTotal,
-    preview,
-    group,
-    results,
-    resultPage,
-    optionsLoading,
-    datasetsLoading,
-    previewLoading,
-    submitting,
-    creating,
-    groupLoading,
-    cancelLoading,
-    settingsError,
-    datasetError,
-    groupError,
-    selection,
-    invalidSelection,
+    samplePage,
+    baselineCaseId,
+    sampleCaseId,
+    draft,
+    caseCount,
     submitReason,
-    loadOptions,
+    makePreview,
     loadDatasets,
+    selectDataset,
     createBatches,
     removeDataset,
-    makePreview,
-    submit,
+    initializeSettings,
+    start,
     loadHistory,
     openGroup,
-    refreshGroup,
-    setResultPage,
     cancelGroup,
-    reuse,
-    release
+    release,
+    activateReadOnly
   };
 });

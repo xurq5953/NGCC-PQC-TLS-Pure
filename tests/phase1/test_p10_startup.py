@@ -148,13 +148,13 @@ def stopped_assets(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     monkeypatch.setattr(manager, "_private_control", lambda: None)
     monkeypatch.setattr(assets, "RUNTIME", tmp_path)
     monkeypatch.setattr(assets, "ASSETS", old)
-    monkeypatch.setattr(assets, "_expected_build_inputs", lambda: {"version": "new"})
+    monkeypatch.setattr(assets, "_expected_build_inputs", lambda release_id="legacy": {"version": "new"})
     monkeypatch.setattr(assets, "_manifest_at", lambda path, inputs: json.loads((path / "manifest.json").read_text()))
     return old
 
 
 def test_failed_asset_rebuild_restores_retained_build(monkeypatch: pytest.MonkeyPatch, stopped_assets: Path) -> None:
-    def fail_build() -> None:
+    def fail_build(release_id: str = "legacy") -> None:
         assert not stopped_assets.exists()
         assert len(list(stopped_assets.parent.glob("p10-assets-retained-*"))) == 1
         raise RuntimeError("build failed")
@@ -171,3 +171,45 @@ def test_asset_refresh_refuses_manager_marker(stopped_assets: Path) -> None:
     with pytest.raises(RuntimeError, match="Stop and recover"):
         assets.refresh()
     assert (stopped_assets / "manifest.json").exists()
+
+
+def test_benchmark_build_registration_retains_legacy_evidence(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    source = tmp_path / "web/src/features/benchmark/SettingsPage.vue"
+    source.parent.mkdir(parents=True)
+    source.write_text("first")
+    evidence = tmp_path / ".plan/evidence/experiment-settings-01.json"
+    evidence.parent.mkdir(parents=True)
+    evidence.write_text('{"status":"PASS","old":true}')
+    monkeypatch.setattr(assets, "ROOT", tmp_path)
+    first = assets._benchmark_source_inputs()
+    assert first["release_id"] == "benchmark-1"
+    assert first["experimental_validation"] == "NOT_VERIFIED"
+    assert "ui_evidence_sha256" not in first
+    source.write_text("second")
+    assert assets._benchmark_source_inputs()["ui_source_snapshot_sha256"] != first["ui_source_snapshot_sha256"]
+    assert evidence.read_text() == '{"status":"PASS","old":true}'
+    with pytest.raises(RuntimeError, match="Unregistered"):
+        assets._expected_build_inputs("arbitrary")
+
+
+def test_stop_validates_running_artifact_after_working_tree_changes(monkeypatch: pytest.MonkeyPatch) -> None:
+    running = {"build_inputs": {"release_id": "benchmark-1", "frontend_source_sha256": "old"}}
+    monkeypatch.setattr(assets, "_load_json", lambda *args, **kwargs: (running, b"{}"))
+    monkeypatch.setattr(assets, "_expected_build_inputs", lambda release_id: {"frontend_source_sha256": "new"})
+
+    def validate_artifact(path: Path, inputs: dict) -> dict:
+        if inputs != running["build_inputs"]:
+            raise RuntimeError("source changed")
+        return running
+
+    monkeypatch.setattr(assets, "_manifest_at", validate_artifact)
+    with pytest.raises(RuntimeError, match="source changed"):
+        assets._read_manifest()
+    assert assets._read_manifest(require_current_sources=False) == running
+
+    def refuse_artifact(path: Path, inputs: dict) -> dict:
+        raise RuntimeError("artifact damaged")
+
+    monkeypatch.setattr(assets, "_manifest_at", refuse_artifact)
+    with pytest.raises(RuntimeError, match="artifact damaged"):
+        assets._read_manifest(require_current_sources=False)

@@ -1,0 +1,650 @@
+"""Benchmark-only bindings on the existing frozen TLS stack and private CA."""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import os
+import re
+import socket
+import ssl
+import stat
+import subprocess
+import time
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+
+from native.core.process_control import stop_group
+from tools.contracts.errors import ContractError
+from tools.transport.curl import _safe_environment
+
+from . import gateway as base
+
+ROOT = base.ROOT
+RUNTIME = base.RUNTIME.parent / "benchmark/gateway"
+REGISTRY = ROOT / "profiles/tls/benchmark_profiles.json"
+RECEIVER_PATH = "/api/pqc/v1/bench-receiver/packets"
+FIXED_BINDINGS = {
+    "bench-ecdsa-x25519": ("ke-x25519", "auth-ecdsa-p256", 22443, "X25519"),
+    "bench-ecdsa-x25519mlkem768": ("ke-x25519-mlkem768", "auth-ecdsa-p256", 23443, "X25519MLKEM768"),
+    "bench-mldsa65-x25519": ("ke-x25519", "auth-mldsa65", 24443, "X25519"),
+    "bench-mldsa65-x25519mlkem768": ("ke-x25519-mlkem768", "auth-mldsa65", 25443, "X25519MLKEM768"),
+}
+_SEAL = object()
+_PROCESS: subprocess.Popen | None = None
+
+
+def registry() -> list[dict]:
+    value = json.loads(REGISTRY.read_text())
+    rows = value.get("profiles")
+    if value.get("spec_version") != "bench-1" or not isinstance(rows, list) or len(rows) != len(FIXED_BINDINGS):
+        raise ContractError("PROFILE_UNVERIFIED", "Benchmark TLS registry is invalid")
+    seen = set()
+    for row in rows:
+        expected = FIXED_BINDINGS.get(row.get("id"))
+        if (
+            expected is None
+            or row["id"] in seen
+            or set(row) != {"id", "key_establishment_id", "tls_authentication_id", "port", "server_name", "expected_group"}
+            or row["server_name"] != "localhost"
+            or tuple(row[key] for key in ("key_establishment_id", "tls_authentication_id", "port", "expected_group")) != expected
+        ):
+            raise ContractError("PROFILE_UNVERIFIED", "TLS binding differs from its registered target")
+        seen.add(row["id"])
+    return rows
+
+
+def _store():
+    from benchmark.store import Store
+
+    return Store()
+
+
+def _runtime_facts() -> dict:
+    lock, _, _ = base._environment()
+    prefix = ROOT / ".runtime/crypto/install"
+    artifacts = {name: prefix / relative for name, relative in {"curl": "bin/curl", "openssl": "bin/openssl", "nginx": "nginx/sbin/nginx", "provider_config": "ssl/oqs-provider.cnf"}.items()}
+    checksums = {}
+    for name, path in artifacts.items():
+        expected = lock["native_artifact_sha256"].get(str(path))
+        if path.is_symlink() or path.resolve(strict=True) != path or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise ContractError("SOURCE_UNVERIFIED", "A locked TLS runtime artifact changed")
+        checksums[name] = expected
+    libraries = []
+    for path_text, checksum in lock["native_artifact_sha256"].items():
+        path = Path(path_text)
+        if path.is_relative_to(prefix / "lib"):
+            if not path.is_file() or not path.resolve().is_relative_to(prefix / "lib") or hashlib.sha256(path.read_bytes()).hexdigest() != checksum:
+                raise ContractError("SOURCE_UNVERIFIED", "A locked TLS runtime library changed or is missing")
+            libraries.append({"path": str(path), "sha256": checksum})
+    return {
+        "artifact_sha256": checksums,
+        "library_artifacts": libraries,
+        "declared_versions": {
+            name.replace("-", "_"): next((row.get("version", row.get("tag")) for row in lock["dependencies"] if row.get("id") == name), None)
+            for name in ("openssl", "curl", "nginx", "liboqs", "oqs-provider")
+        },
+        **_actual_runtime(tuple(sorted(checksums.items()))),
+    }
+
+
+@lru_cache(maxsize=4)
+def _actual_runtime(artifacts: tuple) -> dict:
+    """Query the exact verified binaries, and resolve their real shared libraries."""
+    prefix = ROOT / ".runtime/crypto/install"
+
+    def run(argv: list[str]) -> str:
+        value = subprocess.run(argv, capture_output=True, env=_safe_environment(), timeout=15)
+        if value.returncode or len(value.stdout) + len(value.stderr) > 1024 * 1024:
+            raise ContractError("SOURCE_UNVERIFIED", "Cannot inspect the locked TLS runtime")
+        return (value.stdout + value.stderr).decode(errors="strict")
+
+    versions = {
+        "openssl": run([str(prefix / "bin/openssl"), "version"]).strip(),
+        "curl": run([str(prefix / "bin/curl"), "--version"]).splitlines()[0],
+        "nginx": run([str(prefix / "nginx/sbin/nginx"), "-V"]).splitlines()[:3],
+    }
+    providers = run([str(prefix / "bin/openssl"), "list", "-providers", "-verbose"])
+    schemes = run([str(prefix / "bin/openssl"), "list", "-tls-signature-algorithms", "-tls1_3"])
+    if "mldsa65" not in schemes.lower() or "OpenSSL/3.5.9" not in versions["curl"] or "OpenSSL 3.5.9" not in versions["openssl"] or "default" not in providers:
+        raise ContractError("SOURCE_UNVERIFIED", "Locked native ML-DSA TLS capability is absent")
+    linkage = []
+    for name, relative in (("curl", "bin/curl"), ("openssl", "bin/openssl"), ("nginx", "nginx/sbin/nginx")):
+        text = run(["/usr/bin/ldd", str(prefix / relative)])
+        rows = []
+        for soname, target in re.findall(r"(lib(?:ssl|crypto|oqs)[^\s]*)\s*=>\s*(/[^\s]+)", text):
+            if not Path(target).resolve(strict=True).is_relative_to(prefix / "lib"):
+                raise ContractError("SOURCE_UNVERIFIED", "TLS binary loads a crypto library outside its locked prefix")
+            rows.append({"soname": soname, "path": str(Path(target).resolve())})
+        if name in {"curl", "openssl"} and not any(row["soname"].startswith("libssl.") for row in rows):
+            raise ContractError("SOURCE_UNVERIFIED", "TLS shared-library linkage is missing")
+        linkage.append({"binary": name, "crypto_libraries": rows, "linkage": "shared" if rows else "static_crypto_in_locked_binary"})
+    return {"versions": versions, "providers": providers.strip(), "tls_signature_algorithms": schemes.strip(), "linkage": linkage}
+
+
+def client_material(profile_id: str) -> tuple[Path, Path, Path]:
+    if profile_id not in FIXED_BINDINGS:
+        raise ContractError("PROFILE_UNVERIFIED", "Unknown Benchmark TLS binding")
+    _runtime_facts()
+    headers, _ = base.credential_files()
+    return ROOT / ".runtime/crypto/install/bin/curl", base.ca_certificate_file(), headers
+
+
+def profile_facts(profile_id: str) -> dict:
+    row = next((row for row in registry() if row["id"] == profile_id), None)
+    if row is None:
+        raise ContractError("PROFILE_UNVERIFIED", "Unknown Benchmark TLS binding")
+    runtime = _runtime_facts()
+    store = _store()
+    config = store.read(RUNTIME / "nginx.conf", 1024 * 1024)
+    from .benchmark_materials import certificate_metadata
+
+    certificate = certificate_metadata(row["tls_authentication_id"])
+    from benchmark.types import digest
+
+    return {
+        **row,
+        "tls_version": "1.3",
+        "http_version": "1.1",
+        "cipher": "TLS_AES_128_GCM_SHA256",
+        "connection_policy": "fresh_per_packet",
+        "verify_peer": True,
+        "verify_hostname": True,
+        "session_resumption": False,
+        "early_data": False,
+        "runtime": runtime,
+        "runtime_id": digest(runtime),
+        "gateway_config_sha256": hashlib.sha256(config).hexdigest(),
+        "certificate": certificate,
+        "configured_authentication_id": row["tls_authentication_id"],
+        "observed_certificate_verify_scheme": None,
+        "observed_certificate_verify_reason": "not_exposed_by_transport",
+    }
+
+
+def resolve_profile(profile_id: str, *, require_full_chain: bool = False) -> dict:
+    value = profile_facts(profile_id)
+    store = _store()
+    try:
+        probe = store.read_json(RUNTIME / "bindings" / (profile_id + ".json"), 65536)
+    except FileNotFoundError as error:
+        raise ContractError("PROFILE_UNVERIFIED", "Benchmark binding has not passed a verified handshake") from error
+    from benchmark.types import digest
+
+    if probe.get("profile_fingerprint") != digest(value) or probe.get("ca_hostname_verified") is not True or probe.get("actual_group") != value["expected_group"]:
+        raise ContractError("PROFILE_UNVERIFIED", "Benchmark binding diagnosis is missing or stale")
+    if require_full_chain:
+        try:
+            chain = store.read_json(RUNTIME / "bindings" / (profile_id + "-fullchain.json"), 65536)
+        except FileNotFoundError as error:
+            raise ContractError("PROFILE_UNVERIFIED", "Binding awaits a real 100-message full-chain qualification") from error
+        if chain.get("profile_fingerprint") != digest(value) or chain.get("confirmed_count") != 100 or chain.get("verified_count") != 100 or chain.get("status") != "success":
+            raise ContractError("PROFILE_UNVERIFIED", "Full-chain qualification is missing or stale")
+    return {**value, "probe": probe}
+
+
+def _template(token: str, network_root: Path | None = None) -> str:
+    template = (ROOT / "profiles/tls/benchmark-nginx.conf.template").read_text()
+    if not re.fullmatch(r"[A-Za-z0-9_-]{40,100}", token):
+        raise ContractError("UNAUTHORIZED", "Gateway credential is not valid")
+    target_root = RUNTIME if network_root is None else network_root
+    if network_root is not None and network_root != _store().group_path(network_root.parent.name) / "network":
+        raise ContractError("KEY_REF_INVALID", "Namespace gateway configuration escaped its group")
+    listen_ip = "127.0.0.1" if network_root is None else "10.231.0.6"
+    proxy_target = "http://127.0.0.1:20999" if network_root is None else f"http://unix:{RUNTIME / 'receiver.sock'}:{RECEIVER_PATH}"
+    servers = []
+    from .benchmark_materials import paths
+
+    for row in registry():
+        certificate, private_key = paths(row["tls_authentication_id"])
+        servers.append(f'''server {{
+            listen {listen_ip}:{row["port"]} ssl;
+            server_name localhost;
+            ssl_ecdh_curve {row["expected_group"]};
+            ssl_certificate "{certificate}";
+            ssl_certificate_key "{private_key}";
+            add_header X-PQFIN-Request-ID $request_id always;
+            location = {RECEIVER_PATH} {{
+                limit_except POST {{ deny all; }}
+                proxy_pass {proxy_target};
+                proxy_http_version 1.1;
+                proxy_pass_request_headers off;
+                proxy_set_header Host localhost;
+                proxy_set_header Connection close;
+                proxy_set_header Content-Type application/json;
+                proxy_set_header Content-Length $content_length;
+                proxy_set_header Authorization $http_authorization;
+                proxy_set_header X-PQFIN-Internal-Token "{token}";
+                proxy_set_header X-PQFIN-Request-ID $request_id;
+                proxy_set_header X-PQFIN-TLS-Profile $bench_profile;
+                proxy_set_header X-PQFIN-TLS-Version $ssl_protocol;
+                proxy_set_header X-PQFIN-TLS-Group $ssl_curve;
+                proxy_set_header X-PQFIN-TLS-Cipher $ssl_cipher;
+                proxy_set_header X-PQFIN-Connection-ID $connection;
+                proxy_set_header X-PQFIN-Connection-Requests $connection_requests;
+                proxy_set_header X-PQFIN-Session-Reused $ssl_session_reused;
+                proxy_set_header X-PQFIN-Early-Data $bench_early_data;
+                proxy_hide_header Authorization;
+                proxy_hide_header X-PQFIN-Internal-Token;
+                proxy_buffering off;
+            }}
+            location / {{ deny all; }}
+        }}''')
+    if network_root is None:
+        forwarded = "\n".join(
+            f"proxy_set_header X-PQFIN-{name} $http_x_pqfin_{name.lower().replace('-', '_')};"
+            for name in ("Internal-Token", "Request-ID", "TLS-Profile", "TLS-Version", "TLS-Group", "TLS-Cipher", "Connection-ID", "Connection-Requests", "Session-Reused", "Early-Data")
+        )
+        servers.append(f"""server {{
+            listen unix:{RUNTIME / "receiver.sock"};
+            server_name localhost;
+            access_log off;
+            location = {RECEIVER_PATH} {{
+                limit_except POST {{ deny all; }}
+                proxy_pass http://127.0.0.1:20999;
+                proxy_http_version 1.1;
+                proxy_pass_request_headers off;
+                proxy_set_header Host localhost;
+                proxy_set_header Connection close;
+                proxy_set_header Content-Type application/json;
+                proxy_set_header Content-Length $content_length;
+                proxy_set_header Authorization $http_authorization;
+                {forwarded}
+                proxy_buffering off;
+            }}
+            location / {{ deny all; }}
+        }}""")
+    mappings = "\n".join(f"{row['port']} {row['id']};" for row in registry())
+    return template.replace("@RUNTIME@", str(target_root)).replace("@TLS_BASE@", str(base.RUNTIME.parent / "tls-base")).replace("@PROFILE_MAP@", mappings).replace("@SERVERS@", "\n".join(servers))
+
+
+def namespace_configuration(group_id: str) -> bytes:
+    _runtime_facts()
+    _, internal = base.credential_files()
+    root = _store().group_path(group_id) / "network"
+    return _template(internal.read_text().strip(), root).encode()
+
+
+def _socket_facts() -> dict:
+    path = RUNTIME / "receiver.sock"
+    info = path.lstat()
+    if not stat.S_ISSOCK(info.st_mode) or info.st_uid != os.getuid():
+        raise ContractError("RECOVERY_REQUIRED", "Receiver Unix socket ownership changed")
+    return {"device": info.st_dev, "inode": info.st_ino, "uid": info.st_uid, "mode": stat.S_IMODE(info.st_mode)}
+
+
+def _require_dead_gateway(identity: dict, ports: list[int]) -> None:
+    pid = identity["pid"]
+    if Path(f"/proc/{pid}").exists():
+        raise ContractError("RECOVERY_REQUIRED", "Recorded gateway PID is present or reused; preserving its records")
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdecimal():
+            continue
+        try:
+            fields = (entry / "stat").read_text().rpartition(")")[2].split()
+            if int(fields[2]) == pid or int(fields[3]) == pid:
+                raise ContractError("RECOVERY_REQUIRED", "A gateway process group or session remains live")
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+    for line in Path("/proc/net/unix").read_text().splitlines()[1:]:
+        fields = line.split()
+        if len(fields) >= 8 and fields[-1] == str(RUNTIME / "receiver.sock"):
+            raise ContractError("RECOVERY_REQUIRED", "Receiver socket still has a live kernel endpoint")
+    for table in ("tcp", "tcp6"):
+        for line in Path("/proc/net", table).read_text().splitlines()[1:]:
+            fields = line.split()
+            if fields[3] == "0A" and int(fields[1].rsplit(":", 1)[1], 16) in ports:
+                raise ContractError("RECOVERY_REQUIRED", "A benchmark TLS listener remains live")
+
+
+def recover_dead_owner() -> dict:
+    """Retain only proven-dead gateway sidecars, including post-WSL sockets."""
+    store = _store()
+    owner_path, socket_path = RUNTIME / "owner.json", RUNTIME / "receiver.sock"
+    with store.lock("gateway-owner-recovery"):
+        if not owner_path.exists() and not owner_path.is_symlink():
+            return {"status": "unchanged"}
+        raw = store.read(owner_path, 65536)
+        record = json.loads(raw)
+        identity = record.get("identity", {})
+        pid = identity.get("pid")
+        if type(pid) is not int or pid <= 1 or identity.get("pgid") != pid or identity.get("session") != pid or not str(identity.get("starttime", "")).isdecimal():
+            raise ContractError("RECOVERY_REQUIRED", "Gateway owner identity is invalid")
+        if Path(f"/proc/{pid}").exists():
+            return {"status": "unchanged"}  # status() must validate live/reused identities.
+        if (
+            identity.get("exe") != str((ROOT / ".runtime/crypto/install/nginx/sbin/nginx").resolve())
+            or not identity.get("command", "").startswith("nginx: master process")
+            or str(RUNTIME / "nginx.conf") not in identity["command"]
+        ):
+            raise ContractError("RECOVERY_REQUIRED", "Dead gateway executable or configuration identity differs")
+        configuration = store.read(RUNTIME / "nginx.conf", 1024 * 1024)
+        ports = [int(port) for port in re.findall(rb"listen 127\.0\.0\.1:(\d+) ssl;", configuration)]
+        if (
+            hashlib.sha256(configuration).hexdigest() != record.get("configuration_sha256")
+            or not ports
+            or len(set(ports)) != len(ports)
+            or not set(ports) <= {22443, 23443, 24443, 25443}
+            or record.get("ports", ports) != ports
+        ):
+            raise ContractError("RECOVERY_REQUIRED", "Dead gateway configuration or listener inventory changed")
+        socket_exists = socket_path.exists() or socket_path.is_symlink()
+        if socket_exists and (_socket_facts() != record.get("receiver_socket") or record["receiver_socket"].get("mode") != 0o600):
+            raise ContractError("RECOVERY_REQUIRED", "Dead gateway socket identity changed")
+        _require_dead_gateway(identity, ports)
+        from uuid import uuid4
+
+        parent = RUNTIME / "recovery"
+        store.directory(parent)
+        archive = parent / uuid4().hex
+        archive.mkdir(mode=0o700)
+        receipt = {
+            "status": "IN_PROGRESS",
+            "identity": identity,
+            "configuration_sha256": record["configuration_sha256"],
+            "receiver_socket": record.get("receiver_socket"),
+            "retained": [],
+            "processes_signalled": False,
+            "business_data_keys_or_results_modified": False,
+        }
+        store.write_json(archive / "journal.json", receipt)
+        for path in ([socket_path] if socket_exists else []) + [owner_path]:
+            _require_dead_gateway(identity, ports)
+            if store.read(owner_path, 65536) != raw or (path == socket_path and _socket_facts() != record["receiver_socket"]):
+                raise ContractError("RECOVERY_REQUIRED", "Gateway sidecars changed during recovery")
+            path.rename(archive / path.name)
+            receipt["retained"].append(path.name)
+            store.write_json(archive / "journal.json", receipt)
+        for path in (RUNTIME, archive):
+            descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                os.fsync(descriptor)
+            finally:
+                os.close(descriptor)
+        receipt["status"] = "EXACT_DEAD_GATEWAY_RECORDS_RETAINED"
+        store.write_json(archive / "journal.json", receipt)
+        return {
+            "status": receipt["status"],
+            "retained": receipt["retained"],
+            "archive_relative_to_benchmark": archive.relative_to(store.root).as_posix(),
+            "processes_signalled": False,
+            "business_data_keys_or_results_modified": False,
+        }
+
+
+def prepare() -> dict:
+    _runtime_facts()
+    base.ca_certificate_file()
+    _, internal = base.credential_files()
+    base._private_file(internal, boundary=base.RUNTIME)
+    token = internal.read_text().strip()
+    store = _store()
+    store.directory(RUNTIME)
+    store.directory(RUNTIME / "client-body")
+    store.write(RUNTIME / "nginx.conf", _template(token).encode())
+    for name in ("error.log", "access.jsonl"):
+        path = RUNTIME / name
+        if not path.exists():
+            store.write(path, b"")
+    binary = ROOT / ".runtime/crypto/install/nginx/sbin/nginx"
+    test = subprocess.run(
+        [str(binary), "-t", "-p", str(RUNTIME) + "/", "-c", str(RUNTIME / "nginx.conf")], env=_safe_environment(), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15
+    )
+    if test.returncode:
+        raise ContractError("PROFILE_UNVERIFIED", "Benchmark Nginx configuration failed its check")
+    return {"status": "prepared", "profiles": list(FIXED_BINDINGS)}
+
+
+def start() -> dict:
+    global _PROCESS
+    store = _store()
+    owner_path = RUNTIME / "owner.json"
+    if owner_path.exists():
+        recover_dead_owner()
+        if owner_path.exists():
+            return status()
+    prepare()
+    for row in registry():
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", row["port"]))
+    binary = ROOT / ".runtime/crypto/install/nginx/sbin/nginx"
+    with (RUNTIME / "error.log").open("ab") as output:
+        process = subprocess.Popen(
+            [str(binary), "-p", str(RUNTIME) + "/", "-c", str(RUNTIME / "nginx.conf")],
+            env=_safe_environment(),
+            stdin=subprocess.DEVNULL,
+            stdout=output,
+            stderr=output,
+            start_new_session=True,
+            umask=0o077,
+        )
+    try:
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            if process.poll() is not None:
+                raise ContractError("PROFILE_UNVERIFIED", "Benchmark gateway exited before readiness")
+            try:
+                for row in registry():
+                    with socket.create_connection(("127.0.0.1", row["port"]), timeout=0.2):
+                        pass
+                _socket_facts()
+                break
+            except OSError:
+                time.sleep(0.1)
+        else:
+            raise ContractError("PROFILE_UNVERIFIED", "Benchmark gateway readiness timed out")
+        owner = base._process_info(process.pid)
+        _socket_facts()
+        (RUNTIME / "receiver.sock").chmod(0o600)
+        store.write_json(
+            owner_path,
+            {
+                "identity": owner,
+                "configuration_sha256": hashlib.sha256(store.read(RUNTIME / "nginx.conf")).hexdigest(),
+                "receiver_socket": _socket_facts(),
+                "ports": [row["port"] for row in registry()],
+            },
+        )
+        _PROCESS = process
+        return {"status": "running", "pid": process.pid, "ports": [row["port"] for row in registry()]}
+    except BaseException:
+        stop_group(process, kind="benchmark-nginx")
+        raise
+
+
+def status() -> dict:
+    path = RUNTIME / "owner.json"
+    if not path.exists():
+        return {"status": "stopped"}
+    record = _store().read_json(path)
+    owner = record["identity"]
+    try:
+        current = base._process_info(owner["pid"])
+    except (OSError, ValueError) as error:
+        raise ContractError("RECOVERY_REQUIRED", "Benchmark gateway owner is no longer available") from error
+    if (
+        current != owner
+        or current["exe"] != str((ROOT / ".runtime/crypto/install/nginx/sbin/nginx").resolve())
+        or str(RUNTIME / "nginx.conf") not in current["command"]
+        or current["pgid"] != current["pid"]
+        or current["session"] != current["pid"]
+        or Path(f"/proc/{owner['pid']}").stat().st_uid != os.getuid()
+        or hashlib.sha256(_store().read(RUNTIME / "nginx.conf")).hexdigest() != record["configuration_sha256"]
+        or _socket_facts() != record.get("receiver_socket")
+        or record.get("receiver_socket", {}).get("mode") != 0o600
+    ):
+        raise ContractError("RECOVERY_REQUIRED", "Benchmark gateway process ownership changed")
+    # Inspect the immutable owned configuration, even when a future registry
+    # revision is being prepared in the working tree before controlled stop.
+    ports = [int(port) for port in re.findall(rb"listen 127\.0\.0\.1:(\d+) ssl;", _store().read(RUNTIME / "nginx.conf"))]
+    if not ports or len(set(ports)) != len(ports) or not set(ports) <= {22443, 23443, 24443, 25443} or ("ports" in record and record["ports"] != ports):
+        raise ContractError("RECOVERY_REQUIRED", "Owned gateway listener inventory changed")
+    return {"status": "running", "pid": owner["pid"], "ports": ports}
+
+
+def stop() -> dict:
+    global _PROCESS
+    state = status()
+    if state["status"] == "stopped":
+        return state
+    if _PROCESS is None or _PROCESS.pid != state["pid"]:
+        raise ContractError("RECOVERY_REQUIRED", "Only the managed direct parent may stop this gateway")
+    stop_group(_PROCESS, kind="benchmark-nginx")
+    _PROCESS = None
+    (RUNTIME / "owner.json").unlink()
+    return {"status": "stopped"}
+
+
+def probe(profile_id: str) -> dict:
+    """Explicit registration diagnosis, never a discarded formal repeat."""
+    status()
+    facts = profile_facts(profile_id)
+    binary = ROOT / ".runtime/crypto/install/bin/openssl"
+    ca = base.ca_certificate_file()
+    result = subprocess.run(
+        [
+            str(binary),
+            "s_client",
+            "-connect",
+            f"127.0.0.1:{facts['port']}",
+            "-servername",
+            "localhost",
+            "-CAfile",
+            str(ca),
+            "-verify_hostname",
+            "localhost",
+            "-verify_return_error",
+            "-tls1_3",
+            "-groups",
+            facts["expected_group"],
+            "-showcerts",
+            "-trace",
+        ],
+        input=b"",
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env=_safe_environment(),
+        timeout=15,
+    )
+    text = (result.stdout + result.stderr).decode("utf-8", errors="replace")
+    match = re.search(r"(?:Negotiated TLS1.3 group|(?:Server|Peer) Temp Key):\s*([A-Za-z0-9_-]+)", text)
+    if result.returncode != 0 or not ("Verification: OK" in text or "Verify return code: 0 (ok)" in text) or "TLSv1.3" not in text or match is None or match[1] != facts["expected_group"]:
+        raise ContractError("PROFILE_UNVERIFIED", "Explicit CA/hostname/TLS group handshake diagnosis failed")
+    from benchmark.store import now
+    from benchmark.types import digest
+
+    from .benchmark_materials import ALGORITHMS
+
+    scheme = re.search(r"CertificateVerify,\s*Length=\d+\s+Signature Algorithm:\s*([a-z0-9_]+)", text)
+    certificates = re.findall(r"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----", text, re.S)
+    fingerprints = {hashlib.sha256(ssl.PEM_cert_to_DER_cert(pem)).hexdigest() for pem in certificates}
+    if scheme is None or scheme[1] != ALGORITHMS[facts["tls_authentication_id"]][3] or fingerprints != {facts["certificate"]["server_certificate_der_sha256"]}:
+        raise ContractError("PROFILE_UNVERIFIED", "Diagnostic CertificateVerify scheme or actual leaf differs from the binding")
+    proof = {
+        "profile_id": profile_id,
+        "profile_fingerprint": digest(facts),
+        "actual_group": match[1],
+        "ca_hostname_verified": True,
+        "verified_at": now(),
+        "probe_certificate_verify_scheme": scheme[1].strip() if scheme else None,
+        "probe_certificate_verify_reason": None if scheme else "not_exposed_by_diagnostic",
+        "peer_certificate_der_sha256": facts["certificate"]["server_certificate_der_sha256"],
+    }
+    _store().write_json(RUNTIME / "bindings" / (profile_id + ".json"), proof)
+    return proof
+
+
+def read_access_event(request_id: str, packet: dict, profile: dict, *, group_id: str | None = None) -> dict:
+    if not re.fullmatch(r"[0-9a-f]{32}", request_id):
+        raise ContractError("PROFILE_MISMATCH", "Gateway request identity is invalid")
+    log_path = RUNTIME / "access.jsonl" if group_id is None else _store().group_path(group_id) / "network/access.jsonl"
+    # The response may reach curl before nginx commits its access-log line.
+    # Read only newline-committed events and wait briefly for this exact ID.
+    deadline = time.monotonic() + 1
+    while True:
+        raw = _store().read(log_path, 32 * 1024 * 1024)
+        lines = raw[: raw.rfind(b"\n") + 1].splitlines()
+        matches = [row for line in lines if line and (row := json.loads(line)).get("nginx_request_id") == request_id]
+        if matches or time.monotonic() >= deadline:
+            break
+        time.sleep(0.005)
+    if len(matches) != 1:
+        raise ContractError("PROFILE_UNVERIFIED", "One trusted same-connection gateway event is required")
+    row = matches[0]
+    group = {"0x001D": "X25519", "0x11EC": "X25519MLKEM768"}.get(row.get("group"), row.get("group"))
+    expected = {
+        "profile_id": profile["id"],
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_128_GCM_SHA256",
+        "connection_requests": "1",
+        "session_reused": ".",
+        "group_id": packet["group_id"],
+        "case_id": packet["case_id"],
+        "client_request_id": packet["request_id"],
+        "repeat_index": str(packet["repeat_index"]),
+    }
+    if any(row.get(key) != value for key, value in expected.items()) or group != profile["expected_group"] or row.get("early_data") not in {"", "0"}:
+        raise ContractError("PROFILE_MISMATCH", "Trusted same-connection TLS facts differ from the registered request")
+    return {
+        **row,
+        "actual_group": group,
+        "client_peer_verified": True,
+        "client_hostname_verified": True,
+        "configured_authentication_id": profile["configured_authentication_id"],
+        "certificate": profile["certificate"],
+        "probe_certificate_verify_scheme": profile["probe"]["probe_certificate_verify_scheme"],
+        "observed_certificate_verify_scheme": None,
+        "observed_certificate_verify_reason": "not_exposed_by_transport",
+    }
+
+
+@dataclass(frozen=True, init=False)
+class TrustedGateway:
+    profile_id: str
+    request_id: str
+
+    def __init__(self, profile_id: str, request_id: str, *, seal: object = None) -> None:
+        if seal is not _SEAL:
+            raise ContractError("UNAUTHORIZED", "Gateway context requires source and credential validation")
+        object.__setattr__(self, "profile_id", profile_id)
+        object.__setattr__(self, "request_id", request_id)
+
+
+def authenticate_scope(scope: dict) -> TrustedGateway:
+    if scope.get("client", ("",))[0] != "127.0.0.1":
+        raise ContractError("UNAUTHORIZED", "Receiver requires the private gateway source")
+    headers = {}
+    for key, value in scope.get("headers", ()):
+        key = key.lower()
+        if key in headers:
+            raise ContractError("UNAUTHORIZED", "Duplicate receiver headers are forbidden")
+        headers[key] = value
+    client_file, internal_file = base.credential_files()
+    base._private_file(client_file, boundary=base.RUNTIME)
+    base._private_file(internal_file, boundary=base.RUNTIME)
+    expected_auth = client_file.read_bytes().strip().split(b": ", 1)[1]
+    if not hmac.compare_digest(headers.get(b"authorization", b""), expected_auth) or not hmac.compare_digest(headers.get(b"x-pqfin-internal-token", b""), internal_file.read_bytes().strip()):
+        raise ContractError("UNAUTHORIZED", "Receiver gateway credentials are invalid")
+    try:
+
+        def text(name: str) -> str:
+            return headers[("x-pqfin-" + name).encode()].decode("ascii")
+
+        profile_id = text("tls-profile")
+        profile = profile_facts(profile_id)
+        group = {"0x001D": "X25519", "0x11EC": "X25519MLKEM768"}.get(text("tls-group"), text("tls-group"))
+        if (
+            group != profile["expected_group"]
+            or text("tls-version") != "TLSv1.3"
+            or text("tls-cipher") != "TLS_AES_128_GCM_SHA256"
+            or text("session-reused") != "."
+            or text("early-data") not in {"", "0"}
+            or text("connection-requests") != "1"
+            or not re.fullmatch(r"[0-9a-f]{32}", text("request-id"))
+        ):
+            raise ContractError("PROFILE_MISMATCH", "Receiver gateway metadata differs from its binding")
+        return TrustedGateway(profile_id, text("request-id"), seal=_SEAL)
+    except (KeyError, UnicodeError) as error:
+        raise ContractError("UNAUTHORIZED", "Receiver gateway metadata is incomplete") from error

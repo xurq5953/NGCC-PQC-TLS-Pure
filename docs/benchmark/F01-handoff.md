@@ -1,0 +1,31 @@
+# F01 交接（2026-10-20）
+
+- 工作区：`C:/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS`；基线 `8456cbe28bc788f67b9e648efa50611b3f064d6e`。
+- 保留用户已替换的 Plan 文件；没有 commit/push、迁移或修改旧 Pxx 验收证据。
+- 公共组件：`web/src/features/benchmark/{SettingsPage,AlgorithmPicker,DatasetDrawer,ExperimentSummary}.vue`。
+- 唯一草稿/启动适配：`web/src/service/pqc/experiment-store.ts`，沿用原 Pinia store。
+- 旧设置组件现在是薄包装；workbench 只在详情/历史视图装配结果和付款明细。
+- 页面：`/pqc/payment/workbench`；`?experiment_id=<uuid>` / `?run_id=<uuid>` 只读恢复。
+- 草稿字段：datasetSource、datasetName、selectedDatasetIds、selectedSignatures、selectedKeyEstablishmentIds。
+- 数据默认 auto；existing 只允许一份100条；取消选择不删除，删除使用确认弹层。
+- 初始只选一个真实可用签名叶子，优先 ML-DSA-65；KE 优先已验证混合组。
+- 非敏感草稿存 localStorage；失效选择保留并报错，能力刷新不扩大矩阵。
+- existing 草稿变化后300ms预检；AbortController、请求序号和快照共同丢弃旧响应。
+- auto 预览只显示计划组合，不创建数据、不请求伪造ID。
+- `start()`：锁定表单 → createBatches([100]) → 权威 preview → submit → 打开 experiment_id。
+- 预检失败复用已生成数据；未知提交结果复用原 client_request_id；双击只启动一条链。
+- F01 固定旧 scenarios=[normal]、本地网络、ECDSA P-256、每组合一次；不开放被删除功能。
+- 旧 API 完整前缀为 `/api/v1/business/pqc/v1`，前端共享 baseURL 已含 `/api/v1`。
+- 新增部署 target：`just --justfile deploy/phase1/Justfile refresh-benchmark-assets`。
+- 新构建登记为 benchmark-1，未借用旧 PASS；工具、环境、产物与权限校验沿用原实现。
+- 安全停止按运行产物而非新工作区源码核验；启动仍严格匹配当前源码。
+- 用户已明确授权本次失效记录恢复、前端更新及服务启动；恢复器归档9条失效记录，未修改业务数据/密钥/结果。
+- 命令均在绑定 Ubuntu-24.04 中使用 `.runtime/tools` 的 just/uv/pnpm/Node。
+- `just fmt frontend`、`just --justfile tests/ui/pqc/Justfile typecheck` 通过；lint有9条既有警告、0错误。
+- `pnpm --dir web exec vitest run src/features/benchmark/__tests__/f01-settings.test.ts`：6项通过。
+- `just --justfile tests/ui/pqc/Justfile unit`：37项通过；`just --justfile deploy/phase1/Justfile unit`：21项通过。
+- 浏览器命令：设置 PLAYWRIGHT_BROWSERS_PATH 为绑定数据根的 framework/p08-stage/browsers，再用私有 Node 执行 `tests/benchmark/f01-browser.mjs`。
+- 最终真实组 `3dcb8288-732d-4421-b9ea-c567c0836911`：1份自动数据、1次提交、2 Case，各确认100条；实际协商 X25519 / X25519MLKEM768。
+- 1366px/820px布局、按钮命中及算法抽屉通过；曾打开原历史 `a6782b50-4d5c-4d03-a121-3c5c73590269`；最终复验亦成功读取已有历史。
+- 服务入口 `http://127.0.0.1:19528`；截图/脱敏观察在忽略的 `.runtime/benchmark-f01/`，秘密仍在原私有运行目录。
+- 本文件为F01过渡阶段记录；后续F02已统一bench接口/唯一engine，F03/F04已完成网络和ML-DSA TLS实测，当前功能见USAGE及各阶段handoff。

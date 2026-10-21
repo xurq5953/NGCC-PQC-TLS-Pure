@@ -16,6 +16,8 @@ from native.core.process_control import stop_group
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("p07_bank_runtime", ROOT / "deploy/pqfin-tls/bank_runtime.py")
+if spec is None or spec.loader is None:
+    raise RuntimeError("The bound application runtime loader is unavailable")
 bank = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bank)
 

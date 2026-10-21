@@ -182,6 +182,7 @@ const routeMap: RouteMap = {
   "manage_user": "/manage/user",
   "manage_user-detail": "/manage/user-detail/:id",
   "pqc": "/pqc",
+  "pqc_benchmark": "/pqc/benchmark",
   "pqc_dashboard": "/pqc/dashboard",
   "pqc_dashboard_cockpit": "/pqc/dashboard/cockpit",
   "pqc_payment": "/pqc/payment",

@@ -18,7 +18,7 @@ from app.business.pqc.orchestration import repository as orchestration
 from tests.business.pqc import fixtures
 from tests.business.pqc.test_factory import make_attempt, make_run_config
 from tools.contracts.errors import ContractError
-from worker.pqc import engine
+from worker.pqc import legacy_engine as engine
 
 
 def _shanghai_timestamp(utc_timestamp: str) -> str:

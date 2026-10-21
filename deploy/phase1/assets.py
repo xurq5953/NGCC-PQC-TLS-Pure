@@ -237,7 +237,47 @@ def _p08_source_snapshot() -> tuple[dict[str, Any], str, str]:
     return recorded, hashlib.sha256(raw).hexdigest(), _canonical_json_sha256(recorded)
 
 
-def _expected_build_inputs() -> dict[str, Any]:
+def _benchmark_source_inputs() -> dict[str, Any]:
+    """Register bench-1 sources as a new build, without claiming legacy PASS."""
+    scopes = (
+        "benchmark",
+        "applications",
+        "app/business/pqc",
+        "worker/pqc",
+        "profiles",
+        "native",
+        "contracts/v1",
+        "tools/contracts",
+        "web/src/service/pqc",
+        "web/src/views/pqc",
+        "web/src/features",
+        "tools/transport",
+        "scripts/network_lab",
+    )
+    rows = []
+    for scope in scopes:
+        base = ROOT / scope
+        if not base.exists():
+            continue
+        for path in sorted(base.rglob("*")):
+            if path.is_file() and not any(part in {"__pycache__", ".pytest_cache", "node_modules", ".git"} for part in path.relative_to(ROOT).parts):
+                rows.append({"path": path.relative_to(ROOT).as_posix(), "sha256": _digest_file(path)})
+    snapshot = {"release_id": "benchmark-1", "files": rows}
+    assembly = {name: os.environ.get(name, "true") for name in ("PQC_PAYMENT_ENABLED", "PQC_LEGACY_HISTORY_ENABLED")}
+    if any(value not in {"true", "false"} for value in assembly.values()):
+        raise RuntimeError("Optional assembly flags must be explicit booleans")
+    return {
+        "release_id": "benchmark-1",
+        "ui_source_snapshot": snapshot,
+        "ui_source_snapshot_sha256": _canonical_json_sha256(snapshot),
+        "optional_assembly": assembly,
+        "experimental_validation": "NOT_VERIFIED",
+    }
+
+
+def _expected_build_inputs(release_id: str = "legacy") -> dict[str, Any]:
+    if release_id not in {"legacy", "benchmark-1"}:
+        raise RuntimeError("Unregistered frontend release")
     lock, lock_raw = _load_json(ROOT / ".plan/environment.lock.json", maximum=8 * 1024 * 1024)
     if lock.get("project_id") != life.PROJECT_ID or lock.get("status") != "FROZEN":
         raise RuntimeError("The P10 build requires the frozen project environment lock")
@@ -256,12 +296,13 @@ def _expected_build_inputs() -> dict[str, Any]:
     lockfiles = lock.get("framework_lockfiles")
     if not isinstance(lockfiles, dict) or lockfiles.get("web/pnpm-lock.yaml") != pnpm_lock_sha:
         raise RuntimeError("The frontend lockfile differs from the frozen environment lock")
-    snapshot, evidence_sha, snapshot_sha, evidence_plan = _ui_source_snapshot()
+    if release_id == "legacy":
+        snapshot, evidence_sha, snapshot_sha, evidence_plan = _ui_source_snapshot()
+        source_inputs = {"ui_source_snapshot": snapshot, "ui_evidence_sha256": evidence_sha, "ui_source_snapshot_sha256": snapshot_sha, "ui_evidence_plan_id": evidence_plan}
+    else:
+        source_inputs = _benchmark_source_inputs()
     return {
-        "ui_source_snapshot": snapshot,
-        "ui_evidence_sha256": evidence_sha,
-        "ui_source_snapshot_sha256": snapshot_sha,
-        "ui_evidence_plan_id": evidence_plan,
+        **source_inputs,
         "frontend_source_sha256": _input_tree_sha256(ROOT / "web"),
         "justfile_sha256": _digest_file(ROOT / "justfile"),
         "frontend_lock_sha256": pnpm_lock_sha,
@@ -310,6 +351,9 @@ def _verify_staged_sources(project: Path, inputs: dict[str, Any]) -> None:
         raise RuntimeError("Private staged frontend source differs from the frozen project source")
     if _digest_file(project / "justfile") != inputs["justfile_sha256"]:
         raise RuntimeError("Private staged Justfile differs from the frozen project build entry")
+    for row in inputs.get("ui_source_snapshot", {}).get("files", []):
+        if row["path"].startswith("applications/") and row["path"].endswith(".ts") and _digest_file(project / row["path"]) != row["sha256"]:
+            raise RuntimeError("Private staged application encoder differs from its build input")
 
 
 def _sync_private_frontend(runtime) -> None:
@@ -325,6 +369,8 @@ def _sync_private_frontend(runtime) -> None:
         return {name for name in names if name in ignored_names or (name.startswith(".env") and name.endswith(".local"))}
 
     shutil.copytree(source_web, runtime.WEB, ignore=ignore, dirs_exist_ok=True, symlinks=True)
+    if (ROOT / "applications").exists():
+        shutil.copytree(ROOT / "applications", runtime.PROJECT / "applications", ignore=ignore, dirs_exist_ok=True, symlinks=True)
     os.chmod(runtime.WEB, _DIR_MODE)
     raw_justfile = _read_regular(ROOT / "justfile", maximum=4 * 1024 * 1024)
     staged_justfile = runtime.PROJECT / "justfile"
@@ -432,6 +478,8 @@ def _build_environment(runtime) -> dict[str, str]:
             env.pop(name, None)
     env.update(
         VITE_SERVICE_BASE_URL="/api/v1",
+        VITE_PQC_PAYMENT_ENABLED=os.environ.get("PQC_PAYMENT_ENABLED", "true"),
+        VITE_PQC_LEGACY_HISTORY_ENABLED=os.environ.get("PQC_LEGACY_HISTORY_ENABLED", "true"),
         VITE_BASE_URL="/",
         VITE_HTTP_PROXY="N",
         VITE_ICONIFY_URL=_BUILD_SETTINGS["iconify"],
@@ -669,8 +717,17 @@ def _manifest_at(path: Path, expected_inputs: dict[str, Any]) -> dict[str, Any]:
     return manifest
 
 
-def _read_manifest() -> dict[str, Any]:
-    return _manifest_at(ASSETS, _expected_build_inputs())
+def _read_manifest(*, require_current_sources: bool = True) -> dict[str, Any]:
+    manifest, _ = _load_json(ASSETS / "manifest.json", maximum=_MAX_MANIFEST)
+    release_id = manifest.get("build_inputs", {}).get("release_id", "legacy")
+    if release_id not in {"legacy", "benchmark-1"}:
+        raise RuntimeError("Unregistered frontend release")
+    # Stopping validates the running artifact and exact process ownership. A
+    # working-tree edit must not prevent the existing safe-stop proof running.
+    inputs = _expected_build_inputs(release_id) if require_current_sources else manifest.get("build_inputs")
+    if not isinstance(inputs, dict):
+        raise RuntimeError("Running release has no build inputs")
+    return _manifest_at(ASSETS, inputs)
 
 
 def _check_measurement_owner() -> None:
@@ -697,14 +754,14 @@ def _new_manifest(stage: Path, build_inputs: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def prepare() -> dict[str, Any]:
+def prepare(release_id: str = "legacy") -> dict[str, Any]:
     """Build in a private unique directory and publish atomically, without replacement."""
     _check_measurement_owner()
     from tests.ui.pqc import runtime
 
     runtime.preflight()
     _sync_private_frontend(runtime)
-    inputs = _expected_build_inputs()
+    inputs = _expected_build_inputs(release_id)
     _verify_staged_sources(runtime.PROJECT, inputs)
     if ASSETS.exists() or ASSETS.is_symlink():
         return {"status": "PREPARED", "manifest": _manifest_at(ASSETS, inputs), "reused": True}
@@ -766,7 +823,7 @@ def prepare() -> dict[str, Any]:
                 raise RuntimeError("P10 preparation failed and safe staging cleanup was blocked") from original_error
 
 
-def refresh() -> dict[str, Any]:
+def refresh(release_id: str = "legacy") -> dict[str, Any]:
     """Retain a verified old build before an explicit offline rebuild, while stopped."""
     from . import manager
 
@@ -790,7 +847,7 @@ def refresh() -> dict[str, Any]:
                 )
             ):
                 raise RuntimeError("P10 service ownership remains; refusing to refresh assets")
-        inputs = _expected_build_inputs()
+        inputs = _expected_build_inputs(release_id)
         if ASSETS.exists() or ASSETS.is_symlink():
             prior, _ = _load_json(ASSETS / "manifest.json", maximum=_MAX_MANIFEST)
             _manifest_at(ASSETS, prior.get("build_inputs"))
@@ -799,7 +856,7 @@ def refresh() -> dict[str, Any]:
             archive = RUNTIME / ("p10-assets-retained-" + uuid.uuid4().hex)
             _rename_noreplace(ASSETS, archive)
         try:
-            return prepare()
+            return prepare(release_id)
         except BaseException:
             if archive is not None and not ASSETS.exists() and not ASSETS.is_symlink():
                 _rename_noreplace(archive, ASSETS)
@@ -808,10 +865,10 @@ def refresh() -> dict[str, Any]:
         os.close(descriptor)
 
 
-def instance_config(profile: str) -> life.InstanceConfig:
+def instance_config(profile: str, *, for_stop: bool = False) -> life.InstanceConfig:
     if profile not in {"main", "clean"}:
         raise RuntimeError("Release profile must be main or clean")
-    manifest = _read_manifest()
+    manifest = _read_manifest(require_current_sources=False) if for_stop else _read_manifest()
     lock, _ = _load_json(ROOT / ".plan/environment.lock.json", maximum=8 * 1024 * 1024)
     nginx = ROOT / ".runtime/crypto/install/nginx/sbin/nginx"
     config = life.InstanceConfig(

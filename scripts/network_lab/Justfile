@@ -1,0 +1,13 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+# Prepare only; never installs or loads a kernel/module.
+prepare-netem:
+    @bash "{{justfile_directory()}}/prepare-netem.sh"
+
+build-helper:
+    gcc -O2 -std=c11 -Wall -Wextra -Werror "{{justfile_directory()}}/launcher.c" -o "{{justfile_directory()}}/../../.runtime/network-lab-launcher"
+    bash -n "{{justfile_directory()}}/helper.sh" "{{justfile_directory()}}/install-reviewed.sh"
+
+# Root-only, explicitly approved environment installation. Ordinary start never calls it.
+install-reviewed:
+    @bash "{{justfile_directory()}}/install-reviewed.sh" --approved-f03

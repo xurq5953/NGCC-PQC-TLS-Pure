@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
+_PROCESS: subprocess.Popen | None = None
 _PROJECT_ID = "75254d37-4d73-4381-a770-e906c23fa76c"
 _LOCK_PATH = ROOT / ".plan/environment.lock.json"
 _BINDING_PATH = ROOT / ".plan/repo_binding.local.json"
@@ -533,6 +534,7 @@ def _owned_process() -> dict[str, Any] | None:
 
 def start() -> dict[str, Any]:
     """Start only the private P05 Nginx instance after identity/config checks."""
+    global _PROCESS
     lock, _, _ = _environment()
     existing = _owned_process()
     if existing is not None:
@@ -557,6 +559,7 @@ def start() -> dict[str, Any]:
             start_new_session=True,
             umask=0o077,
         )
+        _PROCESS = process
     for _ in range(50):
         if process.poll() is not None:
             raise RuntimeError("P05 Nginx exited during startup; inspect the private startup log")

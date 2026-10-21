@@ -1,7 +1,7 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import type { DatasetSummary, ExperimentGroupSummary, ExperimentOptions, ExperimentPreview, ExperimentResultEntry } from '@/service/pqc/generated/contracts';
-import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
+import { usePqcExperimentStore } from '@/service/pqc/legacy-experiment-store';
 import { comparisonLabel } from '@/service/pqc/experiment-comparison';
 import * as api from '@/service/pqc/api';
 
@@ -9,13 +9,13 @@ vi.mock('@/service/pqc/api', () => ({ fetchExperimentOptions: vi.fn(), fetchData
 const ID = '11111111-1111-4111-8111-111111111111';
 const SIG = { algorithm_id: 'ml-dsa', parameter_set_id: '65', implementation_id: 'liboqs-auto' };
 const dataset = { dataset_id: ID, display_name: '合成批次', item_count: 100, state: 'FROZEN', dataset_digest: 'a'.repeat(64), deleted_at: null } as DatasetSummary;
-const options = { catalog_revision: 'c'.repeat(64), signatures: [{ selection: SIG, capability: { available: true } }], key_establishments: [{ key_establishment_id: 'ke-classical-x25519', available: true }], scenarios: [{ id: 'normal', available: true }] } as ExperimentOptions;
+const options = { limits: { cases: 200, datasets: 20, item_executions: 100000 }, catalog_revision: 'c'.repeat(64), signatures: [{ selection: SIG, capability: { available: true } }], key_establishments: [{ key_establishment_id: 'ke-classical-x25519', available: true }], scenarios: [{ id: 'normal', available: true }] } as ExperimentOptions;
 const group = { experiment_id: ID, case_count: 36, status: 'COMPLETED', selection_snapshot: { control_contract_version: '1.1.0', dataset_ids: [ID], signatures: [SIG], key_establishment_ids: ['ke-classical-x25519'], scenarios: ['normal'] } } as ExperimentGroupSummary;
 
 function prepared() {
   const store = usePqcExperimentStore();
   store.options = structuredClone(options); store.knownDatasets[ID] = structuredClone(dataset);
-  store.selectedDatasetIds = [ID]; store.selectedSignatures = [SIG]; store.selectedKeyEstablishmentIds = ['ke-classical-x25519'];
+  store.datasetSource = 'existing'; store.selectedDatasetIds = [ID]; store.selectedSignatures = [SIG]; store.selectedKeyEstablishmentIds = ['ke-classical-x25519'];
   store.preview = { can_execute: true, preview_hash: 'b'.repeat(64) } as ExperimentPreview;
   return store;
 }

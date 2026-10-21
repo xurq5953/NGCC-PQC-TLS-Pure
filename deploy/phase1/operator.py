@@ -7,6 +7,7 @@ import fcntl
 import http.client
 import json
 import os
+import socket
 import stat
 import subprocess
 from contextlib import contextmanager
@@ -85,6 +86,7 @@ def _owner_present() -> bool:
 
 def _recover_if_dead() -> None:
     if not _owner_present():
+        _recover_unmanaged_benchmark()
         return
     # This preliminary read grants no recovery authority. The recovery module
     # validates the full schema, provenance and every resource under its locks.
@@ -105,14 +107,26 @@ def _recover_if_dead() -> None:
                 return
             raise RuntimeError("Stale owner recovery returned an unrecognized outcome")
         print("已归档经核验的失效运行记录：" + json.dumps(result, ensure_ascii=False), flush=True)
+        _recover_unmanaged_benchmark()
     else:
         owner = manager._read_manager_owner()
         if owner["profile_id"] != "main":
             raise RuntimeError("The clean acceptance profile is active; refusing to replace it")
 
 
+def _recover_unmanaged_benchmark() -> None:
+    from profiles.tls import benchmark_gateway
+
+    result = benchmark_gateway.recover_dead_owner()
+    if result.get("status") == "EXACT_DEAD_GATEWAY_RECORDS_RETAINED":
+        print("已归档经核验的失效基准网关记录：" + json.dumps(result, ensure_ascii=False), flush=True)
+    if _exists(benchmark_gateway.RUNTIME / "owner.json"):
+        raise RuntimeError("A benchmark gateway remains without its manager; preserving its ownership records")
+
+
 def _config() -> life.InstanceConfig:
-    manifest = assets._read_manifest()
+    # Inspection and shutdown validate the deployed artifact, not pending edits.
+    manifest = assets._read_manifest(require_current_sources=False)
     lock = json.loads((gateway.ROOT / ".plan/environment.lock.json").read_bytes())
     nginx = gateway.ROOT / ".runtime/crypto/install/nginx/sbin/nginx"
     return life.InstanceConfig(
@@ -173,13 +187,32 @@ def status() -> dict:
         raise RuntimeError("The clean acceptance profile is active")
     state = manager.request("status")
     if state.get("status") != "running" or state.get("api") != "running" or state.get("tls") != "running":
-        raise RuntimeError("Manager reports a partial or recovery lifecycle; inspect its private log")
+        raise RuntimeError("Manager reports a partial or recovery lifecycle: " + json.dumps(state.get("components", {}), ensure_ascii=False))
+    from benchmark.store import Store
+    from profiles.tls import benchmark_gateway
+
+    benchmark = benchmark_gateway.status()
+    if benchmark.get("status") != "running" or not benchmark.get("ports"):
+        raise RuntimeError("Benchmark TLS gateway is not fully running")
+    for port in benchmark["ports"]:
+        with socket.create_connection(("127.0.0.1", port), timeout=2):
+            pass
+    store = Store()
+    if store.read_json(store.path("admission.json")).get("accepting") is not True:
+        raise RuntimeError("Experiment admission is closed; a controlled restart is required")
     config = _config()
     api = manager.Api().status(config)
     tls = life.require_owned_tls_ports(manager.Gateway(), config)
-    services = {"api": api["identity"]["pid"], "tls": tls["identity"]["pid"]}
+    api_identity = api.get("identity")
+    if not isinstance(api_identity, dict) or type(api_identity.get("pid")) is not int:
+        raise RuntimeError("API readiness did not provide an owned process identity")
+    tls_identity = tls.get("identity")
+    if not isinstance(tls_identity, dict) or type(tls_identity.get("pid")) is not int:
+        raise RuntimeError("TLS readiness did not provide an owned process identity")
+    services = {"api": api_identity["pid"], "tls": tls_identity["pid"], "benchmark-tls": benchmark["pid"]}
     for role in ("serial-worker", "static-ui"):
         services[role] = life._verify_owned(config, role)[1].pid
+    manager.require_worker_ready(config)
     _redis_ready()
     _http_health()
     return {"status": "running", "profile": "main", "url": URL, "redis": "ready", "services": services}
@@ -190,17 +223,41 @@ def start() -> dict:
     print("检查并启动 Redis 依赖……", flush=True)
     _just("scripts/bootstrap/framework/Justfile", "redis-start")
     if _owner_present():
-        return status()
-    if not _exists(assets.ASSETS):
-        print("首次准备静态界面……", flush=True)
-        _just("deploy/phase1/Justfile", "prepare-assets")
+        try:
+            return status()
+        except (RuntimeError, OSError, ValueError, KeyError):
+            print("现有实例未完全就绪，先按原生命周期安全停止，再重新启动……", flush=True)
+            stop()
+    from benchmark.network import prepare_runtime
+
+    print("检查并恢复隔离网络运行环境……", flush=True)
+    prepare_runtime()
+    try:
+        assets._read_manifest()
+    except (RuntimeError, OSError, ValueError, KeyError):
+        print("构建缺失或与当前源码不一致，保留旧构建并更新实验资源……", flush=True)
+        _just("deploy/phase1/Justfile", "refresh-benchmark-assets")
     completion = gateway.RUNTIME / "application-p10-main/p10-provisioned.json"
     if not _exists(completion):
         print("首次初始化独立实验实例……", flush=True)
         _just("deploy/phase1/Justfile", "provision-main")
     print("启动实验服务……", flush=True)
-    manager.start("main")
-    return status()
+    for port in (life.UI_PORT, life.API_PORT, 22443, 23443, 24443, 25443):
+        try:
+            life._assert_port_free(port)
+        except OSError as error:
+            raise RuntimeError(f"启动前检查失败：端口 {port} 已被占用；占用进程保持原样") from error
+    try:
+        manager.start("main")
+        return status()
+    except (RuntimeError, OSError, ValueError, KeyError) as error:
+        if _owner_present():
+            print("启动未达到就绪条件，正在安全收回本次实例……", flush=True)
+            try:
+                stop()
+            except (RuntimeError, OSError, ValueError, KeyError) as cleanup_error:
+                raise RuntimeError(f"启动失败且安全清理尚未完成：{cleanup_error}") from error
+        raise
 
 
 def stop() -> dict:
@@ -228,17 +285,32 @@ def main() -> int:
                 result = start()
             else:
                 result = {"start": start, "stop": stop, "status": status}[args.action]()
-        print(json.dumps(result, ensure_ascii=False))
-        if result["status"] == "running":
-            print(f"实验入口：{URL}/login")
-            print(f"本机账号文件：{gateway.RUNTIME}/application-p10-main/actor.json")
-        else:
-            print("实验已停止；数据和共享 Redis 保留。")
+            _print_result(args.action, result)
         return 0
     except (RuntimeError, OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         print(f"BLOCKED: {error}")
         print("请查看 docs/phase1/USAGE.md 与私有 p10-control/operator.log、manager-main.log。")
         return 1
+
+
+def _print_result(action: str, result: dict) -> None:
+    actor = None
+    if result["status"] == "running" and action in {"start", "restart"}:
+        from .provision import _read_actor
+
+        actor = _read_actor(gateway.RUNTIME / "application-p10-main/actor.json", profile="main")
+        if not actor["password"].isascii() or not actor["password"].isprintable():
+            raise RuntimeError("网页登录凭据包含无效终端字符")
+    print(json.dumps(result, ensure_ascii=False))
+    if result["status"] == "running":
+        print(f"实验入口：{URL}/login")
+        if actor is not None:
+            print(f"登录账号：{actor['username']}")
+            print(f"登录密码：{actor['password']}")
+        else:
+            print(f"本机账号文件：{gateway.RUNTIME}/application-p10-main/actor.json")
+    else:
+        print("实验已停止；数据和共享 Redis 保留。")
 
 
 if __name__ == "__main__":

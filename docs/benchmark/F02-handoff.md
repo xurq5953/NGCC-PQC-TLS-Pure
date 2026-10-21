@@ -1,0 +1,35 @@
+# F02 handoff
+
+- 基线：`8456cbe28bc788f67b9e648efa50611b3f064d6e`；保留用户的 Plan 替换与旧数据。
+- 唯一新执行入口：`benchmark/engine.py::execute_group(group_id, stop_requested)`。
+- 数据、信封、确认、文件存储分别在 `benchmark/{dataset,encoding,receiver,store}.py`。
+- 自动数据固定100条×256 B；编码数据100条、每条≤3072 B，不填充或截断。
+- 消息密钥每Case一次；每轮重新Sign、一次新curl连接、真实Verify并关联100条确认。
+- Native接口：`benchmark/native.py`复用已有`RegistryRunner`，不新增密码实现。
+- 共用curl低层：`tools/transport/curl.py`；旧付款client保留原9字段格式。
+- 新传输：`benchmark/transport.py`，额外保存DNS、TCP、TLS、TLS后交互及原始curl值。
+- Native ns为十进制字符串；缺测值保留null及原因。
+- 控制API：`/api/pqc/v1/bench/{options,datasets,preview,experiments}`及详情、samples、cancel。
+- 内部接收：`POST /api/pqc/v1/bench-receiver/packets`，挂在同一FastAPI应用。
+- 认证复用登录、DependPermission与可信网关凭据；owner仅来自当前用户。
+- 菜单/角色种子已获用户授权；`R_PQC_OPERATOR`继续self，新增11项bench权限并保留旧历史权限。
+- Runtime根读取：`profiles.tls.gateway.RUNTIME.parent`，仍是原冻结绑定目录。
+- 新数据根：`<runtime_data_root>/benchmark/`；不创建新ORM表、不执行迁移。
+- 组文件：config/status/summary.json、samples.jsonl；私钥仅在Case的secrets目录。
+- 新worker：`worker/pqc/benchmark_worker.py`，复用原SingleWorkerLease和进程归属清理。
+- 旧创建Run/实验返回`LEGACY_READ_ONLY`；旧engine仅剩显式历史恢复函数。
+- 通用页面：`web/src/views/pqc/benchmark/index.vue`；公共SettingsPage和同一store。
+- 支付编码与展示：`applications/payment/frontend.ts`；调用同一bench API和结果页面。
+- 可选开关：`PQC_PAYMENT_ENABLED`、`PQC_LEGACY_HISTORY_ENABLED`，纯模式均false。
+- 前端对应`VITE_PQC_*`开关；受控构建登记可选装配，旧Pxx证据未改写。
+- TLS目录：`profiles/tls/benchmark_profiles.json`；新端口22443/23443，旧20443/21443含义不变。
+- 生命周期沿用`experiment.ps1`及`deploy/phase1/Justfile`，新网关由原manager直接管理。
+- 真实组`a399707f-1033-4971-bcb5-6fa4e275dfe0`：2Case×5轮，全成功，确认1000条。
+- 实测组分别为X25519与X25519MLKEM768；preview未生成数据，同request ID复用同组。
+- 取消组`08d887f1-5068-4d2d-ad55-1d30305e7538`：1条已开始样本，199轮not_run。
+- 纯模式组`e1f724c2-cdf6-4a5f-b608-c4342c7dfd00`：1轮/100确认，worker与receiver付款导入均为0。
+- `tests/benchmark/{run_f02_live,pure_f02_live,payment_import_blocker,check_pure_bundle}.py`为轻量验证夹具。
+- 浏览器`tests/benchmark/f02-browser.mjs`：同组双入口指标相同，旧历史可读，1366/820无横溢。
+- 核心unittest9项、前端39项、生命周期21项通过；纯构建1819源文件，付款/旧业务源文件0。
+- F02阶段仅loopback-v1；后续F03已沿Case network_profile和原send_packet接通三种真实namespace预设，见F03-handoff。
+- F02阶段仅ECDSA；后续F04已沿同一auth/KE绑定和profile事实接通ML-DSA TLS，见F04-handoff。

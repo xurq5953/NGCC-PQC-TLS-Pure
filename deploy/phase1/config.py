@@ -162,9 +162,15 @@ def _verify_owner(gateway, bank, profile: str) -> dict[str, Any]:
     return owner
 
 
-def _preflight_tls(gateway) -> None:
+def _preflight_tls(gateway, *, for_stop: bool = False) -> None:
     """Prove the frozen gateway exists before bank.configure can call init()."""
-    if gateway.status().get("status") != "running":
+    state = gateway.status().get("status")
+    if state == "stopped" and for_stop:
+        from .lifecycle import _assert_port_free
+
+        for port in (20443, 21443):
+            _assert_port_free(port)
+    elif state != "running":
         raise RuntimeError("The frozen P05 TLS gateway must already be running")
     gateway.credential_files()
     gateway.ca_certificate_file()
@@ -308,11 +314,13 @@ def _ensure_runs_directory(paths: dict[str, Any], gateway, *, create: bool) -> N
         raise RuntimeError("P10 Run storage must remain a direct runtime child")
 
 
-def configure(profile: str | None = None, *, allow_unprovisioned: bool = False) -> dict[str, Any]:
+def configure(profile: str | None = None, *, allow_unprovisioned: bool = False, for_stop: bool = False) -> dict[str, Any]:
     """Bind the exact P07 runtime module to one immutable P10 profile.
 
     ``allow_unprovisioned`` is reserved for the one-time provision command.
     API and worker entry points must use the default, fail-closed path.
+    ``for_stop`` permits an already-retired gateway with both ports free,
+    while retaining every private-material and profile-owner check.
     """
     global _CONFIGURED_PROFILE, _RUNTIME_MODULE, _ORIGINAL_REDIS_URL
     selected = _selected_profile(profile)
@@ -328,7 +336,9 @@ def configure(profile: str | None = None, *, allow_unprovisioned: bool = False) 
         raise RuntimeError("P10 process cwd changed outside the repository/profile boundary")
     if Path(paths["framework_root"]).resolve(strict=True) != gateway.RUNTIME.parent / "framework":
         raise RuntimeError("P10 framework runtime differs from the frozen P01 binding")
-    _preflight_tls(gateway)
+    if for_stop and allow_unprovisioned:
+        raise RuntimeError("Stop configuration cannot provision a new instance")
+    _preflight_tls(gateway, for_stop=for_stop)
 
     # Import exactly the module object used by P07.  Do not import a second
     # bank_runtime module or any app/engine module before the mapping is set.

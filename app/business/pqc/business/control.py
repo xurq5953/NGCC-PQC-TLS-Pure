@@ -2,19 +2,19 @@
 
 from __future__ import annotations
 
-from collections.abc import Awaitable
 from uuid import UUID
 
 from fastapi import APIRouter, Query
 from pydantic import ConfigDict, Field, StrictInt
 
-from app.utils import DependAuth, Fail, SchemaBase, Success, to_camel_case
-from tools.contracts.errors import ContractError
+from app.business.pqc.control_support import actor_from_user as actor_from_user
+from app.business.pqc.control_support import control_keys as control_keys
+from app.business.pqc.control_support import control_response as control_response
+from app.utils import DependAuth, SchemaBase
 
 from ..domain import management, service
 from ..experiments.schemas import ManagedDatasetRequest
 from . import repository
-from .interfaces import ControlActor
 
 router = APIRouter(tags=["PQC simulated instructions"])
 
@@ -43,28 +43,6 @@ class GenerateRequest(SchemaBase):
     model_config = ConfigDict(extra="forbid", validate_by_name=True, validate_by_alias=True)
     n: StrictInt = Field(ge=1, le=1000)
     seed: StrictInt = Field(ge=0, le=0xFFFFFFFF)
-
-
-def actor_from_user(user) -> ControlActor:
-    # User comes exclusively from framework DependAuth, never the request body.
-    if user is None or getattr(user, "id", None) is None:
-        raise ContractError("UNAUTHORIZED", "Authenticated control user is required")
-    return ControlActor(str(user.id), True)
-
-
-def control_keys(value):
-    if isinstance(value, dict):
-        return {to_camel_case(key): control_keys(item) for key, item in value.items()}
-    if isinstance(value, list):
-        return [control_keys(item) for item in value]
-    return value
-
-
-async def control_response(operation: Awaitable):
-    try:
-        return Success(data=control_keys(await operation))
-    except ContractError as error:
-        return Fail(code="4400", msg=str(error), data=control_keys(error.as_dict()))
 
 
 @router.post("/datasets/generate", name="pqc.dataset.generate")

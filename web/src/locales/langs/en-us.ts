@@ -233,7 +233,8 @@ const local: App.I18n.BaseSchema = {
     }
   },
   route: {
-    pqc: 'Simulated payment experiments',
+    pqc: 'Full-chain experiments',
+    pqc_benchmark: 'General benchmark',
     pqc_payment: 'Simulated payment',
     pqc_payment_workbench: 'Payment workbench',
     pqc_dashboard: 'Experiment results',

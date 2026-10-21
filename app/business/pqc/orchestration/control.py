@@ -10,6 +10,7 @@ from pydantic import ConfigDict, Field, StrictInt
 
 from app.business.pqc.business import repository as business
 from app.business.pqc.business.control import actor_from_user, control_response
+from app.business.pqc.control_support import legacy_read_only
 from app.utils import DependAuth, DependPermission, SchemaBase, radar_log
 from tools.contracts.errors import ContractError
 
@@ -46,9 +47,8 @@ async def capabilities(user=DependAuth):
 
 @router.post("/runs", name="pqc.run.create")
 async def create_run(body: CreateRequest, user=DependAuth):
-    return await control_response(
-        service.create(actor_from_user(user), str(body.dataset_id), body.algorithm.model_dump(), body.tls_profile_id, packet_size=body.packet_size, fault_plan=body.fault_plan)
-    )
+    actor_from_user(user).require_authenticated()
+    return legacy_read_only()
 
 
 @router.post("/runs/{run_id}/cancel", name="pqc.run.cancel")

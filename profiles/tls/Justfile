@@ -1,0 +1,8 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+set positional-arguments
+
+prepare-benchmark-leaves:
+    @bash "{{justfile_directory()}}/run-benchmark.sh" profiles.tls.benchmark_materials
+
+qualify-benchmark-bindings owner_group:
+    @bash "{{justfile_directory()}}/run-benchmark.sh" benchmark.registration "$1"

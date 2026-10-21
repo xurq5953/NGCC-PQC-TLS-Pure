@@ -4,7 +4,7 @@ import { computed, h } from 'vue';
 import { NTag } from 'naive-ui';
 import type { DataTableColumns } from 'naive-ui';
 import type { Payment, TlsProfile } from '@/service/pqc/generated/contracts';
-import type { CapabilityEntry, DatasetOverview, RunView, StartSelection } from '@/service/pqc/types';
+import type { CapabilityEntry, DatasetOverview, RunView } from '@/service/pqc/types';
 
 defineOptions({ name: 'PqcPaymentWorkbenchPanel' });
 
@@ -32,9 +32,6 @@ interface PaymentTableRow extends Payment {
 const props = defineProps<Props>();
 
 const emit = defineEmits<{
-  generate: [count: number, seed: number];
-  freeze: [];
-  start: [selection: StartSelection];
   cancel: [runId: string];
   page: [page: number];
   refresh: [];

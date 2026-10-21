@@ -1,0 +1,33 @@
+daemon off;
+worker_processes 1;
+pid "@RUNTIME@/nginx.pid";
+error_log "@RUNTIME@/error.log" crit;
+events { worker_connections 128; }
+http {
+    map $server_port $bench_profile { default ""; @PROFILE_MAP@ }
+    map $ssl_early_data $bench_early_data { default 1; "" 0; "0" 0; }
+    log_format benchmark_json escape=json
+      '{"nginx_request_id":"$request_id","profile_id":"$bench_profile",'
+      '"protocol":"$ssl_protocol","group":"$ssl_curve","cipher":"$ssl_cipher",'
+      '"connection_id":"$connection","connection_requests":"$connection_requests",'
+      '"session_reused":"$ssl_session_reused","early_data":"$ssl_early_data",'
+      '"status":"$status","group_id":"$upstream_http_x_bench_group_id",'
+      '"case_id":"$upstream_http_x_bench_case_id","repeat_index":"$upstream_http_x_bench_repeat_index",'
+      '"client_request_id":"$upstream_http_x_bench_client_request_id"}';
+    access_log "@RUNTIME@/access.jsonl" benchmark_json;
+    server_tokens off;
+    client_body_temp_path "@RUNTIME@/client-body";
+    client_max_body_size 16m;
+    client_body_timeout 120s;
+    client_header_timeout 15s;
+    keepalive_timeout 0;
+    proxy_connect_timeout 10s;
+    proxy_read_timeout 120s;
+    proxy_send_timeout 120s;
+    ssl_protocols TLSv1.3;
+    ssl_conf_command Ciphersuites TLS_AES_128_GCM_SHA256;
+    ssl_session_cache off;
+    ssl_session_tickets off;
+    ssl_early_data off;
+    @SERVERS@
+}

@@ -3,7 +3,7 @@ import { computed, h } from 'vue';
 import { NButton } from 'naive-ui';
 import type { DataTableColumns } from 'naive-ui';
 import type { ExperimentResultEntry } from '@/service/pqc/generated/contracts';
-import { signatureKey, usePqcExperimentStore } from '@/service/pqc/experiment-store';
+import { signatureKey, usePqcExperimentStore } from '@/service/pqc/legacy-experiment-store';
 import { comparisonLabel } from '@/service/pqc/experiment-comparison';
 
 const store = usePqcExperimentStore();

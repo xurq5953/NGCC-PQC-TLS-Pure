@@ -1,0 +1,32 @@
+# F03 handoff
+
+- 基线沿用F02；未覆盖用户替换的Plan、旧P10 Profile、历史样本或验收摘要。
+- 网络入口：`benchmark/network.py`、`scripts/network_lab/{launcher.c,helper.sh}`。
+- `profiles/network/presets.json`固定local/delay20/limited；均为client→router→server namespace。
+- MTU1500、队列1000；每方向延迟0/20/50ms；limited另有10Mbit/s和1%随机丢包。
+- 只改变本组namespace内路由、router转发及r0/r1出向qdisc，不改主机默认路由。
+- 已加载匹配5.15.167.4的netem；构建兼容性及模块SHA见`F03-environment-change.md`。
+- 安装入口：WSL root运行`just --justfile scripts/network_lab/Justfile install-reviewed`。
+- root拥有固定helper；curl/Nginx进入namespace后永久降为UID/GID1000，API/worker不提权。
+- 私有Unix receiver接回同一FastAPI；namespace TLS仍使用锁定Nginx/curl和CA/hostname验证。
+- 唯一engine每组建拓扑、每Case切预设、finally清理；无正式预热或每轮重建。
+- 清理依据root私有namespace inode和组lease记录；身份不符报告RECOVERY_REQUIRED。
+- `benchmark/results.py`实现nearest-rank、失败耗时吞吐分母、ns整数文本及null原因。
+- `benchmark/export.py`从已有组只读导出CSV/JSON，CSV只含已开始轮次。
+- 页面`BenchmarkResults.vue`有总体/阶段/详细标签、固定其他维度比较和手选基线。
+- 不将嵌套Verify与curl阶段相加；少于20个有效样本提示小样本。
+- 结果和历史恢复不自动POST预检；离开页面停止查询，不取消实验。
+- 诊断：`uv run --offline python tests/benchmark/run_f03_live.py --diagnose`。
+- 三预设实测平均RTT：0.135/41.002/102.211ms；实际qdisc符合配置，诊断namespace已清理。
+- 正式命令：`uv run --offline python tests/benchmark/run_f03_live.py`。
+- 完成组：`8bac57fd-9ed1-4ebe-9013-dad61d680d18`，6Case/30轮/3000条确认，全部成功。
+- 真实TLS组同时覆盖X25519和X25519MLKEM768；所有样本均为namespaces-v1。
+- 复核：上述脚本`--group-id 8bac57fd-9ed1-4ebe-9013-dad61d680d18`，不创建或补采样本。
+- 取消命令：上述脚本`--cancel`；组`571788ce-5e80-4108-a6be-eaa65cf3ddb5`。
+- 取消保留1条已开始样本，29轮not_run；两组网络lease均closed且无所属namespace残留。
+- 浏览器：锁定Node运行`tests/benchmark/f03-browser.mjs 8bac57fd-9ed1-4ebe-9013-dad61d680d18`。
+- 三标签、两种下载、网络轴与手动基线通过；分析期间实验API写请求为0。
+- 实测修复：等待newline提交的同连接日志，及API映射tc的loss-random字段；原始观测文件不改写。
+- 首次竞态失败组`d297ffcc-a924-4255-a7ac-98b4233be4c0`保留为failed，未覆盖成成功。
+- F02/F03相关17项测试、扩展类型检查通过；前端类型检查及40项测试通过。
+- 未采集TLS内部密码CPU时间、完整握手线上字节和TCP重传字节；这些字段不推测补全。

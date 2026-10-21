@@ -10,8 +10,8 @@ from unittest.mock import Mock
 
 import pytest
 
-import app.business.pqc.transport.client as transport_client
 import native.core.process_control as process_control
+import tools.transport.curl as transport_client
 
 
 def _fake_process(*, returncode: int | None = None) -> SimpleNamespace:
@@ -228,9 +228,10 @@ def _module_assignment(tree: ast.Module, name: str) -> ast.expr:
 def test_frozen_curl_uses_raw_deadline_and_keeps_120_125_second_bounds() -> None:
     root = Path(__file__).resolve().parents[2]
     client_tree = ast.parse((root / "app/business/pqc/transport/client.py").read_text(encoding="utf-8"))
+    shared_tree = ast.parse((root / "tools/transport/curl.py").read_text(encoding="utf-8"))
     launcher_tree = ast.parse((root / "native/core/launcher.py").read_text(encoding="utf-8"))
 
-    curl_clock = _function(client_tree, "_curl_deadline_clock")
+    curl_clock = _function(shared_tree, "_curl_deadline_clock")
     return_value = next(node.value for node in ast.walk(curl_clock) if isinstance(node, ast.Return))
     assert isinstance(return_value, ast.Call)
     assert isinstance(return_value.func, ast.Attribute) and return_value.func.attr == "clock_gettime"

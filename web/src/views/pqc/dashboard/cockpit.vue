@@ -5,7 +5,7 @@ import type { Uuid } from '@/service/pqc/generated/contracts';
 import definitions from '@/service/pqc/generated/defs.json';
 import { usePqcRunStore } from '@/service/pqc/store';
 import CockpitPanel from './modules/cockpit-panel.vue';
-import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
+import { usePqcExperimentStore } from '@/service/pqc/legacy-experiment-store';
 
 defineOptions({ name: 'PqcCockpitRoute' });
 

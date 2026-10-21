@@ -8,6 +8,7 @@ from uuid import UUID
 from fastapi import APIRouter, Query
 
 from app.business.pqc.business.control import actor_from_user, control_response
+from app.business.pqc.control_support import legacy_read_only
 from app.utils import DependAuth
 
 from . import catalog, service
@@ -29,7 +30,8 @@ async def preview(body: SelectionRequest, user=DependAuth):
 
 @router.post("/experiments", name="pqc.experiment.create")
 async def create(body: ExperimentCreateRequest, user=DependAuth):
-    return await control_response(service.create(actor_from_user(user), body.model_dump()))
+    actor_from_user(user).require_authenticated()
+    return legacy_read_only()
 
 
 @router.get("/experiments", name="pqc.experiment.list")

@@ -147,8 +147,12 @@ def _reap_direct_children(profile: str, config: life.InstanceConfig) -> None:
 
 def _stop_application_safely(config: life.InstanceConfig, api: "Api", tls: "Gateway") -> dict:
     """Require the real P07 stop proof before terminating any application child."""
+    from profiles.tls import benchmark_gateway
+
     has_children = _has_application_children(config.profile, config)
     try:
+        tls.retire_exited()
+        api.retire_exited(config)
         api_state = api.status(config)
     except BaseException as error:
         raise _ShutdownBlocked(f"P10 API ownership could not be verified: {type(error).__name__}") from None
@@ -167,7 +171,9 @@ def _stop_application_safely(config: life.InstanceConfig, api: "Api", tls: "Gate
             result = life.stop_release_services(config, api=api, gateway=tls)
         except BaseException:
             try:
+                tls.start(config)
                 life.start_release_services(config, api=api, gateway=tls, nginx_environment={})
+                _open_admission_when_ready(config)
             except BaseException as restore_error:
                 raise _ShutdownBlocked(f"P10 stop was partial and service restoration failed: {type(restore_error).__name__}") from None
             raise
@@ -188,6 +194,10 @@ def _stop_application_safely(config: life.InstanceConfig, api: "Api", tls: "Gate
 
     try:
         _reap_direct_children(config.profile, config)
+        # The legacy lifecycle sees only the original gateway. If it exited
+        # first, its still-live benchmark sibling must also be stopped.
+        if benchmark_gateway._PROCESS is not None:
+            tls.stop(config)
     except BaseException as error:
         raise _ShutdownBlocked(f"P10 stop could not reap a direct child: {type(error).__name__}") from None
     return {"status": "stopped"}
@@ -228,6 +238,11 @@ def _child_environment(profile: str) -> dict[str, str]:
     }
     if "WSL_INTEROP" in os.environ:
         environment["WSL_INTEROP"] = os.environ["WSL_INTEROP"]
+    for name in ("PQC_PAYMENT_ENABLED", "PQC_LEGACY_HISTORY_ENABLED"):
+        value = os.environ.get(name, "true")
+        if value not in {"true", "false"}:
+            raise RuntimeError("Optional assembly flags must be explicit booleans")
+        environment[name] = value
     return environment
 
 
@@ -326,12 +341,40 @@ def _run_action(config: life.InstanceConfig, action: str) -> dict:
     return value
 
 
+def _restore_exited_worker_for_stop(config: life.InstanceConfig) -> None:
+    """Let a replacement lease recover unfinished work with admission closed."""
+    process = life._PROCESSES.get((config.profile, "serial-worker"))
+    path = life._owner_path(config, "serial-worker")
+    if process is None or not path.exists():
+        return
+    recorded = json.loads(life._private_file(path))
+    if life.reap_exited_child(process, recorded["process"]):
+        life.stop_owned(config, "serial-worker")
+        life.start_serial_worker(config)
+
+
 class Api:
     def __init__(self) -> None:
         self.process: subprocess.Popen | None = None
 
     def _path(self, config: life.InstanceConfig) -> Path:
         return config.service_root / "api.owner.json"
+
+    def retire_exited(self, config: life.InstanceConfig) -> None:
+        path = self._path(config)
+        if self.process is None or not path.exists():
+            return
+        raw = life._private_file(path)
+        recorded = json.loads(raw)
+        app_path = config.application_root / "process.json"
+        app_raw = life._private_file(app_path)
+        if json.loads(app_raw) != {key: recorded[key] for key in FIELDS}:
+            raise RuntimeError("Exited API sidecars disagree; preserving both")
+        if life.reap_exited_child(self.process, recorded):
+            life.retain_exited_record(app_path, app_raw)
+            life.retain_exited_record(path, raw)
+            _forget_child(self.process)
+            self.process = None
 
     def status(self, config: life.InstanceConfig) -> dict:
         path = self._path(config)
@@ -408,6 +451,26 @@ class Api:
             raise
 
     def prepare_stop(self, config: life.InstanceConfig) -> dict:
+        from benchmark.store import Store
+        from benchmark.types import TERMINAL
+
+        store = Store()
+        with store.lock():
+            store.write_json(store.path("admission.json"), {"accepting": False})
+        active = store.path("active.json")
+        if active.exists():
+            group_id = store.read_json(active)["group_id"]
+            group = store.read_json(store.group_path(group_id) / "config.json")
+            store.request_cancel(group["owner_id"], group_id)
+            if store.read_json(store.group_path(group_id) / "status.json")["status"] not in TERMINAL:
+                _restore_exited_worker_for_stop(config)
+            deadline = _raw_now() + 155
+            while store.read_json(store.group_path(group_id) / "status.json")["status"] not in TERMINAL:
+                if _raw_now() >= deadline:
+                    raise RuntimeError("Benchmark worker has not reached a safe terminal boundary")
+                time.sleep(0.2)
+        if os.environ.get("PQC_LEGACY_HISTORY_ENABLED", "true") == "false":
+            return {"status": "SAFE", "safe_to_stop": True, "profile_id": config.profile, "benchmark_only": True}
         return _run_action(config, "prepare-stop")
 
     def stop(self, config: life.InstanceConfig) -> dict:
@@ -438,6 +501,35 @@ class Gateway:
     def __init__(self) -> None:
         self._started_pid: int | None = None
 
+    def retire_exited(self) -> None:
+        from profiles.tls import benchmark_gateway
+
+        for module, filename in ((gateway, "process.json"), (benchmark_gateway, "owner.json")):
+            process = module._PROCESS
+            path = module.RUNTIME / filename
+            if process is None or not path.exists():
+                continue
+            raw = life._private_file(path)
+            saved = json.loads(raw)
+            owner = saved["identity"] if module is benchmark_gateway else saved
+            identity = {"pid": owner["pid"], "start_time": owner["starttime"], "pgid": owner["pgid"], "session": owner["session"], "uid": os.getuid()}
+            if not life.reap_exited_child(process, identity):
+                continue
+            if module is benchmark_gateway:
+                benchmark_gateway.recover_dead_owner()
+            else:
+                pid_path = gateway.RUNTIME / "nginx.pid"
+                if pid_path.exists():
+                    pid_raw = life._private_file(pid_path)
+                    if pid_raw.strip() != str(process.pid).encode():
+                        raise RuntimeError("Exited TLS PID file changed")
+                    life.retain_exited_record(pid_path, pid_raw)
+                life.retain_exited_record(path, raw)
+            if module is benchmark_gateway:
+                benchmark_gateway._PROCESS = None
+            else:
+                gateway._PROCESS = None
+
     def status(self, config: life.InstanceConfig) -> dict:
         state = gateway.status()
         if state["status"] == "running":
@@ -448,15 +540,40 @@ class Gateway:
     def start(self, config: life.InstanceConfig) -> dict:
         before = self.status(config)
         gateway.start()
+        from profiles.tls import benchmark_gateway
+
         state = self.status(config)
         if before.get("status") != "running" and state.get("status") == "running":
             self._started_pid = state.get("pid") if type(state.get("pid")) is int else None
+        previous_benchmark = benchmark_gateway._PROCESS
+        try:
+            benchmark_gateway.start()
+            for profile in benchmark_gateway.registry():
+                benchmark_gateway.probe(profile["id"])
+        except BaseException:
+            if previous_benchmark is None and benchmark_gateway._PROCESS is not None:
+                benchmark_gateway.stop()
+            if before.get("status") != "running":
+                self.stop(config)
+            raise
         return state
 
     def stop(self, config: life.InstanceConfig) -> dict:
+        from profiles.tls import benchmark_gateway
+
+        self.retire_exited()
+        if benchmark_gateway._PROCESS is not None:
+            benchmark_gateway.stop()
+        else:
+            benchmark_gateway.recover_dead_owner()
+            if benchmark_gateway.status()["status"] != "stopped":
+                raise RuntimeError("Benchmark gateway is not this manager's direct child")
         state = self.status(config)
         pid = state.get("pid")
         gateway.stop()
+        if gateway._PROCESS is not None and gateway._PROCESS.pid == pid:
+            gateway._PROCESS.wait(timeout=10)
+            gateway._PROCESS = None
         if type(pid) is int:
             deadline = _raw_now() + 10
             while _raw_now() < deadline:
@@ -472,6 +589,71 @@ class Gateway:
                     raise RuntimeError("P10-owned P05 gateway leader was not reaped after its controlled stop")
         self._started_pid = None
         return self.status(config)
+
+
+def _set_admission(accepting: bool) -> None:
+    from benchmark.store import Store
+
+    store = Store()
+    with store.lock():
+        store.write_json(store.path("admission.json"), {"accepting": accepting})
+
+
+def require_worker_ready(config: life.InstanceConfig) -> None:
+    from benchmark.store import Store
+    from tools.transport.process import identity
+
+    worker = life._verify_owned(config, "serial-worker")[1]
+    store = Store()
+    current = identity(worker.pid)
+    if current is None or store.read_json(store.path("worker-ready.json")).get("worker") != current:
+        raise RuntimeError("Worker has not acquired its lease and completed recovery")
+
+
+def _open_admission_when_ready(config: life.InstanceConfig) -> None:
+    deadline = _raw_now() + 30
+    while True:
+        life._verify_owned(config, "serial-worker")
+        try:
+            require_worker_ready(config)
+            break
+        except (FileNotFoundError, RuntimeError):
+            if _raw_now() >= deadline:
+                raise RuntimeError("Worker recovery/readiness deadline expired") from None
+            time.sleep(0.1)
+    _set_admission(True)
+
+
+def _service_state(config: life.InstanceConfig, api: Api, tls: Gateway, *, recovering: bool) -> dict:
+    from profiles.tls import benchmark_gateway
+
+    components = {}
+    benchmark = {"status": "unavailable"}
+    for name, inspect in (("api", lambda: api.status(config)), ("tls", lambda: tls.status(config)), ("benchmark_tls", benchmark_gateway.status)):
+        try:
+            state = inspect()
+            components[name] = state["status"]
+            if name == "benchmark_tls":
+                benchmark = state
+        except Exception as error:
+            components[name] = "unavailable:" + type(error).__name__
+    for role in ("static-ui", "serial-worker"):
+        try:
+            life._verify_owned(config, role)
+            if role == "serial-worker":
+                require_worker_ready(config)
+            components[role] = "running"
+        except Exception as error:
+            components[role] = "unavailable:" + type(error).__name__
+    return {
+        "status": "running" if not recovering and all(value == "running" for value in components.values()) else "BLOCKED",
+        "profile_id": config.profile,
+        "api": components["api"],
+        "tls": components["tls"],
+        "benchmark_tls": benchmark,
+        "components": components,
+        "owner_pid": os.getpid(),
+    }
 
 
 def _write_marker(profile: str) -> dict:
@@ -599,13 +781,7 @@ def _serve_loop(
                 if recovering and action not in {"status", "prepare-stop", "stop-demo"}:
                     raise RuntimeError("P10 recovery endpoint accepts only inspection or safe stop")
                 if action == "status":
-                    reply = {
-                        "status": "BLOCKED" if recovering else "running",
-                        "profile_id": profile,
-                        "api": api.status(config)["status"],
-                        "tls": tls.status(config)["status"],
-                        "owner_pid": os.getpid(),
-                    }
+                    reply = _service_state(config, api, tls, recovering=recovering)
                 elif action == "stop-demo":
                     reply = _stop_application_safely(config, api, tls)
                     try:
@@ -622,6 +798,7 @@ def _serve_loop(
                     finally:
                         try:
                             life.start_release_services(config, api=api, gateway=tls, nginx_environment={})
+                            _open_admission_when_ready(config)
                         except BaseException as restore_error:
                             raise _ShutdownBlocked(f"P10 reset could not restore the serving lifecycle: {type(restore_error).__name__}") from None
                 elif action in {"demo-audit", "reset-sentinel-seed", "reset-boundary-probes", "reset-sentinel-audit"}:
@@ -637,7 +814,11 @@ def _serve_loop(
             raw_reply = json.dumps(reply, separators=(",", ":")).encode()
             if len(raw_reply) > 65536:
                 raw_reply = b'{"status":"BLOCKED","reason":"reply exceeds fixed bound"}'
-            connection.sendall(raw_reply)
+            try:
+                connection.sendall(raw_reply)
+            except OSError:
+                # Closing a CLI/terminal must not shut down a healthy manager.
+                pass
     return phase["stopped"]
 
 
@@ -690,6 +871,10 @@ def serve(profile: str, *, provision_only: bool = False) -> None:
         if not provision_only and not phase["stopped"]:
             _stop_application_safely(config, api, tls)
         _reap_direct_children(profile, config)
+        from profiles.tls import benchmark_gateway
+
+        if benchmark_gateway._PROCESS is not None:
+            benchmark_gateway.stop()
         if tls_created and tls.status(config)["status"] == "running":
             tls.stop(config)
 
@@ -732,7 +917,9 @@ def serve(profile: str, *, provision_only: bool = False) -> None:
             print(json.dumps(reply))
             phase["stopped"] = True
         else:
+            _set_admission(False)
             life.start_release_services(config, api=api, gateway=tls, nginx_environment={})
+            _open_admission_when_ready(config)
             server, socket_identity = _new_control_server()
             phase["serving"] = True
             phase["stopped"] = _serve_loop(
@@ -848,7 +1035,7 @@ def request(action: str, *, yes_test_data: bool = False, deadline: float | None 
     _socket_owned()
     owner = _read_manager_owner()
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
-        budget = {"demo": 2600, "reset-demo": 1400}.get(action, 800)
+        budget = {"status": 15, "demo": 2600, "reset-demo": 1400}.get(action, 800)
         if deadline is not None:
             budget = min(budget, deadline - _raw_now())
         if budget <= 0:

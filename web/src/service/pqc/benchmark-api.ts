@@ -1,0 +1,166 @@
+/** bench-1 uses the existing authenticated request and strict response boundary. */
+import type { AlgorithmSelection, SignatureOption } from './generated/contracts';
+import { control } from './control-api';
+import type { PqcRequestOptions } from './control-api';
+
+const root = '/api/pqc/v1/bench';
+const config = { baseURL: '/' };
+export interface Choice {
+  topology?: string | null;
+  id: string;
+  label: string;
+  available: boolean;
+  reason?: string | null;
+}
+export interface Options {
+  signatures: SignatureOption[];
+  key_establishments: Choice[];
+  tls_authentications: Choice[];
+  network_profiles: Choice[];
+  limits: { cases: number; repeats: number; repetitions: number };
+}
+export interface Draft {
+  spec_version: 'bench-1';
+  dataset: { source: 'auto' | 'existing'; dataset_id: string | null };
+  message_signatures: AlgorithmSelection[];
+  key_establishment_ids: string[];
+  tls_authentication_ids: string[];
+  network_profile_ids: string[];
+  repetitions: number;
+}
+export interface Dataset {
+  dataset_id: string;
+  display_name: string;
+  item_count: number;
+  raw_bytes: number;
+  generator_version: string;
+  seed: number | null;
+  dataset_digest: string;
+  created_at: string;
+  deleted_at: string | null;
+}
+export interface Page<T> {
+  items: T[];
+  page: number;
+  page_size: number;
+  total: number;
+}
+export interface Preview {
+  can_execute: boolean;
+  case_count: number;
+  planned_repeats: number;
+  planned_messages: number;
+}
+export interface Summary {
+  metrics: Record<
+    string,
+    {
+      count: number;
+      p50: number | string | null;
+      p95: number | string | null;
+      unit: string;
+      scope: string;
+      small_sample: boolean;
+      reason: string | null;
+    }
+  >;
+  success_rate_denominator: number;
+  throughput_reason: string | null;
+  planned_repeats: number;
+  started_repeats: number;
+  success: number;
+  failed: number;
+  timeout: number;
+  cancelled: number;
+  not_run: number;
+  confirmed_count: number;
+  success_rate: number | null;
+  confirmed_throughput: number | null;
+}
+export interface Case {
+  relative_elapsed: number | null;
+  relative_elapsed_reason: string | null;
+  topology: string;
+  tls_profile: Record<string, unknown>;
+  case_id: string;
+  signature: AlgorithmSelection;
+  key_establishment_id: string;
+  tls_authentication_id: string;
+  network_profile_id: string;
+  summary: Summary;
+}
+export interface Group {
+  group_id: string;
+  status: string;
+  current: { repeat_index: number } | null;
+  error: { error_code: string; message: string } | null;
+  summary: Summary;
+  cases: Case[];
+  config: { draft: Draft; dataset: Dataset; method: string };
+}
+export interface History {
+  group_id: string;
+  created_at: string;
+  status: string;
+  case_count: number;
+  planned_repeats: number;
+}
+export const options = (scope?: PqcRequestOptions) => control<Options>({ ...config, url: `${root}/options` }, scope);
+export const datasets = (page = 1, q = '', scope?: PqcRequestOptions) =>
+  control<Page<Dataset>>({ ...config, url: `${root}/datasets`, params: { page, q } }, scope);
+export const dataset = (id: string, page = 1, scope?: PqcRequestOptions) =>
+  control<Page<{ item_index: number; raw_bytes: number; payload_b64: string }> & { metadata: Dataset }>(
+    { ...config, url: `${root}/datasets/${encodeURIComponent(id)}`, params: { page } },
+    scope
+  );
+export const createDataset = (name: string, items?: string[], application_metadata?: Record<string, unknown>) =>
+  control<Dataset>({
+    ...config,
+    url: `${root}/datasets`,
+    method: 'post',
+    data: {
+      source: items ? 'encoded' : 'auto',
+      name,
+      items: items ?? null,
+      application_metadata: application_metadata ?? null
+    }
+  });
+export const removeDataset = (id: string) =>
+  control<{ deleted_at: string }>({ ...config, url: `${root}/datasets/${encodeURIComponent(id)}`, method: 'delete' });
+export const preview = (draft: Draft, scope?: PqcRequestOptions) =>
+  control<Preview>({ ...config, url: `${root}/preview`, method: 'post', data: draft }, scope);
+export const create = (client_request_id: string, draft: Draft) =>
+  control<{ group_id: string; status: string }>({
+    ...config,
+    url: `${root}/experiments`,
+    method: 'post',
+    data: { client_request_id, draft }
+  });
+export const group = (id: string, scope?: PqcRequestOptions, baseline_case_id?: string | null) =>
+  control<Group>(
+    {
+      ...config,
+      url: `${root}/experiments/${encodeURIComponent(id)}`,
+      params: { baseline_case_id: baseline_case_id ?? undefined }
+    },
+    scope
+  );
+export const exportGroup = (id: string, representation: 'csv' | 'json') =>
+  control<{ filename: string; content_type: string; content: string }>({
+    ...config,
+    url: `${root}/experiments/${encodeURIComponent(id)}`,
+    params: { representation }
+  });
+export const history = (page = 1, scope?: PqcRequestOptions) =>
+  control<Page<History>>({ ...config, url: `${root}/experiments`, params: { page } }, scope);
+export const samples = (id: string, page = 1, scope?: PqcRequestOptions, case_id?: string | null) =>
+  control<Page<Record<string, unknown>>>(
+    {
+      ...config,
+      url: `${root}/experiments/${encodeURIComponent(id)}/samples`,
+      params: { page, case_id: case_id ?? undefined }
+    },
+    scope
+  );
+export const cancel = (id: string) =>
+  control<unknown>({ ...config, url: `${root}/experiments/${encodeURIComponent(id)}/cancel`, method: 'post' });

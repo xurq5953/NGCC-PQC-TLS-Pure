@@ -6,6 +6,13 @@
 **/*.pyc
 **/.pytest_cache/
 **/build/
+# These edited Vite plugins are source configuration, not build output.
+!web/build/
+web/build/*
+!web/build/plugins/
+web/build/plugins/*
+!web/build/plugins/index.ts
+!web/build/plugins/router.ts
 **/dist/
 .env
 .plan/repo_binding.local.json

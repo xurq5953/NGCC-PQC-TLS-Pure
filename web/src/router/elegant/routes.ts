@@ -224,6 +224,15 @@ export const generatedRoutes: GeneratedRoute[] = [
     },
     children: [
       {
+        name: 'pqc_benchmark',
+        path: '/pqc/benchmark',
+        component: 'view.pqc_benchmark',
+        meta: {
+          title: 'pqc_benchmark',
+          i18nKey: 'route.pqc_benchmark'
+        }
+      },
+      {
         name: 'pqc_dashboard',
         path: '/pqc/dashboard',
         meta: {

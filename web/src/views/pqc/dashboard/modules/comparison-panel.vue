@@ -12,8 +12,16 @@ function openGroup(id: string): void {
   void store.openGroup(id);
   void router.replace({ query: { experiment_id: id } });
 }
+function configure(): void {
+  void router.push({ name: 'pqc_payment_workbench', query: { view: 'settings' } });
+}
 </script>
 
 <template>
-  <ExperimentResults @open-run="id => emit('open-run', id)" @open-group="openGroup" />
+  <ExperimentResults
+    @open-run="id => emit('open-run', id)"
+    @open-group="openGroup"
+    @reuse="configure"
+    @create="configure"
+  />
 </template>

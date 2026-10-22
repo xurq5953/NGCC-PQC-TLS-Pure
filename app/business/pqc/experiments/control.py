@@ -56,4 +56,5 @@ async def results(experiment_id: UUID, page: int = Query(1, ge=1), page_size: in
 
 @router.post("/experiments/{experiment_id}/cancel", name="pqc.experiment.cancel")
 async def cancel(experiment_id: UUID, user=DependAuth):
-    return await control_response(service.cancel(actor_from_user(user), experiment_id))
+    actor_from_user(user).require_authenticated()
+    return legacy_read_only()

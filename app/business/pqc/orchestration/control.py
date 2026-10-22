@@ -8,14 +8,11 @@ from uuid import UUID
 from fastapi import APIRouter
 from pydantic import ConfigDict, Field, StrictInt
 
-from app.business.pqc.business import repository as business
 from app.business.pqc.business.control import actor_from_user, control_response
 from app.business.pqc.control_support import legacy_read_only
-from app.utils import DependAuth, DependPermission, SchemaBase, radar_log
-from tools.contracts.errors import ContractError
+from app.utils import DependAuth, DependPermission, SchemaBase
 
-from . import repository, service
-from . import runtime_files as files
+from . import service
 
 router = APIRouter(prefix="/api/v1/business/pqc/v1", dependencies=[DependPermission], tags=["PQC execution"])
 
@@ -53,14 +50,5 @@ async def create_run(body: CreateRequest, user=DependAuth):
 
 @router.post("/runs/{run_id}/cancel", name="pqc.run.cancel")
 async def cancel_run(run_id: UUID, user=DependAuth):
-    actor = actor_from_user(user)
-
-    async def operation():
-        if await repository.request_cancel(actor, str(run_id)):
-            try:
-                files.request_cancel(str(run_id))
-            except (ContractError, OSError):
-                radar_log("PQC cancellation projection unavailable", level="WARNING", data={"resource_id": str(run_id)})
-        return await business.get_run(actor, run_id)
-
-    return await control_response(operation())
+    actor_from_user(user).require_authenticated()
+    return legacy_read_only()

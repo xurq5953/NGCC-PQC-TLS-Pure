@@ -10,6 +10,7 @@ from pydantic import ConfigDict, Field, StrictInt
 from app.business.pqc.control_support import actor_from_user as actor_from_user
 from app.business.pqc.control_support import control_keys as control_keys
 from app.business.pqc.control_support import control_response as control_response
+from app.business.pqc.control_support import legacy_read_only
 from app.utils import DependAuth, SchemaBase
 
 from ..domain import management, service
@@ -21,7 +22,8 @@ router = APIRouter(tags=["PQC simulated instructions"])
 
 @router.post("/datasets", name="pqc.dataset.create")
 async def create_datasets(body: ManagedDatasetRequest, user=DependAuth):
-    return await control_response(management.create_managed_datasets(actor_from_user(user), body.model_dump()))
+    actor_from_user(user).require_authenticated()
+    return legacy_read_only()
 
 
 @router.get("/datasets", name="pqc.dataset.list")
@@ -36,7 +38,8 @@ async def dataset_summary(dataset_id: UUID, user=DependAuth):
 
 @router.delete("/datasets/{dataset_id}", name="pqc.dataset.delete")
 async def delete_dataset(dataset_id: UUID, user=DependAuth):
-    return await control_response(management.delete_dataset(actor_from_user(user), dataset_id))
+    actor_from_user(user).require_authenticated()
+    return legacy_read_only()
 
 
 class GenerateRequest(SchemaBase):
@@ -47,12 +50,14 @@ class GenerateRequest(SchemaBase):
 
 @router.post("/datasets/generate", name="pqc.dataset.generate")
 async def generate(body: GenerateRequest, user=DependAuth):
-    return await control_response(service.generate(actor_from_user(user), body.n, body.seed))
+    actor_from_user(user).require_authenticated()
+    return legacy_read_only()
 
 
 @router.post("/datasets/{dataset_id}/freeze", name="pqc.dataset.freeze")
 async def freeze(dataset_id: UUID, user=DependAuth):
-    return await control_response(service.freeze_dataset(actor_from_user(user), dataset_id))
+    actor_from_user(user).require_authenticated()
+    return legacy_read_only()
 
 
 @router.get("/datasets/{dataset_id}", name="pqc.dataset.get")

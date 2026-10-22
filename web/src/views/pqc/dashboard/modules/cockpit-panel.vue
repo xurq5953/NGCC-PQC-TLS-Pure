@@ -9,6 +9,7 @@ import ProcessingChain from './processing-chain.vue';
 defineOptions({ name: 'PqcCockpit' });
 
 interface Props {
+  readOnly?: boolean;
   runView: RunView | null;
   recentRuns: RunSummary[];
   comparisons: ComparedRun[];
@@ -54,7 +55,9 @@ const run = computed(() => props.runView?.summary ?? null);
 const result = computed(() => props.runView?.result ?? null);
 const isActive = computed(() => Boolean(run.value && ACTIVE_STATES.has(run.value.state)));
 const isCancellable = computed(() =>
-  Boolean(props.runView?.displayMode === 'realtime' && run.value && ACTIVE_STATES.has(run.value.state))
+  Boolean(
+    !props.readOnly && props.runView?.displayMode === 'realtime' && run.value && ACTIVE_STATES.has(run.value.state)
+  )
 );
 const confirmedCount = computed(() => (run.value ? run.value.counts.accepted + run.value.counts.rejected : null));
 
@@ -259,7 +262,7 @@ function cancelCurrentRun(): void {
     </section>
 
     <section class="lower-grid">
-      <ComparisonPanel :comparisons="comparisons" @open-run="emit('open-run', $event)" />
+      <ComparisonPanel :comparisons="comparisons" :read-only="readOnly" @open-run="emit('open-run', $event)" />
 
       <NCard :bordered="false" size="small" class="card-wrapper event-card">
         <div class="section-heading">

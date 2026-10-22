@@ -1,0 +1,42 @@
+// Synthetic transport only. No credentials, live data, or external service calls.
+export class PqcControlError extends Error {}
+const groupId = '11111111-1111-4111-8111-111111111111';
+const datasetId = '22222222-2222-4222-8222-222222222222';
+const signatures = ['ML-DSA-44', 'ML-DSA-65', 'Aigis-Sig-I', 'TRINE-I'].flatMap((parameter, index) => ['ref', 'avx2'].map(implementation => ({
+  selection: { algorithm_id: index < 2 ? 'ML-DSA' : index === 2 ? 'AIGIS-SIG+' : 'TRINE', parameter_set_id: parameter, implementation_id: implementation },
+  capability: { available: !(index === 3 && implementation === 'avx2'), reason_code: 'IMPLEMENTATION_UNAVAILABLE', requested_implementation: implementation, actual_implementation: implementation, build_id: 'synthetic-build' },
+  security_classification: { classification_id: index === 1 ? 'cat3' : 'cat2', label: index === 1 ? 'NIST Category 3' : 'NIST Category 2', source_ref: 'Synthetic fixture' }
+})));
+const options = {
+  signatures,
+  key_establishments: [{ id: 'ke-x25519', label: '传统密钥交换 · X25519', available: true }, { id: 'ke-x25519-mlkem768', label: '混合密钥建立 · X25519 + ML-KEM-768', available: true }],
+  tls_authentications: [{ id: 'auth-ecdsa-p256', label: 'ECDSA P-256', available: true }, { id: 'auth-mldsa65', label: 'ML-DSA-65', available: true }],
+  network_profiles: [{ id: 'local', label: '本地基线', topology: 'netns', available: true }, { id: 'delay20', label: '附加延迟 20 ms', topology: 'netns', available: true }],
+  limits: { cases: 200, repeats: 1000, repetitions: 100 }
+};
+const dataset = { dataset_id: datasetId, display_name: '算法对比 · 固定模拟付款批次', item_count: 100, raw_bytes: 25600, generator_version: 'synthetic', seed: 1, dataset_digest: 'synthetic-digest', created_at: '2026-10-22 01:00', deleted_at: null };
+const stats = (value, unit = 'ms') => ({ count: 5, p50: value, p95: typeof value === 'number' ? value * 1.2 : value, unit, scope: 'success', small_sample: true, reason: null });
+const summary = value => ({ metrics: { online_elapsed_ms: stats(value), tls_phase_observed_ms: stats(value / 2), tcp_connect_observed_ms: stats(1), post_tls_exchange_ms: stats(value / 3), sign_compute_ns: stats('123456', 'ns'), verify_compute_ns: stats('9007199254740993', 'ns') }, success_rate_denominator: 5, throughput_reason: null, planned_repeats: 5, started_repeats: 5, success: 5, failed: 0, timeout: 0, cancelled: 0, not_run: 0, confirmed_count: 500, success_rate: 1, confirmed_throughput: 5000 / value });
+const cases = signatures.filter(item => item.capability.available).flatMap((item, index) => options.key_establishments.map((key, keyIndex) => ({
+  case_id: `case-${index}-${keyIndex}`, signature: item.selection, key_establishment_id: key.id, tls_authentication_id: 'auth-ecdsa-p256', network_profile_id: 'local', topology: 'netns', tls_profile: { certificate: { public_key_type: 'ECDSA', ca_public_key_type: 'ECDSA', issuer_signature_algorithm: 'ECDSA-SHA256', leaf_der_bytes: 512, sent_chain_der_bytes: 1024 }, probe: {} }, relative_elapsed: null, relative_elapsed_reason: null, summary: summary(45 + index * 13 + keyIndex * 18)
+})));
+const draft = { spec_version: 'bench-1', dataset: { source: 'existing', dataset_id: datasetId }, message_signatures: [signatures[0].selection], key_establishment_ids: ['ke-x25519-mlkem768'], tls_authentication_ids: ['auth-ecdsa-p256'], network_profile_ids: ['local'], repetitions: 5 };
+const group = { group_id: groupId, status: 'completed', current: null, error: null, cases, config: { draft, dataset, method: 'fullchain-curl-v1' }, summary: { ...summary(80), planned_repeats: cases.length * 5, started_repeats: cases.length * 5, success: cases.length * 5, confirmed_count: cases.length * 500 } };
+const allSamples = cases.flatMap(item => Array.from({ length: 5 }, (_, index) => ({ case_id: item.case_id, repeat_index: index + 1, request_id: `request-${item.case_id}-${index}`, status: 'success', confirmed_count: 100, online_elapsed_ms: 42 + index, curl: { tcp_connect_observed_ms: 1, tls_phase_observed_ms: 21 }, sign_compute_ns: '123456', verify_compute_ns: '9007199254740993' })));
+function page(items, number = 1) { return { items: items.slice((number - 1) * 20, number * 20), page: number, page_size: 20, total: items.length }; }
+export async function control(config) {
+  window.__reviewCalls ??= [];
+  window.__reviewCalls.push({ url: config.url, method: config.method ?? 'get', params: config.params, data: config.data });
+  const route = config.url.replace('/api/pqc/v1/bench', '');
+  if (route === '/options') return structuredClone(options);
+  if (route === '/datasets') return config.method === 'post' ? structuredClone(dataset) : page([dataset]);
+  if (route.startsWith('/datasets/')) return { ...page([]), metadata: structuredClone(dataset) };
+  if (route === '/preview') { const d = config.data; const count = d.message_signatures.length * d.key_establishment_ids.length * d.tls_authentication_ids.length * d.network_profile_ids.length; return { can_execute: true, case_count: count, planned_repeats: count * d.repetitions, planned_messages: count * d.repetitions * 100 }; }
+  if (route === '/experiments') return config.method === 'post' ? { group_id: groupId, status: 'completed' } : page([{ group_id: groupId, status: 'completed', created_at: '2026-10-22 01:00', case_count: cases.length, planned_repeats: cases.length * 5 }]);
+  if (route.endsWith('/samples')) return page(allSamples.filter(item => !config.params?.case_id || item.case_id === config.params.case_id), config.params?.page);
+  if (route === `/experiments/${groupId}`) {
+    if (config.params?.representation) return { filename: `synthetic.${config.params.representation}`, content_type: 'text/plain', content: config.params.representation === 'json' ? JSON.stringify(group) : 'case_id,online_elapsed_ms\ncase-0-0,45' };
+    return structuredClone(group);
+  }
+  throw new Error(`Unexpected fixture request ${route}`);
+}

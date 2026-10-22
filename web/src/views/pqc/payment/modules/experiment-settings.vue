@@ -8,6 +8,7 @@ import { signatureKey, usePqcExperimentStore } from '@/service/pqc/legacy-experi
 import { settingsMessages } from './experiment-settings-copy';
 
 defineOptions({ name: 'PqcExperimentSettings' });
+const props = withDefaults(defineProps<{ readOnly?: boolean }>(), { readOnly: false });
 
 const emit = defineEmits<{ previewDataset: [id: string]; submitted: [id: string] }>();
 const store = usePqcExperimentStore();
@@ -24,7 +25,7 @@ const selectionChanged = ref(false);
 let previewTimer: ReturnType<typeof setTimeout> | undefined;
 let alive = true;
 
-const busy = computed(() => store.submitting || starting.value);
+const busy = computed(() => props.readOnly || store.submitting || starting.value);
 const colors = computed(() => ({
   '--s-surface': theme.value.cardColor,
   '--s-text': theme.value.textColor1,
@@ -117,10 +118,12 @@ function clearTimer(): void {
   previewTimer = undefined;
 }
 async function refreshPreview(): Promise<void> {
+  if (props.readOnly) return;
   clearTimer();
   if (alive && !store.invalidSelection && !store.previewLoading && !store.submitting) await store.makePreview();
 }
 async function create(): Promise<void> {
+  if (props.readOnly) return;
   if (await store.createBatches([100], namePrefix.value)) {
     showCreate.value = false;
     namePrefix.value = '';
@@ -178,7 +181,9 @@ const columns = computed<DataTableColumns<DatasetSummary>>(() => [
           {
             positiveText: t('confirmDelete'),
             negativeText: t('cancel'),
-            onPositiveClick: () => store.removeDataset(row.dataset_id)
+            onPositiveClick: () => {
+              if (!props.readOnly) return store.removeDataset(row.dataset_id);
+            }
           },
           {
             default: () => t('deleteConfirm'),
@@ -598,7 +603,7 @@ onBeforeUnmount(() => {
             store.previewLoading ||
             (store.preview !== null && !store.preview.can_execute)
           "
-          :loading="busy"
+          :loading="store.submitting || starting"
           @click="submit"
         >
           {{ t('start') }}
@@ -700,7 +705,7 @@ onBeforeUnmount(() => {
       <NInput
         v-model:value="namePrefix"
         :maxlength="64"
-        :disabled="store.creating"
+        :disabled="busy || store.creating"
         :placeholder="t('namePlaceholder')"
         :aria-label="t('namePlaceholder')"
       />
@@ -710,7 +715,7 @@ onBeforeUnmount(() => {
         type="primary"
         block
         class="create-submit"
-        :disabled="store.creating"
+        :disabled="busy || store.creating"
         :loading="store.creating"
         @click="create"
       >

@@ -24,6 +24,7 @@ import ExperimentHeatmap from './experiment-heatmap.vue';
 import { RESULT_COPY } from './result-copy';
 
 defineOptions({ name: 'PqcExperimentResults' });
+withDefaults(defineProps<{ readOnly?: boolean }>(), { readOnly: false });
 
 const emit = defineEmits<{ openRun: [id: string]; openGroup: [id: string]; reuse: []; create: [] }>();
 const store = usePqcExperimentStore();
@@ -464,7 +465,7 @@ onBeforeUnmount(() => {
         </NButton>
         <NButton size="small" :disabled="store.submitting" @click="reuse">{{ copy.reuse }}</NButton>
         <NPopconfirm
-          v-if="store.group && !terminal.has(store.group.status)"
+          v-if="!readOnly && store.group && !terminal.has(store.group.status)"
           :positive-text="copy.confirm"
           :negative-text="copy.back"
           @positive-click="store.cancelGroup()"

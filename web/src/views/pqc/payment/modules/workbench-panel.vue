@@ -11,6 +11,7 @@ import { workbenchCopy } from './workbench-copy';
 defineOptions({ name: 'PqcPaymentWorkbenchPanel' });
 
 interface Props {
+  readOnly?: boolean;
   dataset: DatasetOverview | null;
   payments: Payment[];
   total: number | null;
@@ -75,7 +76,9 @@ const recentEvents = computed(() =>
     .slice(0, 20)
 );
 const runHasActiveState = computed(() => !!summary.value && ACTIVE_RUN_STATES.has(summary.value.state));
-const canCancel = computed(() => props.runView?.displayMode === 'realtime' && runHasActiveState.value && !props.busy);
+const canCancel = computed(
+  () => !props.readOnly && props.runView?.displayMode === 'realtime' && runHasActiveState.value && !props.busy
+);
 const runDatasetMatches = computed(() => {
   const dataset = props.dataset;
   const runSummary = summary.value;

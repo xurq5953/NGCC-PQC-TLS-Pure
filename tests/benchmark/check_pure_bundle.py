@@ -15,7 +15,7 @@ assert sources, "Build did not emit source maps"
 forbidden = [
     name
     for name in sources
-    if any(
+    if name.rsplit("/views/pqc/dashboard/", 1)[-1] not in {"cockpit.vue", "cockpit/index.vue"} and any(
         part in name
         for part in (
             "applications/payment/",

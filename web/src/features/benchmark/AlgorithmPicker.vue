@@ -4,10 +4,8 @@ import type { AlgorithmSelection, SignatureOption } from '@/service/pqc/generate
 import { signatureKey, usePqcExperimentStore } from '@/service/pqc/experiment-store';
 
 const store = usePqcExperimentStore();
-const more = ref(false);
 const search = ref('');
 const security = ref<string | null>(null);
-const expanded = ref(false);
 const classifications = computed(() => [
   ...new Map(
     (store.options?.signatures ?? []).map(item => [
@@ -20,19 +18,15 @@ const visible = computed(() =>
   (store.options?.signatures ?? []).filter(
     item =>
       (!security.value || item.security_classification.classification_id === security.value) &&
-      label(item).toLowerCase().includes(search.value.toLowerCase())
+      signatureKey(item.selection).toLowerCase().includes(search.value.toLowerCase())
   )
 );
-const families = computed(() => [...new Set(visible.value.map(item => item.selection.algorithm_id))]);
-const compact = computed(() =>
-  (store.options?.signatures ?? []).filter(item => item.capability.available || selected(item.selection)).slice(0, 6)
+const families = computed(() =>
+  [...new Set(visible.value.map(item => item.selection.algorithm_id))].map(name => ({
+    name,
+    items: visible.value.filter(item => item.selection.algorithm_id === name)
+  }))
 );
-const selectedLabels = computed(() =>
-  expanded.value ? store.selectedSignatures : store.selectedSignatures.slice(0, 3)
-);
-function label(item: SignatureOption): string {
-  return `${item.selection.algorithm_id} ${item.selection.parameter_set_id} · ${item.selection.implementation_id}`;
-}
 function selected(value: AlgorithmSelection): boolean {
   return store.selectedSignatures.some(item => signatureKey(item) === signatureKey(value));
 }
@@ -41,41 +35,116 @@ function toggle(value: AlgorithmSelection, checked: boolean): void {
   store.selectedSignatures = store.selectedSignatures.filter(item => signatureKey(item) !== signatureKey(value));
   if (checked) store.selectedSignatures.push({ ...value });
 }
-function selectVisible(): void {
-  for (const item of visible.value)
-    if (item.capability.available && !selected(item.selection)) toggle(item.selection, true);
+function familySelected(items: SignatureOption[]): boolean {
+  const available = items.filter(item => item.capability.available);
+  return available.length > 0 && available.every(item => selected(item.selection));
 }
-function toggleKey(id: string, checked: boolean): void {
+function toggleFamily(items: SignatureOption[], checked: boolean): void {
+  for (const item of items) if (item.capability.available || !checked) toggle(item.selection, checked);
+}
+function toggleChoice(kind: 'key' | 'auth', id: string, checked: boolean): void {
   if (store.starting) return;
-  store.selectedKeyEstablishmentIds = store.selectedKeyEstablishmentIds.filter(value => value !== id);
-  if (checked) store.selectedKeyEstablishmentIds.push(id);
+  const name = kind === 'key' ? 'selectedKeyEstablishmentIds' : 'selectedAuthenticationIds';
+  store[name] = store[name].filter(value => value !== id);
+  if (checked) store[name].push(id);
 }
-function toggleAuth(id: string, checked: boolean): void {
-  if (store.starting) return;
-  store.selectedAuthenticationIds = store.selectedAuthenticationIds.filter(value => value !== id);
-  if (checked) store.selectedAuthenticationIds.push(id);
-}
+const choiceSections = computed(() => [
+  {
+    kind: 'key' as const,
+    title: 'TLS 密钥建立',
+    number: '02',
+    description: '消息签名与 TLS 密钥建立分别选择，再组合执行。',
+    items: store.options?.key_establishments ?? [],
+    selected: store.selectedKeyEstablishmentIds
+  },
+  {
+    kind: 'auth' as const,
+    title: 'TLS 身份认证',
+    number: '03',
+    description: '独立选择服务器认证方式，保留证书与协议绑定校验。',
+    items: store.options?.tls_authentications ?? [],
+    selected: store.selectedAuthenticationIds
+  }
+]);
 </script>
 
 <template>
-  <div class="space-y-5">
-    <div>
-      <h3 class="mb-2 font-medium">消息签名</h3>
-      <div class="flex flex-wrap items-center gap-3">
-        <NCheckbox
-          v-for="item in compact"
-          :key="signatureKey(item.selection)"
-          :checked="selected(item.selection)"
-          :disabled="store.starting || (!item.capability.available && !selected(item.selection))"
-          @update:checked="checked => toggle(item.selection, checked)"
-        >
-          {{ label(item) }}
-        </NCheckbox>
-        <NButton size="small" :disabled="store.starting" @click="more = true">更多参数</NButton>
+  <div class="lab-stack">
+    <section class="lab-panel" data-testid="pqc-signature-cards">
+      <header class="lab-section-heading">
+        <span class="lab-number">01</span>
+        <div>
+          <h3>业务签名</h3>
+          <p>选择算法参数与实现，可同时比较多个配置。</p>
+        </div>
+        <span class="lab-count">已选 {{ store.selectedSignatures.length }} 项</span>
+      </header>
+      <div class="lab-toolbar">
+        <NInput v-model:value="search" placeholder="搜索算法、参数或实现" clearable :disabled="store.starting" />
+        <NSelect
+          v-model:value="security"
+          :options="classifications"
+          placeholder="全部安全分类"
+          clearable
+          :disabled="store.starting"
+        />
       </div>
-      <div class="mt-3 flex flex-wrap gap-2">
+      <div class="lab-choice-grid">
+        <section
+          v-for="family in families"
+          :key="family.name"
+          class="signature-family"
+          :class="{ selected: family.items.some(item => selected(item.selection)) }"
+        >
+          <header class="family-heading">
+            <strong>{{ family.name }}</strong>
+            <NCheckbox
+              :checked="familySelected(family.items)"
+              :indeterminate="!familySelected(family.items) && family.items.some(item => selected(item.selection))"
+              :disabled="
+                store.starting || !family.items.some(item => item.capability.available || selected(item.selection))
+              "
+              :aria-label="`选择 ${family.name} 当前可用项`"
+              @update:checked="checked => toggleFamily(family.items, checked)"
+            >
+              {{ family.items.filter(item => selected(item.selection)).length }}/{{ family.items.length }}
+            </NCheckbox>
+          </header>
+          <div v-for="item in family.items" :key="signatureKey(item.selection)" class="signature-option">
+            <div class="signature-label">
+              <NCheckbox
+                :checked="selected(item.selection)"
+                :disabled="store.starting || (!item.capability.available && !selected(item.selection))"
+                @update:checked="checked => toggle(item.selection, checked)"
+              >
+                {{ item.selection.parameter_set_id }}
+              </NCheckbox>
+              <span class="implementation-badge">{{ item.selection.implementation_id }}</span>
+            </div>
+            <p class="lab-muted">
+              {{ item.security_classification.label
+              }}{{ !item.capability.available ? ` · ${item.capability.reason_code ?? '暂不可用'}` : '' }}
+            </p>
+            <details>
+              <summary>实现与能力信息</summary>
+              <p class="lab-muted">
+                请求 {{ item.capability.requested_implementation }} / 实际
+                {{ item.capability.actual_implementation ?? '—' }} · build {{ item.capability.build_id }} ·
+                {{ item.security_classification.source_ref }}
+              </p>
+            </details>
+          </div>
+        </section>
+      </div>
+      <NEmpty v-if="!families.length && !store.optionsLoading" description="没有匹配的算法；已选配置保持不变" />
+      <div class="lab-divider" />
+      <div class="lab-toolbar">
+        <span class="lab-muted">已选签名</span>
+        <NButton text size="small" :disabled="store.starting" @click="store.selectedSignatures = []">清空</NButton>
+      </div>
+      <div class="flex flex-wrap gap-2">
         <NTag
-          v-for="sig in selectedLabels"
+          v-for="sig in store.selectedSignatures"
           :key="signatureKey(sig)"
           :closable="!store.starting"
           @close="toggle(sig, false)"
@@ -88,107 +157,91 @@ function toggleAuth(id: string, checked: boolean): void {
               : ''
           }}
         </NTag>
-        <NButton v-if="store.selectedSignatures.length > 3" text @click="expanded = !expanded">
-          {{ expanded ? '收起' : `+${store.selectedSignatures.length - 3}项` }}
-        </NButton>
       </div>
-    </div>
-    <div>
-      <h3 class="mb-2 font-medium">TLS 密钥建立</h3>
-      <div class="flex flex-wrap gap-3">
-        <NCheckbox
-          v-for="item in store.options?.key_establishments ?? []"
-          :key="item.id"
-          :checked="store.selectedKeyEstablishmentIds.includes(item.id)"
-          :disabled="store.starting || (!item.available && !store.selectedKeyEstablishmentIds.includes(item.id))"
-          @update:checked="checked => toggleKey(item.id, checked)"
-        >
-          {{ item.label }}{{ !item.available ? ' · 暂不可用' : '' }}
-        </NCheckbox>
-        <NTag
-          v-for="id in store.selectedKeyEstablishmentIds.filter(
-            id => !store.options?.key_establishments.some(item => item.id === id)
-          )"
-          :key="id"
-          :closable="!store.starting"
-          @close="toggleKey(id, false)"
-        >
-          {{ id }} · 已失效
-        </NTag>
-      </div>
-    </div>
-    <div>
-      <h3 class="mb-2 font-medium">TLS 身份认证</h3>
-      <div class="flex flex-wrap gap-3">
-        <NCheckbox
-          v-for="item in store.options?.tls_authentications ?? []"
-          :key="item.id"
-          :checked="store.selectedAuthenticationIds.includes(item.id)"
-          :disabled="store.starting || (!item.available && !store.selectedAuthenticationIds.includes(item.id))"
-          @update:checked="checked => toggleAuth(item.id, checked)"
-        >
-          {{ item.label }}{{ !item.available ? ' · 暂不可用' : '' }}
-        </NCheckbox>
-        <NTag
-          v-for="id in store.selectedAuthenticationIds.filter(
-            id => !store.options?.tls_authentications.some(item => item.id === id)
-          )"
-          :key="id"
-          :closable="!store.starting"
-          @close="toggleAuth(id, false)"
-        >
-          {{ id }} · 已失效
-        </NTag>
-      </div>
-      <p class="mt-1 text-gray-500">消息签名与 TLS 身份认证各自独立。</p>
-    </div>
-    <NCollapse>
-      <NCollapseItem title="技术详情">
-        <div
-          v-for="item in store.options?.signatures.filter(item => selected(item.selection)) ?? []"
-          :key="signatureKey(item.selection)"
-          class="mb-2 break-all"
-        >
-          {{ label(item) }} · 请求 {{ item.capability.requested_implementation }} / 实际
-          {{ item.capability.actual_implementation }} · build {{ item.capability.build_id }} ·
-          {{ item.security_classification.source_ref }}
+    </section>
+    <section v-for="section in choiceSections" :key="section.kind" class="lab-panel">
+      <header class="lab-section-heading">
+        <span class="lab-number">{{ section.number }}</span>
+        <div>
+          <h3>{{ section.title }}</h3>
+          <p>{{ section.description }}</p>
         </div>
+      </header>
+      <div class="lab-choice-grid">
         <div
-          v-for="item in store.options?.key_establishments.filter(item =>
-            store.selectedKeyEstablishmentIds.includes(item.id)
-          ) ?? []"
+          v-for="item in section.items"
           :key="item.id"
-        >
-          {{ item.id }} · {{ item.label }} · {{ item.available ? '绑定已验证' : item.reason }}
-        </div>
-      </NCollapseItem>
-    </NCollapse>
-  </div>
-  <NDrawer v-model:show="more" :width="640" :auto-focus="false" style="max-width: 100vw">
-    <NDrawerContent title="消息签名参数" closable>
-      <NInput v-model:value="search" placeholder="搜索名称或实现" clearable class="mb-3" />
-      <NSelect v-model:value="security" :options="classifications" clearable placeholder="安全分类" class="mb-3" />
-      <NButton :disabled="store.starting" class="mb-4" @click="selectVisible">全选当前可用项</NButton>
-      <section v-for="family in families" :key="family" class="mb-5">
-        <h3 class="mb-2 font-medium">{{ family }}</h3>
-        <div
-          v-for="item in visible.filter(item => item.selection.algorithm_id === family)"
-          :key="signatureKey(item.selection)"
-          class="mb-3"
+          class="lab-choice"
+          :class="{ selected: section.selected.includes(item.id) }"
         >
           <NCheckbox
-            :checked="selected(item.selection)"
-            :disabled="store.starting || (!item.capability.available && !selected(item.selection))"
-            @update:checked="checked => toggle(item.selection, checked)"
+            :checked="section.selected.includes(item.id)"
+            :disabled="store.starting || (!item.available && !section.selected.includes(item.id))"
+            @update:checked="checked => toggleChoice(section.kind, item.id, checked)"
           >
-            {{ label(item) }}
+            {{ item.label }}
           </NCheckbox>
-          <p class="text-gray-500">
-            {{ item.security_classification.label }} ·
-            {{ item.capability.available ? '可用' : item.capability.reason_code }}
-          </p>
+          <p>{{ item.id }}</p>
+          <p>{{ item.available ? '绑定已验证' : (item.reason ?? '暂不可用') }}</p>
         </div>
-      </section>
-    </NDrawerContent>
-  </NDrawer>
+      </div>
+      <NTag
+        v-for="id in section.selected.filter(id => !section.items.some(item => item.id === id))"
+        :key="id"
+        :closable="!store.starting"
+        @close="toggleChoice(section.kind, id, false)"
+      >
+        {{ id }} · 已失效
+      </NTag>
+    </section>
+  </div>
 </template>
+
+<style scoped>
+.signature-family {
+  min-width: 0;
+  border: 1px solid var(--lab-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.signature-family.selected {
+  border-color: var(--lab-primary);
+}
+.family-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--lab-primary) 3%, var(--lab-surface));
+}
+.signature-option {
+  padding: 14px 16px;
+  border-top: 1px solid var(--lab-border);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.signature-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.signature-option p {
+  margin: 5px 0;
+  font-size: 11px;
+}
+.implementation-badge {
+  padding: 1px 5px;
+  border: 1px solid var(--lab-border);
+  border-radius: 3px;
+  color: var(--lab-muted);
+  font-size: 10px;
+}
+.signature-option summary {
+  margin-top: 10px;
+  color: var(--lab-muted);
+  cursor: pointer;
+  font-size: 11px;
+}
+</style>

@@ -3,12 +3,12 @@ import { ref } from 'vue';
 import { useResizeObserver } from '@vueuse/core';
 import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
 import AlgorithmPicker from './AlgorithmPicker.vue';
-import DatasetDrawer from './DatasetDrawer.vue';
+
 import ExperimentSummary from './ExperimentSummary.vue';
 const store = usePqcExperimentStore();
-defineProps<{ formatPayload?: (value: string) => string }>();
-const emit = defineEmits<{ submitted: [id: string] }>();
-const datasets = ref(false);
+
+const emit = defineEmits<{ submitted: [id: string]; back: [] }>();
+
 const container = ref<HTMLElement | null>(null);
 const compact = ref(false);
 useResizeObserver(container, entries => {
@@ -18,27 +18,28 @@ useResizeObserver(container, entries => {
 
 <template>
   <main ref="container" class="benchmark-settings" data-testid="pqc-experiment-settings">
-    <header class="mb-6">
-      <h1 class="text-2xl font-semibold">新建实验</h1>
-      <p class="mt-2 text-gray-500">执行完整签名、TLS 传输与接收确认</p>
+    <header class="lab-page-heading">
+      <div>
+        <span class="lab-kicker">EXPERIMENT SETTINGS</span>
+        <h2>配置一组可比较的实验</h2>
+        <p class="mt-2 text-gray-500">选择签名算法、密钥建立、身份认证与网络环境，自动展开全部组合。</p>
+      </div>
+      <NButton :loading="store.optionsLoading" :disabled="store.starting" @click="store.initializeSettings()">
+        刷新能力
+      </NButton>
     </header>
     <div class="settings-grid">
       <div class="min-w-0 space-y-6">
-        <NCard title="算法与参数" :loading="store.optionsLoading"><AlgorithmPicker /></NCard>
-        <NCard title="测试数据与网络">
-          <div class="mb-5">
-            <h3 class="mb-2 font-medium">测试数据</h3>
-            <p class="mb-3">
-              {{
-                store.datasetSource === 'auto'
-                  ? '开始时自动生成 100 条 × 256 B 测试数据'
-                  : `${store.knownDatasets[store.selectedDatasetIds[0] ?? '']?.display_name ?? '所选数据不可访问'} · 100条`
-              }}
-            </p>
-            <NButton :disabled="store.starting || store.creating" @click="datasets = true">选择 / 新建数据</NButton>
-          </div>
+        <NSpin :show="store.optionsLoading"><AlgorithmPicker /></NSpin>
+        <section class="lab-panel">
+          <header class="lab-section-heading">
+            <span class="lab-number">04</span>
+            <div>
+              <h3>网络环境</h3>
+              <p>在相同网络条件下比较算法，或固定算法观察网络影响。</p>
+            </div>
+          </header>
           <div>
-            <h3 class="mb-2 font-medium">网络环境</h3>
             <p class="mb-2 text-xs text-gray-500">
               实际拓扑：{{
                 [
@@ -51,11 +52,16 @@ useResizeObserver(container, entries => {
                 ].join(' / ') || '尚未确认'
               }}
             </p>
-            <div class="flex flex-wrap gap-4">
-              <div v-for="item in store.options?.network_profiles ?? []" :key="item.id">
+            <div class="lab-choice-grid">
+              <div
+                v-for="item in store.options?.network_profiles ?? []"
+                :key="item.id"
+                class="lab-choice"
+                :class="{ selected: store.selectedNetworkIds.includes(item.id) }"
+              >
                 <NCheckbox
                   :checked="store.selectedNetworkIds.includes(item.id)"
-                  :disabled="store.starting || !item.available"
+                  :disabled="store.starting || (!item.available && !store.selectedNetworkIds.includes(item.id))"
                   @update:checked="
                     checked => {
                       store.selectedNetworkIds = store.selectedNetworkIds.filter(id => id !== item.id);
@@ -77,34 +83,35 @@ useResizeObserver(container, entries => {
                 <p v-if="!item.available" class="text-xs text-gray-500">{{ item.reason }}</p>
               </div>
             </div>
-          </div>
-        </NCard>
-        <NCard title="执行设置">
-          <p class="mb-2">每组合重复次数（1–100）</p>
-          <NInputNumber
-            v-model:value="store.repetitions"
-            :min="1"
-            :max="100"
-            :precision="0"
-            :disabled="store.starting"
-          />
-          <NSpace class="my-3">
-            <NButton
-              v-for="n in [1, 5, 20]"
-              :key="n"
-              size="small"
-              :disabled="store.starting"
-              @click="store.repetitions = n"
+            <NTag
+              v-for="id in store.selectedNetworkIds.filter(
+                id => !store.options?.network_profiles.some(item => item.id === id)
+              )"
+              :key="id"
+              :closable="!store.starting"
+              @close="store.selectedNetworkIds = store.selectedNetworkIds.filter(value => value !== id)"
             >
-              {{ n }}次
-            </NButton>
-          </NSpace>
-          <p class="text-gray-500">100条/请求 · 新连接 · 串行</p>
-        </NCard>
+              {{ id }} · 已失效
+            </NTag>
+          </div>
+        </section>
+        <section class="lab-panel">
+          <header class="lab-section-heading">
+            <span class="lab-number">05</span>
+            <div>
+              <h3>TLS 协议</h3>
+              <p>固定连接策略，保持实验条件一致。</p>
+            </div>
+          </header>
+          <NSelect value="1.3" :options="[{ label: 'TLS 1.3', value: '1.3' }]" disabled />
+          <p class="mt-2 text-gray-500">当前执行环境仅支持 TLS 1.3；每次调用建立新连接。</p>
+        </section>
+        <NButton :disabled="store.starting" @click="emit('back')">上一步：业务数据</NButton>
       </div>
-      <aside class="min-w-0"><ExperimentSummary :compact="compact" @submitted="id => emit('submitted', id)" /></aside>
+      <aside class="min-w-0 lab-sticky">
+        <ExperimentSummary :compact="compact" @submitted="id => emit('submitted', id)" />
+      </aside>
     </div>
-    <DatasetDrawer v-model:show="datasets" :format-payload="formatPayload" />
   </main>
 </template>
 

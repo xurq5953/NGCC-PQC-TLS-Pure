@@ -10,6 +10,7 @@ export const signatureKey = (value: AlgorithmSelection): string =>
 const message = (error: unknown): string => (error instanceof Error ? error.message : '请求失败');
 const terminal = new Set(['completed', 'completed_with_failures', 'failed', 'cancelled', 'interrupted']);
 export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
+  const businessConfirmed = ref(false);
   const datasetSource = ref<'auto' | 'existing'>('auto');
   const datasetName = ref('');
   const selectedDatasetIds = ref<string[]>([]);
@@ -38,6 +39,7 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   const history = ref<api.History[]>([]);
   const historyPage = ref(1);
   const historyTotal = ref(0);
+  const historyLoading = ref(false);
   const samplePage = ref<api.Page<Record<string, unknown>> | null>(null);
   const baselineCaseId = ref<string | null>(null);
   const sampleCaseId = ref<string | null>(null);
@@ -49,6 +51,9 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   let groupScope: AbortController | null = null;
   let previewTimer: ReturnType<typeof setTimeout> | null = null;
   let pollTimer: ReturnType<typeof setTimeout> | null = null;
+  let pendingGroupRead: { key: string; promise: Promise<void> } | null = null;
+  let groupRetryAt = 0;
+  let groupRetryDelay = 0;
   let pending: { id: string; fingerprint: string; draft: api.Draft } | null = null;
   const draft = computed<api.Draft>(() => ({
     spec_version: 'bench-1',
@@ -62,6 +67,13 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     network_profile_ids: [...selectedNetworkIds.value],
     repetitions: repetitions.value
   }));
+  watch(
+    [datasetSource, selectedDatasetIds, repetitions],
+    () => {
+      businessConfirmed.value = false;
+    },
+    { deep: true, flush: 'sync' }
+  );
   const caseCount = computed(
     () =>
       selectedSignatures.value.length *
@@ -243,6 +255,21 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
       optionsLoading.value = false;
     }
   }
+  function reuseGroup(): void {
+    if (!group.value || starting.value) return;
+    activateReadOnly();
+    const config = group.value.config;
+    selectedSignatures.value = config.draft.message_signatures.map(item => ({ ...item }));
+    selectedKeyEstablishmentIds.value = [...config.draft.key_establishment_ids];
+    selectedAuthenticationIds.value = [...config.draft.tls_authentication_ids];
+    selectedNetworkIds.value = [...config.draft.network_profile_ids];
+    repetitions.value = config.draft.repetitions;
+    knownDatasets.value[config.dataset.dataset_id] = { ...config.dataset };
+    selectDataset(config.dataset.dataset_id);
+    businessConfirmed.value = false;
+    // Do not restore an older persisted draft over this explicitly chosen group.
+    initialized = true;
+  }
   async function start(): Promise<string | null> {
     if (starting.value || submitReason.value) return null;
     starting.value = true;
@@ -266,6 +293,8 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     }
   }
   async function loadHistory(page = historyPage.value): Promise<void> {
+    historyLoading.value = true;
+    groupError.value = null;
     try {
       const value = await api.history(page);
       history.value = value.items;
@@ -273,15 +302,32 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
       historyTotal.value = value.total;
     } catch (error) {
       groupError.value = message(error);
+    } finally {
+      historyLoading.value = false;
     }
   }
-  async function openGroup(id: string, page = 1): Promise<void> {
+  function openGroup(id: string, page = 1): Promise<void> {
     if (group.value && group.value.group_id !== id) {
+      group.value = null;
       baselineCaseId.value = null;
       sampleCaseId.value = null;
     }
+    const key = JSON.stringify([id, page, baselineCaseId.value, sampleCaseId.value]);
+    if (pendingGroupRead?.key === key && !groupScope?.signal.aborted) return pendingGroupRead.promise;
+    const promise = readGroup(id, page).finally(() => {
+      if (pendingGroupRead?.promise === promise) pendingGroupRead = null;
+    });
+    pendingGroupRead = { key, promise };
+    return promise;
+  }
+  async function readGroup(id: string, page: number): Promise<void> {
+    if (!active) return;
     groupScope?.abort();
     if (pollTimer) clearTimeout(pollTimer);
+    if (groupRetryAt > Date.now()) {
+      pollTimer = setTimeout(() => void openGroup(id, page), groupRetryAt - Date.now());
+      return;
+    }
     const scope = new AbortController();
     groupScope = scope;
     groupError.value = null;
@@ -293,9 +339,18 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
       if (scope.signal.aborted || !active) return;
       group.value = value;
       samplePage.value = samples;
+      groupRetryAt = 0;
+      groupRetryDelay = 0;
       if (!terminal.has(value.status)) pollTimer = setTimeout(() => void openGroup(id, page), 1000);
     } catch (error) {
-      if (!scope.signal.aborted) groupError.value = message(error);
+      if (scope.signal.aborted || !active) return;
+      scope.abort();
+      if (error instanceof PqcControlError && (error.code === '2500' || error.http_status === 429)) {
+        groupRetryDelay = Math.min(groupRetryDelay ? groupRetryDelay * 2 : 60000, 300000);
+        groupRetryAt = Date.now() + groupRetryDelay;
+        groupError.value = `${message(error)}。已暂停刷新，${groupRetryDelay / 1000} 秒后自动重试。`;
+        pollTimer = setTimeout(() => void openGroup(id, page), groupRetryDelay);
+      } else groupError.value = message(error);
     }
   }
   async function cancelGroup(): Promise<void> {
@@ -326,6 +381,7 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     if (pollTimer) clearTimeout(pollTimer);
   }
   return {
+    businessConfirmed,
     datasetSource,
     datasetName,
     selectedDatasetIds,
@@ -354,6 +410,7 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     history,
     historyPage,
     historyTotal,
+    historyLoading,
     samplePage,
     baselineCaseId,
     sampleCaseId,
@@ -366,6 +423,7 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     createBatches,
     removeDataset,
     initializeSettings,
+    reuseGroup,
     start,
     loadHistory,
     openGroup,

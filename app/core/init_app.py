@@ -6,7 +6,6 @@ from fastapi import FastAPI
 from fastapi.middleware import Middleware
 from fastapi.middleware.cors import CORSMiddleware
 from guard import SecurityConfig
-from guard.middleware import SecurityMiddleware
 from starlette.responses import Response
 from tortoise.contrib.fastapi import register_tortoise
 
@@ -26,6 +25,7 @@ from app.core.exceptions import (
     ResponseValidationHandle,
 )
 from app.core.middlewares import BackGroundTaskMiddleware, PrettyErrorsMiddleware, RequestIDMiddleware
+from app.core.security import SecurityMiddleware
 from app.system.api import system_router
 from app.system.api.health import router as health_router
 from app.system.radar.middleware import RadarMiddleware

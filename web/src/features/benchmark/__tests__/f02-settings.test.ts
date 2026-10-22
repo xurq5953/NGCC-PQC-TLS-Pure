@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { nextTick } from 'vue';
 import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
 import * as api from '@/service/pqc/benchmark-api';
+import { PqcControlError } from '@/service/pqc/control-api';
 vi.mock('@/service/pqc/benchmark-api', () => ({
   options: vi.fn(),
   datasets: vi.fn(),
@@ -134,5 +135,55 @@ describe('bench-1 common settings', () => {
     expect(api.group).toHaveBeenCalledTimes(1);
     expect(api.create).not.toHaveBeenCalled();
     expect(api.cancel).not.toHaveBeenCalled();
+  });
+
+  it('coalesces duplicate reads and keeps one poll per second within the read quota', async () => {
+    const store = usePqcExperimentStore();
+    store.activateReadOnly();
+    vi.mocked(api.group).mockResolvedValue({ group_id: ID, status: 'running' } as api.Group);
+    vi.mocked(api.samples).mockResolvedValue({ items: [], page: 1, page_size: 20, total: 0 });
+    await Promise.all([store.openGroup(ID), store.openGroup(ID)]);
+    expect(api.group).toHaveBeenCalledTimes(1);
+    expect(api.samples).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(59999);
+    expect(api.group).toHaveBeenCalledTimes(60);
+    expect(api.samples).toHaveBeenCalledTimes(60);
+    store.release();
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(api.group).toHaveBeenCalledTimes(60);
+  });
+
+  it('backs off on 2500, blocks manual retries during cooldown, and recovers automatically', async () => {
+    const store = usePqcExperimentStore();
+    store.activateReadOnly();
+    const limited = Object.assign(new PqcControlError('2500', '请求过于频繁'), { code: '2500' });
+    vi.mocked(api.group)
+      .mockRejectedValueOnce(limited)
+      .mockRejectedValueOnce(limited)
+      .mockResolvedValue({ group_id: ID, status: 'completed' } as api.Group);
+    vi.mocked(api.samples).mockResolvedValue({ items: [], page: 1, page_size: 20, total: 0 });
+    await store.openGroup(ID);
+    expect(store.groupError).toContain('60 秒');
+    await store.openGroup(ID);
+    await vi.advanceTimersByTimeAsync(59999);
+    expect(api.group).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(store.groupError).toContain('120 秒');
+    await vi.advanceTimersByTimeAsync(120000);
+    expect(api.group).toHaveBeenCalledTimes(3);
+    expect(store.groupError).toBeNull();
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(api.group).toHaveBeenCalledTimes(3);
+  });
+
+  it('cancels a rate-limit retry when leaving the results page', async () => {
+    const store = usePqcExperimentStore();
+    store.activateReadOnly();
+    vi.mocked(api.group).mockRejectedValue(Object.assign(new PqcControlError('2500', '限流'), { code: '2500' }));
+    vi.mocked(api.samples).mockResolvedValue({ items: [], page: 1, page_size: 20, total: 0 });
+    await store.openGroup(ID);
+    store.release();
+    await vi.advanceTimersByTimeAsync(120000);
+    expect(api.group).toHaveBeenCalledTimes(1);
   });
 });

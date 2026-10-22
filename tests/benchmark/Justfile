@@ -1,0 +1,16 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+# Render the real main routes against synthetic data; never connect to live APIs.
+ui-review:
+    @cd "{{justfile_directory()}}/../.." && PATH="$PWD/.runtime/tools/node-v24.16.0-linux-x64/bin:$PATH" node tests/benchmark/ui-review/run.mjs
+
+ui-unit:
+    @cd "{{justfile_directory()}}/../../web" && PATH="$PWD/../.runtime/tools:$PWD/../.runtime/tools/node-v24.16.0-linux-x64/bin:$PATH" pnpm test src/features/benchmark/__tests__/redesign.test.ts
+
+pure-bundle:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run python tests/benchmark/check_pure_bundle.py
+
+# Run the same project gate on its Linux staging copy (avoids /mnt/c I/O).
+ui-check:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/just --justfile tests/ui/pqc/Justfile sync
+    @bash "{{justfile_directory()}}/check-frontend.sh"

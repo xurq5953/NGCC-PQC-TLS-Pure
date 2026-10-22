@@ -16,6 +16,8 @@ defineOptions({ name: 'PqcPaymentWorkbench' });
 
 const route = useRoute();
 const router = useRouter();
+const newExperimentPath =
+  import.meta.env.VITE_PQC_PAYMENT_ENABLED !== 'false' ? '/pqc/payment/workbench' : '/pqc/benchmark';
 const { locale, t } = useI18n({ useScope: 'local', messages: labMessages });
 const store = usePqcRunStore();
 const experiments = usePqcExperimentStore();
@@ -262,11 +264,6 @@ onBeforeRouteLeave(releaseView);
 onDeactivated(releaseView);
 onBeforeUnmount(releaseView);
 
-async function cancelRun(runId: string): Promise<void> {
-  const exactRunId = parseRouteRunId(runId);
-  if (exactRunId && selectedRunId.value === exactRunId) await store.cancelSelectedRun(exactRunId);
-}
-
 async function changePage(page: number): Promise<void> {
   if (!panelDataset.value) return;
   const target = Math.max(1, Math.trunc(page));
@@ -290,6 +287,10 @@ async function refreshView(): Promise<void> {
 
 <template>
   <main class="pqc-lab" data-testid="pqc-lab">
+    <NAlert type="info">
+      旧版历史只读；可查看原配置、结果和运行证据。
+      <RouterLink :to="newExperimentPath">前往新版创建实验</RouterLink>
+    </NAlert>
     <header class="lab-header">
       <div class="lab-brand">
         <span class="lab-symbol" aria-hidden="true">
@@ -333,19 +334,21 @@ async function refreshView(): Promise<void> {
       role="tabpanel"
       :aria-labelledby="`lab-tab-${activePage}`"
     >
-      <ExperimentSettings v-if="activePage === 'settings'" @preview-dataset="previewDataset" @submitted="openGroup" />
+      <ExperimentSettings v-if="activePage === 'settings'" read-only @preview-dataset="previewDataset" />
       <template v-else-if="activePage === 'results'">
         <NAlert v-if="experimentRouteError" type="error">{{ experimentRouteError }}</NAlert>
         <ExperimentResults
           v-else
+          read-only
           @open-group="openGroup"
           @open-run="openChild"
           @reuse="changeView('settings')"
-          @create="changeView('settings')"
+          @create="router.push(newExperimentPath)"
         />
       </template>
       <WorkbenchPanel
         v-else
+        read-only
         :locale="locale"
         :dataset="panelDataset"
         :payments="datasetPayments"
@@ -361,7 +364,6 @@ async function refreshView(): Promise<void> {
         :error="panelError"
         :demo-available="store.demoAvailable"
         :capability-loading="store.capabilitiesLoading"
-        @cancel="cancelRun"
         @page="changePage"
         @refresh="refreshView"
         @configure="changeView('settings')"

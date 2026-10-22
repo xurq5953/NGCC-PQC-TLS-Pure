@@ -4,18 +4,23 @@ import type { Case } from '@/service/pqc/benchmark-api';
 import { exportGroup } from '@/service/pqc/benchmark-api';
 import { usePqcExperimentStore, signatureKey } from '@/service/pqc/experiment-store';
 import MetricChart from './MetricChart.vue';
+import BenchmarkComparison from './BenchmarkComparison.vue';
+import SampleDetails from './SampleDetails.vue';
 const props = withDefaults(defineProps<{ confirmationLabel?: string }>(), { confirmationLabel: '已确认消息' });
 const store = usePqcExperimentStore();
 const tab = ref('overall');
 const axis = ref('all');
 const fixed = ref<Record<string, string>>({});
+const filters = ref<Record<string, string[]>>({});
+const outcome = ref<string | null>(null);
 const exportError = ref<string | null>(null);
 const exporting = ref(false);
 const dimensions = [
   { key: 'signature', label: '消息签名' },
   { key: 'ke', label: '密钥建立' },
   { key: 'auth', label: 'TLS认证' },
-  { key: 'network', label: '网络' }
+  { key: 'network', label: '网络' },
+  { key: 'topology', label: '拓扑' }
 ];
 const axisOptions = [
   { label: '组合配置对比', value: 'all' },
@@ -35,7 +40,9 @@ function dimension(item: Case, key: string): string {
       ? item.key_establishment_id
       : key === 'auth'
         ? item.tls_authentication_id
-        : item.network_profile_id;
+        : key === 'network'
+          ? item.network_profile_id
+          : item.topology;
 }
 function choices(key: string): { label: string; value: string }[] {
   return [...new Set(all.value.map(item => dimension(item, key)))].map(value => ({ label: value, value }));
@@ -52,10 +59,22 @@ watch(
 const visible = computed(() =>
   all.value.filter(
     item =>
-      axis.value === 'all' ||
-      dimensions.every(dim => dim.key === axis.value || dimension(item, dim.key) === fixed.value[dim.key])
+      (axis.value === 'all' ||
+        dimensions.every(dim => dim.key === axis.value || dimension(item, dim.key) === fixed.value[dim.key])) &&
+      dimensions.every(
+        dim => !filters.value[dim.key]?.length || filters.value[dim.key].includes(dimension(item, dim.key))
+      ) &&
+      (outcome.value === null ||
+        (outcome.value === 'success' && item.summary.success > 0) ||
+        (outcome.value === 'failure' && item.summary.failed + item.summary.timeout > 0) ||
+        (outcome.value === 'unfinished' && item.summary.not_run + item.summary.cancelled > 0))
   )
 );
+function resetFilters(): void {
+  filters.value = {};
+  outcome.value = null;
+}
+watch(() => store.group?.group_id, resetFilters);
 const baselineOptions = computed(() => visible.value.map(item => ({ label: label(item), value: item.case_id })));
 function label(item: Case): string {
   return `${signatureKey(item.signature)} · ${item.key_establishment_id} · ${item.tls_authentication_id} · ${item.network_profile_id}`;
@@ -97,10 +116,44 @@ async function sampleCase(value: string | null): Promise<void> {
   store.sampleCaseId = value;
   if (store.group) await store.openGroup(store.group.group_id);
 }
+async function selectComparison(value: string): Promise<void> {
+  tab.value = 'details';
+  await sampleCase(value);
+}
 </script>
 
 <template>
-  <NCard v-if="store.group" class="min-w-0">
+  <section v-if="store.group" class="lab-panel">
+    <div class="mb-4 flex flex-wrap gap-3" data-testid="pqc-result-filters">
+      <NSelect
+        v-for="item in dimensions"
+        :key="item.key"
+        v-model:value="filters[item.key]"
+        multiple
+        clearable
+        filterable
+        :options="choices(item.key)"
+        :placeholder="`筛选${item.label}`"
+        :aria-label="`筛选${item.label}`"
+        class="min-w-44 flex-1"
+      />
+      <NSelect
+        v-model:value="outcome"
+        clearable
+        placeholder="轮次状态"
+        aria-label="轮次状态"
+        :options="[
+          { value: 'success', label: '有成功轮次' },
+          { value: 'failure', label: '有失败或超时' },
+          { value: 'unfinished', label: '有取消或未执行' }
+        ]"
+        class="min-w-44 flex-1"
+      />
+      <NButton @click="resetFilters">清除筛选</NButton>
+    </div>
+    <p class="lab-muted mb-3">
+      显示 {{ visible.length }} / {{ all.length }} 个组合；导出包含完整实验组，不受当前筛选影响。
+    </p>
     <div class="mb-4 flex flex-wrap gap-3">
       <NSelect v-model:value="axis" :options="axisOptions" class="w-52" />
       <template v-for="item in dimensions" :key="item.key">
@@ -127,47 +180,50 @@ async function sampleCase(value: string | null): Promise<void> {
       分析与导出只读取已有样本。P50/P95使用nearest-rank；小于20个有效样本，仅作实验观察，不移除离群值。
     </p>
     <NTabs v-model:value="tab" type="line" animated>
-      <NTabPane name="overall" tab="总体对比" display-directive="show:lazy">
-        <MetricChart :rows="visible" metric="online_elapsed_ms" title="在线链路成功轮次 P50 / P95" />
+      <NTabPane name="overall" tab="图表比较" display-directive="show:lazy">
+        <BenchmarkComparison :rows="visible" @select="selectComparison" />
         <MetricChart
           v-if="axis === 'auth'"
           :rows="visible"
           metric="tls_phase_observed_ms"
           title="TLS身份认证阶段 P50 / P95"
         />
-        <div class="overflow-x-auto">
-          <NTable size="small">
-            <thead>
-              <tr>
-                <th>组合配置</th>
-                <th>在线P50 / P95 (ms)</th>
-                <th>确认吞吐 (条/s)</th>
-                <th>成功率</th>
-                <th>成功/失败/超时/取消/未执行</th>
-                <th>有效成功样本</th>
-                <th>相对耗时，越小越快</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="item in visible" :key="item.case_id">
-                <td>{{ label(item) }}</td>
-                <td>{{ metric(item, 'online_elapsed_ms') }} / {{ metric(item, 'online_elapsed_ms', 'p95') }}</td>
-                <td>{{ item.summary.confirmed_throughput?.toFixed(2) ?? '—' }}</td>
-                <td>{{ rate(item.summary.success_rate) }} ({{ item.summary.success_rate_denominator }}轮)</td>
-                <td>
-                  {{ item.summary.success }}/{{ item.summary.failed }}/{{ item.summary.timeout }}/{{
-                    item.summary.cancelled
-                  }}/{{ item.summary.not_run }}
-                </td>
-                <td>
-                  {{ item.summary.metrics.online_elapsed_ms?.count
-                  }}{{ item.summary.metrics.online_elapsed_ms?.small_sample ? ' · 小样本' : '' }}
-                </td>
-                <td>{{ item.relative_elapsed?.toFixed(3) ?? '—' }}</td>
-              </tr>
-            </tbody>
-          </NTable>
-        </div>
+        <details class="mt-4">
+          <summary class="cursor-pointer lab-muted mb-3">组合指标表 · 在线耗时、吞吐与成功率</summary>
+          <div class="overflow-x-auto">
+            <NTable size="small">
+              <thead>
+                <tr>
+                  <th>组合配置</th>
+                  <th>在线P50 / P95 (ms)</th>
+                  <th>确认吞吐 (条/s)</th>
+                  <th>成功率</th>
+                  <th>成功/失败/超时/取消/未执行</th>
+                  <th>有效成功样本</th>
+                  <th>相对耗时，越小越快</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in visible" :key="item.case_id">
+                  <td>{{ label(item) }}</td>
+                  <td>{{ metric(item, 'online_elapsed_ms') }} / {{ metric(item, 'online_elapsed_ms', 'p95') }}</td>
+                  <td>{{ item.summary.confirmed_throughput?.toFixed(2) ?? '—' }}</td>
+                  <td>{{ rate(item.summary.success_rate) }} ({{ item.summary.success_rate_denominator }}轮)</td>
+                  <td>
+                    {{ item.summary.success }}/{{ item.summary.failed }}/{{ item.summary.timeout }}/{{
+                      item.summary.cancelled
+                    }}/{{ item.summary.not_run }}
+                  </td>
+                  <td>
+                    {{ item.summary.metrics.online_elapsed_ms?.count
+                    }}{{ item.summary.metrics.online_elapsed_ms?.small_sample ? ' · 小样本' : '' }}
+                  </td>
+                  <td>{{ item.relative_elapsed?.toFixed(3) ?? '—' }}</td>
+                </tr>
+              </tbody>
+            </NTable>
+          </div>
+        </details>
       </NTabPane>
       <NTabPane name="stages" tab="阶段分析" display-directive="show:lazy">
         <MetricChart :rows="visible" metric="tls_phase_observed_ms" title="网络预设（分类）与TLS阶段 P50 / P95" />
@@ -200,34 +256,38 @@ async function sampleCase(value: string | null): Promise<void> {
         </div>
       </NTabPane>
       <NTabPane name="details" tab="详细数据" display-directive="show:lazy">
-        <div class="mb-4 overflow-x-auto">
-          <NTable size="small">
-            <thead>
-              <tr>
-                <th>消息签名 / TLS认证 / 密钥建立 / 网络</th>
-                <th>叶子公钥 / CA / 签发签名</th>
-                <th>证书DER大小（叶子 / 发送链）</th>
-                <th>登记CertificateVerify / 本连接观测</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="item in visible" :key="item.case_id">
-                <td>{{ label(item) }}</td>
-                <td>
-                  {{ certificate(item).public_key_type ?? '—' }} / {{ certificate(item).ca_public_key_type ?? '—' }} /
-                  {{ certificate(item).issuer_signature_algorithm ?? '—' }}
-                </td>
-                <td>
-                  {{ certificate(item).leaf_der_bytes ?? '—' }} / {{ certificate(item).sent_chain_der_bytes ?? '—' }} B
-                </td>
-                <td>
-                  {{ probe(item).probe_certificate_verify_scheme ?? '—' }}（绑定已验证） /
-                  未单独采集（not_exposed_by_transport）
-                </td>
-              </tr>
-            </tbody>
-          </NTable>
-        </div>
+        <details class="mb-4">
+          <summary class="cursor-pointer lab-muted mb-3">TLS 证书与协议证据</summary>
+          <div class="mb-4 overflow-x-auto">
+            <NTable size="small">
+              <thead>
+                <tr>
+                  <th>消息签名 / TLS认证 / 密钥建立 / 网络</th>
+                  <th>叶子公钥 / CA / 签发签名</th>
+                  <th>证书DER大小（叶子 / 发送链）</th>
+                  <th>登记CertificateVerify / 本连接观测</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in visible" :key="item.case_id">
+                  <td>{{ label(item) }}</td>
+                  <td>
+                    {{ certificate(item).public_key_type ?? '—' }} / {{ certificate(item).ca_public_key_type ?? '—' }} /
+                    {{ certificate(item).issuer_signature_algorithm ?? '—' }}
+                  </td>
+                  <td>
+                    {{ certificate(item).leaf_der_bytes ?? '—' }} /
+                    {{ certificate(item).sent_chain_der_bytes ?? '—' }} B
+                  </td>
+                  <td>
+                    {{ probe(item).probe_certificate_verify_scheme ?? '—' }}（绑定已验证） /
+                    未单独采集（not_exposed_by_transport）
+                  </td>
+                </tr>
+              </tbody>
+            </NTable>
+          </div>
+        </details>
         <NSelect
           :value="store.sampleCaseId"
           :options="all.map(item => ({ label: label(item), value: item.case_id }))"
@@ -241,9 +301,7 @@ async function sampleCase(value: string | null): Promise<void> {
             props.confirmationLabel
           }}：仅计入匹配身份、载荷摘要与验签结果的完整确认。HTTP请求体/响应体和签名实际长度不是TLS握手线上字节数。
         </p>
-        <pre class="max-h-120 overflow-auto whitespace-pre-wrap break-all text-xs">{{
-          JSON.stringify(store.samplePage?.items ?? [], null, 2)
-        }}</pre>
+        <SampleDetails :items="store.samplePage?.items ?? []" />
         <NPagination
           v-if="store.samplePage"
           :page="store.samplePage.page"
@@ -263,5 +321,5 @@ async function sampleCase(value: string | null): Promise<void> {
         </NCollapse>
       </NTabPane>
     </NTabs>
-  </NCard>
+  </section>
 </template>

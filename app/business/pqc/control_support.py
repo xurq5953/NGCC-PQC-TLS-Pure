@@ -9,9 +9,12 @@ from typing import Any
 from app.utils import Fail, Success, to_camel_case
 from tools.contracts.errors import ContractError
 
+from .features import PAYMENT_ENABLED
+
 
 def legacy_read_only() -> Any:
-    return Fail(code="4400", msg="请使用通用实验页面", data={"errorCode": "LEGACY_READ_ONLY", "message": "请使用 /pqc/benchmark 创建实验", "field": None, "route": "/pqc/benchmark"})
+    route = "/pqc/payment/workbench" if PAYMENT_ENABLED else "/pqc/benchmark"
+    return Fail(code="4400", msg="请使用新版实验工作台", data={"errorCode": "LEGACY_READ_ONLY", "message": f"请使用 {route} 创建实验", "field": None, "route": route})
 
 
 @dataclass(frozen=True, slots=True)

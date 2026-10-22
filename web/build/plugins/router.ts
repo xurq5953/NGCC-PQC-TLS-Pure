@@ -6,7 +6,7 @@ export function setupElegantRouter(viteEnv: Env.ImportMeta) {
   return ElegantVueRouter({
     pageExcludePatterns: [
       '**/components/**',
-      ...(viteEnv.VITE_PQC_LEGACY_HISTORY_ENABLED === 'false' ? ['pqc/dashboard/**'] : []),
+      ...(viteEnv.VITE_PQC_LEGACY_HISTORY_ENABLED === 'false' ? ['pqc/dashboard/modules/**'] : []),
       ...(viteEnv.VITE_PQC_PAYMENT_ENABLED === 'false' ? ['pqc/payment/**'] : [])
     ],
     layouts: {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useThemeVars } from 'naive-ui';
+import './lab.css';
 
 defineProps<{ title: string; description: string }>();
 const theme = useThemeVars();
@@ -13,7 +14,8 @@ const theme = useThemeVars();
       '--lab-text': theme.textColor1,
       '--lab-muted': theme.textColor3,
       '--lab-border': theme.dividerColor,
-      '--lab-primary': theme.primaryColor
+      '--lab-primary': theme.primaryColor,
+      '--lab-background': theme.bodyColor
     }"
   >
     <header class="lab-header">
@@ -109,7 +111,7 @@ const theme = useThemeVars();
   white-space: nowrap;
 }
 .lab-navigation {
-  padding: 14px 28px;
+  padding: 0 28px;
   border: 1px solid var(--lab-border);
   background: var(--lab-surface);
 }
@@ -129,7 +131,7 @@ const theme = useThemeVars();
     padding: 18px 16px;
   }
   .lab-navigation {
-    padding: 12px 16px;
+    padding: 0 16px;
   }
   .lab-header h1 {
     font-size: 18px;

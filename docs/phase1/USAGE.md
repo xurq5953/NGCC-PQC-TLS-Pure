@@ -92,3 +92,11 @@ worker 在实验中突然退出时，受控停止可启动恢复 worker，先独
 正常退出时运行 `stop` 并确认输出为 stopped，然后关闭浏览器和终端；需要离开 WSL 命令行时再执行 `exit`。不要用任务管理器结束 WSL 进程、`wsl --shutdown`、`kill`、手工删锁或清空 Redis 来代替停止流程，因为 Redis 及其他本机实验可能共用。
 
 若 `status` 提示组件未就绪，可执行一次 `start` 进入核验和安全恢复。若 `start`、`restart` 或 `stop` 仍报告 `BLOCKED` 或所有权错误，保留原始诊断和管理日志，交由维护者检查。不要删除运行记录、owner/PID/锁文件，不要手工启动后台服务，也不要用重新 provision 或清库来掩盖状态。
+
+### 构建后首次启动偶发超时
+
+API 的每次就绪等待为 90 秒。仅当就绪等待超时，且管理器已安全回收本次创建的 API 子进程及其部分登记后，才自动重试一次；第二次仍超时则保留原因并报错。端口占用、进程提前退出、所有权异常或清理失败不触发重试。管理器总启动等待上限为 240 秒，为两次 API 尝试、清理及其余服务启动留出时间；调用方给定的更短期限仍然优先。
+
+`p10-control/manager-main.log` 会记录探针次数及原因：`connection_refused`（尚未监听）、`request_timeout`（请求超时）、`http_状态码`、`unexpected_health_response` 或 `transport_or_invalid_response`。不记录响应正文或凭据。自动重试是针对偶发就绪超时的恢复措施，不表示已经确定并消除了底层原因。
+
+需要复现“重新构建后的第一次启动”时，在获得重启授权并安全停止后，可执行 `just --justfile deploy/phase1/Justfile rebuild-benchmark-assets`，随后执行 `./experiment.sh start`。该命令即使源码未变也会重新构建，保留旧构建，失败时恢复旧构建；服务尚未停止时会拒绝执行。普通 `refresh-benchmark-assets` 仍复用与源码匹配的构建。

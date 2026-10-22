@@ -7,11 +7,112 @@ import json
 import os
 import socket
 import sqlite3
+import urllib.error
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
 from deploy.phase1 import acceptance, assets, manager, provision, recovery
+
+
+@pytest.mark.parametrize("reply,expected", [((200, {"status": "ok"}), "ready"), ((503, {}), "http_503"), ((200, {"code": "4290"}), "unexpected_health_response")])
+def test_readiness_requires_exact_health_reply(monkeypatch: pytest.MonkeyPatch, reply: tuple, expected: str) -> None:
+    def request(method: str, route: str, *, timeout: float) -> tuple:
+        assert (method, route, timeout) == ("GET", "/health", 2.5)
+        return reply
+
+    monkeypatch.setattr(acceptance, "_api_request", request)
+    assert manager._api_readiness_probe(2.5) == expected
+
+
+@pytest.mark.parametrize(
+    "cause,expected",
+    [
+        (TimeoutError("private"), "request_timeout"),
+        (urllib.error.URLError(ConnectionRefusedError("private")), "connection_refused"),
+        (ValueError("private"), "transport_or_invalid_response"),
+    ],
+)
+def test_readiness_classifies_without_exposing_details(monkeypatch: pytest.MonkeyPatch, cause: Exception, expected: str) -> None:
+    def request(*args: object, **kwargs: object) -> tuple:
+        raise acceptance.AcceptanceBlocked("private") from cause
+
+    monkeypatch.setattr(acceptance, "_api_request", request)
+    assert manager._api_readiness_probe(1) == expected
+
+
+def test_api_retries_readiness_timeout_once(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    api = manager.Api()
+    monkeypatch.setattr(api, "_path", lambda config: tmp_path / "absent")
+    start_once = Mock(side_effect=[manager._ApiReadinessTimeout("timed out after rollback"), {"status": "running"}])
+    monkeypatch.setattr(api, "_start_once", start_once)
+    assert api.start(Mock()) == {"status": "running"}
+    assert start_once.call_count == 2
+
+
+@pytest.mark.parametrize("error", [RuntimeError("ownership mismatch"), RuntimeError("cleanup blocked"), OSError("port occupied")])
+def test_api_does_not_retry_non_readiness_failures(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, error: Exception) -> None:
+    api = manager.Api()
+    monkeypatch.setattr(api, "_path", lambda config: tmp_path / "absent")
+    start_once = Mock(side_effect=error)
+    monkeypatch.setattr(api, "_start_once", start_once)
+    with pytest.raises(type(error), match=str(error)):
+        api.start(Mock())
+    assert start_once.call_count == 1
+
+
+def test_api_retry_is_bounded(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    api = manager.Api()
+    monkeypatch.setattr(api, "_path", lambda config: tmp_path / "absent")
+    start_once = Mock(side_effect=manager._ApiReadinessTimeout("request_timeout"))
+    monkeypatch.setattr(api, "_start_once", start_once)
+    with pytest.raises(manager._ApiReadinessTimeout, match="request_timeout"):
+        api.start(Mock())
+    assert start_once.call_count == 2
+    assert manager.MANAGER_START_TIMEOUT > manager.API_START_ATTEMPTS * manager.API_START_TIMEOUT
+
+
+@pytest.mark.parametrize("cleanup_fails", [False, True])
+def test_real_api_attempt_rolls_back_before_retry(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, cleanup_fails: bool) -> None:
+    config = SimpleNamespace(service_root=tmp_path, application_root=tmp_path / "application", profile="main")
+    config.application_root.mkdir()
+    api = manager.Api()
+    children = []
+    reaped = []
+    clock = iter([0, 91, 100, 191])
+    monkeypatch.setattr(manager, "_raw_now", lambda: next(clock))
+    monkeypatch.setattr(manager, "_child_environment", lambda profile: {})
+    monkeypatch.setattr(manager, "_DIRECT_CHILDREN", {})
+    monkeypatch.setattr(manager.life, "_assert_port_free", lambda port: None)
+    config.python_binary = Path("/test/python")
+
+    def spawn(*args: object, **kwargs: object) -> Mock:
+        assert api.process is None
+        assert not manager._DIRECT_CHILDREN
+        assert all(child.returncode == 0 for child in children)
+        child = Mock(pid=1000 + len(children), returncode=None)
+        children.append(child)
+        return child
+
+    def reap(child: Mock, *, kind: str) -> None:
+        assert kind == "p10-api"
+        if cleanup_fails:
+            raise RuntimeError("cleanup blocked")
+        child.returncode = 0
+        reaped.append(child.pid)
+
+    monkeypatch.setattr(manager.subprocess, "Popen", spawn)
+    monkeypatch.setattr(manager, "_wait_or_stop_child", reap)
+    with pytest.raises(RuntimeError, match="cleanup blocked" if cleanup_fails else "readiness deadline expired"):
+        api.start(config)
+    assert len(children) == (1 if cleanup_fails else 2)
+    if not cleanup_fails:
+        assert reaped == [1000, 1001]
+        assert api.process is None
+        assert not manager._DIRECT_CHILDREN
+        assert not api._path(config).exists()
 
 
 def test_long_control_path_uses_same_private_socket(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -171,6 +272,19 @@ def test_asset_refresh_refuses_manager_marker(stopped_assets: Path) -> None:
     with pytest.raises(RuntimeError, match="Stop and recover"):
         assets.refresh()
     assert (stopped_assets / "manifest.json").exists()
+
+
+def test_explicit_rebuild_retains_even_matching_build(monkeypatch: pytest.MonkeyPatch, stopped_assets: Path) -> None:
+    monkeypatch.setattr(assets, "_expected_build_inputs", lambda release_id="legacy": {"version": "old"})
+    assert assets.refresh()["reused"] is True
+
+    def rebuild(release_id: str = "legacy") -> dict:
+        assert not stopped_assets.exists()
+        assert len(list(stopped_assets.parent.glob("p10-assets-retained-*"))) == 1
+        return {"reused": False}
+
+    monkeypatch.setattr(assets, "prepare", rebuild)
+    assert assets.refresh(force=True) == {"reused": False}
 
 
 def test_benchmark_build_registration_retains_legacy_evidence(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

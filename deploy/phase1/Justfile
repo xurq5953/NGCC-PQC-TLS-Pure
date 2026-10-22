@@ -20,6 +20,10 @@ refresh-assets:
 refresh-benchmark-assets:
     @bash "{{justfile_directory()}}/run.sh" refresh-benchmark-assets
 
+# Reproduce a build followed by a cold start; keeps the previous build.
+rebuild-benchmark-assets:
+    @bash "{{justfile_directory()}}/run.sh" rebuild-benchmark-assets
+
 unit:
     @bash "{{justfile_directory()}}/run.sh" unit
 

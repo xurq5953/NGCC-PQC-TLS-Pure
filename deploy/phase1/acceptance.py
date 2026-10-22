@@ -164,7 +164,7 @@ def _allowed_route(method: str, route: str, *, login: bool = False) -> bool:
     return False
 
 
-def _api_request(method: str, route: str, *, body: dict[str, Any] | None = None, token: str | None = None, login: bool = False) -> tuple[int, dict[str, Any]]:
+def _api_request(method: str, route: str, *, body: dict[str, Any] | None = None, token: str | None = None, login: bool = False, timeout: float = 10) -> tuple[int, dict[str, Any]]:
     if not _allowed_route(method, route, login=login):
         raise AcceptanceBlocked("a P10 child attempted an API route outside its fixed allowlist")
     if token is not None and (not isinstance(token, str) or not token or len(token) > 8192):
@@ -179,7 +179,7 @@ def _api_request(method: str, route: str, *, body: dict[str, Any] | None = None,
     # Do not inherit a proxy for this fixed loopback control API.
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
-        with opener.open(request, timeout=10) as response:
+        with opener.open(request, timeout=timeout) as response:
             status = int(response.status)
             raw = response.read(MAX_CONTROL_RESPONSE + 1)
     except urllib.error.HTTPError as error:

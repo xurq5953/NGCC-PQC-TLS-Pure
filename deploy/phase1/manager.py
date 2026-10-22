@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import fcntl
 import json
+import logging
 import os
 import signal
 import socket
@@ -41,6 +42,14 @@ ACTIONS = frozenset({
 _MANAGERS: dict[int, subprocess.Popen] = {}
 _DIRECT_CHILDREN: dict[int, tuple[str, str, subprocess.Popen]] = {}
 _ACTIVE_ACTIONS: set[int] = set()
+API_START_TIMEOUT = 90
+API_START_ATTEMPTS = 2
+# Two API attempts plus owned-child cleanup and the remaining services.
+MANAGER_START_TIMEOUT = API_START_TIMEOUT * API_START_ATTEMPTS + 60
+
+
+class _ApiReadinessTimeout(RuntimeError):
+    """Retryable only after the API adapter has completed its normal rollback."""
 
 
 class _ManagerShutdown(BaseException):
@@ -205,6 +214,26 @@ def _stop_application_safely(config: life.InstanceConfig, api: "Api", tls: "Gate
 
 def _raw_now() -> float:
     return time.clock_gettime(time.CLOCK_MONOTONIC_RAW)
+
+
+def _api_readiness_probe(timeout: float) -> str:
+    """Classify only fixed health results; never log bodies or credentials."""
+    from . import acceptance
+
+    try:
+        status, body = acceptance._api_request("GET", "/health", timeout=timeout)
+    except acceptance.AcceptanceBlocked as error:
+        cause = error.__cause__
+        # urllib wraps connection errors in URLError.reason.
+        cause = getattr(cause, "reason", cause)
+        if isinstance(cause, TimeoutError):
+            return "request_timeout"
+        if isinstance(cause, ConnectionRefusedError):
+            return "connection_refused"
+        return "transport_or_invalid_response"
+    if status != 200:
+        return f"http_{status}"
+    return "ready" if body == {"status": "ok"} else "unexpected_health_response"
 
 
 def _private_control() -> None:
@@ -387,6 +416,18 @@ class Api:
     def start(self, config: life.InstanceConfig) -> dict:
         if self._path(config).exists():
             return self.status(config)
+        for attempt in range(1, API_START_ATTEMPTS + 1):
+            try:
+                return self._start_once(config)
+            except _ApiReadinessTimeout as error:
+                if attempt == API_START_ATTEMPTS:
+                    raise
+                # _start_once has reaped this exact child and removed only its
+                # own partial registration. Cleanup/identity errors never retry.
+                logging.getLogger(__name__).warning("%s; owned child safely reaped; retrying once", error)
+        raise RuntimeError("P10 API startup attempts exhausted")
+
+    def _start_once(self, config: life.InstanceConfig) -> dict:
         life._assert_port_free(20999)
         if (config.application_root / "process.json").exists():
             raise RuntimeError("P10 application already has a process owner record")
@@ -412,9 +453,9 @@ class Api:
                 _track_child(config.profile, "p07-api", self.process)
             if self.process is None:
                 raise RuntimeError("P10 API spawn returned no process handle")
-            from . import acceptance
-
-            deadline = _raw_now() + 90
+            deadline = _raw_now() + API_START_TIMEOUT
+            attempts = 0
+            last_result = "not_probed"
             while _raw_now() < deadline:
                 if self.process.poll() is not None:
                     raise RuntimeError("P10 API exited before readiness")
@@ -422,15 +463,15 @@ class Api:
                 # Granian's direct master stays in ROOT. Its ASGI worker
                 # configures the profile and changes only its own cwd.
                 life.validate_p07_api_record(asdict(identity), config)
-                try:
-                    status, body = acceptance._api_request("GET", "/health")
-                    if status == 200 and body == {"status": "ok"}:
-                        break
-                except acceptance.AcceptanceBlocked:
-                    pass
+                attempts += 1
+                last_result = _api_readiness_probe(max(0.001, min(10, deadline - _raw_now())))
+                if last_result == "ready":
+                    break
+                if last_result != "connection_refused":
+                    logging.getLogger(__name__).warning("P10 API startup probe attempt=%d result=%s", attempts, last_result)
                 time.sleep(1.25)
             else:
-                raise RuntimeError("P10 API readiness deadline expired")
+                raise _ApiReadinessTimeout(f"P10 API readiness deadline expired: attempts={attempts}, last_result={last_result}")
             record = asdict(identity)
             life.validate_p07_api_record(record, config)
             life._write_new_private(self._path(config), record)
@@ -1142,7 +1183,7 @@ def start(profile: str, *, deadline: float | None = None) -> dict:
             _MANAGERS[process.pid] = process
         if process is None:
             raise RuntimeError("P10 manager spawn returned no process handle")
-        deadline = min(_raw_now() + 120, deadline) if deadline is not None else _raw_now() + 120
+        deadline = min(_raw_now() + MANAGER_START_TIMEOUT, deadline) if deadline is not None else _raw_now() + MANAGER_START_TIMEOUT
         while _raw_now() < deadline:
             if process.poll() is not None:
                 raise RuntimeError("P10 manager exited; inspect the private manager log")

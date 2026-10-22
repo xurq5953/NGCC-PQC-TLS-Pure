@@ -11,6 +11,7 @@ def main() -> None:
     parser.add_argument(
         "action",
         choices=(
+            "rebuild-benchmark-assets",
             "refresh-benchmark-assets",
             "refresh-assets",
             "prepare-assets",
@@ -30,8 +31,8 @@ def main() -> None:
         parser.error("Only reset-demo requires --yes-test-data")
     from . import assets, manager
 
-    if args.action == "refresh-benchmark-assets":
-        result = assets.refresh("benchmark-1")
+    if args.action in {"refresh-benchmark-assets", "rebuild-benchmark-assets"}:
+        result = assets.refresh("benchmark-1", force=args.action == "rebuild-benchmark-assets")
         print(json.dumps({"status": result["status"], "release_id": "benchmark-1", "reused": result["reused"], "dist_sha256": result["manifest"]["dist_sha256"]}))
     elif args.action in {"prepare-assets", "refresh-assets"}:
         result = assets.refresh() if args.action == "refresh-assets" else assets.prepare()

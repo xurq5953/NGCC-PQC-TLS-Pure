@@ -823,7 +823,7 @@ def prepare(release_id: str = "legacy") -> dict[str, Any]:
                 raise RuntimeError("P10 preparation failed and safe staging cleanup was blocked") from original_error
 
 
-def refresh(release_id: str = "legacy") -> dict[str, Any]:
+def refresh(release_id: str = "legacy", *, force: bool = False) -> dict[str, Any]:
     """Retain a verified old build before an explicit offline rebuild, while stopped."""
     from . import manager
 
@@ -851,7 +851,7 @@ def refresh(release_id: str = "legacy") -> dict[str, Any]:
         if ASSETS.exists() or ASSETS.is_symlink():
             prior, _ = _load_json(ASSETS / "manifest.json", maximum=_MAX_MANIFEST)
             _manifest_at(ASSETS, prior.get("build_inputs"))
-            if prior["build_inputs"] == inputs:
+            if prior["build_inputs"] == inputs and not force:
                 return {"status": "PREPARED", "manifest": prior, "reused": True}
             archive = RUNTIME / ("p10-assets-retained-" + uuid.uuid4().hex)
             _rename_noreplace(ASSETS, archive)

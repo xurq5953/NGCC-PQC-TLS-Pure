@@ -1,0 +1,11 @@
+upstream/
+upstream-top10/
+downloads/
+adapters/**/source/
+build/
+**/__pycache__/
+adapters/**/build/
+adapters/**/work/
+adapters/**/extracted/
+*.part
+!reports/tls-evidence/**/*.log

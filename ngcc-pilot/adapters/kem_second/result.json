@@ -1,0 +1,1559 @@
+{
+  "schema_version": 1,
+  "scope": "Official KEM entries 6-10 in website order; no algorithm source modifications",
+  "inspection_command": ".runtime/tools/uv run --no-project --python 3.12 ngcc-pilot/adapters/kem_second/audit.py",
+  "inspection_exit_code": 0,
+  "algorithms": [
+    {
+      "family": "BRA",
+      "archive": "downloads/BRA.zip",
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/BRA.zip",
+      "archive_sha256": "612a3fe69c7a28fae7ca87a226d29e67a9cffb6ce9e4cbe54ac9de37f7650d7a",
+      "archive_size_bytes": 9361891,
+      "upstream_root": "upstream-top10/kem_second/BRA",
+      "ordinal": 6,
+      "id": "bra-128-unadapted",
+      "kind": "kem",
+      "reference_path": "Implementations/Reference_Implementation/BRA-128",
+      "hash_variant": "ICCS-only: excluded by user requirement",
+      "implementation": "Reference (inspected; not adapted)",
+      "claimed_security_bits": 128,
+      "getter": null,
+      "module": null,
+      "sizes": null,
+      "descriptor_identity": null,
+      "inspect_status": "pass",
+      "build_status": "blocked",
+      "primitive_status": "blocked",
+      "evp_status": "not_run",
+      "tls_status": "not_run",
+      "enabled": false,
+      "blocked_reason": "Reference and optimized KEM cores unconditionally call ICCS pseudohash(512, ...) for the FO transform. Bundled XKCP does not supply an alternative KEM hash selection.",
+      "blocked_reason_code": "NO_NON_ICCS_RUNTIME_PATH",
+      "implementation_sources_modified": false,
+      "evidence": {
+        "reviewed_core_count": 6,
+        "core_files": [
+          {
+            "archive_member": "Implementations/Optimized_Implementation/BRA-128/src/kem.c",
+            "sha256": "13870e78561162aa958bf5dcdd7c2c84e0490a16488b3adb62e0bca85a12b614",
+            "iccs_calls": [
+              {
+                "line": 126,
+                "text": "pseudohash(512, G_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + BRA_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 141,
+                "text": "pseudohash(512, H_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + 2 * BRA_VEC_N_BYTES + BRA_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 222,
+                "text": "pseudohash(512, G_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + BRA_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 268,
+                "text": "pseudohash(512, H_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + 2 * BRA_VEC_N_BYTES + BRA_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Optimized_Implementation/BRA-256/src/kem.c",
+            "sha256": "13870e78561162aa958bf5dcdd7c2c84e0490a16488b3adb62e0bca85a12b614",
+            "iccs_calls": [
+              {
+                "line": 126,
+                "text": "pseudohash(512, G_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + BRA_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 141,
+                "text": "pseudohash(512, H_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + 2 * BRA_VEC_N_BYTES + BRA_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 222,
+                "text": "pseudohash(512, G_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + BRA_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 268,
+                "text": "pseudohash(512, H_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + 2 * BRA_VEC_N_BYTES + BRA_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Optimized_Implementation/BRA-512/src/kem.c",
+            "sha256": "13870e78561162aa958bf5dcdd7c2c84e0490a16488b3adb62e0bca85a12b614",
+            "iccs_calls": [
+              {
+                "line": 126,
+                "text": "pseudohash(512, G_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + BRA_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 141,
+                "text": "pseudohash(512, H_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + 2 * BRA_VEC_N_BYTES + BRA_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 222,
+                "text": "pseudohash(512, G_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + BRA_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 268,
+                "text": "pseudohash(512, H_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + 2 * BRA_VEC_N_BYTES + BRA_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Reference_Implementation/BRA-128/src/kem.c",
+            "sha256": "13870e78561162aa958bf5dcdd7c2c84e0490a16488b3adb62e0bca85a12b614",
+            "iccs_calls": [
+              {
+                "line": 126,
+                "text": "pseudohash(512, G_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + BRA_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 141,
+                "text": "pseudohash(512, H_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + 2 * BRA_VEC_N_BYTES + BRA_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 222,
+                "text": "pseudohash(512, G_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + BRA_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 268,
+                "text": "pseudohash(512, H_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + 2 * BRA_VEC_N_BYTES + BRA_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Reference_Implementation/BRA-256/src/kem.c",
+            "sha256": "13870e78561162aa958bf5dcdd7c2c84e0490a16488b3adb62e0bca85a12b614",
+            "iccs_calls": [
+              {
+                "line": 126,
+                "text": "pseudohash(512, G_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + BRA_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 141,
+                "text": "pseudohash(512, H_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + 2 * BRA_VEC_N_BYTES + BRA_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 222,
+                "text": "pseudohash(512, G_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + BRA_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 268,
+                "text": "pseudohash(512, H_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + 2 * BRA_VEC_N_BYTES + BRA_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Reference_Implementation/BRA-512/src/kem.c",
+            "sha256": "13870e78561162aa958bf5dcdd7c2c84e0490a16488b3adb62e0bca85a12b614",
+            "iccs_calls": [
+              {
+                "line": 126,
+                "text": "pseudohash(512, G_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + BRA_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 141,
+                "text": "pseudohash(512, H_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + 2 * BRA_VEC_N_BYTES + BRA_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 222,
+                "text": "pseudohash(512, G_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + BRA_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 268,
+                "text": "pseudohash(512, H_in, (BRA_PUBLIC_KEY_BYTES + BRA_VEC_K_BYTES + 2 * BRA_VEC_N_BYTES + BRA_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          }
+        ],
+        "symmetric_backend_inventory": []
+      }
+    },
+    {
+      "family": "BRQC",
+      "archive": "downloads/BRQC.zip",
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/BRQC.zip",
+      "archive_sha256": "2c76bdd4e4df7829bf22fa4949a3c744b9af692425f6f2e5fae5317d41e366ae",
+      "archive_size_bytes": 9739992,
+      "upstream_root": "upstream-top10/kem_second/BRQC",
+      "ordinal": 7,
+      "id": "brqc-128-unadapted",
+      "kind": "kem",
+      "reference_path": "Implementations/Reference_Implementation/BRQC-128",
+      "hash_variant": "ICCS-only: excluded by user requirement",
+      "implementation": "Reference (inspected; not adapted)",
+      "claimed_security_bits": 128,
+      "getter": null,
+      "module": null,
+      "sizes": null,
+      "descriptor_identity": null,
+      "inspect_status": "pass",
+      "build_status": "blocked",
+      "primitive_status": "blocked",
+      "evp_status": "not_run",
+      "tls_status": "not_run",
+      "enabled": false,
+      "blocked_reason": "Reference and optimized KEM cores unconditionally call ICCS pseudohash(512, ...) for the FO transform. Bundled XKCP does not supply an alternative KEM hash selection.",
+      "blocked_reason_code": "NO_NON_ICCS_RUNTIME_PATH",
+      "implementation_sources_modified": false,
+      "evidence": {
+        "reviewed_core_count": 6,
+        "core_files": [
+          {
+            "archive_member": "Implementations/Optimized_Implementation/BRQC-128/src/kem.c",
+            "sha256": "c706e72ac7ad06bbc96b14ab63aaa8e7f76d0d2784d967c3406f4fc7b3e638d5",
+            "iccs_calls": [
+              {
+                "line": 126,
+                "text": "pseudohash(512, G_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + BRQC_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 141,
+                "text": "pseudohash(512, H_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + 2 * BRQC_VEC_N_BYTES + BRQC_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 222,
+                "text": "pseudohash(512, G_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + BRQC_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 268,
+                "text": "pseudohash(512, H_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + 2 * BRQC_VEC_N_BYTES + BRQC_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Optimized_Implementation/BRQC-256/src/kem.c",
+            "sha256": "c706e72ac7ad06bbc96b14ab63aaa8e7f76d0d2784d967c3406f4fc7b3e638d5",
+            "iccs_calls": [
+              {
+                "line": 126,
+                "text": "pseudohash(512, G_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + BRQC_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 141,
+                "text": "pseudohash(512, H_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + 2 * BRQC_VEC_N_BYTES + BRQC_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 222,
+                "text": "pseudohash(512, G_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + BRQC_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 268,
+                "text": "pseudohash(512, H_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + 2 * BRQC_VEC_N_BYTES + BRQC_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Optimized_Implementation/BRQC-512/src/kem.c",
+            "sha256": "c706e72ac7ad06bbc96b14ab63aaa8e7f76d0d2784d967c3406f4fc7b3e638d5",
+            "iccs_calls": [
+              {
+                "line": 126,
+                "text": "pseudohash(512, G_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + BRQC_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 141,
+                "text": "pseudohash(512, H_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + 2 * BRQC_VEC_N_BYTES + BRQC_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 222,
+                "text": "pseudohash(512, G_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + BRQC_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 268,
+                "text": "pseudohash(512, H_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + 2 * BRQC_VEC_N_BYTES + BRQC_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Reference_Implementation/BRQC-128/src/kem.c",
+            "sha256": "c706e72ac7ad06bbc96b14ab63aaa8e7f76d0d2784d967c3406f4fc7b3e638d5",
+            "iccs_calls": [
+              {
+                "line": 126,
+                "text": "pseudohash(512, G_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + BRQC_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 141,
+                "text": "pseudohash(512, H_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + 2 * BRQC_VEC_N_BYTES + BRQC_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 222,
+                "text": "pseudohash(512, G_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + BRQC_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 268,
+                "text": "pseudohash(512, H_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + 2 * BRQC_VEC_N_BYTES + BRQC_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Reference_Implementation/BRQC-256/src/kem.c",
+            "sha256": "c706e72ac7ad06bbc96b14ab63aaa8e7f76d0d2784d967c3406f4fc7b3e638d5",
+            "iccs_calls": [
+              {
+                "line": 126,
+                "text": "pseudohash(512, G_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + BRQC_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 141,
+                "text": "pseudohash(512, H_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + 2 * BRQC_VEC_N_BYTES + BRQC_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 222,
+                "text": "pseudohash(512, G_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + BRQC_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 268,
+                "text": "pseudohash(512, H_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + 2 * BRQC_VEC_N_BYTES + BRQC_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Reference_Implementation/BRQC-512/src/kem.c",
+            "sha256": "c706e72ac7ad06bbc96b14ab63aaa8e7f76d0d2784d967c3406f4fc7b3e638d5",
+            "iccs_calls": [
+              {
+                "line": 126,
+                "text": "pseudohash(512, G_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + BRQC_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 141,
+                "text": "pseudohash(512, H_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + 2 * BRQC_VEC_N_BYTES + BRQC_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 222,
+                "text": "pseudohash(512, G_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + BRQC_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 268,
+                "text": "pseudohash(512, H_in, (BRQC_PUBLIC_KEY_BYTES + BRQC_VEC_K_BYTES + 2 * BRQC_VEC_N_BYTES + BRQC_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          }
+        ],
+        "symmetric_backend_inventory": []
+      }
+    },
+    {
+      "family": "BW-KEM",
+      "archive": "downloads/BW-KEM.zip",
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/BW-KEM.zip",
+      "archive_sha256": "a1f8a079df7d55576209f45fcf00afd700fc60c0b18d758d572585ccea594ae3",
+      "archive_size_bytes": 13851186,
+      "upstream_root": "upstream-top10/kem_second/BW-KEM",
+      "ordinal": 8,
+      "id": "bw-kem-128-unadapted",
+      "kind": "kem",
+      "reference_path": "Implementations/Reference_Implementation/BW_KEM_C128",
+      "hash_variant": "ICCS-only: excluded by user requirement",
+      "implementation": "Reference (inspected; not adapted)",
+      "claimed_security_bits": 128,
+      "getter": null,
+      "module": null,
+      "sizes": null,
+      "descriptor_identity": null,
+      "inspect_status": "pass",
+      "build_status": "blocked",
+      "primitive_status": "blocked",
+      "evp_status": "not_run",
+      "tls_status": "not_run",
+      "enabled": false,
+      "blocked_reason": "Reference, AVX2 and ARM implementations route all hash/XOF operations through symmetric-iccs.c; the official Reference README explicitly states this. No non-ICCS backend is provided.",
+      "blocked_reason_code": "NO_NON_ICCS_RUNTIME_PATH",
+      "implementation_sources_modified": false,
+      "evidence": {
+        "reviewed_core_count": 18,
+        "core_files": [
+          {
+            "archive_member": "Implementations/Additional_Implementation/ARM-performance-optimized/crypto_kem/bw-kem-128/m4fspeed/symmetric-iccs.c",
+            "sha256": "30a48c45087fcf04ba7e6a642559ceba83e242c4dceb99081e33ebf4a050a8f0",
+            "iccs_calls": [
+              {
+                "line": 28,
+                "text": "int rc = pseudoXOF((unsigned long long)outlen * 8ULL,"
+              },
+              {
+                "line": 40,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              },
+              {
+                "line": 49,
+                "text": "int rc = sm3hash(256, in, (unsigned long long)inlen * 8ULL, out);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Additional_Implementation/ARM-performance-optimized/crypto_kem/bw-kem-256/m4fspeed/symmetric-iccs.c",
+            "sha256": "750926af762c16ccc2ae7c5507617d27f2847d9e5f31b336b2b84a2d11904eca",
+            "iccs_calls": [
+              {
+                "line": 28,
+                "text": "int rc = pseudoXOF((unsigned long long)outlen * 8ULL,"
+              },
+              {
+                "line": 41,
+                "text": "int rc = sm3hash(256, in, (unsigned long long)inlen * 8ULL, out);"
+              },
+              {
+                "line": 51,
+                "text": "int rc = pseudohash(512, in, (unsigned long long)inlen * 8ULL, out);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Additional_Implementation/ARM-performance-optimized/crypto_kem/bw-kem-512/m4fspeed/symmetric-iccs.c",
+            "sha256": "6a2e65f081d309c2c06eb321c588db50d3d9110424372f7bc68fec329ffb723b",
+            "iccs_calls": [
+              {
+                "line": 28,
+                "text": "int rc = pseudoXOF((unsigned long long)outlen * 8ULL,"
+              },
+              {
+                "line": 40,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              },
+              {
+                "line": 49,
+                "text": "int rc = pseudohash(1024, in, (unsigned long long)inlen * 8ULL, out);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Additional_Implementation/ARM-reference/crypto_kem/bw-kem-128/ref/symmetric-iccs.c",
+            "sha256": "30a48c45087fcf04ba7e6a642559ceba83e242c4dceb99081e33ebf4a050a8f0",
+            "iccs_calls": [
+              {
+                "line": 28,
+                "text": "int rc = pseudoXOF((unsigned long long)outlen * 8ULL,"
+              },
+              {
+                "line": 40,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              },
+              {
+                "line": 49,
+                "text": "int rc = sm3hash(256, in, (unsigned long long)inlen * 8ULL, out);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Additional_Implementation/ARM-reference/crypto_kem/bw-kem-256/ref/symmetric-iccs.c",
+            "sha256": "750926af762c16ccc2ae7c5507617d27f2847d9e5f31b336b2b84a2d11904eca",
+            "iccs_calls": [
+              {
+                "line": 28,
+                "text": "int rc = pseudoXOF((unsigned long long)outlen * 8ULL,"
+              },
+              {
+                "line": 41,
+                "text": "int rc = sm3hash(256, in, (unsigned long long)inlen * 8ULL, out);"
+              },
+              {
+                "line": 51,
+                "text": "int rc = pseudohash(512, in, (unsigned long long)inlen * 8ULL, out);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Additional_Implementation/ARM-reference/crypto_kem/bw-kem-512/ref/symmetric-iccs.c",
+            "sha256": "6a2e65f081d309c2c06eb321c588db50d3d9110424372f7bc68fec329ffb723b",
+            "iccs_calls": [
+              {
+                "line": 28,
+                "text": "int rc = pseudoXOF((unsigned long long)outlen * 8ULL,"
+              },
+              {
+                "line": 40,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              },
+              {
+                "line": 49,
+                "text": "int rc = pseudohash(1024, in, (unsigned long long)inlen * 8ULL, out);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Additional_Implementation/ARM-resource-optimized/crypto_kem/bw-kem-128/m4fstack/symmetric-iccs.c",
+            "sha256": "599bbb795623f74e6fa7936cd4a57cc390ab65201a8c077b8de1e89f62897b4f",
+            "iccs_calls": [
+              {
+                "line": 28,
+                "text": "int rc = pseudoXOF((unsigned long long)outlen * 8ULL,"
+              },
+              {
+                "line": 40,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              },
+              {
+                "line": 49,
+                "text": "int rc = sm3hash(256, in, (unsigned long long)inlen * 8ULL, out);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Additional_Implementation/ARM-resource-optimized/crypto_kem/bw-kem-256/m4fstack/symmetric-iccs.c",
+            "sha256": "d365978530f02c4c0af75ec7e781c6d7e203d124bb31944b43951ec701799837",
+            "iccs_calls": [
+              {
+                "line": 28,
+                "text": "int rc = pseudoXOF((unsigned long long)outlen * 8ULL,"
+              },
+              {
+                "line": 41,
+                "text": "int rc = sm3hash(256, in, (unsigned long long)inlen * 8ULL, out);"
+              },
+              {
+                "line": 51,
+                "text": "int rc = pseudohash(512, in, (unsigned long long)inlen * 8ULL, out);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Additional_Implementation/ARM-resource-optimized/crypto_kem/bw-kem-512/m4fstack/symmetric-iccs.c",
+            "sha256": "4d928ebc823879ae3c0564e0af4c6f7950b43047b04458fe6f1d56df83f7d83a",
+            "iccs_calls": [
+              {
+                "line": 28,
+                "text": "int rc = pseudoXOF((unsigned long long)outlen * 8ULL,"
+              },
+              {
+                "line": 40,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              },
+              {
+                "line": 49,
+                "text": "int rc = pseudohash(1024, in, (unsigned long long)inlen * 8ULL, out);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Optimized_Implementation/performance-optimized/BW_KEM_C128_AVX2/symmetric-iccs.c",
+            "sha256": "d69f31e71178ba698ab13e7cce6e03bd7690d9726b217f355544bb2dea32539c",
+            "iccs_calls": [
+              {
+                "line": 24,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              },
+              {
+                "line": 30,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Optimized_Implementation/performance-optimized/BW_KEM_C256_AVX2/symmetric-iccs.c",
+            "sha256": "e7c1956c283a5f9762492da4c0e5c6fd16ca49aaaca26d2bef1bb787da648495",
+            "iccs_calls": [
+              {
+                "line": 24,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              },
+              {
+                "line": 30,
+                "text": "if(pseudohash(512, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Optimized_Implementation/performance-optimized/BW_KEM_C512_AVX2/symmetric-iccs.c",
+            "sha256": "0a15d064c3807d7e6f790ec6eb65e937c6294a48aef14a6a8fd11c47817b3375",
+            "iccs_calls": [
+              {
+                "line": 24,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              },
+              {
+                "line": 30,
+                "text": "if(pseudohash(1024, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Optimized_Implementation/resource-optimized/BW_KEM_C128_AVX2/symmetric-iccs.c",
+            "sha256": "d69f31e71178ba698ab13e7cce6e03bd7690d9726b217f355544bb2dea32539c",
+            "iccs_calls": [
+              {
+                "line": 24,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              },
+              {
+                "line": 30,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Optimized_Implementation/resource-optimized/BW_KEM_C256_AVX2/symmetric-iccs.c",
+            "sha256": "e7c1956c283a5f9762492da4c0e5c6fd16ca49aaaca26d2bef1bb787da648495",
+            "iccs_calls": [
+              {
+                "line": 24,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              },
+              {
+                "line": 30,
+                "text": "if(pseudohash(512, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Optimized_Implementation/resource-optimized/BW_KEM_C512_AVX2/symmetric-iccs.c",
+            "sha256": "0a15d064c3807d7e6f790ec6eb65e937c6294a48aef14a6a8fd11c47817b3375",
+            "iccs_calls": [
+              {
+                "line": 24,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              },
+              {
+                "line": 30,
+                "text": "if(pseudohash(1024, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Reference_Implementation/BW_KEM_C128/symmetric-iccs.c",
+            "sha256": "c2d7c27abc3215e4ad9cda99a4c4af74916e5cd29405e392a14c2c5febfc9d26",
+            "iccs_calls": [
+              {
+                "line": 19,
+                "text": "return pseudoXOF((unsigned long long)outlen * 8ULL,"
+              },
+              {
+                "line": 27,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              },
+              {
+                "line": 33,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Reference_Implementation/BW_KEM_C256/symmetric-iccs.c",
+            "sha256": "79deae6263802461d179852a831a5f79ccb45b95e1cf862a35a2e28f4509b700",
+            "iccs_calls": [
+              {
+                "line": 19,
+                "text": "return pseudoXOF((unsigned long long)outlen * 8ULL,"
+              },
+              {
+                "line": 27,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              },
+              {
+                "line": 33,
+                "text": "if(pseudohash(512, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Reference_Implementation/BW_KEM_C512/symmetric-iccs.c",
+            "sha256": "1829a9f8ffa2c8bafb5557a167aeb350d384cae3bddb61ee43205d9a46f265b2",
+            "iccs_calls": [
+              {
+                "line": 19,
+                "text": "return pseudoXOF((unsigned long long)outlen * 8ULL,"
+              },
+              {
+                "line": 27,
+                "text": "if(sm3hash(256, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              },
+              {
+                "line": 33,
+                "text": "if(pseudohash(1024, in, (unsigned long long)inlen * 8ULL, out) != 0)"
+              }
+            ]
+          }
+        ],
+        "symmetric_backend_inventory": [
+          "Implementations/Additional_Implementation/ARM-performance-optimized/crypto_kem/bw-kem-128/m4fspeed/symmetric-iccs.c",
+          "Implementations/Additional_Implementation/ARM-performance-optimized/crypto_kem/bw-kem-128/m4fspeed/symmetric.h",
+          "Implementations/Additional_Implementation/ARM-performance-optimized/crypto_kem/bw-kem-256/m4fspeed/symmetric-iccs.c",
+          "Implementations/Additional_Implementation/ARM-performance-optimized/crypto_kem/bw-kem-256/m4fspeed/symmetric.h",
+          "Implementations/Additional_Implementation/ARM-performance-optimized/crypto_kem/bw-kem-512/m4fspeed/symmetric-iccs.c",
+          "Implementations/Additional_Implementation/ARM-performance-optimized/crypto_kem/bw-kem-512/m4fspeed/symmetric.h",
+          "Implementations/Additional_Implementation/ARM-reference/crypto_kem/bw-kem-128/ref/symmetric-iccs.c",
+          "Implementations/Additional_Implementation/ARM-reference/crypto_kem/bw-kem-128/ref/symmetric.h",
+          "Implementations/Additional_Implementation/ARM-reference/crypto_kem/bw-kem-256/ref/symmetric-iccs.c",
+          "Implementations/Additional_Implementation/ARM-reference/crypto_kem/bw-kem-256/ref/symmetric.h",
+          "Implementations/Additional_Implementation/ARM-reference/crypto_kem/bw-kem-512/ref/symmetric-iccs.c",
+          "Implementations/Additional_Implementation/ARM-reference/crypto_kem/bw-kem-512/ref/symmetric.h",
+          "Implementations/Additional_Implementation/ARM-resource-optimized/crypto_kem/bw-kem-128/m4fstack/symmetric-iccs.c",
+          "Implementations/Additional_Implementation/ARM-resource-optimized/crypto_kem/bw-kem-128/m4fstack/symmetric.h",
+          "Implementations/Additional_Implementation/ARM-resource-optimized/crypto_kem/bw-kem-256/m4fstack/symmetric-iccs.c",
+          "Implementations/Additional_Implementation/ARM-resource-optimized/crypto_kem/bw-kem-256/m4fstack/symmetric.h",
+          "Implementations/Additional_Implementation/ARM-resource-optimized/crypto_kem/bw-kem-512/m4fstack/symmetric-iccs.c",
+          "Implementations/Additional_Implementation/ARM-resource-optimized/crypto_kem/bw-kem-512/m4fstack/symmetric.h",
+          "Implementations/Optimized_Implementation/performance-optimized/BW_KEM_C128_AVX2/symmetric-iccs.c",
+          "Implementations/Optimized_Implementation/performance-optimized/BW_KEM_C128_AVX2/symmetric.h",
+          "Implementations/Optimized_Implementation/performance-optimized/BW_KEM_C256_AVX2/symmetric-iccs.c",
+          "Implementations/Optimized_Implementation/performance-optimized/BW_KEM_C256_AVX2/symmetric.h",
+          "Implementations/Optimized_Implementation/performance-optimized/BW_KEM_C512_AVX2/symmetric-iccs.c",
+          "Implementations/Optimized_Implementation/performance-optimized/BW_KEM_C512_AVX2/symmetric.h",
+          "Implementations/Optimized_Implementation/resource-optimized/BW_KEM_C128_AVX2/symmetric-iccs.c",
+          "Implementations/Optimized_Implementation/resource-optimized/BW_KEM_C128_AVX2/symmetric.h",
+          "Implementations/Optimized_Implementation/resource-optimized/BW_KEM_C256_AVX2/symmetric-iccs.c",
+          "Implementations/Optimized_Implementation/resource-optimized/BW_KEM_C256_AVX2/symmetric.h",
+          "Implementations/Optimized_Implementation/resource-optimized/BW_KEM_C512_AVX2/symmetric-iccs.c",
+          "Implementations/Optimized_Implementation/resource-optimized/BW_KEM_C512_AVX2/symmetric.h",
+          "Implementations/Reference_Implementation/BW_KEM_C128/symmetric-iccs.c",
+          "Implementations/Reference_Implementation/BW_KEM_C128/symmetric.h",
+          "Implementations/Reference_Implementation/BW_KEM_C256/symmetric-iccs.c",
+          "Implementations/Reference_Implementation/BW_KEM_C256/symmetric.h",
+          "Implementations/Reference_Implementation/BW_KEM_C512/symmetric-iccs.c",
+          "Implementations/Reference_Implementation/BW_KEM_C512/symmetric.h"
+        ]
+      }
+    },
+    {
+      "family": "CheetahKEM",
+      "archive": "downloads/CheetahKEM.zip",
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/CheetahKEM.zip",
+      "archive_sha256": "fc321e46bac9c387535e2053bed560eac3d3cd88ba9bebc154f5bf68dd47dcd1",
+      "archive_size_bytes": 8357751,
+      "upstream_root": "upstream-top10/kem_second/CheetahKEM",
+      "ordinal": 9,
+      "id": "cheetahkem-128-unadapted",
+      "kind": "kem",
+      "reference_path": "Implementations/Reference_Implementation/Cheetah128",
+      "hash_variant": "ICCS-only: excluded by user requirement",
+      "implementation": "Reference (inspected; not adapted)",
+      "claimed_security_bits": 128,
+      "getter": null,
+      "module": null,
+      "sizes": null,
+      "descriptor_identity": null,
+      "inspect_status": "pass",
+      "build_status": "blocked",
+      "primitive_status": "blocked",
+      "evp_status": "not_run",
+      "tls_status": "not_run",
+      "enabled": false,
+      "blocked_reason": "Reference, optimized and additional implementations directly call ICCS pseudoXOF and sm3hash in KEM_Cheetah.c. No selectable non-ICCS runtime path is provided.",
+      "blocked_reason_code": "NO_NON_ICCS_RUNTIME_PATH",
+      "implementation_sources_modified": false,
+      "evidence": {
+        "reviewed_core_count": 12,
+        "core_files": [
+          {
+            "archive_member": "Implementations/Additional_Implementation/Cheetah128/KEM_Cheetah.c",
+            "sha256": "1f75a39ebe4000aef5abe3d1ee150fa9aeb043f609a45a1189f36a47a65e1ca3",
+            "iccs_calls": [
+              {
+                "line": 72,
+                "text": "status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 77,
+                "text": "status = pseudoXOF(8*ylen, sseed, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 82,
+                "text": "status = pseudoXOF(8*zlen, eseed, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 116,
+                "text": "int status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 128,
+                "text": "status = pseudoXOF(8*ylen, coins, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 134,
+                "text": "status = pseudoXOF(8*zlen, coins+SEED_BYTES, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 140,
+                "text": "status = pseudoXOF(8*wlen, coins+2*SEED_BYTES, SEED_BYTES*8, w);"
+              },
+              {
+                "line": 220,
+                "text": "int status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, sk+NOISE_POLY_BYTES+PUBLICKEY_BYTES);"
+              },
+              {
+                "line": 238,
+                "text": "status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, buf+MSG_BYTES);"
+              },
+              {
+                "line": 239,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 271,
+                "text": "int status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 283,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES)*8, salt_ct, (SEED_BYTES+CIPHERTEXT_BYTES)*8, kbar);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Additional_Implementation/Cheetah256/KEM_Cheetah.c",
+            "sha256": "1f75a39ebe4000aef5abe3d1ee150fa9aeb043f609a45a1189f36a47a65e1ca3",
+            "iccs_calls": [
+              {
+                "line": 72,
+                "text": "status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 77,
+                "text": "status = pseudoXOF(8*ylen, sseed, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 82,
+                "text": "status = pseudoXOF(8*zlen, eseed, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 116,
+                "text": "int status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 128,
+                "text": "status = pseudoXOF(8*ylen, coins, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 134,
+                "text": "status = pseudoXOF(8*zlen, coins+SEED_BYTES, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 140,
+                "text": "status = pseudoXOF(8*wlen, coins+2*SEED_BYTES, SEED_BYTES*8, w);"
+              },
+              {
+                "line": 220,
+                "text": "int status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, sk+NOISE_POLY_BYTES+PUBLICKEY_BYTES);"
+              },
+              {
+                "line": 238,
+                "text": "status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, buf+MSG_BYTES);"
+              },
+              {
+                "line": 239,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 271,
+                "text": "int status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 283,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES)*8, salt_ct, (SEED_BYTES+CIPHERTEXT_BYTES)*8, kbar);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Additional_Implementation/Cheetah384/KEM_Cheetah.c",
+            "sha256": "d3fca349c7cde82595a0d270470a054bc426ec39aa0cf36824a954a2b0bc3e19",
+            "iccs_calls": [
+              {
+                "line": 72,
+                "text": "status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 77,
+                "text": "status = pseudoXOF(8*ylen, sseed, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 82,
+                "text": "status = pseudoXOF(8*zlen, eseed, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 116,
+                "text": "int status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 128,
+                "text": "status = pseudoXOF(8*ylen, coins, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 134,
+                "text": "status = pseudoXOF(8*zlen, coins+SEED_BYTES, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 140,
+                "text": "status = pseudoXOF(8*wlen, coins+2*SEED_BYTES, SEED_BYTES*8, w);"
+              },
+              {
+                "line": 219,
+                "text": "int status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, sk+NOISE_POLY_BYTES+PUBLICKEY_BYTES);"
+              },
+              {
+                "line": 237,
+                "text": "status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, buf+MSG_BYTES);"
+              },
+              {
+                "line": 238,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 270,
+                "text": "int status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 282,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES)*8, salt_ct, (SEED_BYTES+CIPHERTEXT_BYTES)*8, kbar);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Additional_Implementation/Cheetah512/KEM_Cheetah.c",
+            "sha256": "447d475725a4ce463ec77121cc78f7246a5c31006e53a87744d0fe990f62bc6b",
+            "iccs_calls": [
+              {
+                "line": 72,
+                "text": "status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 77,
+                "text": "status = pseudoXOF(8*ylen, sseed, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 82,
+                "text": "status = pseudoXOF(8*zlen, eseed, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 116,
+                "text": "int status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 128,
+                "text": "status = pseudoXOF(8*ylen, coins, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 134,
+                "text": "status = pseudoXOF(8*zlen, coins+SEED_BYTES, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 140,
+                "text": "status = pseudoXOF(8*wlen, coins+2*SEED_BYTES, SEED_BYTES*8, w);"
+              },
+              {
+                "line": 223,
+                "text": "int status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, sk+NOISE_POLY_BYTES+PUBLICKEY_BYTES);"
+              },
+              {
+                "line": 241,
+                "text": "status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, buf+MSG_BYTES);"
+              },
+              {
+                "line": 242,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 274,
+                "text": "int status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 286,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES)*8, salt_ct, (SEED_BYTES+CIPHERTEXT_BYTES)*8, kbar);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Optimized_Implementation/Cheetah128/KEM_Cheetah.c",
+            "sha256": "1f75a39ebe4000aef5abe3d1ee150fa9aeb043f609a45a1189f36a47a65e1ca3",
+            "iccs_calls": [
+              {
+                "line": 72,
+                "text": "status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 77,
+                "text": "status = pseudoXOF(8*ylen, sseed, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 82,
+                "text": "status = pseudoXOF(8*zlen, eseed, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 116,
+                "text": "int status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 128,
+                "text": "status = pseudoXOF(8*ylen, coins, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 134,
+                "text": "status = pseudoXOF(8*zlen, coins+SEED_BYTES, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 140,
+                "text": "status = pseudoXOF(8*wlen, coins+2*SEED_BYTES, SEED_BYTES*8, w);"
+              },
+              {
+                "line": 220,
+                "text": "int status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, sk+NOISE_POLY_BYTES+PUBLICKEY_BYTES);"
+              },
+              {
+                "line": 238,
+                "text": "status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, buf+MSG_BYTES);"
+              },
+              {
+                "line": 239,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 271,
+                "text": "int status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 283,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES)*8, salt_ct, (SEED_BYTES+CIPHERTEXT_BYTES)*8, kbar);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Optimized_Implementation/Cheetah256/KEM_Cheetah.c",
+            "sha256": "1f75a39ebe4000aef5abe3d1ee150fa9aeb043f609a45a1189f36a47a65e1ca3",
+            "iccs_calls": [
+              {
+                "line": 72,
+                "text": "status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 77,
+                "text": "status = pseudoXOF(8*ylen, sseed, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 82,
+                "text": "status = pseudoXOF(8*zlen, eseed, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 116,
+                "text": "int status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 128,
+                "text": "status = pseudoXOF(8*ylen, coins, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 134,
+                "text": "status = pseudoXOF(8*zlen, coins+SEED_BYTES, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 140,
+                "text": "status = pseudoXOF(8*wlen, coins+2*SEED_BYTES, SEED_BYTES*8, w);"
+              },
+              {
+                "line": 220,
+                "text": "int status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, sk+NOISE_POLY_BYTES+PUBLICKEY_BYTES);"
+              },
+              {
+                "line": 238,
+                "text": "status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, buf+MSG_BYTES);"
+              },
+              {
+                "line": 239,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 271,
+                "text": "int status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 283,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES)*8, salt_ct, (SEED_BYTES+CIPHERTEXT_BYTES)*8, kbar);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Optimized_Implementation/Cheetah384/KEM_Cheetah.c",
+            "sha256": "d3fca349c7cde82595a0d270470a054bc426ec39aa0cf36824a954a2b0bc3e19",
+            "iccs_calls": [
+              {
+                "line": 72,
+                "text": "status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 77,
+                "text": "status = pseudoXOF(8*ylen, sseed, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 82,
+                "text": "status = pseudoXOF(8*zlen, eseed, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 116,
+                "text": "int status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 128,
+                "text": "status = pseudoXOF(8*ylen, coins, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 134,
+                "text": "status = pseudoXOF(8*zlen, coins+SEED_BYTES, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 140,
+                "text": "status = pseudoXOF(8*wlen, coins+2*SEED_BYTES, SEED_BYTES*8, w);"
+              },
+              {
+                "line": 219,
+                "text": "int status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, sk+NOISE_POLY_BYTES+PUBLICKEY_BYTES);"
+              },
+              {
+                "line": 237,
+                "text": "status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, buf+MSG_BYTES);"
+              },
+              {
+                "line": 238,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 270,
+                "text": "int status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 282,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES)*8, salt_ct, (SEED_BYTES+CIPHERTEXT_BYTES)*8, kbar);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Optimized_Implementation/Cheetah512/KEM_Cheetah.c",
+            "sha256": "447d475725a4ce463ec77121cc78f7246a5c31006e53a87744d0fe990f62bc6b",
+            "iccs_calls": [
+              {
+                "line": 72,
+                "text": "status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 77,
+                "text": "status = pseudoXOF(8*ylen, sseed, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 82,
+                "text": "status = pseudoXOF(8*zlen, eseed, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 116,
+                "text": "int status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 128,
+                "text": "status = pseudoXOF(8*ylen, coins, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 134,
+                "text": "status = pseudoXOF(8*zlen, coins+SEED_BYTES, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 140,
+                "text": "status = pseudoXOF(8*wlen, coins+2*SEED_BYTES, SEED_BYTES*8, w);"
+              },
+              {
+                "line": 223,
+                "text": "int status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, sk+NOISE_POLY_BYTES+PUBLICKEY_BYTES);"
+              },
+              {
+                "line": 241,
+                "text": "status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, buf+MSG_BYTES);"
+              },
+              {
+                "line": 242,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 274,
+                "text": "int status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 286,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES)*8, salt_ct, (SEED_BYTES+CIPHERTEXT_BYTES)*8, kbar);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Reference_Implementation/Cheetah128/KEM_Cheetah.c",
+            "sha256": "1f75a39ebe4000aef5abe3d1ee150fa9aeb043f609a45a1189f36a47a65e1ca3",
+            "iccs_calls": [
+              {
+                "line": 72,
+                "text": "status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 77,
+                "text": "status = pseudoXOF(8*ylen, sseed, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 82,
+                "text": "status = pseudoXOF(8*zlen, eseed, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 116,
+                "text": "int status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 128,
+                "text": "status = pseudoXOF(8*ylen, coins, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 134,
+                "text": "status = pseudoXOF(8*zlen, coins+SEED_BYTES, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 140,
+                "text": "status = pseudoXOF(8*wlen, coins+2*SEED_BYTES, SEED_BYTES*8, w);"
+              },
+              {
+                "line": 220,
+                "text": "int status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, sk+NOISE_POLY_BYTES+PUBLICKEY_BYTES);"
+              },
+              {
+                "line": 238,
+                "text": "status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, buf+MSG_BYTES);"
+              },
+              {
+                "line": 239,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 271,
+                "text": "int status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 283,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES)*8, salt_ct, (SEED_BYTES+CIPHERTEXT_BYTES)*8, kbar);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Reference_Implementation/Cheetah256/KEM_Cheetah.c",
+            "sha256": "1f75a39ebe4000aef5abe3d1ee150fa9aeb043f609a45a1189f36a47a65e1ca3",
+            "iccs_calls": [
+              {
+                "line": 72,
+                "text": "status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 77,
+                "text": "status = pseudoXOF(8*ylen, sseed, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 82,
+                "text": "status = pseudoXOF(8*zlen, eseed, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 116,
+                "text": "int status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 128,
+                "text": "status = pseudoXOF(8*ylen, coins, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 134,
+                "text": "status = pseudoXOF(8*zlen, coins+SEED_BYTES, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 140,
+                "text": "status = pseudoXOF(8*wlen, coins+2*SEED_BYTES, SEED_BYTES*8, w);"
+              },
+              {
+                "line": 220,
+                "text": "int status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, sk+NOISE_POLY_BYTES+PUBLICKEY_BYTES);"
+              },
+              {
+                "line": 238,
+                "text": "status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, buf+MSG_BYTES);"
+              },
+              {
+                "line": 239,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 271,
+                "text": "int status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 283,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES)*8, salt_ct, (SEED_BYTES+CIPHERTEXT_BYTES)*8, kbar);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Reference_Implementation/Cheetah384/KEM_Cheetah.c",
+            "sha256": "d3fca349c7cde82595a0d270470a054bc426ec39aa0cf36824a954a2b0bc3e19",
+            "iccs_calls": [
+              {
+                "line": 72,
+                "text": "status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 77,
+                "text": "status = pseudoXOF(8*ylen, sseed, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 82,
+                "text": "status = pseudoXOF(8*zlen, eseed, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 116,
+                "text": "int status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 128,
+                "text": "status = pseudoXOF(8*ylen, coins, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 134,
+                "text": "status = pseudoXOF(8*zlen, coins+SEED_BYTES, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 140,
+                "text": "status = pseudoXOF(8*wlen, coins+2*SEED_BYTES, SEED_BYTES*8, w);"
+              },
+              {
+                "line": 219,
+                "text": "int status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, sk+NOISE_POLY_BYTES+PUBLICKEY_BYTES);"
+              },
+              {
+                "line": 237,
+                "text": "status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, buf+MSG_BYTES);"
+              },
+              {
+                "line": 238,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 270,
+                "text": "int status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 282,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES)*8, salt_ct, (SEED_BYTES+CIPHERTEXT_BYTES)*8, kbar);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Reference_Implementation/Cheetah512/KEM_Cheetah.c",
+            "sha256": "447d475725a4ce463ec77121cc78f7246a5c31006e53a87744d0fe990f62bc6b",
+            "iccs_calls": [
+              {
+                "line": 72,
+                "text": "status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 77,
+                "text": "status = pseudoXOF(8*ylen, sseed, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 82,
+                "text": "status = pseudoXOF(8*zlen, eseed, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 116,
+                "text": "int status = pseudoXOF(3*8*xlen, publicseed, SEED_BYTES*8, x);"
+              },
+              {
+                "line": 128,
+                "text": "status = pseudoXOF(8*ylen, coins, SEED_BYTES*8, y);"
+              },
+              {
+                "line": 134,
+                "text": "status = pseudoXOF(8*zlen, coins+SEED_BYTES, SEED_BYTES*8, z);"
+              },
+              {
+                "line": 140,
+                "text": "status = pseudoXOF(8*wlen, coins+2*SEED_BYTES, SEED_BYTES*8, w);"
+              },
+              {
+                "line": 223,
+                "text": "int status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, sk+NOISE_POLY_BYTES+PUBLICKEY_BYTES);"
+              },
+              {
+                "line": 241,
+                "text": "status =  sm3hash(HASH_BYTES*8, pk, PUBLICKEY_BYTES*8, buf+MSG_BYTES);"
+              },
+              {
+                "line": 242,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 274,
+                "text": "int status = pseudoXOF((SHARED_KEY_BYTES+3*SEED_BYTES)*8, buf, (MSG_BYTES+HASH_BYTES)*8, k_gamma);"
+              },
+              {
+                "line": 286,
+                "text": "status = pseudoXOF((SHARED_KEY_BYTES)*8, salt_ct, (SEED_BYTES+CIPHERTEXT_BYTES)*8, kbar);"
+              }
+            ]
+          }
+        ],
+        "symmetric_backend_inventory": []
+      }
+    },
+    {
+      "family": "C-Multi-UR-AG",
+      "archive": "downloads/C-Multi-UR-AG.zip",
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/C-Multi-UR-AG.zip",
+      "archive_sha256": "c41e372a55e1dd4aa0e30c6b53d9d7b4f9cd1d7ae431763535e1e61097445e2c",
+      "archive_size_bytes": 12265869,
+      "upstream_root": "upstream-top10/kem_second/C-Multi-UR-AG",
+      "ordinal": 10,
+      "id": "c-multi-ur-ag-128-unadapted",
+      "kind": "kem",
+      "reference_path": "Implementations/Reference_Implementation/CMultiURAG-128",
+      "hash_variant": "ICCS-only: excluded by user requirement",
+      "implementation": "Reference (inspected; not adapted)",
+      "claimed_security_bits": 128,
+      "getter": null,
+      "module": null,
+      "sizes": null,
+      "descriptor_identity": null,
+      "inspect_status": "pass",
+      "build_status": "blocked",
+      "primitive_status": "blocked",
+      "evp_status": "not_run",
+      "tls_status": "not_run",
+      "enabled": false,
+      "blocked_reason": "Reference and optimized KEM cores unconditionally call ICCS pseudohash(512, ...) for the FO transform. Bundled XKCP does not supply an alternative KEM hash selection.",
+      "blocked_reason_code": "NO_NON_ICCS_RUNTIME_PATH",
+      "implementation_sources_modified": false,
+      "evidence": {
+        "reviewed_core_count": 6,
+        "core_files": [
+          {
+            "archive_member": "Implementations/Optimized_Implementation/CMultiURAG-128/src/kem.c",
+            "sha256": "4672579a93fcbde5aec3458b14526bc52056687969f7722b1058abf1fabe4f30",
+            "iccs_calls": [
+              {
+                "line": 123,
+                "text": "pseudohash(512, G_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 137,
+                "text": "pseudohash(512, H_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_MAT_NN2_BYTES + CMULTIURAG_MAT_N1N2_BYTES + CMULTIURAG_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 216,
+                "text": "pseudohash(512, G_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 262,
+                "text": "pseudohash(512, H_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_MAT_NN2_BYTES + CMULTIURAG_MAT_N1N2_BYTES + CMULTIURAG_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Optimized_Implementation/CMultiURAG-256/src/kem.c",
+            "sha256": "4672579a93fcbde5aec3458b14526bc52056687969f7722b1058abf1fabe4f30",
+            "iccs_calls": [
+              {
+                "line": 123,
+                "text": "pseudohash(512, G_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 137,
+                "text": "pseudohash(512, H_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_MAT_NN2_BYTES + CMULTIURAG_MAT_N1N2_BYTES + CMULTIURAG_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 216,
+                "text": "pseudohash(512, G_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 262,
+                "text": "pseudohash(512, H_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_MAT_NN2_BYTES + CMULTIURAG_MAT_N1N2_BYTES + CMULTIURAG_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Optimized_Implementation/CMultiURAG-512/src/kem.c",
+            "sha256": "4672579a93fcbde5aec3458b14526bc52056687969f7722b1058abf1fabe4f30",
+            "iccs_calls": [
+              {
+                "line": 123,
+                "text": "pseudohash(512, G_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 137,
+                "text": "pseudohash(512, H_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_MAT_NN2_BYTES + CMULTIURAG_MAT_N1N2_BYTES + CMULTIURAG_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 216,
+                "text": "pseudohash(512, G_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 262,
+                "text": "pseudohash(512, H_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_MAT_NN2_BYTES + CMULTIURAG_MAT_N1N2_BYTES + CMULTIURAG_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Reference_Implementation/CMultiURAG-128/src/kem.c",
+            "sha256": "4672579a93fcbde5aec3458b14526bc52056687969f7722b1058abf1fabe4f30",
+            "iccs_calls": [
+              {
+                "line": 123,
+                "text": "pseudohash(512, G_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 137,
+                "text": "pseudohash(512, H_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_MAT_NN2_BYTES + CMULTIURAG_MAT_N1N2_BYTES + CMULTIURAG_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 216,
+                "text": "pseudohash(512, G_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 262,
+                "text": "pseudohash(512, H_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_MAT_NN2_BYTES + CMULTIURAG_MAT_N1N2_BYTES + CMULTIURAG_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Reference_Implementation/CMultiURAG-256/src/kem.c",
+            "sha256": "4672579a93fcbde5aec3458b14526bc52056687969f7722b1058abf1fabe4f30",
+            "iccs_calls": [
+              {
+                "line": 123,
+                "text": "pseudohash(512, G_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 137,
+                "text": "pseudohash(512, H_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_MAT_NN2_BYTES + CMULTIURAG_MAT_N1N2_BYTES + CMULTIURAG_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 216,
+                "text": "pseudohash(512, G_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 262,
+                "text": "pseudohash(512, H_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_MAT_NN2_BYTES + CMULTIURAG_MAT_N1N2_BYTES + CMULTIURAG_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          },
+          {
+            "archive_member": "Implementations/Reference_Implementation/CMultiURAG-512/src/kem.c",
+            "sha256": "4672579a93fcbde5aec3458b14526bc52056687969f7722b1058abf1fabe4f30",
+            "iccs_calls": [
+              {
+                "line": 123,
+                "text": "pseudohash(512, G_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 137,
+                "text": "pseudohash(512, H_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_MAT_NN2_BYTES + CMULTIURAG_MAT_N1N2_BYTES + CMULTIURAG_SALT_BYTES) * 8, ss);"
+              },
+              {
+                "line": 216,
+                "text": "pseudohash(512, G_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_SALT_BYTES) * 8, theta);"
+              },
+              {
+                "line": 262,
+                "text": "pseudohash(512, H_in, (CMULTIURAG_PUBLIC_KEY_BYTES + CMULTIURAG_VEC_K_BYTES + CMULTIURAG_MAT_NN2_BYTES + CMULTIURAG_MAT_N1N2_BYTES + CMULTIURAG_SALT_BYTES) * 8, ss);"
+              }
+            ]
+          }
+        ],
+        "symmetric_backend_inventory": []
+      }
+    }
+  ]
+}

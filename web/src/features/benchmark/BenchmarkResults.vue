@@ -15,17 +15,17 @@ const filters = ref<Record<string, string[]>>({});
 const outcome = ref<string | null>(null);
 const exportError = ref<string | null>(null);
 const exporting = ref(false);
-const dimensions = [
-  { key: 'signature', label: '消息签名' },
-  { key: 'ke', label: '密钥建立' },
-  { key: 'auth', label: 'TLS认证' },
+const dimensions = computed(() => [
+  ...(store.group?.config.method === 'fullchain-curl-v1' ? [{ key: 'signature', label: '旧版消息签名' }] : []),
+  { key: 'ke', label: 'KEM' },
+  { key: 'auth', label: '签名算法' },
   { key: 'network', label: '网络' },
   { key: 'topology', label: '拓扑' }
-];
-const axisOptions = [
+]);
+const axisOptions = computed(() => [
   { label: '组合配置对比', value: 'all' },
-  ...dimensions.map(item => ({ label: `比较${item.label}`, value: item.key }))
-];
+  ...dimensions.value.map(item => ({ label: `比较${item.label}`, value: item.key }))
+]);
 const all = computed(() => store.group?.cases ?? []);
 function certificate(item: Case): Record<string, unknown> {
   return (item.tls_profile.certificate as Record<string, unknown>) ?? {};
@@ -35,7 +35,9 @@ function probe(item: Case): Record<string, unknown> {
 }
 function dimension(item: Case, key: string): string {
   return key === 'signature'
-    ? signatureKey(item.signature)
+    ? item.signature
+      ? signatureKey(item.signature)
+      : ''
     : key === 'ke'
       ? item.key_establishment_id
       : key === 'auth'
@@ -50,7 +52,7 @@ function choices(key: string): { label: string; value: string }[] {
 watch(
   [axis, all],
   () => {
-    for (const item of dimensions)
+    for (const item of dimensions.value)
       if (!choices(item.key).some(value => value.value === fixed.value[item.key]))
         fixed.value[item.key] = choices(item.key)[0]?.value ?? '';
   },
@@ -60,8 +62,8 @@ const visible = computed(() =>
   all.value.filter(
     item =>
       (axis.value === 'all' ||
-        dimensions.every(dim => dim.key === axis.value || dimension(item, dim.key) === fixed.value[dim.key])) &&
-      dimensions.every(
+        dimensions.value.every(dim => dim.key === axis.value || dimension(item, dim.key) === fixed.value[dim.key])) &&
+      dimensions.value.every(
         dim => !filters.value[dim.key]?.length || filters.value[dim.key].includes(dimension(item, dim.key))
       ) &&
       (outcome.value === null ||
@@ -77,7 +79,7 @@ function resetFilters(): void {
 watch(() => store.group?.group_id, resetFilters);
 const baselineOptions = computed(() => visible.value.map(item => ({ label: label(item), value: item.case_id })));
 function label(item: Case): string {
-  return `${signatureKey(item.signature)} · ${item.key_establishment_id} · ${item.tls_authentication_id} · ${item.network_profile_id}`;
+  return `${item.signature_label ?? item.tls_authentication_id} · ${item.kem_label ?? item.key_establishment_id} · ${item.network_profile_id}`;
 }
 watch(visible, () => {
   if (store.baselineCaseId && !visible.value.some(item => item.case_id === store.baselineCaseId))
@@ -124,6 +126,9 @@ async function selectComparison(value: string): Promise<void> {
 
 <template>
   <section v-if="store.group" class="lab-panel">
+    <NAlert v-if="store.group.config.method !== 'tls-curl-v1'" type="info" class="mb-4">
+      旧版实验包含业务消息签名，计时口径与当前 TLS 实验不同。
+    </NAlert>
     <details class="mb-4">
       <summary class="cursor-pointer mb-3">筛选组合 · 当前显示 {{ visible.length }} / {{ all.length }}</summary>
       <div class="mb-4 flex flex-wrap gap-3" data-testid="pqc-result-filters">
@@ -232,28 +237,24 @@ async function selectComparison(value: string): Promise<void> {
       <NTabPane name="stages" tab="阶段分析" display-directive="show:lazy">
         <MetricChart :rows="visible" metric="tls_phase_observed_ms" title="网络预设（分类）与TLS阶段 P50 / P95" />
         <p class="my-3 text-gray-500">
-          以下为各指标独立分位数，不能相加为总P50。Verify在请求/确认阶段内部；Sign/Verify计算来自原生适配器，跨进程单列。
+          以下为各阶段独立分位数，不能相加为总 P50。TLS 阶段包含握手协议与网络开销；不单独估算签名或 KEM 的 CPU 时间。
         </p>
         <div class="overflow-x-auto">
           <NTable size="small">
             <thead>
               <tr>
                 <th>组合配置</th>
-                <th>消息Sign P50 / P95 (ns)</th>
                 <th>TCP P50 (ms)</th>
                 <th>TLS P50 (ms)</th>
                 <th>TLS后请求与确认 P50 (ms)</th>
-                <th>接收端Verify P50 / P95 (ns)</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="item in visible" :key="item.case_id">
                 <td>{{ label(item) }}</td>
-                <td>{{ metric(item, 'sign_compute_ns') }} / {{ metric(item, 'sign_compute_ns', 'p95') }}</td>
                 <td>{{ metric(item, 'tcp_connect_observed_ms') }}</td>
                 <td>{{ metric(item, 'tls_phase_observed_ms') }}</td>
                 <td>{{ metric(item, 'post_tls_exchange_ms') }}</td>
-                <td>{{ metric(item, 'verify_compute_ns') }} / {{ metric(item, 'verify_compute_ns', 'p95') }}</td>
               </tr>
             </tbody>
           </NTable>
@@ -266,7 +267,7 @@ async function selectComparison(value: string): Promise<void> {
             <NTable size="small">
               <thead>
                 <tr>
-                  <th>消息签名 / TLS认证 / 密钥建立 / 网络</th>
+                  <th>TLS 签名 / KEM / 网络</th>
                   <th>叶子公钥 / CA / 签发签名</th>
                   <th>证书DER大小（叶子 / 发送链）</th>
                   <th>登记CertificateVerify / 本连接观测</th>
@@ -301,9 +302,8 @@ async function selectComparison(value: string): Promise<void> {
           @update:value="sampleCase"
         />
         <p class="mb-3">
-          {{
-            props.confirmationLabel
-          }}：仅计入匹配身份、载荷摘要与验签结果的完整确认。HTTP请求体/响应体和签名实际长度不是TLS握手线上字节数。
+          {{ props.confirmationLabel }}：仅计入匹配实验身份与载荷摘要的完整确认。HTTP 请求体/响应体大小不是 TLS
+          握手线上字节数。
         </p>
         <SampleDetails :items="store.samplePage?.items ?? []" />
         <NPagination

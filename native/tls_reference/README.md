@@ -1,0 +1,110 @@
+# Reference TLS backend
+
+This backend keeps algorithm selection separate from the TLS library and the
+protocol mode. It installs into `.runtime/tls-reference/install`, leaving the
+original `.runtime/crypto/install` runtime intact. Builds, probes and C programs
+run in WSL. Sources and object files are staged on the WSL filesystem for speed.
+
+## Protocol definitions
+
+The hybrid mode uses the existing wire groups from
+[RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html), published as an IETF
+Proposed Standard in August 2026:
+
+| KEM | Classical component | TLS NamedGroup | IANA value |
+| --- | --- | --- | --- |
+| ML-KEM-768 | X25519 | X25519MLKEM768 | 0x11ec |
+| ML-KEM-768 | secp256r1 | SecP256r1MLKEM768 | 0x11eb |
+| ML-KEM-1024 | secp384r1 | SecP384r1MLKEM1024 | 0x11ed |
+
+The OQS provider's existing implementations perform these combinations. The
+adapter never invents a group, concatenates secrets itself, or replaces the
+selected KEM with a different KEM. Other KEMs remain usable in the pure PQC mode
+when their Reference adapter and TLS handshake pass. Their private TLS
+codepoints remain experimental. The security-level filter describes the PQC
+component's declared NIST category; classical security bits are kept separate.
+
+RFC 10024 defines hybrid key agreement; it does not require two authentication
+signatures. The signature selection controls TLS CertificateVerify. Pure PQC
+mode additionally requires a PQC leaf certificate and a PQC CA chain. A PQC leaf
+signed by an ECDSA CA is not accepted as an entirely PQC authentication chain.
+
+## Implementation policy
+
+`build.py` verifies the existing lock's OpenSSL source archive and configures
+OpenSSL 3.5.9 with `no-asm no-ml-kem no-ml-dsa no-slh-dsa`. Disabling its built-in
+PQC implementations prevents the TLS stack from bypassing the selected official
+Reference C modules.
+
+`provider.py` uses the locked liboqs 0.16.0 / oqs-provider 0.11.0 sources. All
+bundled liboqs PQC implementations are disabled. Its OQS constructors instead
+load the verified ABI modules declared by `native/nist/registry.json` and
+`ngcc-pilot/registry.json`. Runtime CPU dispatch is disabled, the compilation
+target is generic, and hash/AES helper calls use the same no-assembly OpenSSL.
+The build audits compilation commands for optimized instruction flags,
+assembly, and accidental bundled PQC source files.
+
+The two Aigis modules preserve the unmodified official Reference SHA3 sources.
+Their successful normal round trips permit functional TLS integration; known
+upstream defects and failed diagnostics stay in the algorithm evidence. The
+bridge preserves `euf_cma=false` / `ind_cca=false` instead of claiming those
+security properties from functional success. These metadata flags do not
+disable functional TLS registration.
+
+An integration patch guards oqs-provider's OpenSSL-version-based ML-KEM
+suppression with `OPENSSL_NO_ML_KEM`. This lets the provider supply ML-KEM when
+OpenSSL's own ML-KEM was explicitly removed; it does not change the algorithm
+or protocol. A second adapter reuses OpenSSL's existing standard PQC OID records
+and exposes the corresponding provider algorithm aliases for certificate
+encoding, decoding and signing. It avoids treating existing OID metadata as an
+available native algorithm. The generator also omits automatic historical hybrid combinations
+and keeps only the three existing RFC 10024 groups.
+
+## SM2
+
+The portable OpenSSL build supports SM2 signing and verification through EVP.
+`probe.py` verifies a real signature and rejects an altered message. The same
+probe checks that `sm2sig_sm3` is not accepted as a TLS SignatureScheme by this
+locked OpenSSL/OQS stack. SM2 remains listed in the UI with a concise unavailable
+reason. EVP support is not reported as TLS support.
+
+[RFC 8998](https://www.rfc-editor.org/rfc/rfc8998.html) is an informational
+specification for an SM TLS 1.3 profile (including SM2, SM3 and SM4). It is not
+TLCP, and neither protocol is silently substituted for ordinary TLS 1.3. Future
+TLS backends can register their actual support independently. See also the
+[OpenSSL SM2 EVP documentation](https://docs.openssl.org/3.5/man7/EVP_PKEY-SM2/).
+
+## Commands
+
+From the repository root in WSL:
+
+```sh
+.runtime/tools/just --justfile native/tls_reference/Justfile build
+.runtime/tools/just --justfile native/tls_reference/Justfile provider
+.runtime/tools/just --justfile native/tls_reference/Justfile probe
+.runtime/tools/just --justfile native/tls_reference/Justfile handshake
+.runtime/tools/just --justfile native/tls_reference/Justfile application
+.runtime/tools/just --justfile native/tls_reference/Justfile check
+```
+
+The provider command requires the algorithm adapters to have completed their
+primitive checks. It can be rerun as more eligible algorithms are integrated.
+These commands do not restart any service. Build reports contain artifact
+hashes and the implementation policy. Heavy runtime verification is called only
+after an experiment starts; the page catalog is a cheap declaration.
+Stop any service using this prefix before rebuilding the provider: replacing a
+shared library while it is mapped by a running process can invalidate that process.
+
+`handshake` tests every included signature with ML-KEM-768, every included KEM
+with ML-DSA-65, and all three RFC 10024 groups. Each signature receives a same
+algorithm PQC CA and leaf certificate. Its successful IDs are written to
+`provider-build-report.json.tls_available_ids`; merely compiling a module does
+not make it available in TLS. `application` reuses those test certificates for
+fresh HTTPS transfers through the separately built curl and Nginx binaries,
+checking the actual negotiated group and forbidding session reuse.
+
+`validation-report.json` links the exact provider, handshake and application
+reports by SHA-256 and lists the algorithm IDs that passed both verification
+stages. Application verification refuses stale handshake evidence from a
+different provider build. Failed algorithms retain their registry IDs, stages
+and diagnostic reasons; a successful module build alone is not TLS support.

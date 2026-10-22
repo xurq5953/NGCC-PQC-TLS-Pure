@@ -278,6 +278,9 @@ class RegistryRunner:
     """One upper-layer API for exact triples across closed native groups."""
     def __init__(self):
         self.runners = [NativeRunner(group) for group in ('baseline', 'aigis', 'kem')]
+        from native.ngcc.runner import NgccRunner, registrations
+        from native.ngcc.build_native import binary_path
+        self.runners.extend(NgccRunner(row) for row, _ in registrations() if binary_path(row).is_file())
         self.manifests = [manifest for runner in self.runners for manifest in runner.manifests]
         self._capabilities = [cap for runner in self.runners for cap in runner._capabilities]
 

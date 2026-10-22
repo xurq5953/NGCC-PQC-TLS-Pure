@@ -55,6 +55,34 @@ class RegistryRunner:
             self.runners.append(runner)
             self.manifests.extend(runner.manifests)
             self._capabilities.extend(runner._capabilities)
+        # NGCC ZIP-backed modules have their own build provenance. They reuse
+        # the native task protocol without changing the frozen baseline build.
+        from native.ngcc.runner import NgccRunner, registrations
+        from native.ngcc.build_native import binary_path
+        for row, manifest in registrations():
+            validate('algorithm_manifest', manifest)
+            binary = binary_path(row)
+            if binary.is_symlink():
+                raise ContractError('SOURCE_UNVERIFIED', 'NGCC native binary is symlinked')
+            if not binary.exists():
+                self.manifests.append(manifest)
+                self._capabilities.append(self._unavailable(manifest))
+                continue
+            try:
+                runner = NgccRunner(row)
+            except ContractError as error:
+                if error.code not in {'SELFTEST_FAILED', 'NATIVE_FAILURE', 'NATIVE_TIMEOUT', 'RESULT_INCOMPLETE'}:
+                    raise
+                value = self._unavailable(manifest)
+                checksum = hashlib.sha256(binary.read_bytes()).hexdigest()
+                value.update(built=True, reason_code=error.code, binary_sha256=checksum, build_id='ngcc-' + checksum[:24])
+                validate('effective_capabilities', value)
+                self.manifests.append(manifest)
+                self._capabilities.append(value)
+                continue
+            self.runners.append(runner)
+            self.manifests.extend(runner.manifests)
+            self._capabilities.extend(runner._capabilities)
         triples = [tuple(item[k] for k in ('algorithm_id','parameter_set_id','implementation_id')) for item in self.manifests]
         if len(triples) != len(set(triples)):
             raise ContractError('CONTENT_CONFLICT', 'Native registry contains ambiguous declarations')

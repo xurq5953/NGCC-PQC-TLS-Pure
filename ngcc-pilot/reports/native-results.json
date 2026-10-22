@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "scope": "NGCC native task ABI; not TLS qualification",
+  "results": [
+    {
+      "id": "bit-128-shake",
+      "status": "pass",
+      "binary_sha256": "eb11e95f832d91f30039a38677d0fb15aa2dbbe9a1e6d89ee9f00a9a7b3dca49",
+      "module_sha256": "4153e3ff46d434f0683e90daef28a52c6ca91181ccfd99aca15a5df9c2868940",
+      "checks": [
+        "runtime selftest",
+        "keygen",
+        "three-message batch including empty",
+        "tampered signature rejected",
+        "cancellation reaped child"
+      ]
+    },
+    {
+      "id": "compass-sig-128-shake",
+      "status": "pass",
+      "binary_sha256": "d4a180373de7991a9ea443f480590c245e90abe1324958c29986994dacf32338",
+      "module_sha256": "ec3f3b9f06dbfb429db19736348af8ae61db8b6987b448ab0bb71cebc5abd9be",
+      "checks": [
+        "runtime selftest",
+        "keygen",
+        "three-message batch including empty",
+        "tampered signature rejected",
+        "cancellation reaped child"
+      ]
+    },
+    {
+      "id": "darts-128-shake",
+      "status": "pass",
+      "binary_sha256": "29f7e32923903fd977d3fcea26d1b717d3e9949c638724df73fb6985cde43f08",
+      "module_sha256": "201860e782e9e5be22cade96bb51a013d6a12c500128335715d5aa15d9640be4",
+      "checks": [
+        "runtime selftest",
+        "keygen",
+        "three-message batch including empty",
+        "tampered signature rejected",
+        "cancellation reaped child"
+      ]
+    }
+  ]
+}

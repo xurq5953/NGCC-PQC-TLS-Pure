@@ -55,7 +55,6 @@ function display(value: unknown): string {
             <th>已确认</th>
             <th>在线链路 (ms)</th>
             <th>TCP / TLS (ms)</th>
-            <th>签名 / 验签 (ns)</th>
             <th>运行证据</th>
           </tr>
         </thead>
@@ -79,7 +78,6 @@ function display(value: unknown): string {
               {{ display(nested(item, 'curl', 'tcp_connect_observed_ms')) }} /
               {{ display(nested(item, 'curl', 'tls_phase_observed_ms')) }}
             </td>
-            <td>{{ display(item.sign_compute_ns) }} / {{ display(item.verify_compute_ns) }}</td>
             <td>
               <details>
                 <summary class="cursor-pointer whitespace-nowrap">完整证据</summary>

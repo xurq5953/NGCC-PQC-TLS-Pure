@@ -1,0 +1,112 @@
+"""Build locked OpenSSL without assembly or built-in PQC implementations."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+RUNTIME = ROOT / ".runtime/tls-reference"
+PREFIX = RUNTIME / "install"
+FLAGS = ["linux-x86_64", "shared", "no-asm", "no-ml-kem", "no-ml-dsa", "no-slh-dsa", "no-tests", "no-docs"]
+
+
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def run(command: list[str], label: str, cwd: Path) -> None:
+    logs = RUNTIME / "logs"
+    logs.mkdir(parents=True, exist_ok=True)
+    with (logs / (label + ".log")).open("w") as log:
+        result = subprocess.run(command, cwd=cwd, stdout=log, stderr=subprocess.STDOUT, check=False)
+    if result.returncode:
+        raise RuntimeError(f"{label} failed; see {logs / (label + '.log')}")
+
+
+def patch_provider(source: Path) -> None:
+    """Allow oqs-provider ML-KEM only when OpenSSL's ML-KEM is compiled out.
+
+    OQS 0.11.0 otherwise disables its ML-KEM unconditionally by OpenSSL version.
+    This is an integration change; no algorithm or wire format is changed.
+    """
+    path = source / "oqsprov/oqsprov.c"
+    content = path.read_text()
+    marker = "/* NGCC_REFERENCE_OPENSSL_WITHOUT_MLKEM */"
+    if marker in content:
+        return
+    old = '    if (strcmp("3.5.0", ossl_versionp) <= 0) {\n        sk_OPENSSL_STRING_push(rt_disabled_algs, "mlkem512");'
+    new = marker + "\n#ifndef OPENSSL_NO_ML_KEM\n" + old
+    if old not in content:
+        raise RuntimeError("Locked OQS ML-KEM suppression block changed")
+    content = content.replace(old, new, 1)
+    end = '        sk_OPENSSL_STRING_push(rt_disabled_algs, "mldsa87_ed448");\n    }'
+    if end not in content:
+        raise RuntimeError("Locked OQS ML-KEM suppression block end changed")
+    path.write_text(content.replace(end, end + "\n#endif", 1))
+
+
+def build() -> dict:
+    if sys.platform != "linux":
+        raise RuntimeError("Build C code in WSL/Linux")
+    lock = json.loads((ROOT / ".plan/environment.lock.json").read_text())
+    dependency = next(row for row in lock["dependencies"] if row["id"] == "openssl")
+    RUNTIME.mkdir(parents=True, exist_ok=True)
+    archive = RUNTIME / "openssl-source.tar"
+    if not archive.is_file() or digest(archive) != dependency["source_archive_sha256"]:
+        run(["git", "archive", "--format=tar", "--output=" + str(archive), dependency["commit"]], "archive", ROOT / dependency["source_directory"])
+    if digest(archive) != dependency["source_archive_sha256"]:
+        raise RuntimeError("Locked OpenSSL source checksum differs")
+    stage = Path(tempfile.mkdtemp(prefix="ngcc-tls-reference-openssl-"))
+    source = stage / "sources/openssl"
+    source.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(archive) as package:
+        package.extractall(source, filter="data")
+    build_dir = stage / "build/openssl"
+    build_dir.mkdir(parents=True, exist_ok=True)
+    flags = [*FLAGS, "--prefix=" + str(PREFIX), "--openssldir=" + str(PREFIX / "ssl"), "--libdir=lib", "-Wl,-rpath," + str(PREFIX / "lib")]
+    run(["perl", str(source / "Configure"), *flags], "configure", build_dir)
+    run(["make", "-j" + str(min(os.cpu_count() or 2, 8))], "build", build_dir)
+    run(["make", "install_sw"], "install", build_dir)
+    config = (PREFIX / "include/openssl/configuration.h").read_text()
+    for macro in ("OPENSSL_NO_ASM", "OPENSSL_NO_ML_KEM", "OPENSSL_NO_ML_DSA", "OPENSSL_NO_SLH_DSA"):
+        if "define " + macro not in config:
+            raise RuntimeError(f"Required build policy is absent: {macro}")
+    report = {
+        "schema": "tls-reference-build-1",
+        "backend_id": "oqs-reference",
+        "openssl_version": dependency["tag"],
+        "openssl_commit": dependency["commit"],
+        "source_archive_sha256": digest(archive),
+        "configure_flags": flags,
+        "built_in_pqc": False,
+        "assembly": False,
+        "pqc_implementation_policy": "official-reference-c-only",
+        "prefix": str(PREFIX),
+        "build_directory": str(build_dir),
+        "provider_ready": False,
+        "artifacts": {str(path.relative_to(ROOT)): digest(path) for path in (PREFIX / "bin/openssl", PREFIX / "lib/libssl.so.3", PREFIX / "lib/libcrypto.so.3")},
+    }
+    (RUNTIME / "build-report.json").write_text(json.dumps(report, indent=2) + "\n")
+    return report
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--patch-provider", type=Path)
+    args = parser.parse_args()
+    if args.patch_provider:
+        patch_provider(args.patch_provider)
+    else:
+        print(json.dumps(build(), indent=2))
+
+
+if __name__ == "__main__":
+    main()

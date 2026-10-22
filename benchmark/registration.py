@@ -14,20 +14,32 @@ from .store import Store, now
 from .types import TERMINAL, digest, parse_draft, uuid_text
 
 
-def qualify(owner_group: str) -> dict:
+def qualify(owner_group: str, profile_ids: list[str] | None = None) -> dict:
     store = Store()
     previous = store.read_json(store.group_path(uuid_text(owner_group)) / "config.json")
+    if previous.get("draft", {}).get("dataset", {}).get("source") != "auto":
+        raise ContractError("PROFILE_UNVERIFIED", "Qualification ownership must come from an existing synthetic group")
     owner = previous["owner_id"]
-    current = catalog.options(for_registration=True)
-    signature = next(
-        row["selection"] for row in current["signatures"] if row["selection"]["algorithm_id"] == "ml-dsa" and row["selection"]["parameter_set_id"] == "65" and row["capability"]["available"]
-    )
+    current = catalog.options(for_registration=True, tls_only=True, profile_ids=set(profile_ids) if profile_ids is not None else None)
+    selected = [row for row in current["bindings"] if row["available"] and (profile_ids is None or row["id"] in profile_ids)]
+    if not selected or (profile_ids is not None and (len(set(profile_ids)) != len(profile_ids) or {row["id"] for row in selected} != set(profile_ids))):
+        raise ContractError("PROFILE_UNVERIFIED", "Select bindings that have passed their current gateway handshake probe")
+    results = [_qualify_binding(store, owner, row, current) for row in selected]
+    return {
+        "qualification_group_ids": [row["qualification_group_id"] for row in results],
+        "qualified_profiles": [row["id"] for row in selected],
+        "confirmed_count": 100 * len(results),
+        "same_managed_worker_and_engine": True,
+    }
+
+
+def _qualify_binding(store: Store, owner: str, binding: dict, current: dict) -> dict:
     draft = parse_draft({
-        "spec_version": "bench-1",
+        "spec_version": "bench-3" if binding.get("reference") else "bench-2",
+        **({"tls_mode": binding["tls_mode"], "tls_backend_id": binding["tls_backend_id"], "security_level": 0, "classical_group": binding["classical_group"]} if binding.get("reference") else {}),
         "dataset": {"source": "auto", "dataset_id": None},
-        "message_signatures": [signature],
-        "key_establishment_ids": ["ke-x25519", "ke-x25519-mlkem768"],
-        "tls_authentication_ids": ["auth-ecdsa-p256", "auth-mldsa65"],
+        "key_establishment_ids": [binding["key_establishment_id"]],
+        "tls_authentication_ids": [binding["tls_authentication_id"]],
         "network_profile_ids": ["local"],
         "repetitions": 1,
     })
@@ -37,7 +49,12 @@ def qualify(owner_group: str) -> dict:
         str(uuid4()),
         draft,
         cases,
-        {"method": "fullchain-curl-v1", "purpose": "binding_qualification", "topologies": ["namespaces-v1"], "runtime_ids": sorted({case["tls_profile"]["runtime_id"] for case in cases})},
+        {
+            "method": "tls-curl-v1",
+            "purpose": "binding_qualification",
+            "topologies": sorted({case["network_profile"]["topology"] for case in cases}),
+            "runtime_ids": sorted({case["tls_profile"]["runtime_id"] for case in cases}),
+        },
     )
     group_id = admitted["group_id"]
     print(json.dumps({"qualification_group_id": group_id}), flush=True)
@@ -51,8 +68,8 @@ def qualify(owner_group: str) -> dict:
         raise ContractError("RESULT_INCOMPLETE", "Qualification has not finished; no availability proof written")
     samples = store.samples(group_id)
     config = store.group_config(owner, group_id)
-    if status["status"] != "completed" or len(samples) != 4:
-        raise ContractError("PROFILE_UNVERIFIED", "The same engine did not qualify all four bindings")
+    if status["status"] != "completed" or len(samples) != len(cases):
+        raise ContractError("PROFILE_UNVERIFIED", "The same engine did not qualify the selected binding")
     for case in config["cases"]:
         rows = [row for row in samples if row["case_id"] == case["case_id"]]
         sample = rows[0] if len(rows) == 1 else {}
@@ -60,7 +77,6 @@ def qualify(owner_group: str) -> dict:
         profile = gateway.resolve_profile(case["tls_profile_id"])
         if (
             sample.get("status") != "success"
-            or sample.get("verified_count") != 100
             or sample.get("confirmed_count") != 100
             or tls.get("actual_group") != profile["expected_group"]
             or not tls.get("client_peer_verified")
@@ -71,7 +87,7 @@ def qualify(owner_group: str) -> dict:
             "profile_id": profile["id"],
             "profile_fingerprint": digest(gateway.profile_facts(profile["id"])),
             "status": "success",
-            "verified_count": 100,
+            "method": "tls-curl-v1",
             "confirmed_count": 100,
             "group_id": group_id,
             "case_id": case["case_id"],
@@ -80,7 +96,7 @@ def qualify(owner_group: str) -> dict:
             "verified_at": now(),
         }
         store.write_json(gateway.RUNTIME / "bindings" / (profile["id"] + "-fullchain.json"), proof)
-    return {"qualification_group_id": group_id, "qualified_profiles": [case["tls_profile_id"] for case in config["cases"]], "confirmed_count": 400, "same_managed_worker_and_engine": True}
+    return {"qualification_group_id": group_id, "qualified_profiles": [case["tls_profile_id"] for case in config["cases"]], "confirmed_count": 100 * len(cases), "same_managed_worker_and_engine": True}
 
 
 def main() -> None:
@@ -88,7 +104,9 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("owner_group", help="Existing synthetic group whose owner receives this retained qualification group")
-    print(json.dumps(qualify(parser.parse_args().owner_group)))
+    parser.add_argument("--profile", action="append", dest="profile_ids", help="Exact profile to qualify; repeat for multiple profiles")
+    args = parser.parse_args()
+    print(json.dumps(qualify(args.owner_group, args.profile_ids)))
 
 
 if __name__ == "__main__":

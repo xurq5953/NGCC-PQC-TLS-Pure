@@ -1,0 +1,25 @@
+--- a/kem.c
++++ b/kem.c
+@@ -39,7 +39,7 @@
+ 
+ int mdkem_enc(uint8_t *pk, uint8_t *rnd,uint8_t *ss, uint8_t *ct)
+ {
+-	uint8_t  kr[SEED_BYTES];                                        /* Will contain key, coins */
++	uint8_t  kr[2*SEED_BYTES];                                        /* Will contain key, coins */
+ 	uint8_t buf[3 * SEED_BYTES];
+ 
+ 	memcpy(buf, rnd, SEED_BYTES);
+@@ -73,11 +73,11 @@
+ 
+ 	fail = verify(ct, cmp, CT_BYTES);
+ 
+-	memcpy(buf2, sk-SEED_BYTES, SEED_BYTES );
++	memcpy(buf2, sk+SK_BYTES-SEED_BYTES, SEED_BYTES );
+ 	memcpy(buf2 + SEED_BYTES, ct, CT_BYTES);
+ 	KDF(buf2, SEED_BYTES, buf2, SEED_BYTES + CT_BYTES);                                 /* overwrite coins in kr with H(c)  */
+ 
+-	cmov(buf, buf2, SEED_BYTES, fail);                  /* Overwrite pre-k with z on re-encryption failure */
++	cmov(ss, buf2, SEED_BYTES, fail);                  /* Overwrite pre-k with z on re-encryption failure */
+ 	fail = 0;
+   return 0;
+ }

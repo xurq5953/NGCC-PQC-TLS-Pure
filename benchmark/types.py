@@ -27,6 +27,17 @@ FIXED_POLICY = {
 }
 
 
+def tls_choices() -> tuple[tuple[str, ...], tuple[str, ...]]:
+    from .menu import bindings, options
+
+    rows = bindings()
+    menu = options()
+    return (
+        tuple(dict.fromkeys((*KEY_ESTABLISHMENTS, *(row["key_establishment_id"] for row in rows), *(row["id"] for row in menu["key_establishments"])))),
+        tuple(dict.fromkeys((*AUTHENTICATIONS, *(row["tls_authentication_id"] for row in rows), *(row["id"] for row in menu["signatures"])))),
+    )
+
+
 def canonical(value: Any) -> bytes:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
 
@@ -79,22 +90,37 @@ class Draft:
     tls_authentication_ids: tuple[str, ...]
     network_profile_ids: tuple[str, ...]
     repetitions: int
+    spec_version: str = "bench-1"
+    tls_mode: str = "hybrid"
+    tls_backend_id: str = "oqs-reference"
+    security_level: int = 0
+    classical_group: str | None = "x25519"
 
     def to_dict(self) -> dict:
         return {
-            "spec_version": "bench-1",
+            "spec_version": self.spec_version,
             "dataset": {"source": self.dataset_source, "dataset_id": self.dataset_id},
-            "message_signatures": [item.to_dict() for item in self.signatures],
+            **({"message_signatures": [item.to_dict() for item in self.signatures]} if self.spec_version == "bench-1" else {}),
             "key_establishment_ids": list(self.key_establishment_ids),
             "tls_authentication_ids": list(self.tls_authentication_ids),
             "network_profile_ids": list(self.network_profile_ids),
             "repetitions": self.repetitions,
+            **(
+                {"tls_mode": self.tls_mode, "tls_backend_id": self.tls_backend_id, "security_level": self.security_level, "classical_group": self.classical_group}
+                if self.spec_version == "bench-3"
+                else {}
+            ),
         }
 
 
 def parse_draft(value: Any) -> Draft:
-    value = exact(value, {"spec_version", "dataset", "message_signatures", "key_establishment_ids", "tls_authentication_ids", "network_profile_ids", "repetitions"})
-    if value["spec_version"] != "bench-1":
+    reference = isinstance(value, dict) and value.get("spec_version") == "bench-3"
+    tls_only = isinstance(value, dict) and value.get("spec_version") in {"bench-2", "bench-3"}
+    fields = {"spec_version", "dataset", "key_establishment_ids", "tls_authentication_ids", "network_profile_ids", "repetitions"}
+    if reference:
+        fields |= {"tls_mode", "tls_backend_id", "security_level", "classical_group"}
+    value = exact(value, fields if tls_only else fields | {"message_signatures"})
+    if value["spec_version"] not in {"bench-1", "bench-2", "bench-3"}:
         raise ContractError("SCHEMA_INVALID", "Unsupported benchmark specification", "spec_version")
     data = exact(value["dataset"], {"source", "dataset_id"}, "dataset")
     if data["source"] not in ("auto", "existing"):
@@ -104,8 +130,8 @@ def parse_draft(value: Any) -> Draft:
             raise ContractError("SCHEMA_INVALID", "Automatic data cannot specify an existing ID", "dataset.dataset_id")
     else:
         uuid_text(data["dataset_id"])
-    signatures = value["message_signatures"]
-    if not isinstance(signatures, list) or not 1 <= len(signatures) <= 200:
+    signatures = [] if tls_only else value["message_signatures"]
+    if not tls_only and (not isinstance(signatures, list) or not 1 <= len(signatures) <= 200):
         raise ContractError("EMPTY_SELECTION", "Select at least one exact message signature", "message_signatures")
     leaves = []
     for item in signatures:
@@ -118,16 +144,31 @@ def parse_draft(value: Any) -> Draft:
     repetitions = value["repetitions"]
     if type(repetitions) is not int or not 1 <= repetitions <= 100:
         raise ContractError("LIMIT_EXCEEDED", "Repetitions must be an integer from 1 to 100", "repetitions")
+    key_establishments, authentications = tls_choices()
+    if reference:
+        from profiles.tls.backends import registered
+
+        if value["tls_mode"] not in {"pure_pqc", "hybrid"} or value["tls_backend_id"] not in registered():
+            raise ContractError("INVALID_EXPERIMENT_SELECTION", "Unknown TLS mode or backend", "tls_mode")
+        if type(value["security_level"]) is not int or value["security_level"] not in range(6):
+            raise ContractError("INVALID_EXPERIMENT_SELECTION", "NIST minimum security category must be 0 through 5", "security_level")
+        if value["classical_group"] not in ({None} if value["tls_mode"] == "pure_pqc" else {"x25519", "p256", "p384"}):
+            raise ContractError("INVALID_EXPERIMENT_SELECTION", "Classical key exchange must match TLS mode", "classical_group")
     draft = Draft(
         data["source"],
         data["dataset_id"],
         tuple(sorted(leaves, key=lambda item: tuple(item.to_dict()[key] for key in TRIPLE))),
-        choices(value["key_establishment_ids"], KEY_ESTABLISHMENTS, "key_establishment_ids"),
-        choices(value["tls_authentication_ids"], AUTHENTICATIONS, "tls_authentication_ids"),
+        choices(value["key_establishment_ids"], key_establishments, "key_establishment_ids"),
+        choices(value["tls_authentication_ids"], authentications, "tls_authentication_ids"),
         choices(value["network_profile_ids"], NETWORKS, "network_profile_ids"),
         repetitions,
+        value["spec_version"],
+        value.get("tls_mode", "hybrid"),
+        value.get("tls_backend_id", "oqs-reference"),
+        value.get("security_level", 0),
+        value.get("classical_group", "x25519"),
     )
-    case_count = len(draft.signatures) * len(draft.key_establishment_ids) * len(draft.tls_authentication_ids) * len(draft.network_profile_ids)
+    case_count = (1 if tls_only else len(draft.signatures)) * len(draft.key_establishment_ids) * len(draft.tls_authentication_ids) * len(draft.network_profile_ids)
     if case_count > 200 or case_count * repetitions > 1000:
         raise ContractError("EXPERIMENT_LIMIT_EXCEEDED", "At most 200 cases and 1000 full-chain repeats are allowed", "draft")
     return draft

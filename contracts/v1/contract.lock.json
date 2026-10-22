@@ -16,7 +16,7 @@
     },
     {
       "path": "contracts/v1/capability-fragments.json",
-      "sha256": "42d709af66da0d7752ae4028fbeb5575fa906d64fa66b7c5184c137610c14390"
+      "sha256": "c0563a314efbc9fb5147ef949336a416984f05f50096ead8acdcac1ab3208356"
     },
     {
       "path": "contracts/v1/control-api-map.json",
@@ -160,27 +160,27 @@
     },
     {
       "path": "contracts/v1/generated/boundary-fixtures.json",
-      "sha256": "f842b24ee32aacf2bbbfa7a1c8485a1f98e766b4e058f29b41a2ab602b769789"
+      "sha256": "7fd5455b2962c1e7f739f78bff5443cc4fb9f99f5f581e45615299b4aa880be0"
     },
     {
       "path": "contracts/v1/generated/boundary.ts",
-      "sha256": "999d76473ed572c70a282956f87dc28933974e5d49b18b41fd25846bbfcc0ab0"
+      "sha256": "3d522a6791594e30d984946ca84fa380162c725a8e9f40667a69628b4219c7b2"
     },
     {
       "path": "contracts/v1/generated/contracts.ts",
-      "sha256": "e5397403a7754bbf247f30330169f4d8fb68f96aa6530e362f7e42eb0d73e961"
+      "sha256": "8d0df4a5d90216e63a9719bcd9a4e8736af0bf00206cd3991ad93e6e452da887"
     },
     {
       "path": "contracts/v1/generated/field-map.json",
-      "sha256": "53ddf07c00b46aae09dbe4429b552a2ce79291ab7ffb8648d4457e1cec7bc3a5"
+      "sha256": "f64a78018501a5c3a517043215418bf6e0566a447b3023614e6636a8bd032d8f"
     },
     {
       "path": "contracts/v1/generated/models.py",
-      "sha256": "e30b178d397eb048e1025c34e8462d67d1478697e9e3a41630930f7510f8fa3c"
+      "sha256": "cd2a5c3a168d6321f20fb31cd6272bf029fe831450e68d46d7f2b7055226bdcb"
     },
     {
       "path": "contracts/v1/schema.json",
-      "sha256": "9d96889c5d089a81443c44bc9b83635c7df1eb4b85dca17818ae2f70823f8597"
+      "sha256": "0ee8e08ee15570b146a18245d3e2ff948b13f828ce49b001d1385ea04d737f2e"
     },
     {
       "path": "contracts/v1/vectors/ascii/dataset.bin",
@@ -215,6 +215,6 @@
       "sha256": "e66dcf141762503e447cb765830bc25bea66bc803d9fc0ac7df8cd32cf5d2b8f"
     }
   ],
-  "contract_sha256": "ca0977da361881bc8c91d5547e342e44f5c7f5f1503414f8599b6ab612a7d9fd",
+  "contract_sha256": "f13c2ae093beb11e2bafd4ec495f5f349b7c0b1fc364a7285f3302c196ab0932",
   "runtime_capabilities_included": false
 }

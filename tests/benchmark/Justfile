@@ -14,3 +14,57 @@ pure-bundle:
 ui-check:
     @cd "{{justfile_directory()}}/../.." && .runtime/tools/just --justfile tests/ui/pqc/Justfile sync
     @bash "{{justfile_directory()}}/check-frontend.sh"
+
+# Focused NGCC catalog, evidence, environment and baseline gateway regression checks.
+ngcc-check:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m unittest tests.benchmark.test_ngcc_api tests.benchmark.test_ngcc_bindings tests.benchmark.test_f04_bindings tests.benchmark.test_f04_gateway_recovery tests.benchmark.test_f03_gateway_log tests.benchmark.test_f02_core
+
+# Read-only current NGCC evidence and benchmark binding inventory.
+ngcc-status:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -c "import json; from profiles.tls import ngcc, benchmark_gateway as g, benchmark_materials as m; a=ngcc.metadata(); b=ngcc.bindings(); print(json.dumps({'algorithms':len(a),'primitive_pass':sum(r['primitive_status']=='pass' for r in a),'evp_pass':sum(r['evp_status']=='pass' for r in a),'tls_pass':sum(r['tls_status']=='pass' for r in a),'ngcc_bindings':len(b),'all_bindings':len(g.registry()),'authentication_types':len(m.algorithms()),'profiles':[r['id'] for r in b]}))"
+
+# Real browser regression against the managed service and a retained synthetic group.
+ngcc-ui:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/node-v24.16.0-linux-x64/bin/node tests/benchmark/ngcc-browser.mjs
+
+aigis-ui:
+    @cd "{{justfile_directory()}}/../.." && NGCC_UI_AIGIS=1 .runtime/tools/node-v24.16.0-linux-x64/bin/node tests/benchmark/ngcc-browser.mjs
+
+# Explicit incremental leaf creation; does not start or reload a gateway.
+ngcc-materials:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m profiles.tls.benchmark_materials
+
+# Requires the existing managed worker and the selected gateway probe to be ready.
+ngcc-qualify owner_group profile:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m benchmark.registration "{{owner_group}}" --profile "{{profile}}"
+
+# All current verified NGCC combinations, with aggregate evidence and no messages.
+ngcc-qualify-all owner_group:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m tests.benchmark.qualify_ngcc "{{owner_group}}"
+
+# Restore only stale baseline qualifications after a gateway identity change.
+ngcc-restore-baseline owner_group:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m tests.benchmark.qualify_ngcc "{{owner_group}}" --restore-baseline
+
+ngcc-format:
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format benchmark/menu.py benchmark/engine.py benchmark/store.py benchmark/receiver.py benchmark/results.py benchmark/export.py app/business/pqc/benchmark_api/receiver.py
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix benchmark/menu.py benchmark/engine.py benchmark/store.py benchmark/receiver.py benchmark/results.py benchmark/export.py app/business/pqc/benchmark_api/receiver.py
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format benchmark/types.py benchmark/catalog.py benchmark/registration.py benchmark/transport.py profiles/tls/benchmark_gateway.py profiles/tls/benchmark_materials.py profiles/tls/ngcc.py profiles/tls/inspection.py tools/transport/curl.py tests/benchmark/test_ngcc_bindings.py tests/benchmark/test_ngcc_api.py tests/benchmark/qualify_ngcc.py app/business/pqc/benchmark_api/control.py app/business/pqc/benchmark_api/service.py
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix benchmark/types.py benchmark/catalog.py benchmark/registration.py benchmark/transport.py profiles/tls/benchmark_gateway.py profiles/tls/benchmark_materials.py profiles/tls/ngcc.py profiles/tls/inspection.py tools/transport/curl.py tests/benchmark/test_ngcc_bindings.py tests/benchmark/test_ngcc_api.py tests/benchmark/qualify_ngcc.py app/business/pqc/benchmark_api/control.py app/business/pqc/benchmark_api/service.py
+
+reference-check:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m unittest tests.benchmark.test_reference_selection tests.benchmark.test_ngcc_api tests.benchmark.test_ngcc_bindings tests.benchmark.test_f02_core native.tls_reference.test_reference
+
+reference-format:
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format benchmark/reference_catalog.py profiles/tls/reference_bindings.py profiles/tls/reference_materials.py native/tls_reference/transport_build.py tests/benchmark/test_reference_selection.py
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix benchmark/reference_catalog.py profiles/tls/reference_bindings.py profiles/tls/reference_materials.py native/tls_reference/transport_build.py tests/benchmark/test_reference_selection.py
+
+
+reference-materials-nist:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -c "from profiles.tls.reference_materials import prepare; from native.nist.catalog import algorithms; result=prepare([r['canonical_id'] for r in algorithms() if r['kind']=='signature']); print('Reference PQC CA/leaf pairs:', len(result))"
+
+reference-materials:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -c "from profiles.tls.reference_materials import prepare; result=prepare(); print('Reference CA/leaf pairs:', len(result))"
+
+reference-qualify owner_group:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m tests.benchmark.qualify_reference "{{owner_group}}"

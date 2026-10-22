@@ -4,20 +4,30 @@ from __future__ import annotations
 
 import itertools
 import json
+from collections.abc import Callable
 from copy import deepcopy
 
 from profiles.tls import benchmark_gateway as gateway
+from profiles.tls import ngcc
+from profiles.tls.inspection import inspection
 from tools.contracts.errors import ContractError
 
 from .native import runner
-from .types import AUTHENTICATIONS, FIXED_POLICY, KEY_ESTABLISHMENTS, TRIPLE, Draft
+from .types import FIXED_POLICY, TRIPLE, Draft, tls_choices
 
 
-def options(*, for_registration: bool = False) -> dict:
-    native = runner()
+def options(*, for_registration: bool = False, progress: Callable[[str], None] | None = None, tls_only: bool = False, draft: Draft | None = None, profile_ids: set[str] | None = None) -> dict:
+    with inspection():
+        return _options(for_registration=for_registration, progress=progress, tls_only=tls_only, draft=draft, profile_ids=profile_ids)
+
+
+def _options(*, for_registration: bool = False, progress: Callable[[str], None] | None = None, tls_only: bool = False, draft: Draft | None = None, profile_ids: set[str] | None = None) -> dict:
+    if progress:
+        progress("algorithms")
+    native = None if tls_only else runner()
     metadata = json.loads((gateway.ROOT / "profiles/algorithms/parameter-metadata.json").read_text())
     signatures = []
-    for manifest in sorted(native.manifests, key=lambda row: tuple(row[key] for key in TRIPLE)):
+    for manifest in sorted(native.manifests if native else [], key=lambda row: tuple(row[key] for key in TRIPLE)):
         if manifest["kind"] != "signature":
             continue
         capability = next(row for row in native._capabilities if all(row[key] == manifest[key] for key in TRIPLE))
@@ -26,19 +36,42 @@ def options(*, for_registration: bool = False) -> dict:
             {"classification_id": "unknown", "label": "来源未登记", "scheme": "unknown", "value": None, "source_ref": None},
         )
         signatures.append({"selection": {key: manifest[key] for key in TRIPLE}, "manifest": deepcopy(manifest), "capability": deepcopy(capability), "security_classification": classification})
+    if progress:
+        progress("tls")
     bindings = []
     for row in gateway.registry():
+        if profile_ids is not None and row["id"] not in profile_ids:
+            continue
+        if draft is not None and (row["key_establishment_id"] not in draft.key_establishment_ids or row["tls_authentication_id"] not in draft.tls_authentication_ids):
+            continue
+        if (
+            draft is not None
+            and draft.spec_version == "bench-3"
+            and (row.get("tls_mode") != draft.tls_mode or row.get("tls_backend_id") != draft.tls_backend_id or row.get("classical_group") != draft.classical_group)
+        ):
+            continue
         try:
-            profile = gateway.resolve_profile(row["id"], require_full_chain=not for_registration)
+            if row.get("reference"):
+                gateway.probe(row["id"], force=True)
+            profile = gateway.resolve_profile(row["id"], require_full_chain=not for_registration and not row.get("reference"))
             bindings.append({**row, "available": True, "reason_code": None, "reason": None, "profile": profile})
         except (ContractError, OSError, RuntimeError, ValueError) as error:
             bindings.append({**row, "available": False, "reason_code": error.code if isinstance(error, ContractError) else "PROFILE_UNVERIFIED", "reason": str(error), "profile": None})
     key_labels = {"ke-x25519": "X25519", "ke-x25519-mlkem768": "X25519 + ML-KEM-768"}
     auth_labels = {"auth-ecdsa-p256": "ECDSA P-256", "auth-mldsa65": "ML-DSA-65叶子认证 + ECDSA CA"}
-    keys = [{"id": key, "label": key_labels[key], "available": any(row["available"] and row["key_establishment_id"] == key for row in bindings)} for key in KEY_ESTABLISHMENTS]
-    auth = [{"id": key, "label": auth_labels[key], "available": any(row["available"] and row["tls_authentication_id"] == key for row in bindings)} for key in AUTHENTICATIONS]
+    key_labels.update(ngcc.labels("kem"))
+    auth_labels.update(ngcc.labels("signature"))
+    from .reference_catalog import choices
+
+    key_labels.update({row["id"]: row["label"] for row in choices("kem")})
+    auth_labels.update({row["id"]: row["label"] for row in choices("signature")})
+    key_ids, auth_ids = tls_choices()
+    keys = [{"id": key, "label": key_labels[key], "available": any(row["available"] and row["key_establishment_id"] == key for row in bindings)} for key in key_ids]
+    auth = [{"id": key, "label": auth_labels[key], "available": any(row["available"] and row["tls_authentication_id"] == key for row in bindings)} for key in auth_ids]
     from .network import capability, presets
 
+    if progress:
+        progress("network")
     network_capability = capability()
     networks = [
         {
@@ -55,6 +88,14 @@ def options(*, for_registration: bool = False) -> dict:
         "key_establishments": keys,
         "tls_authentications": auth,
         "bindings": bindings,
+        "ngcc_algorithms": [
+            {
+                **item,
+                "available": any(row["available"] and item["id"] in (row.get("kem_id"), row.get("signature_id")) for row in bindings),
+                "fullchain_status": "pass" if any(row["available"] and not for_registration and item["id"] in (row.get("kem_id"), row.get("signature_id")) for row in bindings) else "not_run",
+            }
+            for item in ([] if gateway.reference_active() else ngcc.metadata())
+        ],
         "network_profiles": networks,
         "fixed_policy": FIXED_POLICY,
         "limits": {"cases": 200, "repeats": 1000, "repetitions": 100},
@@ -63,25 +104,45 @@ def options(*, for_registration: bool = False) -> dict:
 
 def expand(draft: Draft, catalog: dict) -> list[dict]:
     rows = []
-    for signature, ke, auth, network in itertools.product(draft.signatures, draft.key_establishment_ids, draft.tls_authentication_ids, draft.network_profile_ids):
-        native = next((row for row in catalog["signatures"] if row["selection"] == signature.to_dict()), None)
-        if native is None or not native["capability"]["available"]:
+    if draft.spec_version == "bench-3":
+        from .reference_catalog import validate
+
+        validate(draft)
+    ngcc_selected = any(key.startswith("ke-ngcc-") for key in draft.key_establishment_ids) or any(key.startswith("auth-ngcc-") for key in draft.tls_authentication_ids)
+    if (ngcc_selected or draft.spec_version == "bench-3") and draft.network_profile_ids != ("local",):
+        raise ContractError("PROFILE_UNVERIFIED", "NGCC profiles currently support the local network preset only", "network_profile_ids")
+    for signature, ke, auth, network in itertools.product(
+        draft.signatures if draft.spec_version == "bench-1" else (None,), draft.key_establishment_ids, draft.tls_authentication_ids, draft.network_profile_ids
+    ):
+        native = next((row for row in catalog["signatures"] if signature is not None and row["selection"] == signature.to_dict()), None)
+        if signature is not None and (native is None or not native["capability"]["available"]):
             raise ContractError("NATIVE_UNAVAILABLE", "An exact selected signature is unavailable", "message_signatures")
-        binding = next((row for row in catalog["bindings"] if row["key_establishment_id"] == ke and row["tls_authentication_id"] == auth), None)
+        binding = next(
+            (
+                row
+                for row in catalog["bindings"]
+                if row["key_establishment_id"] == ke
+                and row["tls_authentication_id"] == auth
+                and (
+                    draft.spec_version != "bench-3"
+                    or (row.get("tls_mode") == draft.tls_mode and row.get("tls_backend_id") == draft.tls_backend_id and row.get("classical_group") == draft.classical_group)
+                )
+            ),
+            None,
+        )
         if binding is None or not binding["available"]:
             raise ContractError("PROFILE_UNVERIFIED", f"TLS pairing {auth} / {ke} is unavailable: {binding['reason'] if binding else 'binding is not registered'}", "tls_authentication_ids")
         net = next((row for row in catalog["network_profiles"] if row["id"] == network), None)
         if net is None or not net["available"]:
             raise ContractError("PROFILE_UNVERIFIED", f"Network preset {network} is unavailable", "network_profile_ids")
         rows.append({
-            "signature": signature.to_dict(),
-            "capability": native["capability"],
+            **({"signature": signature.to_dict(), "capability": native["capability"]} if signature is not None else {}),
             "key_establishment_id": ke,
             "tls_authentication_id": auth,
             "tls_profile_id": binding["id"],
             "tls_profile": binding["profile"],
             "network_profile_id": network,
-            "network_profile": net,
+            "network_profile": {**net, "topology": "loopback-v1"} if ngcc_selected or binding.get("reference") else net,
         })
     return rows
 

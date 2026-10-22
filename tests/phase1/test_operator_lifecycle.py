@@ -71,8 +71,10 @@ def test_partial_start_safely_stops_before_one_retry(monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(network, "prepare_runtime", lambda: events.append("network"))
     monkeypatch.setattr(operator.assets, "_read_manifest", lambda: {})
     monkeypatch.setattr(life, "_assert_port_free", lambda p: None)
-    monkeypatch.setattr(manager, "start", lambda p: events.append("start"))
+    spawn = Mock(side_effect=lambda *a, **kw: events.append("start"))
+    monkeypatch.setattr(manager, "start", spawn)
     assert operator.start()["status"] == "running"
+    spawn.assert_called_once_with("main", report_progress=True)
     assert events == ["stop", "network", "start"]
 
 

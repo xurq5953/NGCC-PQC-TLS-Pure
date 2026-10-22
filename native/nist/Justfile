@@ -1,0 +1,14 @@
+set working-directory := "../.."
+
+fetch:
+    bash native/nist/acquire.sh
+
+build:
+    .runtime/tools/uv run --no-project python native/nist/build.py build
+
+check:
+    .runtime/tools/uv run --no-project python native/nist/build.py check
+
+format:
+    bash -c 'UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format native/nist'
+    bash -c 'UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix native/nist'

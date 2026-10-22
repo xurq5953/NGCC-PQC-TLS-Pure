@@ -1,0 +1,49 @@
+{
+  "status": "primitive_smoke_passed",
+  "tls_status": "not_implemented",
+  "future_error_mapping": "NGCC_OK -> OQS_SUCCESS -> provider 1; every NGCC error including explicit decapsulation -1 -> OQS_ERROR -> provider 0, regardless of whether a rejection secret was written",
+  "upstream_files_modified": false,
+  "build_entrypoint": "python3 adapters/other_kem/build.py",
+  "cmake_status": "provided_not_executed_environment_has_no_cmake",
+  "toolchain": "GCC 13.3.0 / Linux x86-64",
+  "algorithms": [
+    {
+      "algorithm_id": "NEV",
+      "parameter_id": "NEV-C1",
+      "implementation_id": "Reference-SHA3",
+      "module": "build/modules/ngcc_nev_reference.so",
+      "getter": "ngcc_nev_get_v1",
+      "build_defines": ["PARAMS=10", "USE_SHA3"],
+      "public_key_bytes": 615,
+      "secret_key_bytes": 1246,
+      "ciphertext_bytes": 615,
+      "shared_secret_bytes": 16,
+      "roundtrip_trials": 16,
+      "roundtrip_passed": 16,
+      "rejection_behavior": "upstream explicit rejection; error returned and output unchanged",
+      "kat_status": "not_run; bundled KAT is ICCS hash branch, this module uses the official SHA3 runtime branch",
+      "evp_status": "not_implemented",
+      "tls_status": "not_implemented"
+    },
+    {
+      "algorithm_id": "NSS-HQC",
+      "parameter_id": "HQC-128",
+      "implementation_id": "Reference",
+      "module": "build/modules/ngcc_nss_hqc_reference.so",
+      "getter": "ngcc_nss_hqc_get_v1",
+      "public_key_bytes": 3713,
+      "secret_key_bytes": 3777,
+      "ciphertext_bytes": 5185,
+      "shared_secret_bytes": 32,
+      "roundtrip_trials": 16,
+      "roundtrip_passed": 16,
+      "rejection_behavior": "upstream rejection secret computed while explicit -1 return is preserved",
+      "hash_backend": "unchanged upstream SHAKE256 / SHA3-512",
+      "concurrency": "serialized reference operations to protect upstream lazy GF tables",
+      "upstream_review_items": ["README requires algorithm-group confirmation of k1=16 vs kappa=256 message-length interpretation", "params.h marks parameters provisional", "Optimized implementation is currently a byte-identical portable baseline per upstream README"],
+      "kat_status": "not_run",
+      "evp_status": "not_implemented",
+      "tls_status": "not_implemented"
+    }
+  ]
+}

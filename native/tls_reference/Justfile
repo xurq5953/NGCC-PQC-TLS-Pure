@@ -1,0 +1,31 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+# Build a separate OpenSSL prefix; never reloads or restarts a service.
+build:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m native.tls_reference.build
+
+probe:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m native.tls_reference.probe
+
+# Requires official adapter module builds and the portable OpenSSL prefix.
+provider args='':
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project --with PyYAML==6.0.2 --with Jinja2==3.1.6 --with tabulate==0.9.0 python -m native.tls_reference.provider {{args}}
+
+check:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m unittest native.tls_reference.test_reference
+
+handshake args='':
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m native.tls_reference.handshake {{args}}
+
+application:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m native.tls_reference.application
+
+format:
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format native/tls_reference/application.py
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix native/tls_reference/application.py
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format native/tls_reference/build.py native/tls_reference/provider.py native/tls_reference/probe.py native/tls_reference/handshake.py native/tls_reference/test_reference.py profiles/tls/backends/reference.py
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix native/tls_reference/build.py native/tls_reference/provider.py native/tls_reference/probe.py native/tls_reference/handshake.py native/tls_reference/test_reference.py profiles/tls/backends/reference.py
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format native/tls_reference/build.py native/tls_reference/provider.py native/tls_reference/probe.py native/tls_reference/handshake.py native/tls_reference/test_reference.py profiles/tls/backends/reference.py
+
+transport-build:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m native.tls_reference.transport_build

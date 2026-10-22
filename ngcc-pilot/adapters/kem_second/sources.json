@@ -1,0 +1,42 @@
+[
+  {
+    "family": "BRA",
+    "archive": "downloads/BRA.zip",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/BRA.zip",
+    "archive_sha256": "612a3fe69c7a28fae7ca87a226d29e67a9cffb6ce9e4cbe54ac9de37f7650d7a",
+    "archive_size_bytes": 9361891,
+    "upstream_root": "upstream-top10/kem_second/BRA"
+  },
+  {
+    "family": "BRQC",
+    "archive": "downloads/BRQC.zip",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/BRQC.zip",
+    "archive_sha256": "2c76bdd4e4df7829bf22fa4949a3c744b9af692425f6f2e5fae5317d41e366ae",
+    "archive_size_bytes": 9739992,
+    "upstream_root": "upstream-top10/kem_second/BRQC"
+  },
+  {
+    "family": "BW-KEM",
+    "archive": "downloads/BW-KEM.zip",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/BW-KEM.zip",
+    "archive_sha256": "a1f8a079df7d55576209f45fcf00afd700fc60c0b18d758d572585ccea594ae3",
+    "archive_size_bytes": 13851186,
+    "upstream_root": "upstream-top10/kem_second/BW-KEM"
+  },
+  {
+    "family": "CheetahKEM",
+    "archive": "downloads/CheetahKEM.zip",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/CheetahKEM.zip",
+    "archive_sha256": "fc321e46bac9c387535e2053bed560eac3d3cd88ba9bebc154f5bf68dd47dcd1",
+    "archive_size_bytes": 8357751,
+    "upstream_root": "upstream-top10/kem_second/CheetahKEM"
+  },
+  {
+    "family": "C-Multi-UR-AG",
+    "archive": "downloads/C-Multi-UR-AG.zip",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/C-Multi-UR-AG.zip",
+    "archive_sha256": "c41e372a55e1dd4aa0e30c6b53d9d7b4f9cd1d7ae431763535e1e61097445e2c",
+    "archive_size_bytes": 12265869,
+    "upstream_root": "upstream-top10/kem_second/C-Multi-UR-AG"
+  }
+]

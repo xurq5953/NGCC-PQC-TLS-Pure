@@ -1,0 +1,677 @@
+[
+  {
+    "kind": "signature",
+    "official_rank": 1,
+    "official_title": "Aigis-Sig+",
+    "family": "Aigis-Sig+",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/Aigis-Sig+.zip",
+    "archive": "downloads/Aigis-Sig+.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 2,
+    "official_title": "BIT: Bimodal Triangular distribution based lattice signatures",
+    "family": "BiT",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/BiT.zip",
+    "archive": "downloads/BiT.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 3,
+    "official_title": "CEDRUS+C",
+    "family": "cedrus+c",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/cedrus+c.zip",
+    "archive": "downloads/cedrus+c.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 4,
+    "official_title": "CEDRUSɑ",
+    "family": "cedrus-α",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/cedrus-%CE%B1.zip",
+    "archive": "downloads/cedrus-α.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 5,
+    "official_title": "Chinith",
+    "family": "Chinith",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/Chinith.zip",
+    "archive": "downloads/Chinith.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 6,
+    "official_title": "COMPASS-SIG",
+    "family": "COMPASS-SIG",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/COMPASS-SIG.zip",
+    "archive": "downloads/COMPASS-SIG.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 7,
+    "official_title": "CS",
+    "family": "CS",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/CS.zip",
+    "archive": "downloads/CS.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 8,
+    "official_title": "DARTS",
+    "family": "DARTS",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/DARTS.zip",
+    "archive": "downloads/DARTS.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 9,
+    "official_title": "DOVE",
+    "family": "DOVE",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/DOVE.zip",
+    "archive": "downloads/DOVE.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 10,
+    "official_title": "Facto-DSA",
+    "family": "Facto-DSA",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/Facto-DSA.zip",
+    "archive": "downloads/Facto-DSA.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 11,
+    "official_title": "FlexTree",
+    "family": "Flextree",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/Flextree.zip",
+    "archive": "downloads/Flextree.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 12,
+    "official_title": "Galas Signature Scheme",
+    "family": "Galas Signature",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/Galas%20Signature.zip",
+    "archive": "downloads/Galas Signature.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 13,
+    "official_title": "GreatWall Signature Algorithm",
+    "family": "GreatWall",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/GreatWall.zip",
+    "archive": "downloads/GreatWall.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 14,
+    "official_title": "Lynxer",
+    "family": "Lynxer",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/Lynxer.zip",
+    "archive": "downloads/Lynxer.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 15,
+    "official_title": "MORNING-ATLAS",
+    "family": "MORNING-ATLAS",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/MORNING-ATLAS.zip",
+    "archive": "downloads/MORNING-ATLAS.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 16,
+    "official_title": "Octarine",
+    "family": "Octarine",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/Octarine.zip",
+    "archive": "downloads/Octarine.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 17,
+    "official_title": "OPS Digital Signature Algorithm",
+    "family": "OPS Digital Signature Algorithm",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/OPS%20Digital%20Signature%20Algorithm.zip",
+    "archive": "downloads/OPS Digital Signature Algorithm.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 18,
+    "official_title": "Origami",
+    "family": "Origami",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/Origami.zip",
+    "archive": "downloads/Origami.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 19,
+    "official_title": "Phoenix",
+    "family": "Phoenix",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/Phoenix.zip",
+    "archive": "downloads/Phoenix.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 20,
+    "official_title": "Qing Luan",
+    "family": "QingLuan",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/QingLuan.zip",
+    "archive": "downloads/QingLuan.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 21,
+    "official_title": "ReSolveD-ɑ",
+    "family": "ReSolveD-alpha",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/ReSolveD-alpha.zip",
+    "archive": "downloads/ReSolveD-alpha.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 22,
+    "official_title": "Rhyme",
+    "family": "Rhyme",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/Rhyme.zip",
+    "archive": "downloads/Rhyme.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 23,
+    "official_title": "Shuttle",
+    "family": "shuttle",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/shuttle.zip",
+    "archive": "downloads/shuttle.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 24,
+    "official_title": "Sigurd",
+    "family": "Sigurd",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/Sigurd.zip",
+    "archive": "downloads/Sigurd.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 25,
+    "official_title": "SQIsign2D2",
+    "family": "SQIsign2D2",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/SQIsign2D2.zip",
+    "archive": "downloads/SQIsign2D2.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 26,
+    "official_title": "SQIsign2D-push1/2",
+    "family": "SQIsign2D-push12",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/SQIsign2D-push12.zip",
+    "archive": "downloads/SQIsign2D-push12.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 27,
+    "official_title": "SQIsignTriangle",
+    "family": "SQIsignTriangle",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/SQIsignTriangle.zip",
+    "archive": "downloads/SQIsignTriangle.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 28,
+    "official_title": "SYDO",
+    "family": "SYDO",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/SYDO.zip",
+    "archive": "downloads/SYDO.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 29,
+    "official_title": "Tins",
+    "family": "Tins",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/Tins.zip",
+    "archive": "downloads/Tins.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 30,
+    "official_title": "TRINE",
+    "family": "TRINE",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/TRINE.zip",
+    "archive": "downloads/TRINE.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 31,
+    "official_title": "TSUOV",
+    "family": "TSUOV",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/TSUOV.zip",
+    "archive": "downloads/TSUOV.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 32,
+    "official_title": "UVW signature",
+    "family": "UVW signature",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/UVW%20signature.zip",
+    "archive": "downloads/UVW signature.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 33,
+    "official_title": "VDOO: Vinegar-Diagonal-Oil-Oil",
+    "family": "VDOO",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/VDOO.zip",
+    "archive": "downloads/VDOO.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "signature",
+    "official_rank": 34,
+    "official_title": "YuanYang.DSA",
+    "family": "YuanYang.DSA",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/YuanYang.DSA.zip",
+    "archive": "downloads/YuanYang.DSA.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1DigitalSignature/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 1,
+    "official_title": "Aigis-Enc+",
+    "family": "Aigis-Enc+",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/Aigis-Enc+.zip",
+    "archive": "downloads/Aigis-Enc+.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 2,
+    "official_title": "Amoeba",
+    "family": "Amoeba",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/Amoeba.zip",
+    "archive": "downloads/Amoeba.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 3,
+    "official_title": "BAG-Loong",
+    "family": "BAG-Loong",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/BAG-Loong.zip",
+    "archive": "downloads/BAG-Loong.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 4,
+    "official_title": "BAG-Piglet",
+    "family": "BAG-Piglet",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/BAG-Piglet.zip",
+    "archive": "downloads/BAG-Piglet.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 5,
+    "official_title": "BIKE-MLThre",
+    "family": "BIKE_MLThre",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/BIKE_MLThre.zip",
+    "archive": "downloads/BIKE_MLThre.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 6,
+    "official_title": "BRA",
+    "family": "BRA",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/BRA.zip",
+    "archive": "downloads/BRA.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 7,
+    "official_title": "BRQC",
+    "family": "BRQC",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/BRQC.zip",
+    "archive": "downloads/BRQC.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 8,
+    "official_title": "BW-KEM",
+    "family": "BW-KEM",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/BW-KEM.zip",
+    "archive": "downloads/BW-KEM.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 9,
+    "official_title": "CheetahKEM",
+    "family": "CheetahKEM",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/CheetahKEM.zip",
+    "archive": "downloads/CheetahKEM.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 10,
+    "official_title": "C-Multi-UR-AG",
+    "family": "C-Multi-UR-AG",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/C-Multi-UR-AG.zip",
+    "archive": "downloads/C-Multi-UR-AG.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 11,
+    "official_title": "COMPASS-KEM",
+    "family": "COMPASS-KEM",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/COMPASS-KEM.zip",
+    "archive": "downloads/COMPASS-KEM.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 12,
+    "official_title": "CTL Algorithm",
+    "family": "CTL",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/CTL.zip",
+    "archive": "downloads/CTL.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 13,
+    "official_title": "DKEM (Ding Key Encapsulation)",
+    "family": "DKEM",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/DKEM.zip",
+    "archive": "downloads/DKEM.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 14,
+    "official_title": "DTRU",
+    "family": "DTRU",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/DTRU.zip",
+    "archive": "downloads/DTRU.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 15,
+    "official_title": "FLIT",
+    "family": "FLIT",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/FLIT.zip",
+    "archive": "downloads/FLIT.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 16,
+    "official_title": "HARE",
+    "family": "HARE",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/HARE.zip",
+    "archive": "downloads/HARE.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 17,
+    "official_title": "Hybrid Equivalent Punctured and Quasi-Cyclic",
+    "family": "HEP-QC",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/HEP-QC.zip",
+    "archive": "downloads/HEP-QC.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 18,
+    "official_title": "LoongKEM",
+    "family": "LoongKEM",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/LoongKEM.zip",
+    "archive": "downloads/LoongKEM.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 19,
+    "official_title": "Lore",
+    "family": "Lore",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/Lore.zip",
+    "archive": "downloads/Lore.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 20,
+    "official_title": "MAMBA-Frost",
+    "family": "MAMBA-Frost",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/MAMBA-Frost.zip",
+    "archive": "downloads/MAMBA-Frost.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 21,
+    "official_title": "MAMBA-Viper",
+    "family": "MAMBA-Viper",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/MAMBA-Viper.zip",
+    "archive": "downloads/MAMBA-Viper.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 22,
+    "official_title": "Mithril",
+    "family": "Mithril",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/Mithril.zip",
+    "archive": "downloads/Mithril.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 23,
+    "official_title": "Mito",
+    "family": "Mito",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/Mito.zip",
+    "archive": "downloads/Mito.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 24,
+    "official_title": "MORNING-Scabbard",
+    "family": "MORNING-Scabbard",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/MORNING-Scabbard.zip",
+    "archive": "downloads/MORNING-Scabbard.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 25,
+    "official_title": "NEV",
+    "family": "NEV",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/NEV.zip",
+    "archive": "downloads/NEV.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 26,
+    "official_title": "NSS-HQC",
+    "family": "NSS-HQC",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/NSS-HQC.zip",
+    "archive": "downloads/NSS-HQC.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 27,
+    "official_title": "NTRE Key Encapsulation Mechanism",
+    "family": "NTRE",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/NTRE.zip",
+    "archive": "downloads/NTRE.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 28,
+    "official_title": "OAEP-NTRU",
+    "family": "OAEP-NTRU",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/OAEP-NTRU.zip",
+    "archive": "downloads/OAEP-NTRU.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 29,
+    "official_title": "Polar-KEM",
+    "family": "Polar-KEM",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/Polar-KEM.zip",
+    "archive": "downloads/Polar-KEM.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 30,
+    "official_title": "PolarLAC",
+    "family": "PolarLAC",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/PolarLAC.zip",
+    "archive": "downloads/PolarLAC.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 31,
+    "official_title": "QIMEN-PIKE",
+    "family": "QIMEN-PIKE",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/QIMEN-PIKE.zip",
+    "archive": "downloads/QIMEN-PIKE.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 32,
+    "official_title": "Quasi-Cyclic Twisted McEliece Key Encapsulation Mechanism",
+    "family": "QCTM",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/QCTM.zip",
+    "archive": "downloads/QCTM.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 33,
+    "official_title": "QUBE",
+    "family": "QUBE",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/QUBE.zip",
+    "archive": "downloads/QUBE.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 34,
+    "official_title": "Rudraksh2",
+    "family": "Rudraksh2",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/Rudraksh2.zip",
+    "archive": "downloads/Rudraksh2.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 35,
+    "official_title": "Scloud+",
+    "family": "Scloud+",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/Scloud+.zip",
+    "archive": "downloads/Scloud+.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 36,
+    "official_title": "TRIKE",
+    "family": "TRIKE",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/TRIKE.zip",
+    "archive": "downloads/TRIKE.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 37,
+    "official_title": "TriQ-KEM",
+    "family": "TriQ-KEM",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/TriQ-KEM.zip",
+    "archive": "downloads/TriQ-KEM.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 38,
+    "official_title": "UVW Key Encapsulation Mechanism",
+    "family": "UVW-KEM",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/UVW-KEM.zip",
+    "archive": "downloads/UVW-KEM.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 39,
+    "official_title": "Weaver",
+    "family": "Weaver",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/Weaver.zip",
+    "archive": "downloads/Weaver.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 40,
+    "official_title": "YuanYang.KEM",
+    "family": "YuanYang.KEM",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/YuanYang.KEM.zip",
+    "archive": "downloads/YuanYang.KEM.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  },
+  {
+    "kind": "kem",
+    "official_rank": 41,
+    "official_title": "ZEN",
+    "family": "ZEN",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/ZEN.zip",
+    "archive": "downloads/ZEN.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html"
+  }
+]

@@ -1,0 +1,44 @@
+--- a/polyvec.c
++++ b/polyvec.c
+@@ -96,7 +96,7 @@
+ 
+ 		c->coeffs[i] = c->coeffs[b];
+ 		c->coeffs[b] = 1 - 2 * (signs & 1);
+-		signs = 0;
++		signs >>= 1;
+ 	}
+ }
+ 
+@@ -211,7 +211,6 @@
+ 		polyz_unpack(v->vec + i, outbuf);
+ 		nonce++;
+ 	}
+-  polyz_unpack(v->vec + i, outbuf);
+   return 0;
+ }
+ void polyvecl_ntt(polyvecl *v) {
+--- a/sign.c
++++ b/sign.c
+@@ -190,15 +190,19 @@
+   challenge(tcseed, buf, &w1);
+ 
+   for (i = 0; i < SEEDBYTES; ++i)
+-    if (cseed[i] != tcseed[i])
++    if (cseed[i] != tcseed[i]) {
++      free(buf);
+       return 1;
++    }
+ 
+   // checking ||Az - ct_1*2^d - w1*ALPHA||= |c*t0 + w0 - cs_2| <= GAMMA3 + GAMMA2 - BETA2
+ 
+   polyveck_subw(&tmp2, &tmp1, &w1);
+   polyveck_cmodq(&tmp2);
+-  if (polyveck_chknorm(&tmp2, GAMMA3))
+-    return 1;
++  if (polyveck_chknorm(&tmp2, GAMMA3)) {
++    free(buf);
++    return 1;
++  }
+ 
+   free(buf);
+   return 0;

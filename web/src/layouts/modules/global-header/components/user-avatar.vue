@@ -98,9 +98,11 @@ function handleDropdown(key: DropdownKey) {
   </NButton>
   <NDropdown v-else placement="bottom" trigger="click" :options="options" @select="handleDropdown">
     <div>
-      <ButtonIcon>
+      <ButtonIcon :aria-label="authStore.userInfo.nickName || authStore.userInfo.userName">
         <SvgIcon icon="ph:user-circle" class="text-icon-large" />
-        <span class="text-16px font-medium">{{ authStore.userInfo.nickName || authStore.userInfo.userName }}</span>
+        <span class="hidden text-16px font-medium sm:inline">
+          {{ authStore.userInfo.nickName || authStore.userInfo.userName }}
+        </span>
       </ButtonIcon>
     </div>
   </NDropdown>

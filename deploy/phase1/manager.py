@@ -1153,7 +1153,7 @@ def _read_manager_owner() -> dict:
     return value
 
 
-def start(profile: str, *, deadline: float | None = None) -> dict:
+def start(profile: str, *, deadline: float | None = None, report_progress: bool = False) -> dict:
     if profile not in {"main", "clean"} or Path.cwd() != ROOT:
         raise RuntimeError("P10 start requires its fixed profile and bound repository")
     _private_control()
@@ -1183,7 +1183,9 @@ def start(profile: str, *, deadline: float | None = None) -> dict:
             _MANAGERS[process.pid] = process
         if process is None:
             raise RuntimeError("P10 manager spawn returned no process handle")
-        deadline = min(_raw_now() + MANAGER_START_TIMEOUT, deadline) if deadline is not None else _raw_now() + MANAGER_START_TIMEOUT
+        started = _raw_now()
+        next_notice = started + 10
+        deadline = min(started + MANAGER_START_TIMEOUT, deadline) if deadline is not None else started + MANAGER_START_TIMEOUT
         while _raw_now() < deadline:
             if process.poll() is not None:
                 raise RuntimeError("P10 manager exited; inspect the private manager log")
@@ -1192,6 +1194,9 @@ def start(profile: str, *, deadline: float | None = None) -> dict:
                 if owner["owner_identity"]["pid"] != process.pid:
                     raise RuntimeError("P10 manager registration does not match its direct child")
                 return request("status", deadline=deadline)
+            if report_progress and _raw_now() >= next_notice:
+                print(f"正在等待实验服务就绪（已等待 {int(_raw_now() - started)} 秒）……", flush=True)
+                next_notice = _raw_now() + 10
             time.sleep(0.1)
         raise RuntimeError("P10 manager startup exceeded its bounded deadline")
     except BaseException as primary_error:

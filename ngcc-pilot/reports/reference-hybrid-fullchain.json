@@ -1,0 +1,16 @@
+{
+  "qualification_group_ids": [
+    "89fe59fb-b4ca-4d3e-85d7-34ae24efdd68",
+    "5d27b683-af41-40ae-b759-1d5c3c086b96",
+    "3bd83786-49b9-44aa-a400-6d2eb318d11d",
+    "59eeeeb8-a7a2-4f3a-9f82-68c0e233fcd0"
+  ],
+  "qualified_profiles": [
+    "bench-ref-s1-k1-v1",
+    "bench-ref-s1-k1-v2",
+    "bench-ref-s2-k2-v3",
+    "bench-ref-s52-k2-v3"
+  ],
+  "confirmed_count": 400,
+  "same_managed_worker_and_engine": true
+}

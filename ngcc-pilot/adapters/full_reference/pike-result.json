@@ -1,0 +1,45 @@
+[
+  {
+    "kind": "kem",
+    "official_rank": 31,
+    "official_title": "QIMEN-PIKE",
+    "family": "QIMEN-PIKE",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/QIMEN-PIKE.zip",
+    "archive": "downloads/QIMEN-PIKE.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html",
+    "archive_sha256": "eff17fd345bbb44cbaeb822bece3c0b82b8d00f49278e72a89c83e2551c1752a",
+    "archive_size_bytes": 35179832,
+    "download_status": "pass",
+    "id": "qimen-pike-1-shake",
+    "getter": "ngcc_qimen_pike_1_shake_get_v1",
+    "module": "adapters/full_reference/build/qimen-pike-1-shake.so",
+    "implementation": "Reference",
+    "reference_path": "Implementations/Implementations (PIKE_BUILD_TYPE=ref)",
+    "parameter_set": "NGCC-1-shake",
+    "claimed_security_bits": null,
+    "nist_level": null,
+    "hash_variant": "PIKE_NGCC_XOF_BACKEND=shake",
+    "build_recipe": "adapters/full_reference/pike.py",
+    "primitive_status": "fail",
+    "build_status": "pass",
+    "tls_eligible": false,
+    "rejection": "explicit",
+    "sizes": {
+      "public_key_bytes": 389,
+      "secret_key_bytes": 472,
+      "signature_bytes_max": 0,
+      "ciphertext_bytes": 602,
+      "shared_secret_bytes": 32
+    },
+    "descriptor_identity": {
+      "algorithm_id": "QIMEN-PIKE",
+      "parameter_id": "NGCC-1-shake",
+      "implementation_id": "official-eff17fd345bbb44c-reference"
+    },
+    "module_sha256": "6d79c35db1b8fde621da757a338d249a4629846e89f46aff3456a41e6c0dfe70",
+    "blocked_code": "upstream_primitive_failure",
+    "blocked_reason": "官方 Reference 原语检查失败；未修改算法核心。",
+    "build_evidence": "adapters/full_reference/evidence/qimen-pike.json",
+    "primitive_evidence": "adapters/full_reference/evidence/qimen-pike.json"
+  }
+]

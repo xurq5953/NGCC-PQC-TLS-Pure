@@ -1,0 +1,16 @@
+{
+  "redacted_fields": [
+    "Resumption PSK",
+    "Master-Key"
+  ],
+  "files": {
+    "openssl-trace.log": {
+      "source_sha256": "0a091422768bc4d2b7b722e9c7a8c8a9346a6923bfa474a629fca3de58fbc555",
+      "public_sha256": "1a272097d15732adfdb8820e50211c445725139181ca847375c1f855e12594f8"
+    },
+    "curl.log": {
+      "source_sha256": "fc91ffe71ff9f1b6ae543123ef74cf96d5e83414feaa9dd7277b458498d867bc",
+      "public_sha256": "fc91ffe71ff9f1b6ae543123ef74cf96d5e83414feaa9dd7277b458498d867bc"
+    }
+  }
+}

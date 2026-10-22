@@ -1,0 +1,28 @@
+set shell := ["bash", "-euc"]
+
+catalogue action='audit':
+    cd .. && .runtime/tools/uv run --no-project python -m native.ngcc.catalog {{action}}
+
+reference-adapters:
+    cd .. && .runtime/tools/uv run --no-project python ngcc-pilot/adapters/signatures/build.py
+    cd .. && .runtime/tools/uv run --no-project python ngcc-pilot/adapters/full_reference/build.py
+
+more-reference algorithm='':
+    cd .. && .runtime/tools/uv run --no-project python ngcc-pilot/adapters/full_reference/more.py {{if algorithm == '' { '' } else { '--algorithm ' + algorithm }}}
+
+pike-reference:
+    cd .. && .runtime/tools/uv run --no-project python ngcc-pilot/adapters/full_reference/pike.py
+
+collect-reference publish='':
+    cd .. && .runtime/tools/uv run --no-project python -m native.ngcc.catalog_registry {{publish}}
+
+reference-policy:
+    cd .. && .runtime/tools/uv run --no-project python ngcc-pilot/adapters/kem_first/build.py
+
+format-reference:
+    cd .. && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format native/ngcc/catalog.py native/ngcc/catalog_registry.py native/ngcc/manage.py ngcc-pilot/adapters/full_reference/*.py ngcc-pilot/adapters/kem_first/build.py tests/ngcc/test_pipeline.py
+    cd .. && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix native/ngcc/catalog.py native/ngcc/catalog_registry.py native/ngcc/manage.py ngcc-pilot/adapters/full_reference/*.py ngcc-pilot/adapters/kem_first/build.py tests/ngcc/test_pipeline.py
+
+check-collector:
+    cd .. && .runtime/tools/uv run --no-project python -m unittest tests.ngcc.test_pipeline
+

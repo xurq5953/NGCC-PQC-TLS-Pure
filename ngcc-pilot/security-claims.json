@@ -1,0 +1,19 @@
+{
+  "note": "These are submission authors' parameter claims, not independent assessments or NIST approvals. The TLS integration maps claimed classical 128/192/256-bit targets to the provider's 1/3/5 metadata buckets.",
+  "algorithms": {
+    "BiT": {"claimed_security_bits": 128, "source": "Algorithm specifications.pdf", "evidence": "Section 1.3 and Table 1: Security Level 128; Section 6.3 / Table 9: 128,256,512-bit security level.", "text_artifact": "adapters/full_reference/build/security-claims/BiT.txt"},
+    "COMPASS-SIG": {"claimed_security_bits": 128, "source": "Implementations/README.txt", "evidence": "COMPASS-SIG-128: 128-bit classical / 80-bit quantum security"},
+    "DARTS": {"claimed_security_bits": 128, "source": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/params.h", "evidence": "128 bits security parameters; SIGN_MODE == 128"},
+    "TRINE": {"claimed_security_bits": 128, "source": "Algorithm specifications.pdf", "evidence": "Section 4: two sets of parameters for each bit security 128, 256 and 512; balanced TRINE-128 public key 16004 bytes.", "text_artifact": "adapters/full_reference/build/security-claims/TRINE.txt"},
+    "NEV": {"claimed_security_bits": 128, "source": "Algorithm specifications/算法文本：NEV.pdf", "evidence": "Section 4: NEV-C1/C2/C3 target >=128/256/512 classical security; Table 2 NEV-C1 n=769, pk=615.", "text_artifact": "adapters/full_reference/build/security-claims/NEV.txt"},
+    "NSS-HQC": {"claimed_security_bits": 128, "source": "Algorithm specifications/NSS-HQC算法文本.pdf", "evidence": "Abstract: four classical strengths 128, 256, 384 and 512 bits; selected NSS-HQC-128 reference parameter.", "text_artifact": "adapters/full_reference/build/security-claims/NSS-HQC.txt"},
+    "Phoenix": {"claimed_security_bits": 128, "source": "Implementations and Test_Vectors/Implementations/README.md", "evidence": "Phoenix-{HashFunction}-{SecurityLevel}{Mode}; SecurityLevel: 128, 192, 256, 384, 512 (bits of security). Selected Phoenix-SHAKE-128f."},
+    "Lore": {"claimed_security_bits": 128, "source": "Implementations and Test_Vectors/README.md", "evidence": "The supported security levels table: L1 | Classical Security 128-bit | KAPPA 128."},
+    "Weaver": {"claimed_security_bits": 128, "source": "Implementations/README.md", "evidence": "WeaverKEM-128: WEAVER_MODE=1, 128-bit classical security."},
+    "Scloud+": {"claimed_security_bits": 128, "source": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Scloudplus-128/kem/parameters.h", "evidence": "Values fixed by the security level: scloudplus_l = 128; shared api_parameters.h defines SCLOUDPLUS_SECURITY_BITS scloudplus_l."},
+    "FLIT": {"claimed_security_bits": 128, "source": "Implementations/Additional_Implementation/FLIT_FIPS202_REF128/params.h", "evidence": "128 bits security parameters; KEM_MODE == 128."},
+    "PolarLAC": {"claimed_security_bits": 128, "source": "Algorithm specifications/算法文本.pdf", "evidence": "Section 4: designated security strength of 128, 256, and 512 bits; selected POLARLAC-128.", "text_artifact": "adapters/full_reference/build/security-claims/PolarLAC.txt"},
+    "MAMBA-Viper": {"claimed_security_bits": 128, "source": "Algorithm specifications/MAMBA_Viper_Doc.pdf", "evidence": "Section 1 nominal targets 128,192,256,384,512 bits; Table 2 Viper-128 pk608/ct736/sk1424.", "text_artifact": "adapters/full_reference/build/security-claims/MAMBA-Viper.txt"},
+    "MAMBA-Frost": {"claimed_security_bits": 128, "source": "Algorithm specifications/MAMBA_Frost_Doc.pdf", "evidence": "Abstract: five security profiles from 128 to 512 bits; Frost-128 pk5152/ct5192/sk6736.", "text_artifact": "adapters/full_reference/build/security-claims/MAMBA-Frost.txt"}
+  }
+}

@@ -1,0 +1,282 @@
+{
+  "schema_version": 1,
+  "registry_sha256": "f22b7c4fce10e6dedd6afd00761cededd041441f6602c4ed58c26eedff501c19",
+  "build_report_sha256": "67b0b109f13dff2d8e80c8e8827cf234b967711a4b57b8e11c411eecec6ddcb7",
+  "evp": [
+    {
+      "id": "bit-128-shake",
+      "status": "pass",
+      "exit_code": 0
+    },
+    {
+      "id": "compass-sig-128-shake",
+      "status": "pass",
+      "exit_code": 0
+    },
+    {
+      "id": "darts-128-shake",
+      "status": "pass",
+      "exit_code": 0
+    },
+    {
+      "id": "bike-mlthre-128-sha3",
+      "status": "pass",
+      "exit_code": 0
+    }
+  ],
+  "tls": [
+    {
+      "id": "ecdsa--bike-mlthre-128-sha3",
+      "kem_id": "bike-mlthre-128-sha3",
+      "signature_id": null,
+      "status": "pass",
+      "actual_group": "ngcc_bike_mlthre_128_sha3",
+      "certificate_verify": "ecdsa_secp256r1_sha256 (0x0403)",
+      "certificate_verify_code_point": 1027,
+      "ca_hostname_verified": true,
+      "curl_application_data": true,
+      "fresh_connections": 2,
+      "session_resumption": false,
+      "early_data": false,
+      "certificate_sha256": "885ed4542b9ea398f368e351285f037d67899d6a8a3b795e7bc279fc710a039e",
+      "leaf_public_key_algorithm": "id-ecPublicKey",
+      "leaf_public_key_oid": "1.2.840.10045.2.1",
+      "issuer_signature_algorithm": "ecdsa-with-SHA256",
+      "trace_sha256": "37ae4a8d244e7c72f1c58d21cc59c0045198e2ff2e4b1025285ab8ed7ec25d66",
+      "access_events": [
+        {
+          "group": "ngcc_bike_mlthre_128_sha3",
+          "protocol": "TLSv1.3",
+          "reused": ".",
+          "early_data": "",
+          "status": "200"
+        },
+        {
+          "group": "ngcc_bike_mlthre_128_sha3",
+          "protocol": "TLSv1.3",
+          "reused": ".",
+          "early_data": "",
+          "status": "200"
+        }
+      ],
+      "fullchain_qualification": "not_run"
+    },
+    {
+      "id": "bit-128-shake--x25519",
+      "kem_id": null,
+      "signature_id": "bit-128-shake",
+      "status": "pass",
+      "actual_group": "X25519",
+      "certificate_verify": "UNKNOWN (0xfe82)",
+      "certificate_verify_code_point": 65154,
+      "ca_hostname_verified": true,
+      "curl_application_data": true,
+      "fresh_connections": 2,
+      "session_resumption": false,
+      "early_data": false,
+      "certificate_sha256": "32909a88ce2009230128626e406d37e58e697829420c8e8becd890dea9496dc7",
+      "leaf_public_key_algorithm": "ngcc_bit_128_shake",
+      "leaf_public_key_oid": "2.25.185937683807485868044911787176935288743",
+      "issuer_signature_algorithm": "ecdsa-with-SHA256",
+      "trace_sha256": "4b185690fef372a3b349824e462948bc258f812c5428f3f30d53bda131c07dee",
+      "access_events": [
+        {
+          "group": "X25519",
+          "protocol": "TLSv1.3",
+          "reused": ".",
+          "early_data": "",
+          "status": "200"
+        },
+        {
+          "group": "X25519",
+          "protocol": "TLSv1.3",
+          "reused": ".",
+          "early_data": "",
+          "status": "200"
+        }
+      ],
+      "fullchain_qualification": "not_run"
+    },
+    {
+      "id": "compass-sig-128-shake--x25519",
+      "kem_id": null,
+      "signature_id": "compass-sig-128-shake",
+      "status": "pass",
+      "actual_group": "X25519",
+      "certificate_verify": "UNKNOWN (0xfe86)",
+      "certificate_verify_code_point": 65158,
+      "ca_hostname_verified": true,
+      "curl_application_data": true,
+      "fresh_connections": 2,
+      "session_resumption": false,
+      "early_data": false,
+      "certificate_sha256": "a13a37f860f87879c9772e42f633ff0aaa30fec6f3edb2700b8e9ccf28127651",
+      "leaf_public_key_algorithm": "ngcc_compass_sig_128_shake",
+      "leaf_public_key_oid": "2.25.102804179274362360548258486683412680485",
+      "issuer_signature_algorithm": "ecdsa-with-SHA256",
+      "trace_sha256": "7fc7a130c91bda3549eacd84b8218e1897fdeb7134cb379250c49fce58ccafb3",
+      "access_events": [
+        {
+          "group": "X25519",
+          "protocol": "TLSv1.3",
+          "reused": ".",
+          "early_data": "",
+          "status": "200"
+        },
+        {
+          "group": "X25519",
+          "protocol": "TLSv1.3",
+          "reused": ".",
+          "early_data": "",
+          "status": "200"
+        }
+      ],
+      "fullchain_qualification": "not_run"
+    },
+    {
+      "id": "darts-128-shake--x25519",
+      "kem_id": null,
+      "signature_id": "darts-128-shake",
+      "status": "pass",
+      "actual_group": "X25519",
+      "certificate_verify": "UNKNOWN (0xfe88)",
+      "certificate_verify_code_point": 65160,
+      "ca_hostname_verified": true,
+      "curl_application_data": true,
+      "fresh_connections": 2,
+      "session_resumption": false,
+      "early_data": false,
+      "certificate_sha256": "ee4a2574c4aebfc36b4f041d0ff81fc76fda8f4085f4e1e6b0e0033d405be3f8",
+      "leaf_public_key_algorithm": "ngcc_darts_128_shake",
+      "leaf_public_key_oid": "2.25.271883642074536672141960932540676866199",
+      "issuer_signature_algorithm": "ecdsa-with-SHA256",
+      "trace_sha256": "f9b608b78595f634b4ab5ce26814ef376d5c29d98f969af1ab5fe993fce6d483",
+      "access_events": [
+        {
+          "group": "X25519",
+          "protocol": "TLSv1.3",
+          "reused": ".",
+          "early_data": "",
+          "status": "200"
+        },
+        {
+          "group": "X25519",
+          "protocol": "TLSv1.3",
+          "reused": ".",
+          "early_data": "",
+          "status": "200"
+        }
+      ],
+      "fullchain_qualification": "not_run"
+    },
+    {
+      "id": "bit-128-shake--bike-mlthre-128-sha3",
+      "kem_id": "bike-mlthre-128-sha3",
+      "signature_id": "bit-128-shake",
+      "status": "pass",
+      "actual_group": "ngcc_bike_mlthre_128_sha3",
+      "certificate_verify": "UNKNOWN (0xfe82)",
+      "certificate_verify_code_point": 65154,
+      "ca_hostname_verified": true,
+      "curl_application_data": true,
+      "fresh_connections": 2,
+      "session_resumption": false,
+      "early_data": false,
+      "certificate_sha256": "32909a88ce2009230128626e406d37e58e697829420c8e8becd890dea9496dc7",
+      "leaf_public_key_algorithm": "ngcc_bit_128_shake",
+      "leaf_public_key_oid": "2.25.185937683807485868044911787176935288743",
+      "issuer_signature_algorithm": "ecdsa-with-SHA256",
+      "trace_sha256": "19e9cf8627e55715a5b273f653fc06b6c6d9553335df006a3fd3d76296579545",
+      "access_events": [
+        {
+          "group": "ngcc_bike_mlthre_128_sha3",
+          "protocol": "TLSv1.3",
+          "reused": ".",
+          "early_data": "",
+          "status": "200"
+        },
+        {
+          "group": "ngcc_bike_mlthre_128_sha3",
+          "protocol": "TLSv1.3",
+          "reused": ".",
+          "early_data": "",
+          "status": "200"
+        }
+      ],
+      "fullchain_qualification": "not_run"
+    },
+    {
+      "id": "compass-sig-128-shake--bike-mlthre-128-sha3",
+      "kem_id": "bike-mlthre-128-sha3",
+      "signature_id": "compass-sig-128-shake",
+      "status": "pass",
+      "actual_group": "ngcc_bike_mlthre_128_sha3",
+      "certificate_verify": "UNKNOWN (0xfe86)",
+      "certificate_verify_code_point": 65158,
+      "ca_hostname_verified": true,
+      "curl_application_data": true,
+      "fresh_connections": 2,
+      "session_resumption": false,
+      "early_data": false,
+      "certificate_sha256": "a13a37f860f87879c9772e42f633ff0aaa30fec6f3edb2700b8e9ccf28127651",
+      "leaf_public_key_algorithm": "ngcc_compass_sig_128_shake",
+      "leaf_public_key_oid": "2.25.102804179274362360548258486683412680485",
+      "issuer_signature_algorithm": "ecdsa-with-SHA256",
+      "trace_sha256": "6239f709ed82f1c91cd36d623a8a4036d2b60ff528a2e52480e563032335e345",
+      "access_events": [
+        {
+          "group": "ngcc_bike_mlthre_128_sha3",
+          "protocol": "TLSv1.3",
+          "reused": ".",
+          "early_data": "",
+          "status": "200"
+        },
+        {
+          "group": "ngcc_bike_mlthre_128_sha3",
+          "protocol": "TLSv1.3",
+          "reused": ".",
+          "early_data": "",
+          "status": "200"
+        }
+      ],
+      "fullchain_qualification": "not_run"
+    },
+    {
+      "id": "darts-128-shake--bike-mlthre-128-sha3",
+      "kem_id": "bike-mlthre-128-sha3",
+      "signature_id": "darts-128-shake",
+      "status": "pass",
+      "actual_group": "ngcc_bike_mlthre_128_sha3",
+      "certificate_verify": "UNKNOWN (0xfe88)",
+      "certificate_verify_code_point": 65160,
+      "ca_hostname_verified": true,
+      "curl_application_data": true,
+      "fresh_connections": 2,
+      "session_resumption": false,
+      "early_data": false,
+      "certificate_sha256": "ee4a2574c4aebfc36b4f041d0ff81fc76fda8f4085f4e1e6b0e0033d405be3f8",
+      "leaf_public_key_algorithm": "ngcc_darts_128_shake",
+      "leaf_public_key_oid": "2.25.271883642074536672141960932540676866199",
+      "issuer_signature_algorithm": "ecdsa-with-SHA256",
+      "trace_sha256": "0a091422768bc4d2b7b722e9c7a8c8a9346a6923bfa474a629fca3de58fbc555",
+      "access_events": [
+        {
+          "group": "ngcc_bike_mlthre_128_sha3",
+          "protocol": "TLSv1.3",
+          "reused": ".",
+          "early_data": "",
+          "status": "200"
+        },
+        {
+          "group": "ngcc_bike_mlthre_128_sha3",
+          "protocol": "TLSv1.3",
+          "reused": ".",
+          "early_data": "",
+          "status": "200"
+        }
+      ],
+      "fullchain_qualification": "not_run"
+    }
+  ],
+  "fullchain_qualification": "not_run"
+}

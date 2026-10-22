@@ -1,28 +1,56 @@
 /** bench-1 uses the existing authenticated request and strict response boundary. */
-import type { AlgorithmSelection, SignatureOption } from './generated/contracts';
+import type { AlgorithmSelection } from './generated/contracts';
 import { control } from './control-api';
 import type { PqcRequestOptions } from './control-api';
 
 const root = '/api/pqc/v1/bench';
-const config = { baseURL: '/' };
+// Keep HTTP deadlines separate from the worker's runtime preparation.
+const config = { baseURL: '/', timeout: 60_000 };
 export interface Choice {
   topology?: string | null;
   id: string;
   label: string;
   available: boolean;
+  collection?: string;
   reason?: string | null;
+  family?: string;
+  parameter_set?: string;
+  security_level?: number | null;
+  claimed_security_bits?: number | null;
+  security_level_basis?: string | null;
+  modes?: ('pure_pqc' | 'hybrid')[];
+  classical_groups?: string[];
+}
+export type AdaptationStatus = 'pass' | 'fail' | 'blocked' | 'not_run';
+export interface NgccAlgorithm {
+  id: string;
+  family: string;
+  kind: 'signature' | 'kem';
+  hash_variant: string;
+  primitive_status: AdaptationStatus;
+  evp_status: AdaptationStatus;
+  tls_status: AdaptationStatus;
+  fullchain_status: 'pass' | 'not_run';
+  available: boolean;
+  blocked_reason: string | null;
 }
 export interface Options {
-  signatures: SignatureOption[];
+  tls_backends?: Choice[];
+  signatures: Choice[];
   key_establishments: Choice[];
   tls_authentications: Choice[];
   network_profiles: Choice[];
+  ngcc_algorithms?: NgccAlgorithm[];
   limits: { cases: number; repeats: number; repetitions: number };
 }
 export interface Draft {
-  spec_version: 'bench-1';
+  spec_version: 'bench-1' | 'bench-2' | 'bench-3';
+  tls_mode?: 'pure_pqc' | 'hybrid';
+  tls_backend_id?: string;
+  security_level?: number;
+  classical_group?: string | null;
   dataset: { source: 'auto' | 'existing'; dataset_id: string | null };
-  message_signatures: AlgorithmSelection[];
+  message_signatures?: AlgorithmSelection[];
   key_establishment_ids: string[];
   tls_authentication_ids: string[];
   network_profile_ids: string[];
@@ -78,12 +106,14 @@ export interface Summary {
   confirmed_throughput: number | null;
 }
 export interface Case {
+  signature_label?: string;
+  kem_label?: string;
   relative_elapsed: number | null;
   relative_elapsed_reason: string | null;
   topology: string;
   tls_profile: Record<string, unknown>;
   case_id: string;
-  signature: AlgorithmSelection;
+  signature?: AlgorithmSelection;
   key_establishment_id: string;
   tls_authentication_id: string;
   network_profile_id: string;
@@ -92,6 +122,7 @@ export interface Case {
 export interface Group {
   group_id: string;
   status: string;
+  progress?: { phase: string; percent: number; completed_repeats: number; total_repeats: number };
   current: { repeat_index: number } | null;
   error: { error_code: string; message: string } | null;
   summary: Summary;

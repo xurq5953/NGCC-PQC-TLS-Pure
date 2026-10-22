@@ -14,9 +14,12 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   const datasetSource = ref<'auto' | 'existing'>('auto');
   const datasetName = ref('');
   const selectedDatasetIds = ref<string[]>([]);
-  const selectedSignatures = ref<AlgorithmSelection[]>([]);
   const selectedKeyEstablishmentIds = ref<string[]>([]);
-  const selectedAuthenticationIds = ref(['auth-ecdsa-p256']);
+  const selectedAuthenticationIds = ref<string[]>([]);
+  const tlsMode = ref<'pure_pqc' | 'hybrid'>('hybrid');
+  const tlsBackendId = ref('oqs-reference');
+  const securityLevel = ref(0);
+  const classicalGroup = ref('x25519');
   const selectedNetworkIds = ref(['local']);
   const repetitions = ref(5);
   const options = ref<api.Options | null>(null);
@@ -44,24 +47,24 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   const baselineCaseId = ref<string | null>(null);
   const sampleCaseId = ref<string | null>(null);
   let active = true;
-  let settingsActive = true;
   let initialized = false;
-  let revision = 0;
-  let previewScope: AbortController | null = null;
+  let restored = false;
   let groupScope: AbortController | null = null;
-  let previewTimer: ReturnType<typeof setTimeout> | null = null;
   let pollTimer: ReturnType<typeof setTimeout> | null = null;
   let pendingGroupRead: { key: string; promise: Promise<void> } | null = null;
   let groupRetryAt = 0;
   let groupRetryDelay = 0;
   let pending: { id: string; fingerprint: string; draft: api.Draft } | null = null;
   const draft = computed<api.Draft>(() => ({
-    spec_version: 'bench-1',
+    spec_version: 'bench-3',
+    tls_mode: tlsMode.value,
+    tls_backend_id: tlsBackendId.value,
+    security_level: securityLevel.value,
+    classical_group: tlsMode.value === 'hybrid' ? classicalGroup.value : null,
     dataset: {
       source: datasetSource.value,
       dataset_id: datasetSource.value === 'existing' ? (selectedDatasetIds.value[0] ?? null) : null
     },
-    message_signatures: selectedSignatures.value.map(item => ({ ...item })),
     key_establishment_ids: [...selectedKeyEstablishmentIds.value],
     tls_authentication_ids: [...selectedAuthenticationIds.value],
     network_profile_ids: [...selectedNetworkIds.value],
@@ -76,16 +79,44 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   );
   const caseCount = computed(
     () =>
-      selectedSignatures.value.length *
       selectedKeyEstablishmentIds.value.length *
       selectedAuthenticationIds.value.length *
       selectedNetworkIds.value.length
   );
+  function contextualChoices(items: api.Choice[]): api.Choice[] {
+    return items
+      .filter(item => tlsMode.value === 'hybrid' || item.collection !== '经典')
+      .map(item => {
+        const reason = !item.available
+          ? item.reason || '当前实现不可用'
+          : item.modes && !item.modes.includes(tlsMode.value)
+            ? '当前 TLS 模式不支持'
+            : tlsMode.value === 'hybrid' &&
+                item.classical_groups &&
+                !item.classical_groups.includes(classicalGroup.value)
+              ? '无对应标准混合组'
+              : securityLevel.value &&
+                  item.collection !== '经典' &&
+                  (!item.security_level || item.security_level < securityLevel.value)
+                ? '未达到所选安全类别'
+                : null;
+        return { ...item, available: !reason, reason };
+      });
+  }
+  const signatureChoices = computed(() => contextualChoices(options.value?.signatures ?? []));
+  const kemChoices = computed(() => contextualChoices(options.value?.key_establishments ?? []));
+  watch(tlsMode, mode => {
+    if (mode === 'pure_pqc') {
+      selectedAuthenticationIds.value = selectedAuthenticationIds.value.filter(
+        id => !options.value?.signatures.some(item => item.id === id && item.collection === '经典')
+      );
+    }
+  });
   const submitReason = computed(() => {
-    if (!options.value) return '实验能力尚未加载';
+    if (!options.value) return '正在加载算法列表';
     if (!Number.isInteger(repetitions.value) || repetitions.value < 1 || repetitions.value > 100)
       return '重复次数须为1至100的整数';
-    if (!caseCount.value) return '请选择消息签名、密钥建立、认证和网络';
+    if (!caseCount.value) return '请选择签名算法、KEM 和网络';
     if (
       caseCount.value > options.value.limits.cases ||
       caseCount.value * repetitions.value > options.value.limits.repeats
@@ -93,22 +124,12 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
       return '组合或总轮数超过当前环境上限';
     if (
       datasetSource.value === 'existing' &&
-      (selectedDatasetIds.value.length !== 1 ||
-        !knownDatasets.value[selectedDatasetIds.value[0]!] ||
-        knownDatasets.value[selectedDatasetIds.value[0]!]?.deleted_at)
+      (selectedDatasetIds.value.length !== 1 || knownDatasets.value[selectedDatasetIds.value[0]!]?.deleted_at)
     )
       return '请选择一份可访问的100条数据';
-    if (
-      selectedSignatures.value.some(
-        sig =>
-          !options.value?.signatures.find(item => signatureKey(item.selection) === signatureKey(sig))?.capability
-            .available
-      )
-    )
-      return '已选签名已失效，请修正选择';
     for (const [ids, choices] of [
-      [selectedKeyEstablishmentIds.value, options.value.key_establishments],
-      [selectedAuthenticationIds.value, options.value.tls_authentications],
+      [selectedKeyEstablishmentIds.value, kemChoices.value],
+      [selectedAuthenticationIds.value, signatureChoices.value],
       [selectedNetworkIds.value, options.value.network_profiles]
     ] as [string[], api.Choice[]][]) {
       if (ids.some(id => !choices.find(item => item.id === id)?.available)) return '已选配置暂不可用，请修正选择';
@@ -116,34 +137,15 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     return null;
   });
   async function makePreview(): Promise<void> {
-    if (submitReason.value || !active || !settingsActive) return;
-    previewScope?.abort();
-    const scope = new AbortController();
-    previewScope = scope;
-    const current = ++revision;
-    const snapshot = JSON.stringify(draft.value);
-    previewLoading.value = true;
-    settingsError.value = null;
-    try {
-      const value = await api.preview(draft.value, { signal: scope.signal });
-      if (!scope.signal.aborted && revision === current && snapshot === JSON.stringify(draft.value))
-        preview.value = value;
-    } catch (error) {
-      if (!scope.signal.aborted && current === revision) settingsError.value = message(error);
-    } finally {
-      if (previewScope === scope) previewLoading.value = false;
-    }
+    // Counts are computed locally. Runtime validation starts only after submission.
+    preview.value = null;
   }
   watch(
     draft,
     () => {
-      revision += 1;
-      previewScope?.abort();
       preview.value = null;
       previewLoading.value = false;
       if (!starting.value) pending = null;
-      if (previewTimer) clearTimeout(previewTimer);
-      if (active && settingsActive && !starting.value) previewTimer = setTimeout(() => void makePreview(), 300);
       try {
         localStorage.setItem('ngcc-benchmark-bench-1-draft', JSON.stringify(draft.value));
       } catch {
@@ -197,58 +199,47 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
       datasetError.value = message(error);
     }
   }
-  async function initializeSettings(): Promise<void> {
+  function initializeBusiness(): void {
     activateReadOnly();
-    settingsActive = true;
+    if (!initialized) {
+      initialized = true;
+      try {
+        const saved = JSON.parse(localStorage.getItem('ngcc-benchmark-bench-1-draft') ?? 'null') as api.Draft | null;
+        if (
+          (saved?.spec_version === 'bench-1' ||
+            saved?.spec_version === 'bench-2' ||
+            saved?.spec_version === 'bench-3') &&
+          Array.isArray(saved.key_establishment_ids) &&
+          Array.isArray(saved.tls_authentication_ids) &&
+          Array.isArray(saved.network_profile_ids)
+        ) {
+          restored = true;
+          datasetSource.value = saved.dataset.source;
+          selectedDatasetIds.value = saved.dataset.dataset_id ? [saved.dataset.dataset_id] : [];
+          selectedKeyEstablishmentIds.value = saved.key_establishment_ids;
+          selectedAuthenticationIds.value = saved.tls_authentication_ids;
+          selectedNetworkIds.value = saved.network_profile_ids;
+          repetitions.value = saved.repetitions;
+          tlsMode.value = saved.tls_mode ?? 'hybrid';
+          tlsBackendId.value = saved.tls_backend_id ?? 'oqs-reference';
+          securityLevel.value = saved.security_level ?? 0;
+          classicalGroup.value = saved.classical_group ?? 'x25519';
+        }
+      } catch {
+        /* obsolete draft */
+      }
+    }
+  }
+  async function initializeSettings(refresh = false): Promise<void> {
+    initializeBusiness();
+    if (optionsLoading.value || (options.value && !refresh)) return;
     optionsLoading.value = true;
+    settingsError.value = null;
     try {
       options.value = await api.options();
-      if (!initialized) {
-        initialized = true;
-        let restored = false;
-        try {
-          const saved = JSON.parse(localStorage.getItem('ngcc-benchmark-bench-1-draft') ?? 'null') as api.Draft | null;
-          if (
-            saved?.spec_version === 'bench-1' &&
-            Array.isArray(saved.message_signatures) &&
-            Array.isArray(saved.key_establishment_ids) &&
-            Array.isArray(saved.tls_authentication_ids) &&
-            Array.isArray(saved.network_profile_ids)
-          ) {
-            restored = true;
-            datasetSource.value = saved.dataset.source;
-            selectedDatasetIds.value = saved.dataset.dataset_id ? [saved.dataset.dataset_id] : [];
-            selectedSignatures.value = saved.message_signatures;
-            selectedKeyEstablishmentIds.value = saved.key_establishment_ids;
-            selectedAuthenticationIds.value = saved.tls_authentication_ids;
-            selectedNetworkIds.value = saved.network_profile_ids;
-            repetitions.value = saved.repetitions;
-          }
-        } catch {
-          /* obsolete draft */
-        }
-        if (!restored && !selectedSignatures.value.length) {
-          const sig =
-            options.value.signatures.find(
-              item =>
-                item.capability.available &&
-                item.selection.algorithm_id === 'ml-dsa' &&
-                item.selection.parameter_set_id === '65'
-            ) ?? options.value.signatures.find(item => item.capability.available);
-          if (sig) selectedSignatures.value = [sig.selection];
-        }
-        if (!restored && !selectedKeyEstablishmentIds.value.length)
-          selectedKeyEstablishmentIds.value = ['ke-x25519-mlkem768'];
-      }
-      await loadDatasets();
-      for (const id of selectedDatasetIds.value) {
-        try {
-          knownDatasets.value[id] = (await api.dataset(id)).metadata;
-        } catch {
-          delete knownDatasets.value[id];
-        }
-      }
-      await makePreview();
+      if (!restored && !selectedKeyEstablishmentIds.value.length)
+        selectedKeyEstablishmentIds.value = ['ke-nist-mlkem768'];
+      if (!restored && !selectedAuthenticationIds.value.length) selectedAuthenticationIds.value = ['auth-nist-mldsa65'];
     } catch (error) {
       settingsError.value = message(error);
     } finally {
@@ -259,7 +250,10 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     if (!group.value || starting.value) return;
     activateReadOnly();
     const config = group.value.config;
-    selectedSignatures.value = config.draft.message_signatures.map(item => ({ ...item }));
+    tlsMode.value = config.draft.tls_mode ?? 'hybrid';
+    tlsBackendId.value = config.draft.tls_backend_id ?? 'oqs-reference';
+    securityLevel.value = config.draft.security_level ?? 0;
+    classicalGroup.value = config.draft.classical_group ?? 'x25519';
     selectedKeyEstablishmentIds.value = [...config.draft.key_establishment_ids];
     selectedAuthenticationIds.value = [...config.draft.tls_authentication_ids];
     selectedNetworkIds.value = [...config.draft.network_profile_ids];
@@ -281,7 +275,6 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     try {
       const value = await api.create(pending.id, pending.draft);
       pending = null;
-      await loadDatasets(1);
       return value.group_id;
     } catch (error) {
       settingsError.value = message(error);
@@ -365,19 +358,12 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   }
   function release(): void {
     active = false;
-    revision += 1;
-    previewScope?.abort();
     groupScope?.abort();
-    if (previewTimer) clearTimeout(previewTimer);
     if (pollTimer) clearTimeout(pollTimer);
   }
   function activateReadOnly(): void {
     active = true;
-    settingsActive = false;
-    revision += 1;
-    previewScope?.abort();
     groupScope?.abort();
-    if (previewTimer) clearTimeout(previewTimer);
     if (pollTimer) clearTimeout(pollTimer);
   }
   return {
@@ -385,9 +371,14 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     datasetSource,
     datasetName,
     selectedDatasetIds,
-    selectedSignatures,
     selectedKeyEstablishmentIds,
     selectedAuthenticationIds,
+    tlsMode,
+    tlsBackendId,
+    securityLevel,
+    classicalGroup,
+    signatureChoices,
+    kemChoices,
     selectedNetworkIds,
     repetitions,
     options,
@@ -423,6 +414,7 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     createBatches,
     removeDataset,
     initializeSettings,
+    initializeBusiness,
     reuseGroup,
     start,
     loadHistory,

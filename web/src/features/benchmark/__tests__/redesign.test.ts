@@ -100,28 +100,34 @@ describe('bench-1 adaptation of the GitHub UI', () => {
     wrapper.unmount();
   });
 
-  it('renders all signature cards and preserves selections hidden by search', async () => {
+  it('selects signatures and KEM independently and retains choices across categories', async () => {
     const store = usePqcExperimentStore();
     store.options = {
       signatures: Array.from({ length: 8 }, (_, index) => ({
-        selection: { ...row().signature, parameter_set_id: String(index) },
-        capability: { available: index !== 7, reason_code: 'UNAVAILABLE' },
-        security_classification: { classification_id: 'cat3', label: 'Category 3' }
+        id: String(index),
+        available: index !== 7,
+        label: `Algorithm ${index}`,
+        collection: index < 4 ? 'NIST' : 'NGCC'
       })),
-      key_establishments: [],
+      key_establishments: [{ id: 'kem', label: 'ML-KEM', collection: 'NIST', available: true }],
       tls_authentications: [],
       network_profiles: []
     } as unknown as Options;
-    store.selectedSignatures = [store.options.signatures[0].selection];
-    const wrapper = shallowMount(AlgorithmPicker, {
+    store.selectedAuthenticationIds = [store.options.signatures[0].id];
+    const wrapper = mount(AlgorithmPicker, {
       global: { stubs: { NInput: true, NSelect: true, NCheckbox: true, NButton: true, NTag: true, NEmpty: true } }
     });
-    expect(wrapper.findAll('.signature-option')).toHaveLength(8);
-    wrapper.findComponent({ name: 'NInput' }).vm.$emit('update:value', 'no-match');
-    await flushPromises();
-    expect(wrapper.findAll('.signature-option')).toHaveLength(0);
-    expect(store.selectedSignatures).toHaveLength(1);
-    expect(wrapper.findAll('[data-testid="pqc-signature-cards"] n-tag-stub')).toHaveLength(1);
+    const signatureMenu = wrapper.get('[data-testid="pqc-signature-cards"]');
+    expect(signatureMenu.findAll('.algorithm-options button')).toHaveLength(4);
+    await signatureMenu.findAll('.algorithm-categories button')[0].trigger('click');
+    await signatureMenu.findAll('.algorithm-options button')[0].trigger('click');
+    expect(store.selectedAuthenticationIds).toHaveLength(2);
+    await wrapper.get('[data-testid="pqc-kem-menu"] .algorithm-options button').trigger('click');
+    expect(store.selectedKeyEstablishmentIds).toEqual(['kem']);
+    expect(store.selectedAuthenticationIds).toHaveLength(2);
+    await signatureMenu.findAll('.algorithm-selected button')[1].trigger('click');
+    expect(store.selectedAuthenticationIds).toHaveLength(1);
+    expect(signatureMenu.get('.algorithm-selected').text()).toContain('Algorithm 0');
     wrapper.unmount();
   });
 
@@ -250,7 +256,7 @@ describe('bench-1 adaptation of the GitHub UI', () => {
     expect(store.repetitions).toBe(7);
     expect(store.selectedNetworkIds).toEqual(['delay20']);
     expect(store.businessConfirmed).toBe(false);
-    expect(store.selectedSignatures[0]).not.toBe(store.group!.config.draft.message_signatures[0]);
+    expect(store.draft).not.toHaveProperty('message_signatures');
     expect(start).not.toHaveBeenCalled();
   });
 });

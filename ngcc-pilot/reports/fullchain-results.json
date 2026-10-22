@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "verified_at": "2026-10-22T12:32:33.798512+00:00",
+  "owner_group": "07ae178d-0fb5-4509-a89a-bedb6d743142",
+  "dataset_source": "auto",
+  "status": "pass",
+  "qualification_group_ids": [
+    "9988b0ef-cc0f-4790-92bf-4a61dc90d294",
+    "dbba5952-d61d-44e1-9f5d-ec8b9696d494",
+    "3e88b657-d21c-453b-bed2-d5a015e38f21",
+    "47f95fd6-9346-49df-b70d-0cae2c3bd591",
+    "af7e36e4-7720-4ab9-8fea-a340b4a83f60",
+    "f69b87ed-711d-44ed-ab94-368ba1a233c6",
+    "2e761cf0-e9a9-40b0-a2ea-78d04415f768"
+  ],
+  "qualified_profiles": [
+    "bench-ngcc-s0-k5",
+    "bench-ngcc-s2-k0",
+    "bench-ngcc-s2-k5",
+    "bench-ngcc-s6-k0",
+    "bench-ngcc-s6-k5",
+    "bench-ngcc-s8-k0",
+    "bench-ngcc-s8-k5"
+  ],
+  "confirmed_count": 700,
+  "same_managed_worker_and_engine": true,
+  "available_ngcc_profiles": [
+    "bench-ngcc-s0-k5",
+    "bench-ngcc-s2-k0",
+    "bench-ngcc-s2-k5",
+    "bench-ngcc-s6-k0",
+    "bench-ngcc-s6-k5",
+    "bench-ngcc-s8-k0",
+    "bench-ngcc-s8-k5"
+  ],
+  "preserved_baseline_profiles": [
+    "bench-ecdsa-x25519",
+    "bench-ecdsa-x25519mlkem768",
+    "bench-mldsa65-x25519",
+    "bench-mldsa65-x25519mlkem768"
+  ],
+  "runtime_facts": {
+    "registry_sha256": "f22b7c4fce10e6dedd6afd00761cededd041441f6602c4ed58c26eedff501c19",
+    "build_report_sha256": "67b0b109f13dff2d8e80c8e8827cf234b967711a4b57b8e11c411eecec6ddcb7",
+    "tls_report_sha256": "9ee282742d1b865d422c5f3154df1883636f68dc56425adf35ba91b7b84fc1c8",
+    "artifacts": {
+      ".runtime/ngcc/openssl.cnf": "2750896dee56652357c8b4ff94edfd6cf6c9a82912f5feee870b0b932b92d627",
+      ".runtime/ngcc/install/lib/ossl-modules/oqsprovider.so": "e187075cd8edffec464a76b43273f8ed073a07722b0a94fc956ea7c172c5db01",
+      ".runtime/ngcc/install/lib/liboqs.so.0.16.0": "060a0058d6759e8a4e59b0d4a9b263c0bbf3f56523d78be31f69d080a735649f",
+      ".runtime/ngcc/install/lib/liboqs.so.9": "060a0058d6759e8a4e59b0d4a9b263c0bbf3f56523d78be31f69d080a735649f"
+    },
+    "modules": {
+      "bit-128-shake": "4153e3ff46d434f0683e90daef28a52c6ca91181ccfd99aca15a5df9c2868940",
+      "compass-sig-128-shake": "ec3f3b9f06dbfb429db19736348af8ae61db8b6987b448ab0bb71cebc5abd9be",
+      "darts-128-shake": "201860e782e9e5be22cade96bb51a013d6a12c500128335715d5aa15d9640be4",
+      "bike-mlthre-128-sha3": "fd859f8d9e9fb2bdb9783387bbb18a5559ce94bde1a420f949fd96a55e89ee33"
+    }
+  },
+  "message_contents_in_report": false,
+  "baseline_restoration": {
+    "before": [
+      {
+        "id": "bench-ecdsa-x25519",
+        "available": false,
+        "reason": "Full-chain qualification is missing or stale"
+      },
+      {
+        "id": "bench-ecdsa-x25519mlkem768",
+        "available": false,
+        "reason": "Full-chain qualification is missing or stale"
+      },
+      {
+        "id": "bench-mldsa65-x25519",
+        "available": false,
+        "reason": "Full-chain qualification is missing or stale"
+      },
+      {
+        "id": "bench-mldsa65-x25519mlkem768",
+        "available": false,
+        "reason": "Full-chain qualification is missing or stale"
+      }
+    ],
+    "qualification_group_ids": [
+      "13083279-4905-4f80-9f62-2cb2e39f9ef4",
+      "cb7f74ac-f525-4c11-943e-f4613e64fcc9",
+      "388c0954-28b8-47eb-885d-80c514979c76",
+      "8550b8aa-2111-4800-906f-5202a3bf04e7"
+    ],
+    "qualified_profiles": [
+      "bench-ecdsa-x25519",
+      "bench-ecdsa-x25519mlkem768",
+      "bench-mldsa65-x25519",
+      "bench-mldsa65-x25519mlkem768"
+    ],
+    "confirmed_count": 400,
+    "same_managed_worker_and_engine": true,
+    "available_profiles": [
+      "bench-ecdsa-x25519",
+      "bench-ecdsa-x25519mlkem768",
+      "bench-mldsa65-x25519",
+      "bench-mldsa65-x25519mlkem768"
+    ],
+    "verified_at": "2026-10-22T12:48:49.161194+00:00",
+    "profile_results": [
+      {
+        "profile_id": "bench-ecdsa-x25519",
+        "group_id": "13083279-4905-4f80-9f62-2cb2e39f9ef4",
+        "status": "success",
+        "verified_count": 100,
+        "confirmed_count": 100,
+        "profile_fingerprint": "a296e11340289f8f1665e29c753002f9f6d29adca8dd198a2b63b8dead4aab31",
+        "sample_sha256": "279505457acb8f37718664d757f1e444039f6a72828aa5b834aa46c054ba15bf"
+      },
+      {
+        "profile_id": "bench-ecdsa-x25519mlkem768",
+        "group_id": "cb7f74ac-f525-4c11-943e-f4613e64fcc9",
+        "status": "success",
+        "verified_count": 100,
+        "confirmed_count": 100,
+        "profile_fingerprint": "3e72e67aae75e939ab4f881154c538bbd327857fed7dad4a0334ebd59be649cd",
+        "sample_sha256": "9900cbc943b3e2015a08f50103b8b23756c3d7b2e52f8c97151666f0dd947f13"
+      },
+      {
+        "profile_id": "bench-mldsa65-x25519",
+        "group_id": "388c0954-28b8-47eb-885d-80c514979c76",
+        "status": "success",
+        "verified_count": 100,
+        "confirmed_count": 100,
+        "profile_fingerprint": "1f3f24b60262022228c819048ff59d4fce5f87f188299b2691a2d428147ee0da",
+        "sample_sha256": "4376e03772e7d38ba1ac9ce1b44b7c64113dd83162efc74984a51ff9d96322a1"
+      },
+      {
+        "profile_id": "bench-mldsa65-x25519mlkem768",
+        "group_id": "8550b8aa-2111-4800-906f-5202a3bf04e7",
+        "status": "success",
+        "verified_count": 100,
+        "confirmed_count": 100,
+        "profile_fingerprint": "38281bde088c13d3fe01c32a428c4ad12e8050ba36166b832aab98819d12627e",
+        "sample_sha256": "25fea500b95c9664fde729afb0abbf77bb0b22d2ecdfcb442f7f5490560637ae"
+      }
+    ]
+  },
+  "ngcc_profile_results": [
+    {
+      "profile_id": "bench-ngcc-s0-k5",
+      "group_id": "9988b0ef-cc0f-4790-92bf-4a61dc90d294",
+      "status": "success",
+      "verified_count": 100,
+      "confirmed_count": 100,
+      "profile_fingerprint": "1415c60cfbc4d2d7721d6d9bf03f529d33ae32cc75cff2d7e654b5fed307bfb1",
+      "sample_sha256": "c864a7d22c8949682740a0a133ef72ad4c00f9d1b7ddfb70e19054249c58b6c1"
+    },
+    {
+      "profile_id": "bench-ngcc-s2-k0",
+      "group_id": "dbba5952-d61d-44e1-9f5d-ec8b9696d494",
+      "status": "success",
+      "verified_count": 100,
+      "confirmed_count": 100,
+      "profile_fingerprint": "350fbddfa19a1c5d2622357542576db74e11171e76a7458bb808d38b386d4c9e",
+      "sample_sha256": "b1549d53e1a81757bdb1d63660a37b312ce5a0fbcb0fbd3c6fd2eb34127a9c01"
+    },
+    {
+      "profile_id": "bench-ngcc-s2-k5",
+      "group_id": "3e88b657-d21c-453b-bed2-d5a015e38f21",
+      "status": "success",
+      "verified_count": 100,
+      "confirmed_count": 100,
+      "profile_fingerprint": "5e93ae66bab211b485dc0fbdd0bb3d2b03d774dfbe588cded7dd3854acf4887c",
+      "sample_sha256": "759a6d76cb06f5ee18bf76e29aa04750c9639bb1937e5a2f65cd2f1ec9934ba5"
+    },
+    {
+      "profile_id": "bench-ngcc-s6-k0",
+      "group_id": "47f95fd6-9346-49df-b70d-0cae2c3bd591",
+      "status": "success",
+      "verified_count": 100,
+      "confirmed_count": 100,
+      "profile_fingerprint": "63d98a27ce1f00b318ca8acad8794581d034fc29a659169e50475887094cba6d",
+      "sample_sha256": "ecf3b36bdcf240a8e8e5df7d6f944345288fdefa2e00009f10cb366a277c4ae6"
+    },
+    {
+      "profile_id": "bench-ngcc-s6-k5",
+      "group_id": "af7e36e4-7720-4ab9-8fea-a340b4a83f60",
+      "status": "success",
+      "verified_count": 100,
+      "confirmed_count": 100,
+      "profile_fingerprint": "689b8aae5157b976fb53d57c60e6c299b230c7470cb564911c3b068f9405a720",
+      "sample_sha256": "9cfb8800351bfe3f9f01d997ccf308854550ba0d958dbe495a37107836cb6750"
+    },
+    {
+      "profile_id": "bench-ngcc-s8-k0",
+      "group_id": "f69b87ed-711d-44ed-ab94-368ba1a233c6",
+      "status": "success",
+      "verified_count": 100,
+      "confirmed_count": 100,
+      "profile_fingerprint": "b015e7027da8258ca7a115194a4851fab08e540eed38f3cc0f03c7197326f7b2",
+      "sample_sha256": "4ae42f0fc0dad27e31a99fc1f52066e0fc8c93a059af86cb0ab0ca21cf5be8b0"
+    },
+    {
+      "profile_id": "bench-ngcc-s8-k5",
+      "group_id": "2e761cf0-e9a9-40b0-a2ea-78d04415f768",
+      "status": "success",
+      "verified_count": 100,
+      "confirmed_count": 100,
+      "profile_fingerprint": "6a6678d75d94ccacfd032a85bfb2cb35412d34e326053c33bf9095b48ee39c34",
+      "sample_sha256": "4039ab46660995835bf770c1539229a9af1fe446cc9b13d663d5d3bef2d2a20c"
+    }
+  ],
+  "verified_count": 700,
+  "total_confirmed_count": 1100
+}

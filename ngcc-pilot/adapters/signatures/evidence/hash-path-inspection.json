@@ -1,0 +1,763 @@
+[
+  {
+    "family": "Aigis-Sig+",
+    "archive": "downloads/Aigis-Sig+.zip",
+    "archive_sha256": "88242576a3ae8f9d090b0c9045020f04ee9b5ae828e01b839f25267959e9c7ea",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Aigis-Sig+.zip",
+    "files": [
+      {
+        "path": "Implementations/Implementations/Reference_Implementation/Aigis-Sig+-I/poly.c",
+        "sha256": "4d6c525591c997b5a5d190e489d3147014e128d9f497608f842df2068d0c1b13",
+        "source_lines": [
+          {
+            "line": 617,
+            "text": "polyz_unpack(a, outbuf);"
+          },
+          {
+            "line": 1135,
+            "text": "void polyz_unpack(poly* r, const uint8_t* a) {"
+          }
+        ]
+      }
+    ],
+    "hash_source_paths": [
+      "Implementations/Implementations/Additional_Implementation/aarch64/Aigis-Sig+-I/fips202.c",
+      "Implementations/Implementations/Additional_Implementation/aarch64/Aigis-Sig+-I/fips202.h",
+      "Implementations/Implementations/Additional_Implementation/aarch64/Aigis-Sig+-II/fips202.c",
+      "Implementations/Implementations/Additional_Implementation/aarch64/Aigis-Sig+-II/fips202.h",
+      "Implementations/Implementations/Additional_Implementation/aarch64/Aigis-Sig+-III/fips202.c",
+      "Implementations/Implementations/Additional_Implementation/aarch64/Aigis-Sig+-III/fips202.h",
+      "Implementations/Implementations/Additional_Implementation/neon/Aigis-Sig+-I/fips202.c",
+      "Implementations/Implementations/Additional_Implementation/neon/Aigis-Sig+-I/fips202.h",
+      "Implementations/Implementations/Additional_Implementation/neon/Aigis-Sig+-I/fips202x4.c",
+      "Implementations/Implementations/Additional_Implementation/neon/Aigis-Sig+-I/fips202x4.h",
+      "Implementations/Implementations/Additional_Implementation/neon/Aigis-Sig+-II/fips202.c",
+      "Implementations/Implementations/Additional_Implementation/neon/Aigis-Sig+-II/fips202.h",
+      "Implementations/Implementations/Additional_Implementation/neon/Aigis-Sig+-II/fips202x4.c",
+      "Implementations/Implementations/Additional_Implementation/neon/Aigis-Sig+-II/fips202x4.h",
+      "Implementations/Implementations/Additional_Implementation/neon/Aigis-Sig+-III/fips202.c",
+      "Implementations/Implementations/Additional_Implementation/neon/Aigis-Sig+-III/fips202.h",
+      "Implementations/Implementations/Additional_Implementation/neon/Aigis-Sig+-III/fips202x4.c",
+      "Implementations/Implementations/Additional_Implementation/neon/Aigis-Sig+-III/fips202x4.h",
+      "Implementations/Implementations/Optimized_Implementation/avx2/Aigis-Sig+-I/fips202.c",
+      "Implementations/Implementations/Optimized_Implementation/avx2/Aigis-Sig+-I/fips202.h",
+      "Implementations/Implementations/Optimized_Implementation/avx2/Aigis-Sig+-I/fips202x4.c",
+      "Implementations/Implementations/Optimized_Implementation/avx2/Aigis-Sig+-I/fips202x4.h",
+      "Implementations/Implementations/Optimized_Implementation/avx2/Aigis-Sig+-II/fips202.c",
+      "Implementations/Implementations/Optimized_Implementation/avx2/Aigis-Sig+-II/fips202.h",
+      "Implementations/Implementations/Optimized_Implementation/avx2/Aigis-Sig+-II/fips202x4.c",
+      "Implementations/Implementations/Optimized_Implementation/avx2/Aigis-Sig+-II/fips202x4.h",
+      "Implementations/Implementations/Optimized_Implementation/avx2/Aigis-Sig+-III/fips202.c",
+      "Implementations/Implementations/Optimized_Implementation/avx2/Aigis-Sig+-III/fips202.h",
+      "Implementations/Implementations/Optimized_Implementation/avx2/Aigis-Sig+-III/fips202x4.c",
+      "Implementations/Implementations/Optimized_Implementation/avx2/Aigis-Sig+-III/fips202x4.h",
+      "Implementations/Implementations/Reference_Implementation/Aigis-Sig+-I/fips202.c",
+      "Implementations/Implementations/Reference_Implementation/Aigis-Sig+-I/fips202.h",
+      "Implementations/Implementations/Reference_Implementation/Aigis-Sig+-II/fips202.c",
+      "Implementations/Implementations/Reference_Implementation/Aigis-Sig+-II/fips202.h",
+      "Implementations/Implementations/Reference_Implementation/Aigis-Sig+-III/fips202.c",
+      "Implementations/Implementations/Reference_Implementation/Aigis-Sig+-III/fips202.h"
+    ]
+  },
+  {
+    "family": "BIT: Bimodal Triangular distribution based lattice signatures",
+    "archive": "downloads/BiT.zip",
+    "archive_sha256": "698fbe834279a4100a66c20f3e0b634c738e1150936acf74b55efc6db6975e8d",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/BiT.zip",
+    "files": [
+      {
+        "path": "Implementations/Reference_Implementation/BiT-128/symmetric.c",
+        "sha256": "c207ae25fc88cd2f6d6c40fdfb16a3014f3c012c5eed564c694f0d048e28aeee",
+        "source_lines": [
+          {
+            "line": 10,
+            "text": "#if BIT_USE_SHAKE"
+          },
+          {
+            "line": 28,
+            "text": "#if BIT_USE_SHAKE"
+          },
+          {
+            "line": 29,
+            "text": "sha3_256(out, in, inlen);"
+          },
+          {
+            "line": 39,
+            "text": "#if BIT_USE_SHAKE"
+          },
+          {
+            "line": 40,
+            "text": "sha3_256incctx state;"
+          },
+          {
+            "line": 41,
+            "text": "sha3_256_inc_init(&state);"
+          },
+          {
+            "line": 42,
+            "text": "sha3_256_inc_absorb(&state, in0, inlen0);"
+          },
+          {
+            "line": 43,
+            "text": "sha3_256_inc_absorb(&state, in1, inlen1);"
+          },
+          {
+            "line": 44,
+            "text": "sha3_256_inc_finalize(out, &state);"
+          },
+          {
+            "line": 70,
+            "text": "#if BIT_USE_SHAKE"
+          },
+          {
+            "line": 71,
+            "text": "shake256(out, outlen, in, inlen);"
+          },
+          {
+            "line": 85,
+            "text": "#if BIT_USE_SHAKE"
+          }
+        ]
+      }
+    ],
+    "hash_source_paths": [
+      "Implementations/Optimized_Implementation/BiT-128-avx2/fips202.c",
+      "Implementations/Optimized_Implementation/BiT-128-avx2/fips202.h",
+      "Implementations/Optimized_Implementation/BiT-128-avx2/fips202x4.c",
+      "Implementations/Optimized_Implementation/BiT-128-avx2/fips202x4.h",
+      "Implementations/Optimized_Implementation/BiT-128-avx2/symmetric.c",
+      "Implementations/Optimized_Implementation/BiT-128-avx2/symmetric.h",
+      "Implementations/Optimized_Implementation/BiT-256-avx2/fips202.c",
+      "Implementations/Optimized_Implementation/BiT-256-avx2/fips202.h",
+      "Implementations/Optimized_Implementation/BiT-256-avx2/fips202x4.c",
+      "Implementations/Optimized_Implementation/BiT-256-avx2/fips202x4.h",
+      "Implementations/Optimized_Implementation/BiT-256-avx2/symmetric.c",
+      "Implementations/Optimized_Implementation/BiT-256-avx2/symmetric.h",
+      "Implementations/Optimized_Implementation/BiT-512-avx2/fips202.c",
+      "Implementations/Optimized_Implementation/BiT-512-avx2/fips202.h",
+      "Implementations/Optimized_Implementation/BiT-512-avx2/fips202x4.c",
+      "Implementations/Optimized_Implementation/BiT-512-avx2/fips202x4.h",
+      "Implementations/Optimized_Implementation/BiT-512-avx2/symmetric.c",
+      "Implementations/Optimized_Implementation/BiT-512-avx2/symmetric.h",
+      "Implementations/Reference_Implementation/BiT-128/fips202.c",
+      "Implementations/Reference_Implementation/BiT-128/fips202.h",
+      "Implementations/Reference_Implementation/BiT-128/symmetric.c",
+      "Implementations/Reference_Implementation/BiT-128/symmetric.h",
+      "Implementations/Reference_Implementation/BiT-256/fips202.c",
+      "Implementations/Reference_Implementation/BiT-256/fips202.h",
+      "Implementations/Reference_Implementation/BiT-256/symmetric.c",
+      "Implementations/Reference_Implementation/BiT-256/symmetric.h",
+      "Implementations/Reference_Implementation/BiT-512/fips202.c",
+      "Implementations/Reference_Implementation/BiT-512/fips202.h",
+      "Implementations/Reference_Implementation/BiT-512/symmetric.c",
+      "Implementations/Reference_Implementation/BiT-512/symmetric.h"
+    ]
+  },
+  {
+    "family": "CEDRUS+C",
+    "archive": "downloads/cedrus+c.zip",
+    "archive_sha256": "a31de849cf0a0703a4e57decbdf4d97b100d00dc74756feaded2c04a7593e110",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/cedrus+c.zip",
+    "files": [
+      {
+        "path": "Implementations/Reference_Implementation/CEDRUSC-160f/hash_sm3.c",
+        "sha256": "53ce44037050887f92542ce055cb6c5eaa1a511c18dcebaebc069fdf6e479a2e",
+        "source_lines": [
+          {
+            "line": 10,
+            "text": "#include \"auxfunc.h\""
+          },
+          {
+            "line": 31,
+            "text": "sm3hash(256, buf, in_len_bits, temp_out);"
+          },
+          {
+            "line": 35,
+            "text": "pseudoXOF(out_len_bits, buf, in_len_bits, out);"
+          },
+          {
+            "line": 60,
+            "text": "sm3hash(256, buf, in_len_bits, temp_out);"
+          },
+          {
+            "line": 64,
+            "text": "pseudoXOF(out_len_bits, buf, in_len_bits, R);"
+          },
+          {
+            "line": 96,
+            "text": "pseudoXOF(out_len_bits, buf, in_len_bits, buf_out);"
+          },
+          {
+            "line": 132,
+            "text": "pseudoXOF(out_len_bits, hash_in, in_len_bits, buf);"
+          },
+          {
+            "line": 152,
+            "text": "pseudoXOF(out_len_bits, hash_in, in_len_bits, buf);"
+          }
+        ]
+      }
+    ],
+    "hash_source_paths": [
+      "Implementations/Optimized_Implementation/CEDRUSC-160f/hash_sm3.c",
+      "Implementations/Optimized_Implementation/CEDRUSC-160f/hash_sm3x8.c",
+      "Implementations/Optimized_Implementation/CEDRUSC-160s/hash_sm3.c",
+      "Implementations/Optimized_Implementation/CEDRUSC-160s/hash_sm3x8.c",
+      "Implementations/Optimized_Implementation/CEDRUSC-256f/hash_sm3.c",
+      "Implementations/Optimized_Implementation/CEDRUSC-256f/hash_sm3x8.c",
+      "Implementations/Optimized_Implementation/CEDRUSC-256s/hash_sm3.c",
+      "Implementations/Optimized_Implementation/CEDRUSC-256s/hash_sm3x8.c",
+      "Implementations/Optimized_Implementation/CEDRUSC-384f/hash_sm3.c",
+      "Implementations/Optimized_Implementation/CEDRUSC-384f/hash_sm3x8.c",
+      "Implementations/Optimized_Implementation/CEDRUSC-384s/hash_sm3.c",
+      "Implementations/Optimized_Implementation/CEDRUSC-384s/hash_sm3x8.c",
+      "Implementations/Optimized_Implementation/CEDRUSC-512f/hash_sm3.c",
+      "Implementations/Optimized_Implementation/CEDRUSC-512f/hash_sm3x8.c",
+      "Implementations/Optimized_Implementation/CEDRUSC-512s/hash_sm3.c",
+      "Implementations/Optimized_Implementation/CEDRUSC-512s/hash_sm3x8.c",
+      "Implementations/Reference_Implementation/CEDRUSC-160f/hash_sm3.c",
+      "Implementations/Reference_Implementation/CEDRUSC-160s/hash_sm3.c",
+      "Implementations/Reference_Implementation/CEDRUSC-256f/hash_sm3.c",
+      "Implementations/Reference_Implementation/CEDRUSC-256s/hash_sm3.c",
+      "Implementations/Reference_Implementation/CEDRUSC-384f/hash_sm3.c",
+      "Implementations/Reference_Implementation/CEDRUSC-384s/hash_sm3.c",
+      "Implementations/Reference_Implementation/CEDRUSC-512f/hash_sm3.c",
+      "Implementations/Reference_Implementation/CEDRUSC-512s/hash_sm3.c"
+    ]
+  },
+  {
+    "family": "CEDRUSɑ",
+    "archive": "downloads/cedrus-α.zip",
+    "archive_sha256": "b90559ca94bda0130420f91fa52eeb242063a57188c766037c1b234ec3af563b",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/cedrus-%CE%B1.zip",
+    "files": [
+      {
+        "path": "Implementations/Reference_Implementation/CEDRUSALPHA-160f/hash_sm3.c",
+        "sha256": "60b317a3471bb54e605e9b334f91d675161d1cbf9764905e78dffe6e4b13bea0",
+        "source_lines": [
+          {
+            "line": 9,
+            "text": "#include \"auxfunc.h\""
+          },
+          {
+            "line": 34,
+            "text": "sm3hash(256, buf, in_len_bits, temp_out);"
+          },
+          {
+            "line": 38,
+            "text": "pseudoXOF(out_len_bits, buf, in_len_bits, out);"
+          },
+          {
+            "line": 65,
+            "text": "sm3hash(256, buf, in_len_bits, temp_out);"
+          },
+          {
+            "line": 69,
+            "text": "pseudoXOF(out_len_bits, buf, in_len_bits, R);"
+          },
+          {
+            "line": 105,
+            "text": "pseudoXOF(out_len_bits, buf, in_len_bits, buf_out);"
+          }
+        ]
+      }
+    ],
+    "hash_source_paths": [
+      "Implementations/Optimized_Implementation/CEDRUSALPHA-160f/hash_sm3.c",
+      "Implementations/Optimized_Implementation/CEDRUSALPHA-160s/hash_sm3.c",
+      "Implementations/Optimized_Implementation/CEDRUSALPHA-256f/hash_sm3.c",
+      "Implementations/Optimized_Implementation/CEDRUSALPHA-256s/hash_sm3.c",
+      "Implementations/Optimized_Implementation/CEDRUSALPHA-384f/hash_sm3.c",
+      "Implementations/Optimized_Implementation/CEDRUSALPHA-384s/hash_sm3.c",
+      "Implementations/Optimized_Implementation/CEDRUSALPHA-512f/hash_sm3.c",
+      "Implementations/Optimized_Implementation/CEDRUSALPHA-512s/hash_sm3.c",
+      "Implementations/Reference_Implementation/CEDRUSALPHA-160f/hash_sm3.c",
+      "Implementations/Reference_Implementation/CEDRUSALPHA-160s/hash_sm3.c",
+      "Implementations/Reference_Implementation/CEDRUSALPHA-256f/hash_sm3.c",
+      "Implementations/Reference_Implementation/CEDRUSALPHA-256s/hash_sm3.c",
+      "Implementations/Reference_Implementation/CEDRUSALPHA-384f/hash_sm3.c",
+      "Implementations/Reference_Implementation/CEDRUSALPHA-384s/hash_sm3.c",
+      "Implementations/Reference_Implementation/CEDRUSALPHA-512f/hash_sm3.c",
+      "Implementations/Reference_Implementation/CEDRUSALPHA-512s/hash_sm3.c"
+    ]
+  },
+  {
+    "family": "Chinith",
+    "archive": "downloads/Chinith.zip",
+    "archive_sha256": "4d31ba3fe8718f59901b7efdf01b4179912ef8e04f58b4b6dbba84186f002283",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Chinith.zip",
+    "files": [
+      {
+        "path": "Implementations/Reference_Implementation/sm4th_d3_128f_loose/random_oracle.c",
+        "sha256": "91a598083e164c9e1bff812c917b1976a0a1100d96ca7b3a63b1eefced218437",
+        "source_lines": [
+          {
+            "line": 6,
+            "text": "#include \"auxfunc.h\""
+          },
+          {
+            "line": 35,
+            "text": "static int pseudoXOF_leq256_byte_aligned_local(unsigned long long output_len_bits,"
+          },
+          {
+            "line": 89,
+            "text": "? !pseudoXOF_leq256_byte_aligned_local((unsigned long long)output_bits, buf,"
+          },
+          {
+            "line": 91,
+            "text": ": pseudoXOF((unsigned long long)output_bits, buf, bit_len, output));"
+          },
+          {
+            "line": 346,
+            "text": "rc = pseudoXOF_leq256_byte_aligned_local((unsigned long long)output_bits, dst,"
+          },
+          {
+            "line": 351,
+            "text": "rc = pseudoXOF((unsigned long long)output_bits, dst, bit_len, digest[lane]);"
+          }
+        ]
+      }
+    ],
+    "hash_source_paths": [
+      "Implementations/Optimized_Implementation/sm4th_d3_128f_loose/random_oracle.c",
+      "Implementations/Optimized_Implementation/sm4th_d3_128f_loose/random_oracle.h",
+      "Implementations/Optimized_Implementation/sm4th_d3_128f_tight/random_oracle.c",
+      "Implementations/Optimized_Implementation/sm4th_d3_128f_tight/random_oracle.h",
+      "Implementations/Optimized_Implementation/sm4th_d3_128s_loose/random_oracle.c",
+      "Implementations/Optimized_Implementation/sm4th_d3_128s_loose/random_oracle.h",
+      "Implementations/Optimized_Implementation/sm4th_d3_128s_tight/random_oracle.c",
+      "Implementations/Optimized_Implementation/sm4th_d3_128s_tight/random_oracle.h",
+      "Implementations/Optimized_Implementation/sm4th_em_d2_128f_loose/random_oracle.c",
+      "Implementations/Optimized_Implementation/sm4th_em_d2_128f_loose/random_oracle.h",
+      "Implementations/Optimized_Implementation/sm4th_em_d2_128f_tight/random_oracle.c",
+      "Implementations/Optimized_Implementation/sm4th_em_d2_128f_tight/random_oracle.h",
+      "Implementations/Optimized_Implementation/sm4th_em_d2_128s_loose/random_oracle.c",
+      "Implementations/Optimized_Implementation/sm4th_em_d2_128s_loose/random_oracle.h",
+      "Implementations/Optimized_Implementation/sm4th_em_d2_128s_tight/random_oracle.c",
+      "Implementations/Optimized_Implementation/sm4th_em_d2_128s_tight/random_oracle.h",
+      "Implementations/Optimized_Implementation/ublockith_d3_256f/random_oracle.c",
+      "Implementations/Optimized_Implementation/ublockith_d3_256f/random_oracle.h",
+      "Implementations/Optimized_Implementation/ublockith_d3_256s/random_oracle.c",
+      "Implementations/Optimized_Implementation/ublockith_d3_256s/random_oracle.h",
+      "Implementations/Optimized_Implementation/ublockith_em_d3_256f/random_oracle.c",
+      "Implementations/Optimized_Implementation/ublockith_em_d3_256f/random_oracle.h",
+      "Implementations/Optimized_Implementation/ublockith_em_d3_256s/random_oracle.c",
+      "Implementations/Optimized_Implementation/ublockith_em_d3_256s/random_oracle.h",
+      "Implementations/Optimized_Implementation/vistrutith_d3_512f/random_oracle.c",
+      "Implementations/Optimized_Implementation/vistrutith_d3_512f/random_oracle.h",
+      "Implementations/Optimized_Implementation/vistrutith_d3_512s/random_oracle.c",
+      "Implementations/Optimized_Implementation/vistrutith_d3_512s/random_oracle.h",
+      "Implementations/Reference_Implementation/sm4th_d3_128f_loose/random_oracle.c",
+      "Implementations/Reference_Implementation/sm4th_d3_128f_loose/random_oracle.h",
+      "Implementations/Reference_Implementation/sm4th_d3_128f_tight/random_oracle.c",
+      "Implementations/Reference_Implementation/sm4th_d3_128f_tight/random_oracle.h",
+      "Implementations/Reference_Implementation/sm4th_d3_128s_loose/random_oracle.c",
+      "Implementations/Reference_Implementation/sm4th_d3_128s_loose/random_oracle.h",
+      "Implementations/Reference_Implementation/sm4th_d3_128s_tight/random_oracle.c",
+      "Implementations/Reference_Implementation/sm4th_d3_128s_tight/random_oracle.h",
+      "Implementations/Reference_Implementation/sm4th_em_d2_128f_loose/random_oracle.c",
+      "Implementations/Reference_Implementation/sm4th_em_d2_128f_loose/random_oracle.h",
+      "Implementations/Reference_Implementation/sm4th_em_d2_128f_tight/random_oracle.c",
+      "Implementations/Reference_Implementation/sm4th_em_d2_128f_tight/random_oracle.h",
+      "Implementations/Reference_Implementation/sm4th_em_d2_128s_loose/random_oracle.c",
+      "Implementations/Reference_Implementation/sm4th_em_d2_128s_loose/random_oracle.h",
+      "Implementations/Reference_Implementation/sm4th_em_d2_128s_tight/random_oracle.c",
+      "Implementations/Reference_Implementation/sm4th_em_d2_128s_tight/random_oracle.h",
+      "Implementations/Reference_Implementation/ublockith_d3_256f/random_oracle.c",
+      "Implementations/Reference_Implementation/ublockith_d3_256f/random_oracle.h",
+      "Implementations/Reference_Implementation/ublockith_d3_256s/random_oracle.c",
+      "Implementations/Reference_Implementation/ublockith_d3_256s/random_oracle.h",
+      "Implementations/Reference_Implementation/ublockith_em_d3_256f/random_oracle.c",
+      "Implementations/Reference_Implementation/ublockith_em_d3_256f/random_oracle.h",
+      "Implementations/Reference_Implementation/ublockith_em_d3_256s/random_oracle.c",
+      "Implementations/Reference_Implementation/ublockith_em_d3_256s/random_oracle.h",
+      "Implementations/Reference_Implementation/vistrutith_d3_512f/random_oracle.c",
+      "Implementations/Reference_Implementation/vistrutith_d3_512f/random_oracle.h",
+      "Implementations/Reference_Implementation/vistrutith_d3_512s/random_oracle.c",
+      "Implementations/Reference_Implementation/vistrutith_d3_512s/random_oracle.h"
+    ]
+  },
+  {
+    "family": "COMPASS-SIG",
+    "archive": "downloads/COMPASS-SIG.zip",
+    "archive_sha256": "ce88066506fe9b58c300b3ca51462c7a8350484d88ad5b8a9c9f17b5152ca820",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/COMPASS-SIG.zip",
+    "files": [
+      {
+        "path": "Implementations/Reference_Implementation/symmetric-shake.c",
+        "sha256": "fe95ed5f339e7bc5ea16f59d1de9ab477bb6ac9e715b6eb44b4de91e5f2fa2d0",
+        "source_lines": [
+          {
+            "line": 4,
+            "text": "#include \"fips202.h\""
+          },
+          {
+            "line": 6,
+            "text": "void COMPASS_SIG_shake128_stream_init(keccak_state *state, const uint8_t seed[SEEDBYTES], uint16_t nonce)"
+          },
+          {
+            "line": 12,
+            "text": "shake128_init(state);"
+          },
+          {
+            "line": 13,
+            "text": "shake128_absorb(state, seed, SEEDBYTES);"
+          },
+          {
+            "line": 14,
+            "text": "shake128_absorb(state, t, 2);"
+          },
+          {
+            "line": 15,
+            "text": "shake128_finalize(state);"
+          },
+          {
+            "line": 18,
+            "text": "void COMPASS_SIG_shake256_stream_init(keccak_state *state, const uint8_t seed[CRHBYTES], uint16_t nonce)"
+          },
+          {
+            "line": 24,
+            "text": "shake256_init(state);"
+          },
+          {
+            "line": 25,
+            "text": "shake256_absorb(state, seed, CRHBYTES);"
+          },
+          {
+            "line": 26,
+            "text": "shake256_absorb(state, t, 2);"
+          },
+          {
+            "line": 27,
+            "text": "shake256_finalize(state);"
+          }
+        ]
+      }
+    ],
+    "hash_source_paths": [
+      "Implementations/Optimized_Implementation/COMPASS-SIG-128/symmetric-shake.c",
+      "Implementations/Optimized_Implementation/COMPASS-SIG-128/symmetric.h",
+      "Implementations/Optimized_Implementation/COMPASS-SIG-256/symmetric-shake.c",
+      "Implementations/Optimized_Implementation/COMPASS-SIG-256/symmetric.h",
+      "Implementations/Optimized_Implementation/COMPASS-SIG-384/symmetric-shake.c",
+      "Implementations/Optimized_Implementation/COMPASS-SIG-384/symmetric.h",
+      "Implementations/Optimized_Implementation/COMPASS-SIG-512/symmetric-shake.c",
+      "Implementations/Optimized_Implementation/COMPASS-SIG-512/symmetric.h",
+      "Implementations/Optimized_Implementation/fips202.c",
+      "Implementations/Optimized_Implementation/fips202.h",
+      "Implementations/Optimized_Implementation/fips202x4.c",
+      "Implementations/Optimized_Implementation/fips202x4.h",
+      "Implementations/Optimized_Implementation/symmetric-shake.c",
+      "Implementations/Optimized_Implementation/symmetric.h",
+      "Implementations/Reference_Implementation/COMPASS-SIG-128/symmetric-shake.c",
+      "Implementations/Reference_Implementation/COMPASS-SIG-128/symmetric.h",
+      "Implementations/Reference_Implementation/COMPASS-SIG-256/symmetric-shake.c",
+      "Implementations/Reference_Implementation/COMPASS-SIG-256/symmetric.h",
+      "Implementations/Reference_Implementation/COMPASS-SIG-384/symmetric-shake.c",
+      "Implementations/Reference_Implementation/COMPASS-SIG-384/symmetric.h",
+      "Implementations/Reference_Implementation/COMPASS-SIG-512/symmetric-shake.c",
+      "Implementations/Reference_Implementation/COMPASS-SIG-512/symmetric.h",
+      "Implementations/Reference_Implementation/fips202.c",
+      "Implementations/Reference_Implementation/fips202.h",
+      "Implementations/Reference_Implementation/symmetric-shake.c",
+      "Implementations/Reference_Implementation/symmetric.h"
+    ]
+  },
+  {
+    "family": "CS",
+    "archive": "downloads/CS.zip",
+    "archive_sha256": "c790d31cd4a288990f3d692381ed721a06641938a02dfc2e0435b7d323475cef",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/CS.zip",
+    "files": [
+      {
+        "path": "Implementations/Reference_Implementation/CS-128/symmetric.h",
+        "sha256": "64cd6eafae4ed46683db727160adb6dd580abb60717b90f3b051d547b1f19539",
+        "source_lines": [
+          {
+            "line": 5,
+            "text": "#include \"auxfunc.h\""
+          },
+          {
+            "line": 10,
+            "text": "#define H(OUT, OUTLEN, IN, INLEN) pseudoXOF((OUTLEN) * 8, IN, (INLEN) * 8, OUT)"
+          },
+          {
+            "line": 11,
+            "text": "#define G(OUT, OUTLEN, IN, INLEN) pseudoXOF((OUTLEN) * 8, IN, (INLEN) * 8, OUT)"
+          },
+          {
+            "line": 15,
+            "text": "#define H_Squeeze get_random_number"
+          },
+          {
+            "line": 16,
+            "text": "#define G_Squeeze get_random_number"
+          }
+        ]
+      }
+    ],
+    "hash_source_paths": [
+      "Implementations/Optimized_Implementation/CS-128/symmetric.h",
+      "Implementations/Optimized_Implementation/CS-256/symmetric.h",
+      "Implementations/Optimized_Implementation/CS-512/symmetric.h",
+      "Implementations/Reference_Implementation/CS-128/symmetric.h",
+      "Implementations/Reference_Implementation/CS-256/symmetric.h",
+      "Implementations/Reference_Implementation/CS-512/symmetric.h"
+    ]
+  },
+  {
+    "family": "DARTS",
+    "archive": "downloads/DARTS.zip",
+    "archive_sha256": "1846cfe63f0cef83e2e0ca21f5dcadce3c4b16da33713957be6d156e2a9e6e95",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/DARTS.zip",
+    "files": [
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/symmetric-shake.c",
+        "sha256": "60744adee007ef8983b50519321a392eb5c292d16a50d1fb230d1d4b03508409",
+        "source_lines": [
+          {
+            "line": 1,
+            "text": "#include \"fips202.h\""
+          },
+          {
+            "line": 6,
+            "text": "void DARTS_NAMESPACE(sign_shake128_stream_init)(keccak_state *state,"
+          },
+          {
+            "line": 13,
+            "text": "shake128_init(state);"
+          },
+          {
+            "line": 14,
+            "text": "shake128_absorb(state, seed, SEEDBYTES);"
+          },
+          {
+            "line": 15,
+            "text": "shake128_absorb(state, t, 2);"
+          },
+          {
+            "line": 16,
+            "text": "shake128_finalize(state);"
+          },
+          {
+            "line": 19,
+            "text": "void DARTS_NAMESPACE(sign_shake256_stream_init)(keccak_state *state,"
+          },
+          {
+            "line": 25,
+            "text": "shake256_init(state);"
+          },
+          {
+            "line": 26,
+            "text": "shake256_absorb(state, seed, CRHBYTES);"
+          },
+          {
+            "line": 27,
+            "text": "shake256_absorb(state, t, 2);"
+          },
+          {
+            "line": 28,
+            "text": "shake256_finalize(state);"
+          },
+          {
+            "line": 31,
+            "text": "void DARTS_NAMESPACE(sign_shake256_absorb_twice)(keccak_state *state, const uint8_t *in1,"
+          }
+        ]
+      }
+    ],
+    "hash_source_paths": [
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS128/fips202.c",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS128/fips202.h",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS128/fips202x4.c",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS128/fips202x4.h",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS128/symmetric-shake.c",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS128/symmetric.h",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS256/fips202.c",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS256/fips202.h",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS256/fips202x4.c",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS256/fips202x4.h",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS256/symmetric-shake.c",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS256/symmetric.h",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS512/fips202.c",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS512/fips202.h",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS512/fips202x4.c",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS512/fips202x4.h",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS512/symmetric-shake.c",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Optimized_Implementation/DARTS512/symmetric.h",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/fips202.c",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/fips202.h",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/symmetric-shake.c",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/symmetric.h",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/fips202.c",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/fips202.h",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/symmetric-shake.c",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/symmetric.h",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/fips202.c",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/fips202.h",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/symmetric-shake.c",
+      "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/symmetric.h",
+      "Implementations/Optimized_Implementation/DARTS_AVX2/DARTS128/symmetric.c",
+      "Implementations/Optimized_Implementation/DARTS_AVX2/DARTS128/symmetric.h",
+      "Implementations/Optimized_Implementation/DARTS_AVX2/DARTS256/symmetric.c",
+      "Implementations/Optimized_Implementation/DARTS_AVX2/DARTS256/symmetric.h",
+      "Implementations/Optimized_Implementation/DARTS_AVX2/DARTS512/symmetric.c",
+      "Implementations/Optimized_Implementation/DARTS_AVX2/DARTS512/symmetric.h",
+      "Implementations/Optimized_Implementation/DARTS_neon/DARTS128/symmetric.c",
+      "Implementations/Optimized_Implementation/DARTS_neon/DARTS128/symmetric.h",
+      "Implementations/Optimized_Implementation/DARTS_neon/DARTS256/symmetric.c",
+      "Implementations/Optimized_Implementation/DARTS_neon/DARTS256/symmetric.h",
+      "Implementations/Optimized_Implementation/DARTS_neon/DARTS512/symmetric.c",
+      "Implementations/Optimized_Implementation/DARTS_neon/DARTS512/symmetric.h",
+      "Implementations/Reference_Implementation/DARTS128/fips202.c",
+      "Implementations/Reference_Implementation/DARTS128/fips202.h",
+      "Implementations/Reference_Implementation/DARTS128/symmetric.c",
+      "Implementations/Reference_Implementation/DARTS128/symmetric.h",
+      "Implementations/Reference_Implementation/DARTS256/fips202.c",
+      "Implementations/Reference_Implementation/DARTS256/fips202.h",
+      "Implementations/Reference_Implementation/DARTS256/symmetric.c",
+      "Implementations/Reference_Implementation/DARTS256/symmetric.h",
+      "Implementations/Reference_Implementation/DARTS512/fips202.c",
+      "Implementations/Reference_Implementation/DARTS512/fips202.h",
+      "Implementations/Reference_Implementation/DARTS512/symmetric.c",
+      "Implementations/Reference_Implementation/DARTS512/symmetric.h"
+    ]
+  },
+  {
+    "family": "DOVE",
+    "archive": "downloads/DOVE.zip",
+    "archive_sha256": "19169e545f6a6fd90b844b0deb72db81b5eb73c136873d1dae113c2c39d1c6e0",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/DOVE.zip",
+    "files": [
+      {
+        "path": "build/dove-inspection/Digital_Signature-DOVE-x86-reference_implementation/API_PKC/Implementations/Reference_Implementation/DOVE_classic_ref/SIG_AlgorithmInstance.c",
+        "sha256": "fe494ce20c77653adc55052f7994bd6074d37c437f671cc9393892eac5b95112",
+        "source_lines": [
+          {
+            "line": 14,
+            "text": "#include \"auxfunc.h\""
+          },
+          {
+            "line": 25,
+            "text": "int pseudoXOFwithSeedAndCounter(unsigned long long output_len_bytes, const unsigned char *msg, unsigned long long msg_len_bytes, uint32_t counter,unsigned char *output){"
+          },
+          {
+            "line": 30,
+            "text": "pseudoXOF(output_len_bytes*8, buf, (msg_len_bytes+2)*8, output);"
+          },
+          {
+            "line": 84,
+            "text": "//int pseudoXOF(unsigned long long output_len_bits, const unsigned char *msg, unsigned long long msg_len_bits, unsigned char *output)"
+          },
+          {
+            "line": 90,
+            "text": "pseudoXOFwithSeedAndCounter(out_len,seed_pk, DOVE_PK_SEED_BYTES, k, out);"
+          },
+          {
+            "line": 99,
+            "text": "pseudoXOFwithSeedAndCounter(out_len,seed_pk, DOVE_PK_SEED_BYTES,idx,out);"
+          },
+          {
+            "line": 107,
+            "text": "pseudoXOF(out_len*8, seed_sk, DOVE_SK_SEED_BYTES*8, out);"
+          },
+          {
+            "line": 257,
+            "text": "pseudoXOF(DOVE_M*8,input, input_len*8, t);"
+          },
+          {
+            "line": 266,
+            "text": "pseudoXOF(DOVE_SALT_BYTES*8,input, input_len*8, salt);"
+          },
+          {
+            "line": 300,
+            "text": "pseudoXOFwithSeedAndCounter(DOVE_V,input, input_len,ctr,v);"
+          },
+          {
+            "line": 395,
+            "text": "pseudoXOF(DOVE_M*8,input, input_len*8, t);"
+          }
+        ]
+      },
+      {
+        "path": "build/dove-inspection/Digital_Signature-DOVE-x86-reference_implementation/API_PKC/Implementations/Reference_Implementation/DOVE_pkc_skc_ref/SIG_AlgorithmInstance.c",
+        "sha256": "3ca84043e5708352d7773fc9315721874b5160b0ea33e33be094bbb310426de6",
+        "source_lines": [
+          {
+            "line": 14,
+            "text": "#include \"auxfunc.h\""
+          },
+          {
+            "line": 25,
+            "text": "int pseudoXOFwithSeedAndCounter(unsigned long long output_len_bytes, const unsigned char *msg, unsigned long long msg_len_bytes, uint32_t counter,unsigned char *output){"
+          },
+          {
+            "line": 30,
+            "text": "pseudoXOF(output_len_bytes*8, buf, (msg_len_bytes+2)*8, output);"
+          },
+          {
+            "line": 54,
+            "text": "//int pseudoXOF(unsigned long long output_len_bits, const unsigned char *msg, unsigned long long msg_len_bits, unsigned char *output)"
+          },
+          {
+            "line": 60,
+            "text": "pseudoXOFwithSeedAndCounter(out_len,seed_pk, DOVE_PK_SEED_BYTES, k, out);"
+          },
+          {
+            "line": 69,
+            "text": "pseudoXOFwithSeedAndCounter(out_len,seed_pk, DOVE_PK_SEED_BYTES,idx,out);"
+          },
+          {
+            "line": 77,
+            "text": "pseudoXOF(out_len*8, seed_sk, DOVE_SK_SEED_BYTES*8, out);"
+          },
+          {
+            "line": 179,
+            "text": "pseudoXOF(DOVE_M*8,input, input_len*8, t);"
+          },
+          {
+            "line": 188,
+            "text": "pseudoXOF(DOVE_SALT_BYTES*8,input, input_len*8, salt);"
+          },
+          {
+            "line": 220,
+            "text": "pseudoXOFwithSeedAndCounter(DOVE_V,input, input_len,ctr,v);"
+          },
+          {
+            "line": 325,
+            "text": "pseudoXOF(DOVE_M*8,input, input_len*8, t);"
+          }
+        ]
+      }
+    ],
+    "nested_archive": "Implementations/Digital_Signature-DOVE-x86-reference_implementation.rar",
+    "unpack_evidence": "evidence/dove-unpack-windows.log"
+  },
+  {
+    "family": "Facto-DSA",
+    "archive": "downloads/Facto-DSA.zip",
+    "archive_sha256": "b3de38fcc2d92ce83290d17cb250dde61f95d3326a49ada36fad3c578f2fc509",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Facto-DSA.zip",
+    "files": [
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Facto-DSA-128/SIG_AlgorithmInstance.c",
+        "sha256": "b76d3aa728cbc3d8e247129d326872a857143aa2e2ed4c8c7daca607f415a698",
+        "source_lines": [
+          {
+            "line": 7,
+            "text": "#include \"auxfunc.h\""
+          },
+          {
+            "line": 1481,
+            "text": "sm3hash(256, in, in_len * 8ULL, out);"
+          },
+          {
+            "line": 1514,
+            "text": "if (pseudoXOF(sizeof(block) * 8ULL, buf, base_len * 8ULL, block) != 0) {"
+          }
+        ]
+      }
+    ],
+    "hash_source_paths": []
+  }
+]

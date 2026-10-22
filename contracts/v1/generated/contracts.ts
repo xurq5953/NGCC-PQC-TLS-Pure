@@ -1,4 +1,4 @@
-// Generated from contracts/v1/schema.json; sha256: 9d96889c5d089a81443c44bc9b83635c7df1eb4b85dca17818ae2f70823f8597
+// Generated from contracts/v1/schema.json; sha256: 0ee8e08ee15570b146a18245d3e2ff948b13f828ce49b001d1385ea04d737f2e
 
 // Regenerate with tools/contracts/generate_types.py.
 

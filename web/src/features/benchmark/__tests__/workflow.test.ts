@@ -111,11 +111,11 @@ describe('three independent experiment routes', () => {
     wrapper.unmount();
   });
 
-  it('requires business confirmation on a direct TLS entry', async () => {
+  it('opens TLS settings directly without requiring business confirmation', async () => {
     const { wrapper } = await render(tls);
-    expect(wrapper.findComponent(SettingsPage).exists()).toBe(false);
+    expect(wrapper.findComponent(SettingsPage).exists()).toBe(true);
     expect(wrapper.findComponent(BusinessPage).exists()).toBe(false);
-    expect(wrapper.text()).toContain('前往模拟付款工作台');
+    expect(wrapper.text()).not.toContain('请先确认');
     wrapper.unmount();
   });
 

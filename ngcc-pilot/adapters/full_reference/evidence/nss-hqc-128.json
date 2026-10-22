@@ -1,0 +1,61 @@
+{
+  "build_command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.venv/bin/python",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/other_kem/build.py",
+    "--algorithm",
+    "nss_hqc"
+  ],
+  "build_exit_code": 0,
+  "stdout": "{\n  \"compiler\": \"gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\",\n  \"results\": [\n    {\n      \"algorithm\": \"nss_hqc\",\n      \"build_pass\": true,\n      \"returncode\": 0,\n      \"module\": \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/build/modules/ngcc_nss_hqc_reference.so\",\n      \"log\": \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/logs/other_kem_nss_hqc_build.log\",\n      \"command\": [\n        \"gcc\",\n        \"-std=c11\",\n        \"-O3\",\n        \"-fomit-frame-pointer\",\n        \"-march=x86-64\",\n        \"-mno-avx\",\n        \"-fPIC\",\n        \"-fvisibility=hidden\",\n        \"-ffunction-sections\",\n        \"-fdata-sections\",\n        \"-pthread\",\n        \"-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include\",\n        \"-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/other_kem\",\n        \"-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/upstream/NSS-HQC/Implementations and Test_Vectors/Implementations/Reference_Implementation/HQC-128\",\n        \"-shared\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/upstream/NSS-HQC/Implementations and Test_Vectors/Implementations/Reference_Implementation/HQC-128/nss_hqc_core.c\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/upstream/NSS-HQC/Implementations and Test_Vectors/Implementations/Reference_Implementation/HQC-128/code_layer.c\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/other_kem/nss_hqc_adapter.c\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/other_kem/os_random.c\",\n        \"-Wl,-z,defs\",\n        \"-Wl,--gc-sections\",\n        \"-Wl,--version-script=/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/other_kem/exports_nss_hqc.map\",\n        \"-o\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/build/modules/ngcc_nss_hqc_reference.so\"\n      ],\n      \"exported_symbols\": [\n        \"ngcc_nss_hqc_get_v1\"\n      ],\n      \"module_sha256\": \"044a262acac0b3d88cf6d9aa48dcf6abf2f1bc7583358bdcfbf55adcb2ed1e25\"\n    }\n  ],\n  \"tls_status\": \"not_implemented\"\n}\n",
+  "stderr": "",
+  "primitive_exit_code": 0,
+  "primitive_stdout": "NGCC_RESULT={\"id\": \"nss-hqc-128\", \"identity\": {\"algorithm_id\": \"NSS-HQC\", \"parameter_id\": \"HQC-128\", \"implementation_id\": \"Reference\"}, \"sizes\": {\"public_key_bytes\": 3713, \"secret_key_bytes\": 3777, \"signature_bytes_max\": 0, \"ciphertext_bytes\": 5185, \"shared_secret_bytes\": 32}, \"module_sha256\": \"044a262acac0b3d88cf6d9aa48dcf6abf2f1bc7583358bdcfbf55adcb2ed1e25\", \"build_status\": \"pass\", \"primitive_status\": \"pass\", \"evp_status\": \"not_run\", \"tls_status\": \"not_run\", \"kat_status\": \"not_run\", \"tls_field_size_necessary_conditions\": true, \"checks\": [\"descriptor has usable key sizes\", \"keypair\", \"short public key output rejected\", \"KEM operations present\", \"encaps sample 0\", \"decaps sample 0\", \"shared secret match sample 0\", \"encaps sample 1\", \"decaps sample 1\", \"shared secret match sample 1\", \"encaps sample 2\", \"decaps sample 2\", \"shared secret match sample 2\", \"short ciphertext output rejected\", \"short shared-secret output rejected\", \"truncated ciphertext rejected\", \"corrupt ciphertext is not accepted as original secret\", \"upstream explicit rejection preserved\", \"only descriptor getter exported\"], \"elapsed_seconds_functional_test_only\": 0.136, \"known_issues\": [\"Upstream README flags provisional k1=16 / kappa=256 interpretation requiring algorithm-author clarification. Decapsulation returns -1 even when it writes a rejection secret. Adapter serializes operations for original global initialization.\"]}\n",
+  "primitive_stderr": "",
+  "primitive": {
+    "id": "nss-hqc-128",
+    "identity": {
+      "algorithm_id": "NSS-HQC",
+      "parameter_id": "HQC-128",
+      "implementation_id": "Reference"
+    },
+    "sizes": {
+      "public_key_bytes": 3713,
+      "secret_key_bytes": 3777,
+      "signature_bytes_max": 0,
+      "ciphertext_bytes": 5185,
+      "shared_secret_bytes": 32
+    },
+    "module_sha256": "044a262acac0b3d88cf6d9aa48dcf6abf2f1bc7583358bdcfbf55adcb2ed1e25",
+    "build_status": "pass",
+    "primitive_status": "pass",
+    "evp_status": "not_run",
+    "tls_status": "not_run",
+    "kat_status": "not_run",
+    "tls_field_size_necessary_conditions": true,
+    "checks": [
+      "descriptor has usable key sizes",
+      "keypair",
+      "short public key output rejected",
+      "KEM operations present",
+      "encaps sample 0",
+      "decaps sample 0",
+      "shared secret match sample 0",
+      "encaps sample 1",
+      "decaps sample 1",
+      "shared secret match sample 1",
+      "encaps sample 2",
+      "decaps sample 2",
+      "shared secret match sample 2",
+      "short ciphertext output rejected",
+      "short shared-secret output rejected",
+      "truncated ciphertext rejected",
+      "corrupt ciphertext is not accepted as original secret",
+      "upstream explicit rejection preserved",
+      "only descriptor getter exported"
+    ],
+    "elapsed_seconds_functional_test_only": 0.136,
+    "known_issues": [
+      "Upstream README flags provisional k1=16 / kappa=256 interpretation requiring algorithm-author clarification. Decapsulation returns -1 even when it writes a rejection secret. Adapter serializes operations for original global initialization."
+    ]
+  }
+}

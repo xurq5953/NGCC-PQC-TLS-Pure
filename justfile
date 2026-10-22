@@ -279,6 +279,29 @@ web-typecheck:
 web-check:
     just check frontend
 
+# NGCC integration (run this recipe inside WSL/Linux).
+ngcc action='status':
+    .runtime/tools/uv run --no-project --with PyYAML==6.0.2 --with Jinja2==3.1.5 --with MarkupSafe==2.1.3 --with tabulate==0.9.0 python -m native.ngcc.manage {{action}}
+
+# Regenerate the contract after an explicit schema extension.
+ngcc-contracts:
+    .runtime/tools/uv run --no-project python -m tools.contracts.assemble_schema
+    .runtime/tools/uv run --no-project python -m tools.contracts.generate_types
+    .runtime/tools/uv run --no-project python -m tools.contracts.freeze
+
+# Check the NGCC boundary and generated source identity contract.
+ngcc-check:
+    .runtime/tools/uv run --no-project python -m unittest tests.ngcc.test_pipeline
+    .runtime/tools/uv run --no-project python -m tools.contracts.assemble_schema --check
+    .runtime/tools/uv run --no-project python -m tools.contracts.generate_types --check
+    .runtime/tools/uv run --no-project python -m tools.contracts.freeze --check
+    .runtime/tools/just --justfile tests/benchmark/Justfile ngcc-check
+
+# Format only the new NGCC integration, using the project's WSL environment.
+ngcc-format:
+    bash -c 'UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format native/ngcc tests/ngcc'
+    bash -c 'UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix native/ngcc tests/ngcc'
+
 # ---- Docker -------------------------------------------------
 
 # First-time Docker database init.

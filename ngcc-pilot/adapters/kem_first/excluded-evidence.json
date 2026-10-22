@@ -1,0 +1,256 @@
+[
+  {
+    "family": "Aigis-Enc+",
+    "archive_sha256": "1c053133175cd189fd9f0e058bde684168f55a6fc3871de2a755404a08990186",
+    "evidence": [
+      {
+        "path": "Implementations/Reference_Implementation/Aigis-Enc+-I/kem.c",
+        "sha256": "8916ea6ece9aff6399a513c14ccf14a83df3411fa7acc92beea05d2505e69e69",
+        "matches": [
+          {
+            "line": 76,
+            "text": "memcpy(buf2, sk-SEED_BYTES, SEED_BYTES );"
+          },
+          {
+            "line": 80,
+            "text": "cmov(buf, buf2, SEED_BYTES, fail);                  /* Overwrite pre-k with z on re-encryption failure */"
+          }
+        ]
+      }
+    ],
+    "sha3_shake_filename_inventory": [
+      "Implementations/Additional_Implementation/aarch64/Aigis-Enc+-I/fips202.c",
+      "Implementations/Additional_Implementation/aarch64/Aigis-Enc+-I/fips202.h",
+      "Implementations/Additional_Implementation/aarch64/Aigis-Enc+-I/fips202x4.c",
+      "Implementations/Additional_Implementation/aarch64/Aigis-Enc+-I/fips202x4.h",
+      "Implementations/Additional_Implementation/aarch64/Aigis-Enc+-II/fips202.c",
+      "Implementations/Additional_Implementation/aarch64/Aigis-Enc+-II/fips202.h",
+      "Implementations/Additional_Implementation/aarch64/Aigis-Enc+-II/fips202x4.c",
+      "Implementations/Additional_Implementation/aarch64/Aigis-Enc+-II/fips202x4.h",
+      "Implementations/Additional_Implementation/aarch64/Aigis-Enc+-III/fips202.c",
+      "Implementations/Additional_Implementation/aarch64/Aigis-Enc+-III/fips202.h",
+      "Implementations/Additional_Implementation/aarch64/Aigis-Enc+-III/fips202x4.c",
+      "Implementations/Additional_Implementation/aarch64/Aigis-Enc+-III/fips202x4.h",
+      "Implementations/Additional_Implementation/neon/Aigis-Enc+-I/fips202.c",
+      "Implementations/Additional_Implementation/neon/Aigis-Enc+-I/fips202.h",
+      "Implementations/Additional_Implementation/neon/Aigis-Enc+-I/fips202x4.c",
+      "Implementations/Additional_Implementation/neon/Aigis-Enc+-I/fips202x4.h",
+      "Implementations/Additional_Implementation/neon/Aigis-Enc+-II/fips202.c",
+      "Implementations/Additional_Implementation/neon/Aigis-Enc+-II/fips202.h",
+      "Implementations/Additional_Implementation/neon/Aigis-Enc+-II/fips202x4.c",
+      "Implementations/Additional_Implementation/neon/Aigis-Enc+-II/fips202x4.h",
+      "Implementations/Additional_Implementation/neon/Aigis-Enc+-III/fips202.c",
+      "Implementations/Additional_Implementation/neon/Aigis-Enc+-III/fips202.h",
+      "Implementations/Additional_Implementation/neon/Aigis-Enc+-III/fips202x4.c",
+      "Implementations/Additional_Implementation/neon/Aigis-Enc+-III/fips202x4.h",
+      "Implementations/Optimized_Implementation/avx2/Aigis-Enc+-I/fips202.c",
+      "Implementations/Optimized_Implementation/avx2/Aigis-Enc+-I/fips202.h",
+      "Implementations/Optimized_Implementation/avx2/Aigis-Enc+-I/fips202x4.c",
+      "Implementations/Optimized_Implementation/avx2/Aigis-Enc+-I/fips202x4.h",
+      "Implementations/Optimized_Implementation/avx2/Aigis-Enc+-II/fips202.c",
+      "Implementations/Optimized_Implementation/avx2/Aigis-Enc+-II/fips202.h",
+      "Implementations/Optimized_Implementation/avx2/Aigis-Enc+-II/fips202x4.c",
+      "Implementations/Optimized_Implementation/avx2/Aigis-Enc+-II/fips202x4.h",
+      "Implementations/Optimized_Implementation/avx2/Aigis-Enc+-III/fips202.c",
+      "Implementations/Optimized_Implementation/avx2/Aigis-Enc+-III/fips202.h",
+      "Implementations/Optimized_Implementation/avx2/Aigis-Enc+-III/fips202x4.c",
+      "Implementations/Optimized_Implementation/avx2/Aigis-Enc+-III/fips202x4.h",
+      "Implementations/Reference_Implementation/Aigis-Enc+-I/fips202.c",
+      "Implementations/Reference_Implementation/Aigis-Enc+-I/fips202.h",
+      "Implementations/Reference_Implementation/Aigis-Enc+-I/fips202x4.c",
+      "Implementations/Reference_Implementation/Aigis-Enc+-I/fips202x4.h",
+      "Implementations/Reference_Implementation/Aigis-Enc+-II/fips202.c",
+      "Implementations/Reference_Implementation/Aigis-Enc+-II/fips202.h",
+      "Implementations/Reference_Implementation/Aigis-Enc+-II/fips202x4.c",
+      "Implementations/Reference_Implementation/Aigis-Enc+-II/fips202x4.h",
+      "Implementations/Reference_Implementation/Aigis-Enc+-III/fips202.c",
+      "Implementations/Reference_Implementation/Aigis-Enc+-III/fips202.h",
+      "Implementations/Reference_Implementation/Aigis-Enc+-III/fips202x4.c",
+      "Implementations/Reference_Implementation/Aigis-Enc+-III/fips202x4.h"
+    ],
+    "action": "blocked; no algorithm repair or substitute hash performed"
+  },
+  {
+    "family": "Amoeba",
+    "archive_sha256": "719c438a30cccd72c9d83da4b5150fee0c55351f2c13e7a66fd61bf653ca5c24",
+    "evidence": [
+      {
+        "path": "Implementations/Reference_Implementation/Amoeba-576/src/backend/ccakem.c",
+        "sha256": "8e06b50c5ddad46f7bdccae30b241f3939c0db3f8a9dd83eaa0d812cb1d5e6eb",
+        "matches": [
+          {
+            "line": 42,
+            "text": "sm3hash(256, m, (RLWE_MSG_LEN + 1 + RLWE_SEED_LEN) << 3, Kr + outLen);"
+          },
+          {
+            "line": 51,
+            "text": "pseudoXOF(RLWE_KEY_LEN << 3, state, (RLWE_CCA_CT_LEN + RLWE_SEED_LEN) << 3, key);"
+          },
+          {
+            "line": 68,
+            "text": "sm3hash(256, m, (RLWE_MSG_LEN + 1 + RLWE_SEED_LEN) << 3, Kr + outLen);"
+          },
+          {
+            "line": 82,
+            "text": "pseudoXOF(RLWE_KEY_LEN << 3, state, (RLWE_CCA_CT_LEN + RLWE_SEED_LEN) << 3, key);"
+          },
+          {
+            "line": 85,
+            "text": "pseudoXOF(RLWE_KEY_LEN << 3, state, (RLWE_CCA_CT_LEN + RLWE_SEED_LEN) << 3, key);"
+          }
+        ]
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Amoeba-576/src/symmetric/auxfunc.c",
+        "sha256": "27446371eccf14383e5a333dfed6333ed9a2232580d0a52c1c681bc2074a8368",
+        "matches": [
+          {
+            "line": 3,
+            "text": "(ICCS), and is used for algorithm submissions in the Next-generation Commercial"
+          },
+          {
+            "line": 6,
+            "text": "ICCS doesn't represent or warrant that the operation of the software will be"
+          },
+          {
+            "line": 7,
+            "text": "uninterrupted or error-free in all cases. ICCS will take no responsibility for"
+          },
+          {
+            "line": 446,
+            "text": "int sm3hash(int digest_len_bits, const unsigned char *msg, unsigned long long msg_len_bits, unsigned char *digest)"
+          },
+          {
+            "line": 460,
+            "text": "int pseudohash(int digest_len_bits, const unsigned char *msg, unsigned long long msg_len_bits, unsigned char *digest)"
+          },
+          {
+            "line": 482,
+            "text": "int pseudoXOF(unsigned long long output_len_bits, const unsigned char *msg, unsigned long long msg_len_bits, unsigned char *output)"
+          }
+        ]
+      }
+    ],
+    "sha3_shake_filename_inventory": [],
+    "action": "blocked; no algorithm repair or substitute hash performed"
+  },
+  {
+    "family": "BAG-Loong",
+    "archive_sha256": "2795fd57d3d00791652256362b4a21982116d3aad1fb63633dac923e0e76e05b",
+    "evidence": [
+      {
+        "path": "Implementations/Reference_Implementation/Loong-Block-ms-128/src/loong_hash.c",
+        "sha256": "2932f2ad0a291804fd2ad8a647a0f1d4a819756c267e4c5ce266ca4ee1f2eb48",
+        "matches": [
+          {
+            "line": 130,
+            "text": "rc = sm3hash(256, msg, msg_len_bits, out);"
+          },
+          {
+            "line": 155,
+            "text": "rc = pseudohash(512, msg, msg_len_bits, out);"
+          },
+          {
+            "line": 180,
+            "text": "rc = pseudoXOF(out_len_bits, msg, msg_len_bits, out);"
+          }
+        ]
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Loong-Block-ms-128/src/loong_xof_reader.c",
+        "sha256": "0241d5f792ecb0fc2b5927bbcdd46fb94f37929bb4f50f442ccd457fee983f17",
+        "matches": []
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Loong-Block-ms-128/lib/api_pkc/auxfunc.c",
+        "sha256": "27446371eccf14383e5a333dfed6333ed9a2232580d0a52c1c681bc2074a8368",
+        "matches": [
+          {
+            "line": 3,
+            "text": "(ICCS), and is used for algorithm submissions in the Next-generation Commercial"
+          },
+          {
+            "line": 6,
+            "text": "ICCS doesn't represent or warrant that the operation of the software will be"
+          },
+          {
+            "line": 7,
+            "text": "uninterrupted or error-free in all cases. ICCS will take no responsibility for"
+          },
+          {
+            "line": 446,
+            "text": "int sm3hash(int digest_len_bits, const unsigned char *msg, unsigned long long msg_len_bits, unsigned char *digest)"
+          },
+          {
+            "line": 460,
+            "text": "int pseudohash(int digest_len_bits, const unsigned char *msg, unsigned long long msg_len_bits, unsigned char *digest)"
+          },
+          {
+            "line": 482,
+            "text": "int pseudoXOF(unsigned long long output_len_bits, const unsigned char *msg, unsigned long long msg_len_bits, unsigned char *output)"
+          }
+        ]
+      }
+    ],
+    "sha3_shake_filename_inventory": [],
+    "action": "blocked; no algorithm repair or substitute hash performed"
+  },
+  {
+    "family": "BAG-Piglet",
+    "archive_sha256": "31afe1f2f4e97ad77929d7855c7d9011d69755049d155c09be9339bc99b1d405",
+    "evidence": [
+      {
+        "path": "Implementations/Reference_Implementation/bag_piglet128/src/common/ccakem.c",
+        "sha256": "38c0307570dd40de91e1cd624369cbe1250e8de96dda07f14775d1385ae298d9",
+        "matches": [
+          {
+            "line": 18,
+            "text": "pseudoXOF(8ULL * output_len, input, 8ULL * input_len, output);"
+          }
+        ]
+      },
+      {
+        "path": "Implementations/Reference_Implementation/bag_piglet128/src/scheme/bag_piglet.c",
+        "sha256": "478d751045093113a1d99cea896501ec065bf6b1edf1437e248efe52b5d8f7d1",
+        "matches": [
+          {
+            "line": 18,
+            "text": "pseudoXOF(8ULL * output_len, input, 8ULL * input_len, output);"
+          }
+        ]
+      },
+      {
+        "path": "Implementations/Reference_Implementation/bag_piglet128/lib/api_pkc/auxfunc.c",
+        "sha256": "9b99c0bb3807c9661938a8aca227132d80ec762f85ebd8f67ea91c6161302b82",
+        "matches": [
+          {
+            "line": 3,
+            "text": "(ICCS), and is used for algorithm submissions in the Next-generation Commercial"
+          },
+          {
+            "line": 6,
+            "text": "ICCS doesn't represent or warrant that the operation of the software will be"
+          },
+          {
+            "line": 7,
+            "text": "uninterrupted or error-free in all cases. ICCS will take no responsibility for"
+          },
+          {
+            "line": 446,
+            "text": "int sm3hash(int digest_len_bits, const unsigned char *msg, unsigned long long msg_len_bits, unsigned char *digest)"
+          },
+          {
+            "line": 460,
+            "text": "int pseudohash(int digest_len_bits, const unsigned char *msg, unsigned long long msg_len_bits, unsigned char *digest)"
+          },
+          {
+            "line": 482,
+            "text": "int pseudoXOF(unsigned long long output_len_bits, const unsigned char *msg, unsigned long long msg_len_bits, unsigned char *output)"
+          }
+        ]
+      }
+    ],
+    "sha3_shake_filename_inventory": [],
+    "action": "blocked; no algorithm repair or substitute hash performed"
+  }
+]

@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { Case } from '@/service/pqc/benchmark-api';
-import { BENCHMARK_METRICS, benchmarkMatrix, benchmarkValue } from '@/service/pqc/benchmark-analysis';
+import {
+  BENCHMARK_METRICS,
+  benchmarkMatrix,
+  benchmarkValue,
+  caseSignatureLabel
+} from '@/service/pqc/benchmark-analysis';
 import type { BenchmarkMetric } from '@/service/pqc/benchmark-analysis';
 import ExperimentChart from './ResultChart.vue';
 
@@ -32,9 +37,9 @@ const chartRows = computed(() =>
     .map(item => ({
       id: item.case_id,
       ordinal: props.rows.indexOf(item) + 1,
-      signature: `${item.signature.algorithm_id} ${item.signature.parameter_set_id}`,
-      parameterSet: item.signature.parameter_set_id,
-      implementation: item.signature.implementation_id,
+      signature: caseSignatureLabel(item),
+      parameterSet: item.signature?.parameter_set_id ?? '',
+      implementation: item.signature?.implementation_id ?? '',
       tls: `${item.key_establishment_id} / ${item.tls_authentication_id} / ${item.network_profile_id} / ${item.topology}`,
       value: value(item)!,
       color: '#3159b8'
@@ -66,7 +71,7 @@ function description(item: Case): string {
     metric.value === 'confirmed_throughput'
       ? item.summary.throughput_reason
       : item.summary.metrics[metric.value]?.reason;
-  return `${item.signature.parameter_set_id} / ${item.signature.implementation_id} · ${item.key_establishment_id} / ${item.tls_authentication_id} / ${item.network_profile_id} · ${label.value}: ${number(value(item))} ${selectedMetric.value.unit}${value(item) === null ? ` · ${reason ?? '没有可绘制的有效观测，查看明细'} ` : ''}`;
+  return `${item.signature?.parameter_set_id ?? ''} / ${item.signature?.implementation_id ?? ''} · ${item.key_establishment_id} / ${item.tls_authentication_id} / ${item.network_profile_id} · ${label.value}: ${number(value(item))} ${selectedMetric.value.unit}${value(item) === null ? ` · ${reason ?? '没有可绘制的有效观测，查看明细'} ` : ''}`;
 }
 </script>
 
@@ -108,7 +113,7 @@ function description(item: Case): string {
     </p>
     <template v-if="view === 'heatmap'">
       <div class="heatmap-heading">
-        <span>消息签名 × 密钥建立 / 认证 / 网络</span>
+        <span>签名算法 × KEM / 网络</span>
         <span v-if="range">
           {{ number(range.min) }}
           <i v-if="colors" class="range-gradient" />
@@ -120,7 +125,7 @@ function description(item: Case): string {
           <caption class="sr-only">{{ label }}，每格独立展示一个实验组合</caption>
           <thead>
             <tr>
-              <th scope="col">消息签名</th>
+              <th scope="col">签名算法</th>
               <th v-for="column in matrix.columns" :key="column.key" scope="col">
                 <strong>{{ column.label }}</strong>
                 <small>{{ column.authentication }}</small>
@@ -131,8 +136,7 @@ function description(item: Case): string {
           <tbody>
             <tr v-for="row in matrix.rows" :key="row.key">
               <th scope="row">
-                <strong>{{ row.parameter_set_id }}</strong>
-                <small>{{ row.algorithm_id }} · {{ row.implementation_id }}</small>
+                <strong>{{ row.label }}</strong>
               </th>
               <td v-for="(cases, index) in row.cells" :key="matrix.columns[index].key">
                 <button

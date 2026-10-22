@@ -1,0 +1,442 @@
+CONNECTED(00000003)
+Sent TLS Record
+Header:
+  Version = TLS 1.0 (0x301)
+  Content Type = Handshake (22)
+  Length = 190
+    ClientHello, Length=186
+      client_version=0x303 (TLS 1.2)
+      Random:
+        gmt_unix_time=0xB082DFDD
+        random_bytes (len=28): 84097EB04791A4977C59914F11C38DCCC41DFB9BD9D99E2DB0B637A4
+      session_id (len=32): AEAE85483A1BC46DD42092086C703E8225423F9B805F7C84911A1E7EB441D348
+      cipher_suites (len=6)
+        {0x13, 0x02} TLS_AES_256_GCM_SHA384
+        {0x13, 0x03} TLS_CHACHA20_POLY1305_SHA256
+        {0x13, 0x01} TLS_AES_128_GCM_SHA256
+      compression_methods (len=1)
+        No Compression (0x00)
+      extensions, length = 107
+        extension_type=server_name(0), length=14
+          0000 - 00 0c 00 00 09 6c 6f 63-61 6c 68 6f 73 74      .....localhost
+        extension_type=ec_point_formats(11), length=4
+          uncompressed (0)
+          ansiX962_compressed_prime (1)
+          ansiX962_compressed_char2 (2)
+        extension_type=supported_groups(10), length=4
+          ecdh_x25519 (29)
+        extension_type=encrypt_then_mac(22), length=0
+        extension_type=extended_master_secret(23), length=0
+        extension_type=signature_algorithms(13), length=6
+          UNKNOWN (0xfe82)
+          ecdsa_secp256r1_sha256 (0x0403)
+        extension_type=supported_versions(43), length=3
+          TLS 1.3 (772)
+        extension_type=psk_key_exchange_modes(45), length=2
+          psk_dhe_ke (1)
+        extension_type=key_share(51), length=38
+            NamedGroup: ecdh_x25519 (29)
+            key_exchange:  (len=32): 2F7460ADC52216A8EAF7F488460B54F2BDD2C383D57F7ABB737BB01CA302067C
+
+Received TLS Record
+Header:
+  Version = TLS 1.2 (0x303)
+  Content Type = Handshake (22)
+  Length = 122
+    ServerHello, Length=118
+      server_version=0x303 (TLS 1.2)
+      Random:
+        gmt_unix_time=0x16D23F6C
+        random_bytes (len=28): 1A7CFB7CEC197F78572C0C84BA655A91A37CE34C782B0EAA0C49E038
+      session_id (len=32): AEAE85483A1BC46DD42092086C703E8225423F9B805F7C84911A1E7EB441D348
+      cipher_suite {0x13, 0x01} TLS_AES_128_GCM_SHA256
+      compression_method: No Compression (0x00)
+      extensions, length = 46
+        extension_type=supported_versions(43), length=2
+            TLS 1.3 (772)
+        extension_type=key_share(51), length=36
+            NamedGroup: ecdh_x25519 (29)
+            key_exchange:  (len=32): E520A0F6A8F2D1ED0BB606D7736EA13E9734F8AE850C9ECCE89ACB2D0ABF3516
+
+Received TLS Record
+Header:
+  Version = TLS 1.2 (0x303)
+  Content Type = ChangeCipherSpec (20)
+  Length = 1
+    change_cipher_spec (1)
+
+Received TLS Record
+Header:
+  Version = TLS 1.2 (0x303)
+  Content Type = ApplicationData (23)
+  Length = 27
+  Inner Content Type = Handshake (22)
+    EncryptedExtensions, Length=6
+      extensions, length = 4
+        extension_type=server_name(0), length=0
+
+Received TLS Record
+Header:
+  Version = TLS 1.2 (0x303)
+  Content Type = ApplicationData (23)
+  Length = 1479
+  Inner Content Type = Handshake (22)
+    Certificate, Length=1458
+      context (len=0): 
+      certificate_list, length=1454
+        ASN.1Cert, length=1449
+------details-----
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            37:8b:f6:98:61:9e:89:ad:d3:af:c4:7f:80:b5:8d:5e
+        Signature Algorithm: ecdsa-with-SHA256
+        Issuer: CN = NGCC integration test CA
+        Validity
+            Not Before: Oct 22 12:11:09 2026 GMT
+            Not After : Nov 21 12:11:09 2026 GMT
+        Subject: CN = localhost
+        Subject Public Key Info:
+            Public Key Algorithm: ngcc_bit_128_shake
+                ngcc_bit_128_shake public key:
+                PQ key material:
+                    1a:7f:de:bb:24:39:b3:ca:d5:09:c0:9d:10:25:17:
+                    84:9e:a8:79:fd:6a:31:ac:75:b5:81:b4:05:fe:be:
+                    df:d4:8e:26:ce:96:63:6a:7c:ae:5e:5f:69:fa:ef:
+                    0c:e0:68:6f:aa:bf:41:17:59:15:69:bc:72:98:99:
+                    f7:47:5d:a0:02:ff:a6:9a:01:18:e0:02:94:1e:bb:
+                    22:75:09:16:f2:23:98:db:24:c0:72:32:9f:7e:53:
+                    4e:7e:c2:18:90:bd:32:1b:ca:28:6d:5a:73:c2:d2:
+                    3b:76:ae:41:10:7a:61:54:8e:8c:2e:26:40:fc:de:
+                    79:27:b2:6b:0b:2c:84:b4:0b:0e:1e:76:44:a5:90:
+                    6e:2f:be:72:b9:21:ad:83:94:54:d1:ab:18:5c:3d:
+                    6d:5f:23:cf:e9:ab:85:e2:a3:3d:90:2a:93:b8:2d:
+                    3c:e5:1f:5b:c5:0b:f4:de:f6:36:72:36:4b:fc:6c:
+                    03:76:82:b5:9c:72:cd:6c:8b:c4:f4:c4:32:7b:52:
+                    d9:6a:3e:a3:06:8f:d6:5f:a2:33:97:12:12:c3:32:
+                    06:83:b0:c7:ed:21:a4:89:71:70:3c:d2:43:98:f0:
+                    92:ed:5e:6a:f2:c3:d1:21:b7:7d:92:b4:c3:52:45:
+                    d0:1d:40:1e:98:db:f1:be:c7:57:e5:7f:86:26:d1:
+                    74:2a:52:97:3c:05:74:a4:14:fb:27:85:7d:63:29:
+                    5f:02:c7:cf:13:0b:a4:26:ca:8b:74:a6:b6:e9:e6:
+                    d5:9b:9d:63:b0:fc:bc:99:f3:1f:79:cd:74:06:0c:
+                    c5:31:20:76:ec:97:63:57:52:1e:6f:b7:21:39:0c:
+                    a3:23:11:98:dc:f9:f2:54:a5:67:41:3a:49:0f:2b:
+                    54:50:c1:97:b4:4e:dd:37:84:55:ac:93:2b:35:65:
+                    ac:24:54:ed:ca:9f:27:a0:49:b0:de:c4:fd:02:b3:
+                    8e:27:96:00:3a:24:7b:22:d7:63:f6:72:90:67:79:
+                    23:eb:58:86:83:68:cc:11:c1:97:b4:4e:95:1a:92:
+                    5b:8f:39:31:33:88:60:af:6b:ae:02:0d:4b:c2:5e:
+                    42:c7:aa:0c:39:14:e6:d7:b0:16:58:dd:90:7e:cb:
+                    2c:32:7c:83:6c:63:10:d0:d3:df:00:d2:ab:93:73:
+                    a9:ff:6b:a0:b9:f6:da:8c:5b:f4:e3:73:e9:fc:77:
+                    99:9c:70:0f:f4:64:24:8a:d2:e8:e9:bb:e6:02:e5:
+                    a3:52:87:7c:13:fe:e1:46:11:5a:37:71:e1:b0:27:
+                    d6:12:e1:22:e1:84:45:83:03:4f:14:30:11:68:ed:
+                    41:78:d9:66:f2:b5:60:74:0b:02:bc:03:d0:2b:d1:
+                    ed:75:bf:90:85:1f:44:ec:34:3b:11:e5:e7:aa:74:
+                    a6:4d:4b:86:d7:1c:23:e5:87:10:24:d8:45:2d:ac:
+                    55:17:6e:17:46:c0:bf:2e:05:f2:b3:fb:c8:7c:c7:
+                    4e:2a:b2:be:5f:a6:d0:8d:c4:84:d8:c9:58:d5:ac:
+                    15:c0:ac:ef:43:99:62:52:8f:ca:ed:b1:7a:c6:59:
+                    98:9b:68:73:69:d0:a1:60:57:91:90:c9:a9:ca:5a:
+                    3a:95:27:67:36:bb:8f:0f:0d:be:0d:27:4d:9b:7c:
+                    12:7e:c0:f0:5b:70:e5:32:74:4e:a4:34:77:28:f8:
+                    d8:87:21:d8:7a:e9:61:a6:d9:07:60:89:92:e9:d8:
+                    18:26:83:6d:78:a6:96:bf:29:2d:47:f7:4d:1e:7f:
+                    49:7e:9f:a0:62:d0:29:c9:3f:a7:f6:2b:01:48:6d:
+                    0d:88:93:a7:09:d1:13:01:e3:5f:15:35:1b:29:e2:
+                    cd:78:76:c2:de:88:3c:10:81:18:f9:8e:58:5c:08:
+                    4d:e0:33:b9:1b:40:4f:c9:01:42:45:eb:5f:62:68:
+                    f3:d2:9e:7f:1f:2b:96:71:d3:6f:63:1d:c2:3c:b2:
+                    fd:2d:78:78:6a:38:05:99:6a:5a:a2:54:a4:f4:f9:
+                    a0:fb:41:51:73:2f:7e:80:39:65:3d:24:0a:77:ad:
+                    f5:dc:d3:c5:bf:5b:b1:56:63:f9:b4:40:23:ef:52:
+                    ba:b2:db:cc:19:e6:8e:9d:f3:09:a1:c7:9c:ca:5f:
+                    1d:53:0f:2e:2b:77:d7:38:c5:c8:f9:10:01:8f:26:
+                    ec:56:1e:49:44:1d:a6:65:d4:00:40:b2:40:4a:94:
+                    6b:86:01:0e:bf:e8:ca:b1:ef:e1:5b:96:27:6e:5e:
+                    e5:3d:46:cc:3d:d1:45:b8:21:aa:88:e7:e2:f4:3c:
+                    ac:b9:47:18:82:f8:3c:4e:24:61:81:8d:e4:da:55:
+                    ca:71:67:3a:ca:cb:74:1a:f3:bc:1e:e6:7e:96:9d:
+                    a8:8a:7f:50:52:e4:8d:80:9c:9f:03:5c:70:6e:f0:
+                    4c:16:bb:b5:1e:d9:69:0b:26:2c:d9:43:2a:e8:98:
+                    42:1f:47:b8:21:66:a0:07:9c:09:bf:bf:20:d3:14:
+                    2c:36:ac:e6:5d:5d:08:af:57:e9:eb:e0:b3:c0:85:
+                    ef:47:0a:28:3c:6e:d9:6e:d7:c1:7f:86:ee:80:61:
+                    c8:de:70:fb:0d:66:cf:81:2c:77:24:28:34:f1:6d:
+                    b2:1d:e4:da:f8:c3:6b:ee:d6:4a:ac:d4:f5:ea:e6:
+                    38:8e:a2:71:fd:62:72:e3:15:4d:82:d1:c4:c3:8a:
+                    cb:d5:f1:11:54:e0:e7:f3:9d:b9:a4:d3:a0:ef:63:
+                    ca:54:78:ee:86:11:66:5a:6b:8b:5a:d1:8a:4a:b6:
+                    69:1f:1d:f3:e1:01:91:32:25:4f:c5:7a:92
+        X509v3 extensions:
+            X509v3 Basic Constraints: critical
+                CA:FALSE
+            X509v3 Key Usage: critical
+                Digital Signature
+            X509v3 Extended Key Usage: 
+                TLS Web Server Authentication
+            X509v3 Subject Alternative Name: 
+                DNS:localhost, IP Address:127.0.0.1
+            X509v3 Subject Key Identifier: 
+                03:A0:B3:CD:F4:7F:A9:92:0C:DA:9C:7A:99:11:33:A4:C2:BA:7E:AB
+            X509v3 Authority Key Identifier: 
+                E9:B4:C4:E9:B4:96:8A:53:46:5F:AE:E3:98:6E:BF:CF:D6:01:0A:26
+    Signature Algorithm: ecdsa-with-SHA256
+    Signature Value:
+        30:44:02:20:4e:e1:31:b1:e5:e2:d8:53:3a:a3:59:0a:e3:c4:
+        cc:bd:eb:18:0c:d5:f8:48:d2:ce:10:09:d9:12:45:7b:c1:64:
+        02:20:1b:71:49:7a:92:b8:c4:6f:61:b2:10:97:de:43:d8:f8:
+        1b:9e:a5:5b:6a:e5:b5:ca:45:7b:7a:a2:d3:0c:a8:26
+-----BEGIN CERTIFICATE-----
+MIIFpTCCBUygAwIBAgIQN4v2mGGeia3Tr8R/gLWNXjAKBggqhkjOPQQDAjAjMSEw
+HwYDVQQDDBhOR0NDIGludGVncmF0aW9uIHRlc3QgQ0EwHhcNMjYxMDIyMTIxMTA5
+WhcNMjYxMTIxMTIxMTA5WjAUMRIwEAYDVQQDDAlsb2NhbGhvc3QwggQ1MBYGFGmC
+l+Kl5qClutfBj7zU9vCFr98nA4IEGQAaf967JDmzytUJwJ0QJReEnqh5/WoxrHW1
+gbQF/r7f1I4mzpZjanyuXl9p+u8M4Ghvqr9BF1kVabxymJn3R12gAv+mmgEY4AKU
+HrsidQkW8iOY2yTAcjKfflNOfsIYkL0yG8oobVpzwtI7dq5BEHphVI6MLiZA/N55
+J7JrCyyEtAsOHnZEpZBuL75yuSGtg5RU0asYXD1tXyPP6auF4qM9kCqTuC085R9b
+xQv03vY2cjZL/GwDdoK1nHLNbIvE9MQye1LZaj6jBo/WX6IzlxISwzIGg7DH7SGk
+iXFwPNJDmPCS7V5q8sPRIbd9krTDUkXQHUAemNvxvsdX5X+GJtF0KlKXPAV0pBT7
+J4V9YylfAsfPEwukJsqLdKa26ebVm51jsPy8mfMfec10BgzFMSB27JdjV1Ieb7ch
+OQyjIxGY3PnyVKVnQTpJDytUUMGXtE7dN4RVrJMrNWWsJFTtyp8noEmw3sT9ArOO
+J5YAOiR7Itdj9nKQZ3kj61iGg2jMEcGXtE6VGpJbjzkxM4hgr2uuAg1Lwl5Cx6oM
+ORTm17AWWN2QfsssMnyDbGMQ0NPfANKrk3Op/2ugufbajFv043Pp/HeZnHAP9GQk
+itLo6bvmAuWjUod8E/7hRhFaN3HhsCfWEuEi4YRFgwNPFDARaO1BeNlm8rVgdAsC
+vAPQK9Htdb+QhR9E7DQ7EeXnqnSmTUuG1xwj5YcQJNhFLaxVF24XRsC/LgXys/vI
+fMdOKrK+X6bQjcSE2MlY1awVwKzvQ5liUo/K7bF6xlmYm2hzadChYFeRkMmpylo6
+lSdnNruPDw2+DSdNm3wSfsDwW3DlMnROpDR3KPjYhyHYeulhptkHYImS6dgYJoNt
+eKaWvyktR/dNHn9Jfp+gYtApyT+n9isBSG0NiJOnCdETAeNfFTUbKeLNeHbC3og8
+EIEY+Y5YXAhN4DO5G0BPyQFCRetfYmjz0p5/HyuWcdNvYx3CPLL9LXh4ajgFmWpa
+olSk9Pmg+0FRcy9+gDllPSQKd6313NPFv1uxVmP5tEAj71K6stvMGeaOnfMJocec
+yl8dUw8uK3fXOMXI+RABjybsVh5JRB2mZdQAQLJASpRrhgEOv+jKse/hW5Ynbl7l
+PUbMPdFFuCGqiOfi9DysuUcYgvg8TiRhgY3k2lXKcWc6yst0GvO8HuZ+lp2oin9Q
+UuSNgJyfA1xwbvBMFru1HtlpCyYs2UMq6JhCH0e4IWagB5wJv78g0xQsNqzmXV0I
+r1fp6+CzwIXvRwooPG7ZbtfBf4bugGHI3nD7DWbPgSx3JCg08W2yHeTa+MNr7tZK
+rNT16uY4jqJx/WJy4xVNgtHEw4rL1fERVODn8525pNOg72PKVHjuhhFmWmuLWtGK
+SrZpHx3z4QGRMiVPxXqSo4GSMIGPMAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQD
+AgeAMBMGA1UdJQQMMAoGCCsGAQUFBwMBMBoGA1UdEQQTMBGCCWxvY2FsaG9zdIcE
+fwAAATAdBgNVHQ4EFgQUA6CzzfR/qZIM2px6mREzpMK6fqswHwYDVR0jBBgwFoAU
+6bTE6bSWilNGX67jmG6/z9YBCiYwCgYIKoZIzj0EAwIDRwAwRAIgTuExseXi2FM6
+o1kK48TMvesYDNX4SNLOEAnZEkV7wWQCIBtxSXqSuMRvYbIQl95D2PgbnqVbauW1
+ykV7eqLTDKgm
+-----END CERTIFICATE-----
+------------------
+        No extensions
+
+Received TLS Record
+Header:
+  Version = TLS 1.2 (0x303)
+  Content Type = ApplicationData (23)
+  Length = 1529
+  Inner Content Type = Handshake (22)
+    CertificateVerify, Length=1508
+      Signature Algorithm: UNKNOWN (0xfe82)
+      Signature (len=1504): DCDFA1CF85A684F18F87B249DF61BA8D1DA1F4CE53DB675096B3B434400A08C484A839A6959463A27B67928A7C6B5591988AA5AA74C3B42555C697253569A6724DC93414A7429548084C7B83897B296693A8458CAE6A66699B49EEC9B9726528476476B7539896297DB7D4B7551B836299B7956ABD8C9739C8637A837DAB1B7676549692C569688E7A8169B893BA75644893B89DCA9AC88C789A6148A628BC6A667C6A482074FD6217E9C1B048C54902C173DAB324AECED446CDD72AE80E7B3AC3D33FEF513DA4E80335BC1E903986480DDA008B4B3901BBF8E87F2C0EB36C2346284B28C50C2A6E33FCC788E367677E4F79FD8B724C07FEBB97845B9F8092248198FF78170627B3A6D92CE402C833ED3D83154E866DDD14D7A6177CD3E5B306651C9C3DEED7CB5A1023F3DD4F270A48CA2A704BA30B665ACAED5099388DA33D76A75A1FF849BE8E0578916B1034C105F62EF908BCDEC8D399F3DEBE3D4B89DF8E782104FF18E42F51702C6DE27B1F40E704EAED86FE606ABC60B722E87E2C5F60FF8740F73ACB3B1830CDDD110F54703EE99E9171C617F009BCEDC962A82F4BC77BD49CFA1F464849D703A865DC8305C447EDCA2CDA4F643389741028E15B263673B06C5AF42B0D9886993855E4336DF4EF17642057564F481C9964E4EDA06568CFAA2801F3C8953B2326A540014A59269E98DB10A0973B1BFA040A2EB0DFD514D983A1D7F2DA616409481951BD389654317D95C609540B7DE0D5D106D310554126B94454CEA048DDE0642B872E09BB9A8EEC2FDFA02299FD054E2AFE7F769B3B0790985047702D03118F2803B990BBEFA3E039F544A0E176CA75DC6BF5650E93673AB009893BF4DEE74406031656E6B6C8FF83133FA37925E3BBA364F038FD35E0D6FBBA987A1CFCCE8E57CCAAF0D8B279DED95AD52C75EAA64591D3E99D4EEF86E8DFD7F3DECD4829F28A3DDB80E9B36A88C70905670E4CF5EF0B1F7A8BB061F6497D3A09786639D9DC5CF35B20193C9FE2430AD653E5E61BE5C9E62551E74D715E590D4421C0AEC4DD16DDFCA3CC461BF2F96953EDEA81A3A7370A3D51C970FD209695C379623C88B1104C83F502A5D40F0BC317AAE52FABD65B5A0A1FAFAD7D283C575D04FD0CE9D789AC9A535D006C64E557B8BE135033E8AD77A5A575BD1CC28D1A5790947F50FABF48BD517C78271373FD6869F75E223F88EE407FE82D59AB611A329F22188BD41E48D23FAF140E48BA469CB48083A8B59F8791AC09F4594FC4ADDD600C444EE5C40929F99CB244FC409379D40ADF44D9A7CD08A11BCB0793C0C4347D6151CA035F3FE0794FAC976DF9302CC60F8F39BE07AE330D73A4C3B50DC8442D60212B2910000FB5C9B895733E8BBA829E2545504373FCAE78DC7B0D361E477C0BF481643F2FA21C256879C8013B21D7C37140786FA85E81D08DB150B9C02D47363436328378686B9F5A0FFE3963A0D9D93C801780BE4C37BA6FB59B4AE235CFB16FDE4D4E0FF9C766F6511FC0AD736329CD8825E885CC335B8F1091CD9E7257DA5F8133DC901A44A81A1CAC369B3CB77F8660D724DF41B8B760C10EB4822EA40E0BEA87D91261645275A73BC2BF44DC0F8481692FE1306C078A32F6B08EB06C3D01E74D4D430860DDDC9B97C9614FBB43F2986895699DE3CA607FCB2773723AD01DDDB267A3A56FDF8E6520252C74298476E032950275230D4AC36D6BB995925A4EEDB65194D651DB386D144BAE1C594DDD564E9CB6711B33AA154BCDA23C75AB54448345B6552572A534516A367153C9699996B554A5726397495AB26E4EB26D53AB8D6336752A3776C9B88DD2D42E1A277602A3095C4561E43A2A0B32698B486E2AE5719B276DA54571E4A864A3344AD95886AB5472543B759A3A6AE3D43965D7319BD2724A0B6869C715ED9A1064C24A9ADA686B456DA3C649555672A4268A5AB24C59B488D21A46D9B468D3D6641331C22DB78D9AD84E54B3511A248E245592E4A88D5B4C6DDD266E99C679A30646DC5871AA0A6E134B915CD6AA8B324130474AD9B83164347562C386C3186D9244711A2DB1F3B655AD3A897298263239699A4A4EE44A8A63662A19476DDBC452CCB66EC9B82DA34649
+
+Received TLS Record
+Header:
+  Version = TLS 1.2 (0x303)
+  Content Type = ApplicationData (23)
+  Length = 53
+  Inner Content Type = Handshake (22)
+    Finished, Length=32
+      verify_data (len=32): D760262FA93FF4412795CCE8276720819E2C445CF1EE92820163FDEA0366BE1E
+
+Sent TLS Record
+Header:
+  Version = TLS 1.2 (0x303)
+  Content Type = ChangeCipherSpec (20)
+  Length = 1
+    change_cipher_spec (1)
+
+Sent TLS Record
+Header:
+  Version = TLS 1.2 (0x303)
+  Content Type = ApplicationData (23)
+  Length = 53
+  Inner Content Type = Handshake (22)
+    Finished, Length=32
+      verify_data (len=32): 4DC6B473DFFCCDAF6D0DCD464B621063725CD69B2E3E6BDAC91EB27682955E49
+
+---
+Certificate chain
+ 0 s:CN=localhost
+   i:CN=NGCC integration test CA
+   a:PKEY: ngcc_bit_128_shake, 128 (bit); sigalg: ecdsa-with-SHA256
+   v:NotBefore: Oct 22 12:11:09 2026 GMT; NotAfter: Nov 21 12:11:09 2026 GMT
+-----BEGIN CERTIFICATE-----
+MIIFpTCCBUygAwIBAgIQN4v2mGGeia3Tr8R/gLWNXjAKBggqhkjOPQQDAjAjMSEw
+HwYDVQQDDBhOR0NDIGludGVncmF0aW9uIHRlc3QgQ0EwHhcNMjYxMDIyMTIxMTA5
+WhcNMjYxMTIxMTIxMTA5WjAUMRIwEAYDVQQDDAlsb2NhbGhvc3QwggQ1MBYGFGmC
+l+Kl5qClutfBj7zU9vCFr98nA4IEGQAaf967JDmzytUJwJ0QJReEnqh5/WoxrHW1
+gbQF/r7f1I4mzpZjanyuXl9p+u8M4Ghvqr9BF1kVabxymJn3R12gAv+mmgEY4AKU
+HrsidQkW8iOY2yTAcjKfflNOfsIYkL0yG8oobVpzwtI7dq5BEHphVI6MLiZA/N55
+J7JrCyyEtAsOHnZEpZBuL75yuSGtg5RU0asYXD1tXyPP6auF4qM9kCqTuC085R9b
+xQv03vY2cjZL/GwDdoK1nHLNbIvE9MQye1LZaj6jBo/WX6IzlxISwzIGg7DH7SGk
+iXFwPNJDmPCS7V5q8sPRIbd9krTDUkXQHUAemNvxvsdX5X+GJtF0KlKXPAV0pBT7
+J4V9YylfAsfPEwukJsqLdKa26ebVm51jsPy8mfMfec10BgzFMSB27JdjV1Ieb7ch
+OQyjIxGY3PnyVKVnQTpJDytUUMGXtE7dN4RVrJMrNWWsJFTtyp8noEmw3sT9ArOO
+J5YAOiR7Itdj9nKQZ3kj61iGg2jMEcGXtE6VGpJbjzkxM4hgr2uuAg1Lwl5Cx6oM
+ORTm17AWWN2QfsssMnyDbGMQ0NPfANKrk3Op/2ugufbajFv043Pp/HeZnHAP9GQk
+itLo6bvmAuWjUod8E/7hRhFaN3HhsCfWEuEi4YRFgwNPFDARaO1BeNlm8rVgdAsC
+vAPQK9Htdb+QhR9E7DQ7EeXnqnSmTUuG1xwj5YcQJNhFLaxVF24XRsC/LgXys/vI
+fMdOKrK+X6bQjcSE2MlY1awVwKzvQ5liUo/K7bF6xlmYm2hzadChYFeRkMmpylo6
+lSdnNruPDw2+DSdNm3wSfsDwW3DlMnROpDR3KPjYhyHYeulhptkHYImS6dgYJoNt
+eKaWvyktR/dNHn9Jfp+gYtApyT+n9isBSG0NiJOnCdETAeNfFTUbKeLNeHbC3og8
+EIEY+Y5YXAhN4DO5G0BPyQFCRetfYmjz0p5/HyuWcdNvYx3CPLL9LXh4ajgFmWpa
+olSk9Pmg+0FRcy9+gDllPSQKd6313NPFv1uxVmP5tEAj71K6stvMGeaOnfMJocec
+yl8dUw8uK3fXOMXI+RABjybsVh5JRB2mZdQAQLJASpRrhgEOv+jKse/hW5Ynbl7l
+PUbMPdFFuCGqiOfi9DysuUcYgvg8TiRhgY3k2lXKcWc6yst0GvO8HuZ+lp2oin9Q
+UuSNgJyfA1xwbvBMFru1HtlpCyYs2UMq6JhCH0e4IWagB5wJv78g0xQsNqzmXV0I
+r1fp6+CzwIXvRwooPG7ZbtfBf4bugGHI3nD7DWbPgSx3JCg08W2yHeTa+MNr7tZK
+rNT16uY4jqJx/WJy4xVNgtHEw4rL1fERVODn8525pNOg72PKVHjuhhFmWmuLWtGK
+SrZpHx3z4QGRMiVPxXqSo4GSMIGPMAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQD
+AgeAMBMGA1UdJQQMMAoGCCsGAQUFBwMBMBoGA1UdEQQTMBGCCWxvY2FsaG9zdIcE
+fwAAATAdBgNVHQ4EFgQUA6CzzfR/qZIM2px6mREzpMK6fqswHwYDVR0jBBgwFoAU
+6bTE6bSWilNGX67jmG6/z9YBCiYwCgYIKoZIzj0EAwIDRwAwRAIgTuExseXi2FM6
+o1kK48TMvesYDNX4SNLOEAnZEkV7wWQCIBtxSXqSuMRvYbIQl95D2PgbnqVbauW1
+ykV7eqLTDKgm
+-----END CERTIFICATE-----
+---
+Server certificate
+subject=CN=localhost
+issuer=CN=NGCC integration test CA
+---
+No client certificate CA names sent
+Peer signature type: ngcc_bit_128_shake
+Peer Temp Key: X25519, 253 bits
+---
+SSL handshake has read 3241 bytes and written 259 bytes
+Verification: OK
+Verified peername: localhost
+---
+New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+Protocol: TLSv1.3
+Server public key is 128 bit
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 0 (ok)
+---
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Thu, 22 Oct 2026 12:25:28 GMT
+Content-Type: text/plain
+Content-Length: 29
+Last-Modified: Thu, 22 Oct 2026 12:25:28 GMT
+Connection: close
+ETag: "6ada00b8-1d"
+Accept-Ranges: bytes
+
+ngcc-tls-application-data-ok
+Sent TLS Record
+Header:
+  Version = TLS 1.2 (0x303)
+  Content Type = ApplicationData (23)
+  Length = 61
+  Inner Content Type = ApplicationData (23)
+Received TLS Record
+Header:
+  Version = TLS 1.2 (0x303)
+  Content Type = ApplicationData (23)
+  Length = 74
+  Inner Content Type = Handshake (22)
+    NewSessionTicket, Length=53
+        ticket_lifetime_hint=300
+        ticket_age_add=1937168544
+        ticket_nonce (len=8): 0000000000000000
+        ticket (len=32): 7D2C09FA02CA11AD800994621BE35821DD5264FC6403D73F41F0D04CD419A70E
+        No extensions
+
+---
+Post-Handshake New Session Ticket arrived:
+SSL-Session:
+    Protocol  : TLSv1.3
+    Cipher    : TLS_AES_128_GCM_SHA256
+    Session-ID: DEE6BB694153EEA8319D077AC37180538717E9D2C863A6191A316700942B1EBA
+    Session-ID-ctx: 
+    Resumption PSK: [redacted]
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    TLS session ticket lifetime hint: 300 (seconds)
+    TLS session ticket:
+    0000 - 7d 2c 09 fa 02 ca 11 ad-80 09 94 62 1b e3 58 21   },.........b..X!
+    0010 - dd 52 64 fc 64 03 d7 3f-41 f0 d0 4c d4 19 a7 0e   .Rd.d..?A..L....
+
+    Start Time: 1792671928
+    Timeout   : 7200 (sec)
+    Verify return code: 0 (ok)
+    Extended master secret: no
+    Max Early Data: 0
+---
+read R BLOCK
+Received TLS Record
+Header:
+  Version = TLS 1.2 (0x303)
+  Content Type = ApplicationData (23)
+  Length = 74
+  Inner Content Type = Handshake (22)
+    NewSessionTicket, Length=53
+        ticket_lifetime_hint=300
+        ticket_age_add=2578182897
+        ticket_nonce (len=8): 0000000000000001
+        ticket (len=32): 8D4DCCFB92EE4291862071E5D513DF0B5F32AFC499B445CF70B2590653B7AD4D
+        No extensions
+
+---
+Post-Handshake New Session Ticket arrived:
+SSL-Session:
+    Protocol  : TLSv1.3
+    Cipher    : TLS_AES_128_GCM_SHA256
+    Session-ID: C1AB37123CE2824DE2854CE44038240998AB42905D3A6370B0C943A044ACE9D2
+    Session-ID-ctx: 
+    Resumption PSK: [redacted]
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    TLS session ticket lifetime hint: 300 (seconds)
+    TLS session ticket:
+    0000 - 8d 4d cc fb 92 ee 42 91-86 20 71 e5 d5 13 df 0b   .M....B.. q.....
+    0010 - 5f 32 af c4 99 b4 45 cf-70 b2 59 06 53 b7 ad 4d   _2....E.p.Y.S..M
+
+    Start Time: 1792671928
+    Timeout   : 7200 (sec)
+    Verify return code: 0 (ok)
+    Extended master secret: no
+    Max Early Data: 0
+---
+read R BLOCK
+Received TLS Record
+Header:
+  Version = TLS 1.2 (0x303)
+  Content Type = ApplicationData (23)
+  Length = 278
+  Inner Content Type = ApplicationData (23)
+Received TLS Record
+Header:
+  Version = TLS 1.2 (0x303)
+  Content Type = ApplicationData (23)
+  Length = 19
+  Inner Content Type = Alert (21)
+    Level=warning(1), description=close notify(0)
+
+closed
+Sent TLS Record
+Header:
+  Version = TLS 1.2 (0x303)
+  Content Type = ApplicationData (23)
+  Length = 19
+  Inner Content Type = Alert (21)
+    Level=warning(1), description=close notify(0)
+
+Connecting to 127.0.0.1
+depth=1 CN=NGCC integration test CA
+verify return:1
+depth=0 CN=localhost
+verify return:1

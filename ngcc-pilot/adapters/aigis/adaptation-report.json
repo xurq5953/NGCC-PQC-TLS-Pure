@@ -1,0 +1,74 @@
+{
+  "scope": "primitive adapters only; no provider/TLS/official-KAT claim",
+  "algorithms": {
+    "sig": {
+      "status": "primitive_pass",
+      "algorithm_id": "aigis-sig-plus",
+      "parameter_id": "I-sha3",
+      "implementation_id": "official-88242576a3ae8f9d-reference-local-fix1",
+      "archive": "downloads/Aigis-Sig+.zip",
+      "archive_sha256": "88242576a3ae8f9d090b0c9045020f04ee9b5ae828e01b839f25267959e9c7ea",
+      "patch_file": "adapters/aigis/patches/aigis-sig-i-local-fix1.patch",
+      "patch_sha256": "1253cf6065f73e34aa0ce68310584b35c029815fc2d1683b4fd58c0d0fc6abf9",
+      "module": "adapters/aigis/build/libngcc_aigis_sig_i.so",
+      "module_sha256": "6cb6da6791ee372d4bbfe68c1e3d60e4ff5d1b7cacda24601a596b60cd40d015",
+      "getter": "ngcc_aigis_sig_i_get_v1",
+      "upstream_unchanged": true,
+      "changed_files": [
+        {
+          "path": "polyvec.c",
+          "original_bytes_sha256": "6135af45e15902f949aeab8e323e4255aa405618ec85bfe80351578bc0c49baf",
+          "patched_bytes_sha256": "73a26702e901d1c82cb9dafcddbb0449e2b59376ad9d9fdf27187a391688423a",
+          "reason": "Use every sign bit in the PARAM_C<=64 branch (official Algorithm 24; output compatibility changes). Remove redundant loop-exit unpack at index PARAM_L, an ASan-confirmed full-poly out-of-bounds write, without changing any valid vector element."
+        },
+        {
+          "path": "sign.c",
+          "original_bytes_sha256": "f32621121eda9d5427f25564004685254f2a2542e2af4d34f93f351a550b6bd9",
+          "patched_bytes_sha256": "71c63171cb73f19c42768abbd89989d3a269e76c490660b08482a423676cb091",
+          "reason": "Free verifier allocation on invalid-signature exits; no mathematical/output changes."
+        }
+      ],
+      "tests": "logs/aigis-tests.json",
+      "asan_tests": "logs/aigis-asan.json",
+      "asan_status": "passed",
+      "public_key_bytes": 928,
+      "secret_key_bytes": 2800,
+      "signature_bytes_max": 2015
+    },
+    "enc": {
+      "status": "primitive_pass",
+      "algorithm_id": "aigis-enc-plus",
+      "parameter_id": "I-sha3",
+      "implementation_id": "official-1c053133175cd189-reference-local-fix1",
+      "archive": "downloads/Aigis-Enc+.zip",
+      "archive_sha256": "1c053133175cd189fd9f0e058bde684168f55a6fc3871de2a755404a08990186",
+      "patch_file": "adapters/aigis/patches/aigis-enc-i-local-fix1.patch",
+      "patch_sha256": "059101c0d0aa92178e343e8c9bebd3a8b24023dbe65281271410a481bae3aa6d",
+      "module": "adapters/aigis/build/libngcc_aigis_enc_i.so",
+      "module_sha256": "4f8c003ef867771e5e9e9eb83176dff1c2a4a3739d05cb103f562b58e97facd4",
+      "getter": "ngcc_aigis_enc_i_get_v1",
+      "upstream_unchanged": true,
+      "changed_files": [
+        {
+          "path": "kem.c",
+          "original_bytes_sha256": "8916ea6ece9aff6399a513c14ccf14a83df3411fa7acc92beea05d2505e69e69",
+          "patched_bytes_sha256": "e541dca11f4f9bfa465f6ba9cb0080639129bb4a0c8af8f1b00fcb984a943016",
+          "reason": "Two H2 outputs; rejection seed is final sk component; reject into returned ss, per section 3.3 / Algorithm 20."
+        }
+      ],
+      "tests": "logs/aigis-tests.json",
+      "asan_tests": "logs/aigis-asan.json",
+      "asan_status": "passed",
+      "public_key_bytes": 656,
+      "secret_key_bytes": 1456,
+      "ciphertext_bytes": 896,
+      "shared_secret_bytes": 16
+    }
+  },
+  "validation_limits": [
+    "CMake unavailable; CMake configuration supplied but not executed",
+    "LeakSanitizer unable to enumerate /proc task directory; ASan run with detect_leaks=0",
+    "No constant-time or full cryptographic audit",
+    "Signature output compatibility changes due to challenge-sign correction"
+  ]
+}

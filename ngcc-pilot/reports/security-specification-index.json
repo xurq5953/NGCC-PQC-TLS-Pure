@@ -1,0 +1,44 @@
+[
+  {
+    "family": "BiT",
+    "archive_sha256": "698fbe834279a4100a66c20f3e0b634c738e1150936acf74b55efc6db6975e8d",
+    "archive_member": "Algorithm specifications.pdf",
+    "text": "adapters/full_reference/build/security-claims/BiT.txt"
+  },
+  {
+    "family": "TRINE",
+    "archive_sha256": "4b22f54b07509833b08d32402ffe06d7566e4c87622f9931079e791c80f4765d",
+    "archive_member": "Algorithm specifications.pdf",
+    "text": "adapters/full_reference/build/security-claims/TRINE.txt"
+  },
+  {
+    "family": "MAMBA-Frost",
+    "archive_sha256": "ae363dbefd69d64e99987b64105d60bfa376d97c8b58b055665761559c44c78b",
+    "archive_member": "Algorithm specifications/MAMBA_Frost_Doc.pdf",
+    "text": "adapters/full_reference/build/security-claims/MAMBA-Frost.txt"
+  },
+  {
+    "family": "MAMBA-Viper",
+    "archive_sha256": "cdf52bb77066664f74eb44872d5ab1785c22df194e50c603120432a169c61f4c",
+    "archive_member": "Algorithm specifications/MAMBA_Viper_Doc.pdf",
+    "text": "adapters/full_reference/build/security-claims/MAMBA-Viper.txt"
+  },
+  {
+    "family": "NEV",
+    "archive_sha256": "8105c6241a322661411e870a3087338f48f4f5c477a540387b800c08955cc7fd",
+    "archive_member": "Algorithm specifications/算法文本：NEV.pdf",
+    "text": "adapters/full_reference/build/security-claims/NEV.txt"
+  },
+  {
+    "family": "NSS-HQC",
+    "archive_sha256": "033994e27bf0dc824078593a98eb51465f979b1bca0932cabb29be6626447638",
+    "archive_member": "Algorithm specifications/NSS-HQC算法文本.pdf",
+    "text": "adapters/full_reference/build/security-claims/NSS-HQC.txt"
+  },
+  {
+    "family": "PolarLAC",
+    "archive_sha256": "906be26ce8d27de335b691ff8490b2344b46d7519d88c799cba0242324e4882c",
+    "archive_member": "Algorithm specifications/算法文本.pdf",
+    "text": "adapters/full_reference/build/security-claims/PolarLAC.txt"
+  }
+]

@@ -44,7 +44,7 @@ def summarize(config: dict, samples: list[dict]) -> dict[str, Any]:
     metrics["dns_observed_ms"] = distribution([
         raw["time_namelookup"] * 1000 if type(raw.get("time_namelookup")) in (int, float) else None for sample in samples for raw in [(sample.get("curl") or {}).get("raw") or {}]
     ])
-    for name in ("sign_compute_ns", "verify_compute_ns"):
+    for name in () if config.get("method") == "tls-curl-v1" else ("sign_compute_ns", "verify_compute_ns"):
         metrics[name] = distribution([sample.get(name) for sample in samples], unit="ns")
     errors = Counter((sample.get("error") or {}).get("error_code", "UNKNOWN") for sample in samples if sample["status"] in {"failed", "timeout"})
     return {

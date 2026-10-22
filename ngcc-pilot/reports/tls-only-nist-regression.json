@@ -1,0 +1,12 @@
+{
+  "qualification_group_ids": [
+    "66cb3dcd-ae1e-402b-a566-2209ef63af4c"
+  ],
+  "qualified_profiles": [
+    "bench-mldsa65-x25519mlkem768"
+  ],
+  "confirmed_count": 100,
+  "same_managed_worker_and_engine": true,
+  "method": "tls-curl-v1",
+  "status": "pass"
+}

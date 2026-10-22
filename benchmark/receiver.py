@@ -16,6 +16,50 @@ from .types import exact, uuid_text
 VerifyBatch = Callable[[list[bytes], list[bytes]], tuple[list[bool], str | None, str | None]]
 
 
+def confirm_tls_packet(packet: dict, context: dict, trusted_profile_id: str) -> dict:
+    """Confirm TLS-delivered bytes and experiment identity without message signatures."""
+    packet = exact(packet, {"group_id", "case_id", "repeat_index", "request_id", "records"}, "packet")
+    for key in ("group_id", "case_id", "request_id"):
+        uuid_text(packet[key])
+    if context.get("method") != "tls-curl-v1" or trusted_profile_id != context["tls_profile_id"]:
+        raise ContractError("PROFILE_MISMATCH", "TLS receiver profile or experiment method differs")
+    if any(type(packet[key]) is not type(context[key]) or packet[key] != context[key] for key in ("group_id", "case_id", "repeat_index", "request_id")):
+        raise ContractError("RUN_CONTEXT_MISMATCH", "Packet is outside its registered repeat")
+    rows = packet["records"]
+    if not isinstance(rows, list) or len(rows) != 100:
+        raise ContractError("RESULT_INCOMPLETE", "Exactly 100 unique messages are required")
+    items = []
+    seen = set()
+    for row in rows:
+        row = exact(row, {"item_index", "payload_b64"}, "records")
+        index = row["item_index"]
+        if type(index) is not int or not 1 <= index <= 100 or index in seen:
+            raise ContractError("RUN_CONTEXT_MISMATCH", "Duplicate or unknown message identity")
+        seen.add(index)
+        payload = decode_item(row["payload_b64"], maximum=4096)
+        check_context(payload, context, repeat_index=packet["repeat_index"], item_index=index)
+        items.append({"item_index": index, "confirmed": True, "payload_digest": hashlib.sha256(payload).hexdigest()})
+    return {**{key: packet[key] for key in ("group_id", "case_id", "repeat_index", "request_id")}, "items": items}
+
+
+def validate_tls_ack(packet: dict, response: dict) -> dict[str, Any]:
+    response = exact(response, {"group_id", "case_id", "repeat_index", "request_id", "items"}, "confirmation")
+    if any(type(response[key]) is not type(packet[key]) or response[key] != packet[key] for key in ("group_id", "case_id", "repeat_index", "request_id")):
+        raise ContractError("RESULT_INCOMPLETE", "Confirmation belongs to a different request")
+    rows = response["items"]
+    if not isinstance(rows, list) or len(rows) != 100:
+        raise ContractError("RESULT_INCOMPLETE", "Confirmation is missing messages")
+    expected = {row["item_index"]: hashlib.sha256(decode_item(row["payload_b64"], maximum=4096)).hexdigest() for row in packet["records"]}
+    seen = set()
+    for row in rows:
+        row = exact(row, {"item_index", "confirmed", "payload_digest"}, "confirmation.items")
+        index = row["item_index"]
+        if type(index) is not int or index not in expected or index in seen or row["payload_digest"] != expected[index] or row["confirmed"] is not True:
+            raise ContractError("RESULT_INCOMPLETE", "Confirmation message identity or content differs")
+        seen.add(index)
+    return {"confirmed_count": 100, "unknown_count": 0, "success": True}
+
+
 def verify_packet(packet: dict, context: dict, trusted_profile_id: str, verify: VerifyBatch) -> dict:
     packet = exact(packet, {"group_id", "case_id", "repeat_index", "request_id", "records"}, "packet")
     for key in ("group_id", "case_id", "request_id"):

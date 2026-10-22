@@ -13,7 +13,11 @@ CACHE = Path('/home/xurq/.cache/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c'
 
 def compile_sources():
     paths = [ROOT / 'native/CMakeLists.txt']
-    paths.extend(path for path in (ROOT / 'native').rglob('*') if path.is_file() and (path.suffix in ('.c', '.h') or path.name == 'CMakeLists.txt'))
+    paths.extend(path for path in (ROOT / 'native').rglob('*') if path.is_file()
+                 and not path.is_relative_to(ROOT / 'native/ngcc')
+                 and (path.suffix in ('.c', '.h') or path.name == 'CMakeLists.txt'))
+    # The separate NGCC provider build records its own sources and modules.
+    # Its EVP probe is not compiled into any of these baseline executables.
     paths.extend(path for path in (ROOT / 'tests/native').rglob('*.c'))
     # P04 builds retain upstream mathematical sources unchanged. Bind every
     # compiled source/header, including the upstream hash component, to the

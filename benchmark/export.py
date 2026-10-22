@@ -80,7 +80,19 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
     if representation != "csv":
         raise ContractError("UNKNOWN_FIELD", "Unsupported read-only export representation")
     target = io.StringIO(newline="")
-    writer = csv.DictWriter(target, fieldnames=COLUMNS, extrasaction="ignore", lineterminator="\r\n")
+    legacy_fields = {
+        "algorithm_id",
+        "parameter_set_id",
+        "implementation_id",
+        "verified_count",
+        "sign_compute_ns",
+        "sign_compute_reason",
+        "verify_compute_ns",
+        "verify_compute_reason",
+        "signature_lengths_bytes",
+    }
+    columns = [name for name in COLUMNS if config.get("method") != "tls-curl-v1" or name not in legacy_fields]
+    writer = csv.DictWriter(target, fieldnames=columns, extrasaction="ignore", lineterminator="\r\n")
     writer.writeheader()
     for sample in samples:
         curl = sample.get("curl") or {}
@@ -89,7 +101,7 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
         case = next((case for case in config.get("cases", []) if case["case_id"] == sample["case_id"]), {})
         profile = case.get("tls_profile", {})
         certificate = profile.get("certificate", {})
-        row = {**sample, **sample["signature"], "error_code": (sample.get("error") or {}).get("error_code")}
+        row = {**sample, **sample.get("signature", {}), "error_code": (sample.get("error") or {}).get("error_code")}
         for name in ("tcp_connect_observed_ms", "tls_phase_observed_ms", "post_tls_exchange_ms", "request_total_ms"):
             row[name] = curl.get(name)
             row[name + "_reason"] = curl.get("timing_reasons", {}).get(name, "NOT_MEASURED")

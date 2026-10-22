@@ -1,0 +1,3324 @@
+[
+  {
+    "family": "BiT",
+    "reference_path": "Implementations/Reference_Implementation/BiT-128",
+    "evidence": [
+      {
+        "path": "Implementations/README.md",
+        "line": 4,
+        "text": "三个安全等级、各两套实现。"
+      }
+    ],
+    "pdfs": [
+      "Algorithm specifications.pdf",
+      "Basic information.pdf",
+      "Intellectual property/Intellectual property 2.pdf",
+      "Intellectual property/Intellectual property.pdf"
+    ]
+  },
+  {
+    "family": "COMPASS-SIG",
+    "reference_path": "Implementations/Reference_Implementation",
+    "evidence": [
+      {
+        "path": "Implementations/README.txt",
+        "line": 9,
+        "text": "\\COMPASS-SIG-128             128-bit classical / 80-bit quantum security"
+      },
+      {
+        "path": "Implementations/README.txt",
+        "line": 10,
+        "text": "\\COMPASS-SIG-256             256-bit classical / 128-bit quantum security"
+      },
+      {
+        "path": "Implementations/README.txt",
+        "line": 11,
+        "text": "\\COMPASS-SIG-384             384-bit classical / 192-bit quantum security"
+      },
+      {
+        "path": "Implementations/README.txt",
+        "line": 12,
+        "text": "\\COMPASS-SIG-512             512-bit classical / 256-bit quantum security"
+      },
+      {
+        "path": "Implementations/README.txt",
+        "line": 39,
+        "text": "params.h                     Algorithm parameters (per security level)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/COMPASS-SIG-128/params.h",
+        "line": 53,
+        "text": "#define CTILDEBYTES 48        // 根据安全性级别推算的哈希长度"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/COMPASS-SIG-128/polyvec.c",
+        "line": 31,
+        "text": "// 使用 (sum_w0_sq + 15) >> 4 进行向上取整，确保验证稍微偏严格，保证安全性"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/COMPASS-SIG-256/params.h",
+        "line": 53,
+        "text": "#define CTILDEBYTES 48        // 根据安全性级别推算的哈希长度"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/COMPASS-SIG-256/polyvec.c",
+        "line": 31,
+        "text": "// 使用 (sum_w0_sq + 15) >> 4 进行向上取整，确保验证稍微偏严格，保证安全性"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/COMPASS-SIG-384/params.h",
+        "line": 53,
+        "text": "#define CTILDEBYTES 48        // 根据安全性级别推算的哈希长度"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/COMPASS-SIG-384/polyvec.c",
+        "line": 31,
+        "text": "// 使用 (sum_w0_sq + 15) >> 4 进行向上取整，确保验证稍微偏严格，保证安全性"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/COMPASS-SIG-512/params.h",
+        "line": 53,
+        "text": "#define CTILDEBYTES 48        // 根据安全性级别推算的哈希长度"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/COMPASS-SIG-512/polyvec.c",
+        "line": 31,
+        "text": "// 使用 (sum_w0_sq + 15) >> 4 进行向上取整，确保验证稍微偏严格，保证安全性"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/params.h",
+        "line": 53,
+        "text": "#define CTILDEBYTES 48        // 根据安全性级别推算的哈希长度"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/polyvec.c",
+        "line": 31,
+        "text": "// 使用 (sum_w0_sq + 15) >> 4 进行向上取整，确保验证稍微偏严格，保证安全性"
+      }
+    ],
+    "pdfs": [
+      "Algorithm specifications.pdf",
+      "Basic information.pdf",
+      "Intellectual property.pdf",
+      "中文资料/COMPASS-SIG知识产权声明.pdf",
+      "中文资料/COMPASS-SIG算法文本(cn).pdf"
+    ]
+  },
+  {
+    "family": "DARTS",
+    "reference_path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128",
+    "evidence": [
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/config.h",
+        "line": 8,
+        "text": "* For example, to use the 128-bit parameter set, you can write: # define SIGN_MODE 128"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/params.h",
+        "line": 8,
+        "text": "/*-----------------128 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/params.h",
+        "line": 64,
+        "text": "/*-----------------256 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/params.h",
+        "line": 118,
+        "text": "/*-----------------512 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/poly.c",
+        "line": 613,
+        "text": "*              For D=10 at 128-bit security: coefficients in [-64,64] are"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/poly.c",
+        "line": 619,
+        "text": "*              For D=9 at 256-bit security: coefficients in [-128,128] are"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/poly.c",
+        "line": 628,
+        "text": "/* 128-bits security: x in [-64,64] -> [0,128] -> 8*x1 + x2 */"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/poly.c",
+        "line": 675,
+        "text": "/* 256-bit security: x in [-128,128] -> [0,256] -> 16*x1 + x2 */"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/poly.c",
+        "line": 748,
+        "text": "/* 128-bit security: decode x' = 8*x1 + x2, then x = x' - 64 */"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/poly.c",
+        "line": 796,
+        "text": "/* 256-bit security: decode x' = 16*x1 + x2, then x = x' - 128 */"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/precomputations_rANS/rANS_128.txt",
+        "line": 1,
+        "text": "128 比特安全性："
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/precomputations_rANS/rANS_256.txt",
+        "line": 1,
+        "text": "256 比特安全性："
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/precomputations_rANS/rANS_512.txt",
+        "line": 1,
+        "text": "512 比特安全性："
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/randombytes.c",
+        "line": 87,
+        "text": "int security_strength) {"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128/randombytes.h",
+        "line": 33,
+        "text": "int security_strength);"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/config.h",
+        "line": 8,
+        "text": "* For example, to use the 128-bit parameter set, you can write: # define SIGN_MODE 128"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/params.h",
+        "line": 8,
+        "text": "/*-----------------128 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/params.h",
+        "line": 64,
+        "text": "/*-----------------256 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/params.h",
+        "line": 118,
+        "text": "/*-----------------512 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/poly.c",
+        "line": 613,
+        "text": "*              For D=10 at 128-bit security: coefficients in [-64,64] are"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/poly.c",
+        "line": 619,
+        "text": "*              For D=9 at 256-bit security: coefficients in [-128,128] are"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/poly.c",
+        "line": 628,
+        "text": "/* 128-bits security: x in [-64,64] -> [0,128] -> 8*x1 + x2 */"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/poly.c",
+        "line": 675,
+        "text": "/* 256-bit security: x in [-128,128] -> [0,256] -> 16*x1 + x2 */"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/poly.c",
+        "line": 748,
+        "text": "/* 128-bit security: decode x' = 8*x1 + x2, then x = x' - 64 */"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/poly.c",
+        "line": 796,
+        "text": "/* 256-bit security: decode x' = 16*x1 + x2, then x = x' - 128 */"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/precomputations_rANS/rANS_128.txt",
+        "line": 1,
+        "text": "128 比特安全性："
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/precomputations_rANS/rANS_256.txt",
+        "line": 1,
+        "text": "256 比特安全性："
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/precomputations_rANS/rANS_512.txt",
+        "line": 1,
+        "text": "512 比特安全性："
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/randombytes.c",
+        "line": 87,
+        "text": "int security_strength) {"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256/randombytes.h",
+        "line": 33,
+        "text": "int security_strength);"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/config.h",
+        "line": 8,
+        "text": "* For example, to use the 128-bit parameter set, you can write: # define SIGN_MODE 128"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/params.h",
+        "line": 8,
+        "text": "/*-----------------128 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/params.h",
+        "line": 64,
+        "text": "/*-----------------256 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/params.h",
+        "line": 118,
+        "text": "/*-----------------512 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/poly.c",
+        "line": 613,
+        "text": "*              For D=10 at 128-bit security: coefficients in [-64,64] are"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/poly.c",
+        "line": 619,
+        "text": "*              For D=9 at 256-bit security: coefficients in [-128,128] are"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/poly.c",
+        "line": 628,
+        "text": "/* 128-bits security: x in [-64,64] -> [0,128] -> 8*x1 + x2 */"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/poly.c",
+        "line": 675,
+        "text": "/* 256-bit security: x in [-128,128] -> [0,256] -> 16*x1 + x2 */"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/poly.c",
+        "line": 748,
+        "text": "/* 128-bit security: decode x' = 8*x1 + x2, then x = x' - 64 */"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/poly.c",
+        "line": 796,
+        "text": "/* 256-bit security: decode x' = 16*x1 + x2, then x = x' - 128 */"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/precomputations_rANS/rANS_128.txt",
+        "line": 1,
+        "text": "128 比特安全性："
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/precomputations_rANS/rANS_256.txt",
+        "line": 1,
+        "text": "256 比特安全性："
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/precomputations_rANS/rANS_512.txt",
+        "line": 1,
+        "text": "512 比特安全性："
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/randombytes.c",
+        "line": 87,
+        "text": "int security_strength) {"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512/randombytes.h",
+        "line": 33,
+        "text": "int security_strength);"
+      },
+      {
+        "path": "Implementations/README.md",
+        "line": 72,
+        "text": "| `params.h` | Security parameter definitions (different parameters for DARTS128/256/512) |"
+      },
+      {
+        "path": "Implementations/README.md",
+        "line": 169,
+        "text": "DARTS provides three security levels of implementation:"
+      },
+      {
+        "path": "Implementations/README.md",
+        "line": 171,
+        "text": "| Version | Security Level | Parameter File |"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS128/config.h",
+        "line": 8,
+        "text": "* For example, to use the 128-bit parameter set, you can write: # define DARTS_MODE 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS128/params.h",
+        "line": 8,
+        "text": "/*-----------------128 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS128/params.h",
+        "line": 64,
+        "text": "/*-----------------256 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS128/params.h",
+        "line": 118,
+        "text": "/*-----------------512 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS128/poly.c",
+        "line": 613,
+        "text": "*              For D=10 at 128-bit security: coefficients in [-64,64] are"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS128/poly.c",
+        "line": 619,
+        "text": "*              For D=9 at 256-bit security: coefficients in [-128,128] are"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS128/poly.c",
+        "line": 628,
+        "text": "/* 128-bits security: x in [-64,64] -> [0,128] -> 8*x1 + x2 */"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS128/poly.c",
+        "line": 675,
+        "text": "/* 256-bit security: x in [-128,128] -> [0,256] -> 16*x1 + x2 */"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS128/poly.c",
+        "line": 748,
+        "text": "/* 128-bit security: decode x' = 8*x1 + x2, then x = x' - 64 */"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS128/poly.c",
+        "line": 796,
+        "text": "/* 256-bit security: decode x' = 16*x1 + x2, then x = x' - 128 */"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS128/precomputations_rANS/rANS_128.txt",
+        "line": 1,
+        "text": "128 比特安全性："
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS128/precomputations_rANS/rANS_256.txt",
+        "line": 1,
+        "text": "256 比特安全性："
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS128/precomputations_rANS/rANS_512.txt",
+        "line": 1,
+        "text": "512 比特安全性："
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS256/config.h",
+        "line": 8,
+        "text": "* For example, to use the 128-bit parameter set, you can write: # define DARTS_MODE 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS256/params.h",
+        "line": 8,
+        "text": "/*-----------------128 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS256/params.h",
+        "line": 64,
+        "text": "/*-----------------256 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS256/params.h",
+        "line": 118,
+        "text": "/*-----------------512 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS256/poly.c",
+        "line": 613,
+        "text": "*              For D=10 at 128-bit security: coefficients in [-64,64] are"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS256/poly.c",
+        "line": 619,
+        "text": "*              For D=9 at 256-bit security: coefficients in [-128,128] are"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS256/poly.c",
+        "line": 628,
+        "text": "/* 128-bits security: x in [-64,64] -> [0,128] -> 8*x1 + x2 */"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS256/poly.c",
+        "line": 675,
+        "text": "/* 256-bit security: x in [-128,128] -> [0,256] -> 16*x1 + x2 */"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS256/poly.c",
+        "line": 748,
+        "text": "/* 128-bit security: decode x' = 8*x1 + x2, then x = x' - 64 */"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS256/poly.c",
+        "line": 796,
+        "text": "/* 256-bit security: decode x' = 16*x1 + x2, then x = x' - 128 */"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS256/precomputations_rANS/rANS_128.txt",
+        "line": 1,
+        "text": "128 比特安全性："
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS256/precomputations_rANS/rANS_256.txt",
+        "line": 1,
+        "text": "256 比特安全性："
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS256/precomputations_rANS/rANS_512.txt",
+        "line": 1,
+        "text": "512 比特安全性："
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS512/config.h",
+        "line": 8,
+        "text": "* For example, to use the 128-bit parameter set, you can write: # define DARTS_MODE 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS512/params.h",
+        "line": 8,
+        "text": "/*-----------------128 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS512/params.h",
+        "line": 64,
+        "text": "/*-----------------256 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS512/params.h",
+        "line": 118,
+        "text": "/*-----------------512 bits security parameters ----------------------*/"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS512/poly.c",
+        "line": 613,
+        "text": "*              For D=10 at 128-bit security: coefficients in [-64,64] are"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS512/poly.c",
+        "line": 619,
+        "text": "*              For D=9 at 256-bit security: coefficients in [-128,128] are"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS512/poly.c",
+        "line": 628,
+        "text": "/* 128-bits security: x in [-64,64] -> [0,128] -> 8*x1 + x2 */"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS512/poly.c",
+        "line": 675,
+        "text": "/* 256-bit security: x in [-128,128] -> [0,256] -> 16*x1 + x2 */"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS512/poly.c",
+        "line": 748,
+        "text": "/* 128-bit security: decode x' = 8*x1 + x2, then x = x' - 64 */"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS512/poly.c",
+        "line": 796,
+        "text": "/* 256-bit security: decode x' = 16*x1 + x2, then x = x' - 128 */"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS512/precomputations_rANS/rANS_128.txt",
+        "line": 1,
+        "text": "128 比特安全性："
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS512/precomputations_rANS/rANS_256.txt",
+        "line": 1,
+        "text": "256 比特安全性："
+      },
+      {
+        "path": "Implementations/Reference_Implementation/DARTS512/precomputations_rANS/rANS_512.txt",
+        "line": 1,
+        "text": "512 比特安全性："
+      }
+    ],
+    "pdfs": [
+      "Algorithm specification.pdf",
+      "Basic information.pdf",
+      "Intellectual property/Intellectual property statements 2.pdf",
+      "Intellectual property/Intellectual property statements.pdf"
+    ]
+  },
+  {
+    "family": "TRINE",
+    "reference_path": "Implementations/Reference_Implementation/TRINE-128-balanced",
+    "evidence": [
+      {
+        "path": "Implementations/Reference_Implementation/TRINE-128-balanced/randombytes.c",
+        "line": 162,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/TRINE-128-ShortSig/randombytes.c",
+        "line": 162,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/TRINE-256-balanced/randombytes.c",
+        "line": 162,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/TRINE-256-ShortSig/randombytes.c",
+        "line": 162,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/TRINE-512-balanced/randombytes.c",
+        "line": 162,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/TRINE-512-ShortSig/randombytes.c",
+        "line": 162,
+        "text": "int security_strength)"
+      }
+    ],
+    "pdfs": [
+      "Algorithm specifications.pdf",
+      "Basic information.pdf",
+      "Intellectual property/Intellectual property 2.pdf",
+      "Intellectual property/Intellectual property.pdf"
+    ]
+  },
+  {
+    "family": "NEV",
+    "reference_path": "Implementations/Reference_Implementation/NEV-C1",
+    "evidence": [],
+    "pdfs": [
+      "Algorithm specifications/算法文本：NEV.pdf",
+      "Basic information/算法基本信息：NEV.PDF",
+      "Intellectual property/NEV（01-算法提交者声明）.PDF",
+      "Intellectual property/NEV（02-专利权人和专利申请人声明）.PDF",
+      "Intellectual property/NEV（03-参考实现个优化实现所有人声明）.PDF"
+    ]
+  },
+  {
+    "family": "NSS-HQC",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/HQC-128",
+    "evidence": [],
+    "pdfs": [
+      "Algorithm specifications/NSS-HQC算法文本.pdf",
+      "Basic information/附录A-算法基本信息-英文版.pdf",
+      "Intellectual property/附录B-知识产权声明-英文版.pdf",
+      "中文资料/附录A-算法基本信息-中文版.pdf",
+      "中文资料/附录B-知识产权声明-中文版.pdf"
+    ]
+  },
+  {
+    "family": "Phoenix",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-128f",
+    "evidence": [
+      {
+        "path": "Implementations and Test_Vectors/Implementations/README.md",
+        "line": 80,
+        "text": "`Phoenix-{HashFunction}-{SecurityLevel}{Mode}`"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/README.md",
+        "line": 83,
+        "text": "- **SecurityLevel**: 128, 192, 256, 384, 512 (bits of security)"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/README.md",
+        "line": 86,
+        "text": "### Security Parameters"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/README.md",
+        "line": 88,
+        "text": "| Instance | Security Level | Hash Function | Mode |"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-128f/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-128f/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-128s/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-128s/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-192f/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-192f/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-192s/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-192s/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-256f/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-256f/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-256s/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-256s/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-384f/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-384f/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-384s/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-384s/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-512f/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-512f/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-512s/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-512s/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-128f/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-128f/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-128s/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-128s/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-192f/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-192f/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-192s/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-192s/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-256f/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-256f/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-256s/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-256s/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-384f/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-384f/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-384s/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-384s/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-512f/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-512f/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-512s/MODIFICATION_NOTES.md",
+        "line": 28,
+        "text": "5. `sign.c` 做了安全性修正：动态消息缓冲区、TFORS 长度校验、签名总长度"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SM3-512s/MODIFICATION_NOTES.md",
+        "line": 261,
+        "text": "## 5. `sign.c` 安全性和健壮性修改"
+      },
+      {
+        "path": "Implementations and Test_Vectors/README.md",
+        "line": 17,
+        "text": "Each family provides 10 parameter sets across 5 security levels × 2 modes:"
+      },
+      {
+        "path": "Implementations and Test_Vectors/README.md",
+        "line": 19,
+        "text": "| Security Level | Classical Bits | `f` (fast) | `s` (small) |"
+      },
+      {
+        "path": "Implementations and Test_Vectors/README.md",
+        "line": 142,
+        "text": "| `params.h` | Instance-specific security parameters |"
+      }
+    ],
+    "pdfs": [
+      "Algorithm specifications/Phoenix specifications Addition.pdf",
+      "Algorithm specifications/Phoenix specifications.pdf",
+      "Basic information.pdf",
+      "Intellectual property.pdf"
+    ]
+  },
+  {
+    "family": "Lore",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Lore-SHAKE/Lore-L1",
+    "evidence": [
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Lore-SHAKE/Lore-L1/api.h",
+        "line": 6,
+        "text": "// Define algorithm name based on the security level parameter K"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Lore-SHAKE/Lore-L1/params.h",
+        "line": 7,
+        "text": "* by the final security analysis and submission text."
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Lore-SHAKE/Lore-L2/api.h",
+        "line": 6,
+        "text": "// Define algorithm name based on the security level parameter K"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Lore-SHAKE/Lore-L2/params.h",
+        "line": 7,
+        "text": "* by the final security analysis and submission text."
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Lore-SHAKE/Lore-L3/api.h",
+        "line": 6,
+        "text": "// Define algorithm name based on the security level parameter K"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Lore-SHAKE/Lore-L3/params.h",
+        "line": 7,
+        "text": "* by the final security analysis and submission text."
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Lore-SHAKE/Lore-L4/api.h",
+        "line": 6,
+        "text": "// Define algorithm name based on the security level parameter K"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Lore-SHAKE/Lore-L4/params.h",
+        "line": 7,
+        "text": "* by the final security analysis and submission text."
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Lore-SM3/Lore-L1/api.h",
+        "line": 6,
+        "text": "// Define algorithm name based on the security level parameter K"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Lore-SM3/Lore-L1/params.h",
+        "line": 7,
+        "text": "* by the final security analysis and submission text."
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Lore-SM3/Lore-L2/api.h",
+        "line": 6,
+        "text": "// Define algorithm name based on the security level parameter K"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Lore-SM3/Lore-L2/params.h",
+        "line": 7,
+        "text": "* by the final security analysis and submission text."
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Lore-SM3/Lore-L3/api.h",
+        "line": 6,
+        "text": "// Define algorithm name based on the security level parameter K"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Lore-SM3/Lore-L3/params.h",
+        "line": 7,
+        "text": "* by the final security analysis and submission text."
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Lore-SM3/Lore-L4/api.h",
+        "line": 6,
+        "text": "// Define algorithm name based on the security level parameter K"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Lore-SM3/Lore-L4/params.h",
+        "line": 7,
+        "text": "* by the final security analysis and submission text."
+      },
+      {
+        "path": "Implementations and Test_Vectors/README.md",
+        "line": 16,
+        "text": "The supported security levels are:"
+      },
+      {
+        "path": "Implementations and Test_Vectors/README.md",
+        "line": 18,
+        "text": "| Level | Classical Security | KAPPA |"
+      }
+    ],
+    "pdfs": [
+      "Algorithm specifications/Lore算法文本.pdf",
+      "Basic information/Lore算法信息.pdf",
+      "Intellectual property/Lore知识产权文件.pdf"
+    ]
+  },
+  {
+    "family": "QCTM",
+    "reference_path": "Implementations/Reference_Implementation/QCTM128",
+    "evidence": [
+      {
+        "path": "Implementations/Reference_Implementation/QCTM128/rng.c",
+        "line": 116,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/QCTM128/rng.c",
+        "line": 120,
+        "text": "(void)security_strength;"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/QCTM256/rng.c",
+        "line": 116,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/QCTM256/rng.c",
+        "line": 120,
+        "text": "(void)security_strength;"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/QCTM512/rng.c",
+        "line": 116,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/QCTM512/rng.c",
+        "line": 120,
+        "text": "(void)security_strength;"
+      }
+    ],
+    "pdfs": [
+      "Algorithm specifications/Algorithm_Text_en.pdf",
+      "Basic information/Algorithm_Basic_Information_en.pdf",
+      "Intellectual property/Intellectual_Property_Statement_en.pdf",
+      "中文资料/Algorithm_Basic_Information_cn.pdf",
+      "中文资料/Algorithm_Text_cn.pdf",
+      "中文资料/Intellectual_Property_Statement_cn.pdf"
+    ]
+  },
+  {
+    "family": "Weaver",
+    "reference_path": "Implementations/Reference_Implementation/WeaverKEM-128",
+    "evidence": [
+      {
+        "path": "Implementations/README.md",
+        "line": 11,
+        "text": "│   │   ├── WeaverKEM-128/                # WEAVER_MODE=1, 128-bit classical security"
+      },
+      {
+        "path": "Implementations/README.md",
+        "line": 12,
+        "text": "│   │   ├── WeaverKEM-256/                # WEAVER_MODE=3, 256-bit classical security"
+      },
+      {
+        "path": "Implementations/README.md",
+        "line": 13,
+        "text": "│   │   ├── WeaverKEM-512/                # WEAVER_MODE=5, 512-bit classical security"
+      },
+      {
+        "path": "Implementations/README.md",
+        "line": 179,
+        "text": "| Instance | WEAVER_MODE | Classical Security | Quantum Security | PK (bytes) | SK (bytes) | CT (bytes) | SS (bytes) |"
+      },
+      {
+        "path": "Implementations/README.md",
+        "line": 187,
+        "text": "- All instances support the required 128/256/512-bit classical security levels"
+      },
+      {
+        "path": "Implementations/README.md",
+        "line": 188,
+        "text": "- Quantum security margins meet or exceed NGCC requirements"
+      },
+      {
+        "path": "Implementations/README.md",
+        "line": 189,
+        "text": "- KEM encapsulated key length equals classical security level in bytes"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/CMakeLists.txt",
+        "line": 2,
+        "text": "# Builds all three security levels: 128, 256, 512"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/CMakeLists.txt",
+        "line": 15,
+        "text": "# Add subdirectories for each security level"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/WeaverKEM-128/KEM_WeaverKEM-128.c",
+        "line": 12,
+        "text": "Security level: 128-bit classical / 80-bit quantum (WEAVER_MODE=1)."
+      },
+      {
+        "path": "Implementations/Reference_Implementation/WeaverKEM-128/KEM_WeaverKEM-128.c",
+        "line": 15,
+        "text": "/* Select WEAVER_MODE=1 (WeaverKEM-512, 128-bit classical security) */"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/WeaverKEM-128/rng.c",
+        "line": 137,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/WeaverKEM-128/rng.c",
+        "line": 139,
+        "text": "(void)security_strength;"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/WeaverKEM-256/KEM_WeaverKEM-256.c",
+        "line": 12,
+        "text": "Security level: 256-bit classical / 128-bit quantum (WEAVER_MODE=3)."
+      },
+      {
+        "path": "Implementations/Reference_Implementation/WeaverKEM-256/rng.c",
+        "line": 137,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/WeaverKEM-256/rng.c",
+        "line": 139,
+        "text": "(void)security_strength;"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/WeaverKEM-512/KEM_WeaverKEM-512.c",
+        "line": 12,
+        "text": "Security level: 512-bit classical / 256-bit quantum (WEAVER_MODE=5)."
+      },
+      {
+        "path": "Implementations/Reference_Implementation/WeaverKEM-512/rng.c",
+        "line": 137,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/WeaverKEM-512/rng.c",
+        "line": 139,
+        "text": "(void)security_strength;"
+      },
+      {
+        "path": "Test_Vectors/README.md",
+        "line": 9,
+        "text": "| File | Algorithm Instance | Security Level |"
+      }
+    ],
+    "pdfs": [
+      "Algorithm specifications/Weaver算法设计说明书.pdf",
+      "Basic information/KEM基本信息表英文.pdf",
+      "Intellectual property/KEM知识产权英文.pdf",
+      "Intellectual property/专利.pdf",
+      "中文资料/中文证明材料/KEM算法基本信息.pdf",
+      "中文资料/中文证明材料/知识产权声明.pdf",
+      "中文资料/中文证明材料/算法基本信息-Weaver-密钥封装.pdf",
+      "中文资料/中文证明材料/算法文本-Weaver-密钥封装.pdf"
+    ]
+  },
+  {
+    "family": "Scloud+",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Scloudplus-128/kem (plus official _shared/scloudplus_core/ref and common)",
+    "evidence": [
+      {
+        "path": "Implementations and Test_Vectors/Implementations/README.md",
+        "line": 14,
+        "text": "Each security level has a single build entry under"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/README.md",
+        "line": 21,
+        "text": "`parameters.h` contains only the constants fixed by the security level:"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/README.md",
+        "line": 3,
+        "text": "This tier contains five security-level entries: `Scloudplus-128`,"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Scloudplus-128/kem/parameters.h",
+        "line": 5,
+        "text": "* This file contains values fixed by the security level.  Primitive family"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Scloudplus-192/kem/parameters.h",
+        "line": 5,
+        "text": "* This file contains values fixed by the security level.  Primitive family"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Scloudplus-256/kem/parameters.h",
+        "line": 5,
+        "text": "* This file contains values fixed by the security level.  Primitive family"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Scloudplus-384/kem/parameters.h",
+        "line": 5,
+        "text": "* This file contains values fixed by the security level.  Primitive family"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Scloudplus-512/kem/parameters.h",
+        "line": 5,
+        "text": "* This file contains values fixed by the security level.  Primitive family"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/_shared/api_pkc/api_parameters.h",
+        "line": 13,
+        "text": "#define SCLOUDPLUS_SECURITY_BITS scloudplus_l"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/_shared/api_pkc/api_parameters.h",
+        "line": 14,
+        "text": "#define SCLOUDPLUS_SECURITY_BYTES (scloudplus_l >> 3)"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/_shared/scloudplus_core/common/sm3_backend.h",
+        "line": 29,
+        "text": "///        It is only used for correctness verification of implementations, and does not guarantee security"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/_shared/scloudplus_core/common/sm3_backend.h",
+        "line": 38,
+        "text": "///        It is only used for correctness verification of implementations, and does not guarantee security"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/_shared/scloudplus_core/include/hash.h",
+        "line": 106,
+        "text": "* level-selected security material length from `parameters.h`."
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/_shared/scloudplus_core/neon/matrix_neon_internal.h",
+        "line": 188,
+        "text": "* q = 2^10 and do not depend on a specific security level or primitive."
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/_shared/scloudplus_core/README.md",
+        "line": 23,
+        "text": "constants fixed by that security level.  Shared code includes"
+      }
+    ],
+    "pdfs": [
+      "Algorithm specifications/Scloud+算法文本.pdf",
+      "Basic information and Intellectual property/Scloud+算法基本信息、知识产权声明、参考实现和优化实现所有人声明.pdf"
+    ]
+  },
+  {
+    "family": "FLIT",
+    "reference_path": "Implementations/Additional_Implementation/FLIT_FIPS202_REF128",
+    "evidence": [
+      {
+        "path": "Implementations/Additional_Implementation/FLIT_FIPS202_REF128/config.h",
+        "line": 8,
+        "text": "* For example, to use the 128-bit parameter set, you can write: # define KEM_MODE 128"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/FLIT_FIPS202_REF128/params.h",
+        "line": 7,
+        "text": "/*-----------------128 bits security parameters-----------------*/"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/FLIT_FIPS202_REF128/params.h",
+        "line": 41,
+        "text": "/*-----------------256 bits security parameters-----------------*/"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/FLIT_FIPS202_REF128/params.h",
+        "line": 75,
+        "text": "/*-----------------512 bits security parameters-----------------*/"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/FLIT_FIPS202_REF128/rng.c",
+        "line": 21,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/FLIT_FIPS202_REF128/rng.c",
+        "line": 23,
+        "text": "(void)security_strength;"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/FLIT_FIPS202_REF256/config.h",
+        "line": 8,
+        "text": "* For example, to use the 128-bit parameter set, you can write: # define KEM_MODE 128"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/FLIT_FIPS202_REF256/params.h",
+        "line": 7,
+        "text": "/*-----------------128 bits security parameters-----------------*/"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/FLIT_FIPS202_REF256/params.h",
+        "line": 41,
+        "text": "/*-----------------256 bits security parameters-----------------*/"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/FLIT_FIPS202_REF256/params.h",
+        "line": 75,
+        "text": "/*-----------------512 bits security parameters-----------------*/"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/FLIT_FIPS202_REF256/rng.c",
+        "line": 21,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "Implementations/Additional_Implementation/FLIT_FIPS202_REF256/rng.c",
+        "line": 23,
+        "text": "(void)security_strength;"
+      },
+      {
+        "path": "Implementations/README.md",
+        "line": 29,
+        "text": "- **Additional_Implementation** (`FIPS202`) — FIPS202 (SHAKE)-based implementation, available at 128-bit and 256-bit security strength: `FLIT_FIPS202_REF128`, `FLIT_FIPS202_REF256`, `FLIT_FIPS202_OPT128`, `FLIT_FIPS202_OPT256`."
+      },
+      {
+        "path": "Implementations/Reference_Implementation/FLIT128/config.h",
+        "line": 8,
+        "text": "* For example, to use the 128-bit parameter set, you can write: # define KEM_MODE 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/FLIT128/params.h",
+        "line": 7,
+        "text": "/*-----------------128 bits security parameters-----------------*/"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/FLIT128/params.h",
+        "line": 41,
+        "text": "/*-----------------256 bits security parameters-----------------*/"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/FLIT128/params.h",
+        "line": 75,
+        "text": "/*-----------------512 bits security parameters-----------------*/"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/FLIT256/config.h",
+        "line": 8,
+        "text": "* For example, to use the 128-bit parameter set, you can write: # define KEM_MODE 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/FLIT256/params.h",
+        "line": 7,
+        "text": "/*-----------------128 bits security parameters-----------------*/"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/FLIT256/params.h",
+        "line": 41,
+        "text": "/*-----------------256 bits security parameters-----------------*/"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/FLIT256/params.h",
+        "line": 75,
+        "text": "/*-----------------512 bits security parameters-----------------*/"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/FLIT512/config.h",
+        "line": 8,
+        "text": "* For example, to use the 128-bit parameter set, you can write: # define KEM_MODE 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/FLIT512/params.h",
+        "line": 7,
+        "text": "/*-----------------128 bits security parameters-----------------*/"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/FLIT512/params.h",
+        "line": 41,
+        "text": "/*-----------------256 bits security parameters-----------------*/"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/FLIT512/params.h",
+        "line": 75,
+        "text": "/*-----------------512 bits security parameters-----------------*/"
+      }
+    ],
+    "pdfs": [
+      "Algorithm specifications/Algorithm specification.pdf",
+      "Basic information/Basic Information.pdf",
+      "Intellectual property/Intellectual Property Statements.pdf"
+    ]
+  },
+  {
+    "family": "PolarLAC",
+    "reference_path": "Implementations/Reference_Implementation/x86/POLARLAC-128",
+    "evidence": [],
+    "pdfs": [
+      "Algorithm specifications/算法文本.pdf",
+      "Basic information/算法基本信息.pdf",
+      "Intellectual property/知识产权声明.pdf"
+    ]
+  },
+  {
+    "family": "MAMBA-Viper",
+    "reference_path": "API_PKC/Native_Implementation/Reference_Implementation_KEM",
+    "evidence": [
+      {
+        "path": "API_PKC/API_PKC/Implementations/Reference_Implementation/AlgorithmInstance/KEM_AlgorithmInstance.c",
+        "line": 39,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "API_PKC/API_PKC/Implementations/Reference_Implementation/AlgorithmInstance/KEM_AlgorithmInstance.c",
+        "line": 41,
+        "text": "(void)security_strength;"
+      },
+      {
+        "path": "API_PKC/Native_Implementation/ACTIVE_PARAMETERS.md",
+        "line": 16,
+        "text": "## Active security estimates"
+      },
+      {
+        "path": "API_PKC/Native_Implementation/ACTIVE_PARAMETERS.md",
+        "line": 59,
+        "text": "`viper_power2_security_estimates_by_cost_model.csv` is retained as diagnostic/archive-style estimator output and is not the active parameter definition."
+      },
+      {
+        "path": "API_PKC/Native_Implementation/LatticeEstimator/README.rst",
+        "line": 1,
+        "text": "Security Estimates for Lattice Problems"
+      },
+      {
+        "path": "API_PKC/Native_Implementation/LatticeEstimator/README.rst",
+        "line": 10,
+        "text": "This `Sage <http://sagemath.org>`__ module provides functions for estimating the concrete security of `Learning with Errors <https://en.wikipedia.org/wiki/Learning_with_errors>`__ instances."
+      },
+      {
+        "path": "API_PKC/Native_Implementation/LatticeEstimator/README.rst",
+        "line": 17,
+        "text": "We currently provide evaluators for the security of the `LWE`, `NTRU`, and `SIS` problems."
+      },
+      {
+        "path": "API_PKC/Native_Implementation/LatticeEstimator/README.rst",
+        "line": 19,
+        "text": "bit-security estimates relying on heuristics to predict the cost and shape of lattice reduction algorithms. The default"
+      },
+      {
+        "path": "API_PKC/Native_Implementation/LatticeEstimator/README.rst",
+        "line": 24,
+        "text": "- ``*.estimate.rough``: fast routine that evaluates the security of the problem only against the usually most efficient"
+      },
+      {
+        "path": "API_PKC/Native_Implementation/LatticeEstimator/README.rst",
+        "line": 29,
+        "text": "- ``*.estimate``: extended routine that evaluates the security of the problem against all supported attacks. This uses the"
+      },
+      {
+        "path": "API_PKC/Native_Implementation/Reference_Implementation_KEM/rng.c",
+        "line": 141,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/AlgorithmInstance/KEM_AlgorithmInstance.c",
+        "line": 39,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/AlgorithmInstance/KEM_AlgorithmInstance.c",
+        "line": 41,
+        "text": "(void)security_strength;"
+      }
+    ],
+    "pdfs": [
+      "Algorithm specifications/MAMBA_Viper_Doc.pdf",
+      "Algorithm specifications/MAMBA_Viper_SelfEval_Report.pdf",
+      "Basic information/Appendix A.pdf",
+      "Intellectual property/B.1 Statement by Each Algorithm Submitter - Jiarui Deng.pdf",
+      "Intellectual property/B.1 Statement by Each Algorithm Submitter - Junzuo Lai.pdf",
+      "Intellectual property/B.1 Statement by Each Algorithm Submitter - Ke Ma.pdf",
+      "Intellectual property/B.1 Statement by Each Algorithm Submitter - Ling Liu.pdf",
+      "Intellectual property/B.1 Statement by Each Algorithm Submitter - Shanxiang Lyu.pdf",
+      "Intellectual property/B.1 Statement by Each Algorithm Submitter - Xianhui Lu.pdf",
+      "Intellectual property/B.3 Statement by Reference and Optimized Implementations Owner - Jiarui Deng.pdf",
+      "Intellectual property/B.3 Statement by Reference and Optimized Implementations Owner - Junzuo Lai.pdf",
+      "Intellectual property/B.3 Statement by Reference and Optimized Implementations Owner - Ke Ma.pdf",
+      "Intellectual property/B.3 Statement by Reference and Optimized Implementations Owner - Ling Liu.pdf",
+      "Intellectual property/B.3 Statement by Reference and Optimized Implementations Owner - Shanxiang Lyu.pdf",
+      "Intellectual property/B.3 Statement by Reference and Optimized Implementations Owner - Xianhui Lu.pdf",
+      "中文资料/B.1 算法提交者声明-刘凌.pdf",
+      "中文资料/B.1 算法提交者声明-吕善翔.pdf",
+      "中文资料/B.1 算法提交者声明-赖俊祚.pdf",
+      "中文资料/B.1 算法提交者声明-路献辉.pdf",
+      "中文资料/B.1 算法提交者声明-邓家睿.pdf",
+      "中文资料/B.1 算法提交者声明-马恪.pdf",
+      "中文资料/B.3 参考实现和优化实现所有人声明-刘凌.pdf",
+      "中文资料/B.3 参考实现和优化实现所有人声明-吕善翔.pdf",
+      "中文资料/B.3 参考实现和优化实现所有人声明-赖俊祚.pdf",
+      "中文资料/B.3 参考实现和优化实现所有人声明-路献辉.pdf",
+      "中文资料/B.3 参考实现和优化实现所有人声明-邓家睿.pdf",
+      "中文资料/B.3 参考实现和优化实现所有人声明-马恪.pdf",
+      "中文资料/附录A 算法基本信息.pdf"
+    ]
+  },
+  {
+    "family": "MAMBA-Frost",
+    "reference_path": "API_PKC/Native_Implementation/Frost (OPT_LEVEL=REFERENCE, USE_OPENSSL=FALSE, MATRIX_A_BACKEND=SHAKE128)",
+    "evidence": [
+      {
+        "path": "API_PKC/API_PKC/README.md",
+        "line": 29,
+        "text": "API_PKC auxiliary `pseudoXOF()` function. No security parameter, ciphertext"
+      },
+      {
+        "path": "API_PKC/Native_Implementation/Frost/tests/rng.c",
+        "line": 17,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "API_PKC/Native_Implementation/Frost/tests/rng.c",
+        "line": 21,
+        "text": "(void)security_strength;  // Unused parameter"
+      },
+      {
+        "path": "API_PKC/Native_Implementation/Frost-CC/tests/rng.c",
+        "line": 17,
+        "text": "int security_strength)"
+      },
+      {
+        "path": "API_PKC/Native_Implementation/Frost-CC/tests/rng.c",
+        "line": 21,
+        "text": "(void)security_strength;  // Unused parameter"
+      },
+      {
+        "path": "API_PKC/Native_Implementation/LatticeEstimator/README.rst",
+        "line": 1,
+        "text": "Security Estimates for Lattice Problems"
+      },
+      {
+        "path": "API_PKC/Native_Implementation/LatticeEstimator/README.rst",
+        "line": 10,
+        "text": "This `Sage <http://sagemath.org>`__ module provides functions for estimating the concrete security of `Learning with Errors <https://en.wikipedia.org/wiki/Learning_with_errors>`__ instances."
+      },
+      {
+        "path": "API_PKC/Native_Implementation/LatticeEstimator/README.rst",
+        "line": 17,
+        "text": "We currently provide evaluators for the security of the `LWE`, `NTRU`, and `SIS` problems."
+      },
+      {
+        "path": "API_PKC/Native_Implementation/LatticeEstimator/README.rst",
+        "line": 19,
+        "text": "bit-security estimates relying on heuristics to predict the cost and shape of lattice reduction algorithms. The default"
+      },
+      {
+        "path": "API_PKC/Native_Implementation/LatticeEstimator/README.rst",
+        "line": 24,
+        "text": "- ``*.estimate.rough``: fast routine that evaluates the security of the problem only against the usually most efficient"
+      },
+      {
+        "path": "API_PKC/Native_Implementation/LatticeEstimator/README.rst",
+        "line": 29,
+        "text": "- ``*.estimate``: extended routine that evaluates the security of the problem against all supported attacks. This uses the"
+      },
+      {
+        "path": "API_PKC/README.md",
+        "line": 10,
+        "text": "## Security level variants"
+      },
+      {
+        "path": "API_PKC/x86_Self_Evaluation/README.md",
+        "line": 43,
+        "text": "`--full-check` can be slow for the 384/512-bit parameter sets.  Optimized tests"
+      }
+    ],
+    "pdfs": [
+      "Algorithm specifications/MAMBA_Frost_Doc.pdf",
+      "Algorithm specifications/MAMBA_Frost_SelfEval_Report.pdf",
+      "Basic information/Appendix A.pdf",
+      "Intellectual property/B.1 Statement by Each Algorithm Submitter - Junzuo Lai.pdf",
+      "Intellectual property/B.1 Statement by Each Algorithm Submitter - Ke Ma.pdf",
+      "Intellectual property/B.1 Statement by Each Algorithm Submitter - Ming Li.pdf",
+      "Intellectual property/B.1 Statement by Each Algorithm Submitter - Shanxiang Lyu.pdf",
+      "Intellectual property/B.1 Statement by Each Algorithm Submitter - Zheng Qin.pdf",
+      "Intellectual property/B.3 Statement by Reference and Optimized Implementations Owner - Junzuo Lai.pdf",
+      "Intellectual property/B.3 Statement by Reference and Optimized Implementations Owner - Ke Ma.pdf",
+      "Intellectual property/B.3 Statement by Reference and Optimized Implementations Owner - Ming Li.pdf",
+      "Intellectual property/B.3 Statement by Reference and Optimized Implementations Owner - Shanxiang Lyu.pdf",
+      "Intellectual property/B.3 Statement by Reference and Optimized Implementations Owner - Zheng Qin.pdf",
+      "中文资料/B.1 算法提交者声明-吕善翔.pdf",
+      "中文资料/B.1 算法提交者声明-李明.pdf",
+      "中文资料/B.1 算法提交者声明-秦政.pdf",
+      "中文资料/B.1 算法提交者声明-赖俊祚.pdf",
+      "中文资料/B.1 算法提交者声明-马恪.pdf",
+      "中文资料/B.3 参考实现和优化实现所有人声明-吕善翔.pdf",
+      "中文资料/B.3 参考实现和优化实现所有人声明-李明.pdf",
+      "中文资料/B.3 参考实现和优化实现所有人声明-秦政.pdf",
+      "中文资料/B.3 参考实现和优化实现所有人声明-赖俊祚.pdf",
+      "中文资料/B.3 参考实现和优化实现所有人声明-马恪.pdf",
+      "中文资料/附录A 算法基本信息.pdf"
+    ]
+  },
+  {
+    "family": "GreatWall",
+    "reference_path": "Implementations/Reference_Implementation/GreatWall128f",
+    "evidence": [
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/aes.c",
+        "line": 32,
+        "text": "#if SECURITY_PARAM == 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/aes.c",
+        "line": 38,
+        "text": "#elif SECURITY_PARAM == 192"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/aes.c",
+        "line": 44,
+        "text": "#elif SECURITY_PARAM == 256"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/aes.h",
+        "line": 8,
+        "text": "#if SECURITY_PARAM == 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/aes.h",
+        "line": 10,
+        "text": "#elif SECURITY_PARAM == 192"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/aes.h",
+        "line": 12,
+        "text": "#elif SECURITY_PARAM == 256"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/aes.h",
+        "line": 14,
+        "text": "#elif SECURITY_PARAM == 512"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/aes.h",
+        "line": 84,
+        "text": "#if SECURITY_PARAM == 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/aes.h",
+        "line": 99,
+        "text": "#elif SECURITY_PARAM == 192"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/aes.h",
+        "line": 113,
+        "text": "#elif SECURITY_PARAM == 256"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/aes.h",
+        "line": 128,
+        "text": "#elif SECURITY_PARAM == 512"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/aes_impl.c",
+        "line": 143,
+        "text": "rijndael_key_expand(expanded, (const uint8_t*)&key, 4, SECURITY_PARAM / 32, AES_ROUNDS);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/api.c",
+        "line": 14,
+        "text": "#if SECURITY_PARAM == 128 || SECURITY_PARAM == 512"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/api.c",
+        "line": 16,
+        "text": "#elif SECURITY_PARAM == 192"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/api.c",
+        "line": 18,
+        "text": "#elif SECURITY_PARAM == 256"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/api.c",
+        "line": 35,
+        "text": "uint8_t random_seed[SECURITY_PARAM / 8];"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/block.h",
+        "line": 311,
+        "text": "#if SECURITY_PARAM == 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/block.h",
+        "line": 329,
+        "text": "#elif SECURITY_PARAM == 192"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/block.h",
+        "line": 346,
+        "text": "#elif SECURITY_PARAM == 256"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/block.h",
+        "line": 364,
+        "text": "#elif SECURITY_PARAM == 512"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/config.h",
+        "line": 4,
+        "text": "#define SECURITY_PARAM 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/config.h",
+        "line": 14,
+        "text": "#define BATCH_VECTOR_OPENING_SEEDS_TRESHOLD SECURITY_PARAM"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 60,
+        "text": "#if SECURITY_PARAM == 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 63,
+        "text": "#elif SECURITY_PARAM == 192"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 66,
+        "text": "#elif SECURITY_PARAM == 256"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 69,
+        "text": "#elif SECURITY_PARAM == 512"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 84,
+        "text": "#if SECURITY_PARAM == 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 87,
+        "text": "#elif SECURITY_PARAM == 192"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 90,
+        "text": "#elif SECURITY_PARAM == 256"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 93,
+        "text": "#elif SECURITY_PARAM == 512"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 101,
+        "text": "#if SECURITY_PARAM == 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 104,
+        "text": "#elif SECURITY_PARAM == 192"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 107,
+        "text": "#elif SECURITY_PARAM == 256"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 110,
+        "text": "#elif SECURITY_PARAM == 512"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 119,
+        "text": "#if SECURITY_PARAM == 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 122,
+        "text": "#elif SECURITY_PARAM == 192"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 125,
+        "text": "#elif SECURITY_PARAM == 256"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 128,
+        "text": "#elif SECURITY_PARAM == 512"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 156,
+        "text": "#if SECURITY_PARAM == 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 194,
+        "text": "#elif SECURITY_PARAM == 192"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 242,
+        "text": "#elif SECURITY_PARAM == 256"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 290,
+        "text": "#elif SECURITY_PARAM == 512"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 395,
+        "text": "faest_aligned_alloc(alignof(vole_block), SECURITY_PARAM * VOLE_COL_BLOCKS * sizeof(vole_block));"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 470,
+        "text": "uint8_t delta_bytes[SECURITY_PARAM];"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 471,
+        "text": "for (size_t i = 0; i < SECURITY_PARAM; ++i)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 558,
+        "text": "uint8_t delta_bytes[SECURITY_PARAM];"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 559,
+        "text": "for (size_t i = 0; i < SECURITY_PARAM; ++i)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.c",
+        "line": 563,
+        "text": "faest_aligned_alloc(alignof(vole_block), SECURITY_PARAM * VOLE_COL_BLOCKS * sizeof(vole_block));"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.h",
+        "line": 13,
+        "text": "#if SECURITY_PARAM == 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.h",
+        "line": 15,
+        "text": "#elif SECURITY_PARAM == 192"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.h",
+        "line": 17,
+        "text": "#elif SECURITY_PARAM == 256"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.h",
+        "line": 19,
+        "text": "#elif SECURITY_PARAM == 512"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/faest.h",
+        "line": 41,
+        "text": "SECURITY_PARAM / 8 + \\"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/greatwall-128-matrix.c",
+        "line": 3,
+        "text": "#if SECURITY_PARAM == 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/greatwall-192-matrix.c",
+        "line": 3,
+        "text": "#if SECURITY_PARAM == 192"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/greatwall-256-matrix.c",
+        "line": 3,
+        "text": "#if SECURITY_PARAM == 256"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/greatwall-512-matrix.c",
+        "line": 3,
+        "text": "#if SECURITY_PARAM == 512"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/greatwall.h",
+        "line": 12,
+        "text": "#if SECURITY_PARAM == 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/greatwall.h",
+        "line": 20,
+        "text": "#elif SECURITY_PARAM == 192"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/greatwall.h",
+        "line": 28,
+        "text": "#elif SECURITY_PARAM == 256"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/greatwall.h",
+        "line": 36,
+        "text": "#elif SECURITY_PARAM == 512"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/hash.h",
+        "line": 16,
+        "text": "#if SECURITY_PARAM <= 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 22,
+        "text": "size_t block_size = SECURITY_PARAM / (8 * 8);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 43,
+        "text": "#if SECURITY_PARAM == 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 45,
+        "text": "#elif SECURITY_PARAM == 192"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 47,
+        "text": "#elif SECURITY_PARAM == 256"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 56,
+        "text": "static unsigned char mq_field_vec_from_gfsecpar_matrix[SECURITY_PARAM][SECURITY_PARAM / 8];"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 69,
+        "text": "for (int i = 0; i < SECURITY_PARAM; ++i)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 84,
+        "text": "#define MQ_A_B_BLOCK128S (MQ_A_B_LENGTH * SECURITY_PARAM / 128)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 85,
+        "text": "static_assert((MQ_A_B_LENGTH * SECURITY_PARAM) % 128 == 0,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 113,
+        "text": "size_t final_block_size = MQ_M % (SECURITY_PARAM / MQ_GF_BITS);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 126,
+        "text": "size_t bit_idx = i * (SECURITY_PARAM / MQ_GF_BITS) + j;"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 136,
+        "text": "if ((MQ_M * MQ_GF_BITS) % SECURITY_PARAM == 0)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 149,
+        "text": "if (i < OWF_NUM_CONSTRAINTS - 1 || (MQ_M * MQ_GF_BITS) % SECURITY_PARAM == 0)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 154,
+        "text": "memcpy(&y_tmp, &y[i * sizeof(block_secpar)], MQ_N_BYTES % (SECURITY_PARAM / 8));"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 226,
+        "text": "if (i < OWF_NUM_CONSTRAINTS - 1 || (MQ_M * MQ_GF_BITS) % SECURITY_PARAM == 0)"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 234,
+        "text": "memcpy(&y[i * sizeof(block_secpar)], &y_tmp, MQ_N_BYTES % (SECURITY_PARAM / 8));"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 241,
+        "text": "#if SECURITY_PARAM == 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 242,
+        "text": "static unsigned char mq_field_vec_from_gfsecpar_matrix[SECURITY_PARAM][SECURITY_PARAM / 8] ="
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 374,
+        "text": "#elif SECURITY_PARAM == 192"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 375,
+        "text": "static unsigned char mq_field_vec_from_gfsecpar_matrix[SECURITY_PARAM][SECURITY_PARAM / 8] ="
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 571,
+        "text": "#elif SECURITY_PARAM == 256"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.c",
+        "line": 572,
+        "text": "static unsigned char mq_field_vec_from_gfsecpar_matrix[SECURITY_PARAM][SECURITY_PARAM / 8] ="
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.h",
+        "line": 15,
+        "text": "#if SECURITY_PARAM == 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.h",
+        "line": 17,
+        "text": "#elif SECURITY_PARAM == 192"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.h",
+        "line": 19,
+        "text": "#elif SECURITY_PARAM == 256"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.h",
+        "line": 26,
+        "text": "#if SECURITY_PARAM == 128"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.h",
+        "line": 28,
+        "text": "#elif SECURITY_PARAM == 192"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/mq.h",
+        "line": 30,
+        "text": "#elif SECURITY_PARAM == 256"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/GreatWall128f/owf_alpha.h",
+        "line": 12,
+        "text": "#if SECURITY_PARAM == 128"
+      }
+    ],
+    "pdfs": [
+      "Algorithm specifications/Clarification4GreatWall.pdf",
+      "Algorithm specifications/The GreatWall Signature Scheme.pdf",
+      "Basic information/GreatWall_NGCC ICCS_基本信息（中英签字版）.pdf",
+      "Intellectual property/GreatWall知识产权声明（英文版）_签字扫描件.pdf",
+      "中文资料/GreatWall_NGCC ICCS_基本信息（中英签字版）.pdf",
+      "中文资料/GreatWall知识产权声明（中文版）_签字扫描件.pdf"
+    ]
+  },
+  {
+    "family": "Rhyme",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Rhyme-SHAKE/Rhyme-SHAKE-128",
+    "evidence": [
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Rhyme-SHAKE/Rhyme-SHAKE-128/include/params.h",
+        "line": 36,
+        "text": "*   Why D > d+1 (security fix): if we only widened by the single extension"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Rhyme-SHAKE/Rhyme-SHAKE-256/include/params.h",
+        "line": 36,
+        "text": "*   Why D > d+1 (security fix): if we only widened by the single extension"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Rhyme-SHAKE/Rhyme-SHAKE-384/include/params.h",
+        "line": 36,
+        "text": "*   Why D > d+1 (security fix): if we only widened by the single extension"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Rhyme-SHAKE/Rhyme-SHAKE-512/include/params.h",
+        "line": 36,
+        "text": "*   Why D > d+1 (security fix): if we only widened by the single extension"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Rhyme-SM3/Rhyme-SM3-128/include/params.h",
+        "line": 36,
+        "text": "*   Why D > d+1 (security fix): if we only widened by the single extension"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Rhyme-SM3/Rhyme-SM3-256/include/params.h",
+        "line": 36,
+        "text": "*   Why D > d+1 (security fix): if we only widened by the single extension"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Rhyme-SM3/Rhyme-SM3-384/include/params.h",
+        "line": 36,
+        "text": "*   Why D > d+1 (security fix): if we only widened by the single extension"
+      },
+      {
+        "path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Rhyme-SM3/Rhyme-SM3-512/include/params.h",
+        "line": 36,
+        "text": "*   Why D > d+1 (security fix): if we only widened by the single extension"
+      },
+      {
+        "path": "Implementations and Test_Vectors/README.md",
+        "line": 16,
+        "text": "The supported security levels are:"
+      },
+      {
+        "path": "Implementations and Test_Vectors/README.md",
+        "line": 18,
+        "text": "| Level | Classical Security | N    | Q     | K | L |"
+      }
+    ],
+    "pdfs": [
+      "Algorithm specifications.pdf",
+      "Basic information.pdf",
+      "Intellectual property.pdf"
+    ]
+  },
+  {
+    "family": "Lynxer",
+    "reference_path": "Implementations/Reference_Implementation/Lynxer-160f",
+    "evidence": [
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 52,
+        "text": "* Initialize hash context based on the security parameter. If the security parameter is 128,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 55,
+        "text": "static inline void hash_init(hash_context* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 56,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 59,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 111,
+        "text": "static inline void hash_init_x4(hash_context_x4* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 112,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 115,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 152,
+        "text": "static inline void hash_init_prefix_x4(hash_context_x4* ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 154,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 159,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 233,
+        "text": "* Initialize hash context based on the security parameter. If the security parameter is 128,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 236,
+        "text": "static inline void hash_init(hash_context* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 237,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 239,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 241,
+        "text": "} else if (security_param == 384) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 243,
+        "text": "} else if (security_param == 512) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 246,
+        "text": "assert(!\"unsupported security parameter\");"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 272,
+        "text": "static inline void hash_init_prefix(hash_context* ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 274,
+        "text": "hash_init(ctx, security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 282,
+        "text": "static inline void hash_init_x4(hash_context_x4* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 283,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 285,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 287,
+        "text": "} else if (security_param == 384) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 289,
+        "text": "} else if (security_param == 512) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 292,
+        "text": "assert(!\"unsupported security parameter\");"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 313,
+        "text": "static inline void hash_init_prefix_x4(hash_context_x4* ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 315,
+        "text": "hash_init_x4(ctx, security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 340,
+        "text": "static inline void hash_init_x4(hash_context_x4* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 342,
+        "text": "hash_init(&ctx->instances[i], security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 367,
+        "text": "static inline void hash_init_prefix_x4(hash_context_x4* ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/hash_shake.h",
+        "line": 370,
+        "text": "hash_init_prefix(&ctx->instances[i], security_param, prefix);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.c",
+        "line": 20,
+        "text": "static inline unsigned int ro_security_param(unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.c",
+        "line": 21,
+        "text": "switch (security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.c",
+        "line": 28,
+        "text": "return security_param;"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.c",
+        "line": 30,
+        "text": "assert(!\"unsupported security parameter\");"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.c",
+        "line": 36,
+        "text": "void H0_init(H0_context_t* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.c",
+        "line": 37,
+        "text": "hash_init(ctx, ro_security_param(security_param));"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.c",
+        "line": 65,
+        "text": "void H0_x4_init(H0_context_x4_t* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.c",
+        "line": 66,
+        "text": "hash_init_x4(ctx, ro_security_param(security_param));"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.c",
+        "line": 85,
+        "text": "void H1_init(H1_context_t* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.c",
+        "line": 86,
+        "text": "hash_init(ctx, ro_security_param(security_param));"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.c",
+        "line": 101,
+        "text": "void H2_init(H2_context_t* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.c",
+        "line": 102,
+        "text": "hash_init(ctx, ro_security_param(security_param));"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.c",
+        "line": 146,
+        "text": "void H3_init(H3_context_t* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.c",
+        "line": 147,
+        "text": "hash_init(ctx, ro_security_param(security_param));"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.c",
+        "line": 163,
+        "text": "void H4_init(H4_context_t* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.c",
+        "line": 164,
+        "text": "hash_init(ctx, ro_security_param(security_param));"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.h",
+        "line": 17,
+        "text": "void H0_init(H0_context_t* H0_ctx, unsigned int security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.h",
+        "line": 28,
+        "text": "void H0_x4_init(H0_context_x4_t* H0_ctx, unsigned int security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.h",
+        "line": 39,
+        "text": "void H1_init(H1_context_t* H1_ctx, unsigned int security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.h",
+        "line": 47,
+        "text": "void H2_init(H2_context_t* ctx, unsigned int security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.h",
+        "line": 60,
+        "text": "void H3_init(H3_context_t* ctx, unsigned int security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/random_oracle.h",
+        "line": 68,
+        "text": "void H4_init(H4_context_t* ctx, unsigned int security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/sha3/s390_cpacf.h",
+        "line": 21,
+        "text": "static inline void hash_init(hash_context* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/sha3/s390_cpacf.h",
+        "line": 24,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/xof.h",
+        "line": 51,
+        "text": "static inline void hash_init(hash_context *ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/xof.h",
+        "line": 52,
+        "text": "(void)security_param;"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/xof.h",
+        "line": 82,
+        "text": "static inline void hash_init_prefix(hash_context *ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160f/xof.h",
+        "line": 84,
+        "text": "hash_init(ctx, security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 52,
+        "text": "* Initialize hash context based on the security parameter. If the security parameter is 128,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 55,
+        "text": "static inline void hash_init(hash_context* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 56,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 59,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 111,
+        "text": "static inline void hash_init_x4(hash_context_x4* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 112,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 115,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 152,
+        "text": "static inline void hash_init_prefix_x4(hash_context_x4* ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 154,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 159,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 233,
+        "text": "* Initialize hash context based on the security parameter. If the security parameter is 128,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 236,
+        "text": "static inline void hash_init(hash_context* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 237,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 239,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 241,
+        "text": "} else if (security_param == 384) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 243,
+        "text": "} else if (security_param == 512) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 246,
+        "text": "assert(!\"unsupported security parameter\");"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 272,
+        "text": "static inline void hash_init_prefix(hash_context* ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 274,
+        "text": "hash_init(ctx, security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 282,
+        "text": "static inline void hash_init_x4(hash_context_x4* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 283,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 285,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 287,
+        "text": "} else if (security_param == 384) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 289,
+        "text": "} else if (security_param == 512) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 292,
+        "text": "assert(!\"unsupported security parameter\");"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 313,
+        "text": "static inline void hash_init_prefix_x4(hash_context_x4* ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 315,
+        "text": "hash_init_x4(ctx, security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 340,
+        "text": "static inline void hash_init_x4(hash_context_x4* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 342,
+        "text": "hash_init(&ctx->instances[i], security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 367,
+        "text": "static inline void hash_init_prefix_x4(hash_context_x4* ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/Lynxer-160s/hash_shake.h",
+        "line": 370,
+        "text": "hash_init_prefix(&ctx->instances[i], security_param, prefix);"
+      }
+    ],
+    "pdfs": [
+      "Algorithm specifications.pdf",
+      "Basic information.PDF",
+      "Intellectual property/Lynxer-01-算法提交者声明.PDF",
+      "Intellectual property/Lynxer-03-参考实现和优化实现所有人声明.PDF"
+    ]
+  },
+  {
+    "family": "ReSolveD-alpha",
+    "reference_path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f",
+    "evidence": [
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 52,
+        "text": "* Initialize hash context based on the security parameter. If the security parameter is 128,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 55,
+        "text": "static inline void hash_init(hash_context* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 56,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 59,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 111,
+        "text": "static inline void hash_init_x4(hash_context_x4* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 112,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 115,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 152,
+        "text": "static inline void hash_init_prefix_x4(hash_context_x4* ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 154,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 159,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 233,
+        "text": "* Initialize hash context based on the security parameter. If the security parameter is 128,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 236,
+        "text": "static inline void hash_init(hash_context* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 237,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 239,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 241,
+        "text": "} else if (security_param == 384) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 243,
+        "text": "} else if (security_param == 512) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 246,
+        "text": "assert(!\"unsupported security parameter\");"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 272,
+        "text": "static inline void hash_init_prefix(hash_context* ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 274,
+        "text": "hash_init(ctx, security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 282,
+        "text": "static inline void hash_init_x4(hash_context_x4* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 283,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 285,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 287,
+        "text": "} else if (security_param == 384) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 289,
+        "text": "} else if (security_param == 512) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 292,
+        "text": "assert(!\"unsupported security parameter\");"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 313,
+        "text": "static inline void hash_init_prefix_x4(hash_context_x4* ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 315,
+        "text": "hash_init_x4(ctx, security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 340,
+        "text": "static inline void hash_init_x4(hash_context_x4* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 342,
+        "text": "hash_init(&ctx->instances[i], security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 367,
+        "text": "static inline void hash_init_prefix_x4(hash_context_x4* ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/hash_shake.h",
+        "line": 370,
+        "text": "hash_init_prefix(&ctx->instances[i], security_param, prefix);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.c",
+        "line": 20,
+        "text": "static inline unsigned int ro_security_param(unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.c",
+        "line": 21,
+        "text": "switch (security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.c",
+        "line": 28,
+        "text": "return security_param;"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.c",
+        "line": 30,
+        "text": "assert(!\"unsupported security parameter\");"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.c",
+        "line": 36,
+        "text": "void H0_init(H0_context_t* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.c",
+        "line": 37,
+        "text": "hash_init(ctx, ro_security_param(security_param));"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.c",
+        "line": 65,
+        "text": "void H0_x4_init(H0_context_x4_t* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.c",
+        "line": 66,
+        "text": "hash_init_x4(ctx, ro_security_param(security_param));"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.c",
+        "line": 85,
+        "text": "void H1_init(H1_context_t* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.c",
+        "line": 86,
+        "text": "hash_init(ctx, ro_security_param(security_param));"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.c",
+        "line": 101,
+        "text": "void H2_init(H2_context_t* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.c",
+        "line": 102,
+        "text": "hash_init(ctx, ro_security_param(security_param));"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.c",
+        "line": 146,
+        "text": "void H3_init(H3_context_t* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.c",
+        "line": 147,
+        "text": "hash_init(ctx, ro_security_param(security_param));"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.c",
+        "line": 163,
+        "text": "void H4_init(H4_context_t* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.c",
+        "line": 164,
+        "text": "hash_init(ctx, ro_security_param(security_param));"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.h",
+        "line": 17,
+        "text": "void H0_init(H0_context_t* H0_ctx, unsigned int security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.h",
+        "line": 28,
+        "text": "void H0_x4_init(H0_context_x4_t* H0_ctx, unsigned int security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.h",
+        "line": 39,
+        "text": "void H1_init(H1_context_t* H1_ctx, unsigned int security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.h",
+        "line": 47,
+        "text": "void H2_init(H2_context_t* ctx, unsigned int security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.h",
+        "line": 60,
+        "text": "void H3_init(H3_context_t* ctx, unsigned int security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/random_oracle.h",
+        "line": 68,
+        "text": "void H4_init(H4_context_t* ctx, unsigned int security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/sha3/s390_cpacf.h",
+        "line": 21,
+        "text": "static inline void hash_init(hash_context* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/sha3/s390_cpacf.h",
+        "line": 24,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/xof.h",
+        "line": 51,
+        "text": "static inline void hash_init(hash_context *ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/xof.h",
+        "line": 52,
+        "text": "(void)security_param;"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/xof.h",
+        "line": 82,
+        "text": "static inline void hash_init_prefix(hash_context *ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f/xof.h",
+        "line": 84,
+        "text": "hash_init(ctx, security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 52,
+        "text": "* Initialize hash context based on the security parameter. If the security parameter is 128,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 55,
+        "text": "static inline void hash_init(hash_context* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 56,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 59,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 111,
+        "text": "static inline void hash_init_x4(hash_context_x4* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 112,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 115,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 152,
+        "text": "static inline void hash_init_prefix_x4(hash_context_x4* ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 154,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 159,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 233,
+        "text": "* Initialize hash context based on the security parameter. If the security parameter is 128,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 236,
+        "text": "static inline void hash_init(hash_context* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 237,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 239,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 241,
+        "text": "} else if (security_param == 384) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 243,
+        "text": "} else if (security_param == 512) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 246,
+        "text": "assert(!\"unsupported security parameter\");"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 272,
+        "text": "static inline void hash_init_prefix(hash_context* ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 274,
+        "text": "hash_init(ctx, security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 282,
+        "text": "static inline void hash_init_x4(hash_context_x4* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 283,
+        "text": "if (security_param == 128) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 285,
+        "text": "} else if (security_param == 160 || security_param == 192 || security_param == 256) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 287,
+        "text": "} else if (security_param == 384) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 289,
+        "text": "} else if (security_param == 512) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 292,
+        "text": "assert(!\"unsupported security parameter\");"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 313,
+        "text": "static inline void hash_init_prefix_x4(hash_context_x4* ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 315,
+        "text": "hash_init_x4(ctx, security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 340,
+        "text": "static inline void hash_init_x4(hash_context_x4* ctx, unsigned int security_param) {"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 342,
+        "text": "hash_init(&ctx->instances[i], security_param);"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 367,
+        "text": "static inline void hash_init_prefix_x4(hash_context_x4* ctx, unsigned int security_param,"
+      },
+      {
+        "path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s/hash_shake.h",
+        "line": 370,
+        "text": "hash_init_prefix(&ctx->instances[i], security_param, prefix);"
+      }
+    ],
+    "pdfs": [
+      "Algorithm specifications/Algorithm specifications Addition.pdf",
+      "Algorithm specifications/Algorithm specifications.pdf",
+      "Basic information.PDF",
+      "Intellectual property/ReSolveD-alpha-01-算法提交者声明.PDF",
+      "Intellectual property/ReSolveD-alpha-03-参考实现和优化实现所有人声明.PDF"
+    ]
+  },
+  {
+    "family": "shuttle",
+    "reference_path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-128",
+    "evidence": [
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-128/approx_exp.h",
+        "line": 63,
+        "text": "* ====================== PRECISION vs SECURITY GATE ======================"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-128/approx_exp.h",
+        "line": 68,
+        "text": "* (tools/log/Security.txt): SHUTTLE-128: eta_max = 2^-51.25   margin ~3.24"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-128/approx_log.h",
+        "line": 81,
+        "text": "* ====================== PRECISION vs SECURITY GATE ======================"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-128/irs.h",
+        "line": 75,
+        "text": "* Isochrony of IRS (Description.tex:1385-1393, 2138-2166; Security.tex"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-128/irs.h",
+        "line": 88,
+        "text": "* Security.tex:701); (c) the per-transition arithmetic (SamplerU, the"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-128/params.h",
+        "line": 43,
+        "text": "#    define LAMBDA 128 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-128/params.h",
+        "line": 63,
+        "text": "#    define LAMBDA 256 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-128/params.h",
+        "line": 82,
+        "text": "#    define LAMBDA 512 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-128/sampler.c",
+        "line": 310,
+        "text": "*  RIGOROUS PRECISION + SECURITY ANALYSIS (the three points; see also    *"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-128/sampler.c",
+        "line": 346,
+        "text": "*  (3) SECURITY / CONSTANT-TIME -- pure data-oblivious register arithmetic"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-128/xof.h",
+        "line": 16,
+        "text": "* collapse onto the SAME SM3 DRBG (SM3 cannot reach 256-bit security; the"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-256/approx_exp.h",
+        "line": 63,
+        "text": "* ====================== PRECISION vs SECURITY GATE ======================"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-256/approx_exp.h",
+        "line": 68,
+        "text": "* (tools/log/Security.txt): SHUTTLE-128: eta_max = 2^-51.25   margin ~3.24"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-256/approx_log.h",
+        "line": 81,
+        "text": "* ====================== PRECISION vs SECURITY GATE ======================"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-256/irs.h",
+        "line": 75,
+        "text": "* Isochrony of IRS (Description.tex:1385-1393, 2138-2166; Security.tex"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-256/irs.h",
+        "line": 88,
+        "text": "* Security.tex:701); (c) the per-transition arithmetic (SamplerU, the"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-256/params.h",
+        "line": 43,
+        "text": "#    define LAMBDA 128 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-256/params.h",
+        "line": 63,
+        "text": "#    define LAMBDA 256 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-256/params.h",
+        "line": 82,
+        "text": "#    define LAMBDA 512 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-256/sampler.c",
+        "line": 310,
+        "text": "*  RIGOROUS PRECISION + SECURITY ANALYSIS (the three points; see also    *"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-256/sampler.c",
+        "line": 346,
+        "text": "*  (3) SECURITY / CONSTANT-TIME -- pure data-oblivious register arithmetic"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-256/xof.h",
+        "line": 16,
+        "text": "* collapse onto the SAME SM3 DRBG (SM3 cannot reach 256-bit security; the"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-512/approx_exp.h",
+        "line": 63,
+        "text": "* ====================== PRECISION vs SECURITY GATE ======================"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-512/approx_exp.h",
+        "line": 68,
+        "text": "* (tools/log/Security.txt): SHUTTLE-128: eta_max = 2^-51.25   margin ~3.24"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-512/approx_log.h",
+        "line": 81,
+        "text": "* ====================== PRECISION vs SECURITY GATE ======================"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-512/irs.h",
+        "line": 75,
+        "text": "* Isochrony of IRS (Description.tex:1385-1393, 2138-2166; Security.tex"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-512/irs.h",
+        "line": 88,
+        "text": "* Security.tex:701); (c) the per-transition arithmetic (SamplerU, the"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-512/params.h",
+        "line": 43,
+        "text": "#    define LAMBDA 128 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-512/params.h",
+        "line": 63,
+        "text": "#    define LAMBDA 256 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-512/params.h",
+        "line": 82,
+        "text": "#    define LAMBDA 512 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-512/sampler.c",
+        "line": 310,
+        "text": "*  RIGOROUS PRECISION + SECURITY ANALYSIS (the three points; see also    *"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-512/sampler.c",
+        "line": 346,
+        "text": "*  (3) SECURITY / CONSTANT-TIME -- pure data-oblivious register arithmetic"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Additional_Implementation/SHUTTLE-512/xof.h",
+        "line": 16,
+        "text": "* collapse onto the SAME SM3 DRBG (SM3 cannot reach 256-bit security; the"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-128/approx_exp.h",
+        "line": 63,
+        "text": "* ====================== PRECISION vs SECURITY GATE ======================"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-128/approx_exp.h",
+        "line": 68,
+        "text": "* (tools/log/Security.txt): SHUTTLE-128: eta_max = 2^-51.25   margin ~3.24"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-128/approx_log.h",
+        "line": 81,
+        "text": "* ====================== PRECISION vs SECURITY GATE ======================"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-128/irs.h",
+        "line": 75,
+        "text": "* Isochrony of IRS (Description.tex:1385-1393, 2138-2166; Security.tex"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-128/irs.h",
+        "line": 88,
+        "text": "* Security.tex:701); (c) the per-transition arithmetic (SamplerU, the"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-128/params.h",
+        "line": 43,
+        "text": "#    define LAMBDA 128 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-128/params.h",
+        "line": 63,
+        "text": "#    define LAMBDA 256 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-128/params.h",
+        "line": 82,
+        "text": "#    define LAMBDA 512 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-128/xof.h",
+        "line": 16,
+        "text": "* collapse onto the SAME SM3 DRBG (SM3 cannot reach 256-bit security; the"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-256/approx_exp.h",
+        "line": 63,
+        "text": "* ====================== PRECISION vs SECURITY GATE ======================"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-256/approx_exp.h",
+        "line": 68,
+        "text": "* (tools/log/Security.txt): SHUTTLE-128: eta_max = 2^-51.25   margin ~3.24"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-256/approx_log.h",
+        "line": 81,
+        "text": "* ====================== PRECISION vs SECURITY GATE ======================"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-256/irs.h",
+        "line": 75,
+        "text": "* Isochrony of IRS (Description.tex:1385-1393, 2138-2166; Security.tex"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-256/irs.h",
+        "line": 88,
+        "text": "* Security.tex:701); (c) the per-transition arithmetic (SamplerU, the"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-256/params.h",
+        "line": 43,
+        "text": "#    define LAMBDA 128 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-256/params.h",
+        "line": 63,
+        "text": "#    define LAMBDA 256 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-256/params.h",
+        "line": 82,
+        "text": "#    define LAMBDA 512 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-256/xof.h",
+        "line": 16,
+        "text": "* collapse onto the SAME SM3 DRBG (SM3 cannot reach 256-bit security; the"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-512/approx_exp.h",
+        "line": 63,
+        "text": "* ====================== PRECISION vs SECURITY GATE ======================"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-512/approx_exp.h",
+        "line": 68,
+        "text": "* (tools/log/Security.txt): SHUTTLE-128: eta_max = 2^-51.25   margin ~3.24"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-512/approx_log.h",
+        "line": 81,
+        "text": "* ====================== PRECISION vs SECURITY GATE ======================"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-512/irs.h",
+        "line": 75,
+        "text": "* Isochrony of IRS (Description.tex:1385-1393, 2138-2166; Security.tex"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-512/irs.h",
+        "line": 88,
+        "text": "* Security.tex:701); (c) the per-transition arithmetic (SamplerU, the"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-512/params.h",
+        "line": 43,
+        "text": "#    define LAMBDA 128 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-512/params.h",
+        "line": 63,
+        "text": "#    define LAMBDA 256 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-512/params.h",
+        "line": 82,
+        "text": "#    define LAMBDA 512 /* tab:suf-parameters: security level */"
+      },
+      {
+        "path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-512/xof.h",
+        "line": 16,
+        "text": "* collapse onto the SAME SM3 DRBG (SM3 cannot reach 256-bit security; the"
+      }
+    ],
+    "pdfs": [
+      "Algorithm specifications/Shuttle 算法设计文档（V4）.pdf",
+      "Basic information/签名基本信息表英文版.pdf",
+      "Intellectual property/英文证明材料/专利.pdf",
+      "Intellectual property/英文证明材料/签名基本信息表英文版.pdf",
+      "Intellectual property/英文证明材料/签名知识产权英文.pdf",
+      "中文资料/中文证明材料/知识产权声明.pdf",
+      "中文资料/中文证明材料/算法基本信息-Shuttle-数字签名.pdf",
+      "中文资料/中文证明材料/算法文本.-Shuttle-数字签名pdf.pdf",
+      "中文资料/签名算法基本信息表.pdf"
+    ]
+  }
+]

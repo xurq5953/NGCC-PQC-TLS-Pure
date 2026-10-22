@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
 import * as api from '@/service/pqc/benchmark-api';
 const show = defineModel<boolean>('show', { default: false });
 const store = usePqcExperimentStore();
+watch(show, value => {
+  if (value) void store.loadDatasets();
+});
 const props = defineProps<{ formatPayload?: (value: string) => string; payment?: boolean }>();
 const deleting = ref<string | null>(null);
 const detailId = ref<string | null>(null);
@@ -63,12 +66,13 @@ async function remove(id: string): Promise<void> {
         "
       >
         <NSpace>
-          <NRadio value="auto">自动生成</NRadio>
+          <NRadio value="auto">默认模拟消息</NRadio>
           <NRadio value="existing">已有数据</NRadio>
         </NSpace>
       </NRadioGroup>
       <p v-if="store.datasetSource === 'auto'" class="mb-4">
-        {{ payment ? '确认业务设置时生成 100 条模拟付款指令。' : '实验开始时生成 100 条测试消息，每条 256 B。' }}
+        实验开始时生成 100 条测试消息，每条 256 B。
+        <span v-if="payment">模拟付款指令可在业务设置中生成。</span>
       </p>
       <h3 class="mb-3 font-medium">已有数据</h3>
       <NInput

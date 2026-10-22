@@ -19,14 +19,13 @@ vi.mock('@/service/pqc/benchmark-api', () => ({
 }));
 vi.mock('@/service/pqc/control-api', () => ({ PqcControlError: class extends Error {} }));
 const ID = '11111111-1111-4111-8111-111111111111';
-const SIG = { algorithm_id: 'ml-dsa', parameter_set_id: '65', implementation_id: 'liboqs-auto' };
 const options = {
-  signatures: [{ selection: SIG, capability: { available: true } }],
+  signatures: [{ id: 'auth-nist-mldsa65', available: true, label: 'ML-DSA 65', collection: 'NIST' }],
   key_establishments: [
     { id: 'ke-x25519', available: true },
-    { id: 'ke-x25519-mlkem768', available: true }
+    { id: 'ke-nist-mlkem768', available: true }
   ],
-  tls_authentications: [{ id: 'auth-ecdsa-p256', available: true }],
+  tls_authentications: [{ id: 'auth-nist-mldsa65', available: true }],
   network_profiles: [{ id: 'local', available: true }],
   limits: { cases: 200, repeats: 1000, repetitions: 100 }
 } as api.Options;
@@ -64,32 +63,38 @@ describe('bench-1 common settings', () => {
     expect(api.createDataset).not.toHaveBeenCalled();
     expect(api.create).toHaveBeenCalledTimes(1);
     expect(vi.mocked(api.create).mock.calls[0][1].dataset).toEqual({ source: 'auto', dataset_id: null });
+    expect(vi.mocked(api.create).mock.calls[0][1]).toMatchObject({
+      spec_version: 'bench-3',
+      tls_mode: 'hybrid',
+      classical_group: 'x25519'
+    });
   });
-  it('debounces and rejects stale previews even if abort is ignored', async () => {
+  it('keeps KEM selection independent of protocol and omits classical exchange in pure mode', async () => {
     const store = usePqcExperimentStore();
     await store.initializeSettings();
-    const pending: ((value: api.Preview) => void)[] = [];
-    vi.mocked(api.preview).mockImplementation(
-      () =>
-        new Promise(resolve => {
-          pending.push(resolve);
-        })
-    );
-    store.repetitions = 1;
+    const kem = [...store.selectedKeyEstablishmentIds];
+    store.tlsMode = 'pure_pqc';
     await nextTick();
-    await vi.advanceTimersByTimeAsync(299);
-    expect(pending).toHaveLength(0);
-    await vi.advanceTimersByTimeAsync(1);
-    expect(pending).toHaveLength(1);
+    expect(store.selectedKeyEstablishmentIds).toEqual(kem);
+    expect(store.draft.classical_group).toBeNull();
+    expect(store.signatureChoices.every(item => item.collection !== '经典')).toBe(true);
+  });
+  it('loads only a lightweight menu and computes edits without preview or dataset requests', async () => {
+    const store = usePqcExperimentStore();
+    store.initializeBusiness();
+    expect(api.options).not.toHaveBeenCalled();
+    await store.initializeSettings();
     store.repetitions = 20;
     await nextTick();
-    await vi.advanceTimersByTimeAsync(300);
-    expect(pending).toHaveLength(2);
-    pending[1]!({ ...preview, planned_repeats: 20 });
-    await nextTick();
-    pending[0]!({ ...preview, planned_repeats: 1 });
-    await nextTick();
-    expect(store.preview?.planned_repeats).toBe(20);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(api.options).toHaveBeenCalledTimes(1);
+    expect(api.preview).not.toHaveBeenCalled();
+    expect(api.datasets).not.toHaveBeenCalled();
+    expect(api.dataset).not.toHaveBeenCalled();
+    expect(api.create).not.toHaveBeenCalled();
+    expect(store.caseCount).toBe(1);
+    await store.initializeSettings();
+    expect(api.options).toHaveBeenCalledTimes(1);
   });
   it('keeps exact request identity after unknown POST outcome and locks double clicks', async () => {
     const store = usePqcExperimentStore();
@@ -118,7 +123,7 @@ describe('bench-1 common settings', () => {
     );
     const store = usePqcExperimentStore();
     await store.initializeSettings();
-    expect(store.selectedSignatures).toEqual([]);
+    expect(store.draft).not.toHaveProperty('message_signatures');
     expect(store.selectedKeyEstablishmentIds).toEqual([]);
     expect(await store.start()).toBeNull();
     store.repetitions = 101;

@@ -1,0 +1,21 @@
+{
+  "status": "pass",
+  "scope": "Legitimate ciphertext encapsulation/decapsulation and ABI argument checks only; security diagnostics are separately reported and do not pass.",
+  "module_sha256": "a96f36c0ddd0e301f604af06b3a721bb573f8744e7050528b4f1bea40ab466f3",
+  "legitimate_roundtrips": 100,
+  "capacity_null_and_input_length_checks": 11,
+  "only_descriptor_exported": true,
+  "descriptor_identity": {
+    "algorithm_id": "aigis-enc-plus",
+    "parameter_id": "I-sha3",
+    "implementation_id": "official-1c053133175cd189-reference-unpatched"
+  },
+  "sizes": {
+    "public_key_bytes": 656,
+    "secret_key_bytes": 1456,
+    "signature_bytes_max": 0,
+    "ciphertext_bytes": 896,
+    "shared_secret_bytes": 16
+  },
+  "elapsed_seconds": 0.028
+}

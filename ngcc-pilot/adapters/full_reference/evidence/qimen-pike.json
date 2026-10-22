@@ -1,0 +1,103 @@
+{
+  "commands": [
+    {
+      "command": [
+        "cmake",
+        "-S",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE",
+        "-B",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/build/pike-cmake",
+        "-DENABLE_TESTS=OFF",
+        "-DENABLE_NGCC_PIKE=OFF",
+        "-DPIKE_BUILD_TYPE=ref",
+        "-DPIKE_NGCC_XOF_BACKEND=shake",
+        "-DENABLE_GMP_BUILD=OFF",
+        "-DGMP=/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/more_signatures/build/gmp-install/lib/libgmp.a",
+        "-DGMP_INCLUDE=/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/more_signatures/build/gmp-install/include",
+        "-DCMAKE_C_FLAGS=-march=x86-64 -mno-avx -fPIC -fvisibility=hidden",
+        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+      ],
+      "exit_code": 0,
+      "stdout": "-- PIKE NGCC XOF/hash backend: shake\n-- Configuring done (3.1s)\n-- Generating done (11.1s)\n-- Build files have been written to: /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/build/pike-cmake\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "cmake",
+        "--build",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/build/pike-cmake",
+        "--target",
+        "pike_pike_NGCC_1_compressed",
+        "pike_common_sys",
+        "-j2"
+      ],
+      "exit_code": 0,
+      "stdout": "[  0%] Building C object src/gf/ref/NGCC_1/CMakeFiles/pike_gf_NGCC_1.dir/__/gfx/fp2.c.o\n[  4%] Building C object src/precomp/ref/NGCC_1/CMakeFiles/pike_precomp_NGCC_1.dir/gf_constants.c.o\n[  8%] Building C object src/gf/ref/NGCC_1/CMakeFiles/pike_gf_NGCC_1.dir/__/gfx/mp.c.o\n[  8%] Building C object src/gf/ref/NGCC_1/CMakeFiles/pike_gf_NGCC_1.dir/fp_p479.c.o\n[ 12%] Building C object src/precomp/ref/NGCC_1/CMakeFiles/pike_precomp_NGCC_1.dir/torsion_constants.c.o\n[ 12%] Building C object src/precomp/ref/NGCC_1/CMakeFiles/pike_precomp_NGCC_1.dir/endomorphism_action.c.o\n[ 16%] Linking C static library libpike_gf_NGCC_1.a\n[ 16%] Built target pike_gf_NGCC_1\n[ 20%] Building C object src/precomp/ref/NGCC_1/CMakeFiles/pike_precomp_NGCC_1.dir/klpt_constants.c.o\n[ 20%] Building C object src/precomp/ref/NGCC_1/CMakeFiles/pike_precomp_NGCC_1.dir/quaternion_data.c.o\n[ 20%] Building C object src/intbig/ref/generic/CMakeFiles/pike_intbig_generic.dir/intbig.c.o\n[ 25%] Linking C static library libpike_precomp_NGCC_1.a\n[ 25%] Built target pike_precomp_NGCC_1\n[ 29%] Linking C static library libpike_intbig_generic.a\n[ 29%] Built target pike_intbig_generic\n[ 33%] Building C object src/ec/ref/NGCC_1/CMakeFiles/pike_ec_NGCC_1.dir/__/pike_ecx/ec.c.o\n[ 37%] Building C object src/quaternion/ref/generic/CMakeFiles/pike_quaternion_generic.dir/algebra.c.o\n[ 41%] Building C object src/quaternion/ref/generic/CMakeFiles/pike_quaternion_generic.dir/ideal.c.o\n[ 41%] Building C object src/quaternion/ref/generic/CMakeFiles/pike_quaternion_generic.dir/dim4.c.o\n[ 41%] Building C object src/ec/ref/NGCC_1/CMakeFiles/pike_ec_NGCC_1.dir/__/ecx/kps.c.o\n[ 45%] Building C object src/quaternion/ref/generic/CMakeFiles/pike_quaternion_generic.dir/dim2.c.o\n[ 45%] Building C object src/quaternion/ref/generic/CMakeFiles/pike_quaternion_generic.dir/integers.c.o\n[ 50%] Building C object src/ec/ref/NGCC_1/CMakeFiles/pike_ec_NGCC_1.dir/__/ecx/xisog.c.o\n[ 54%] Building C object src/quaternion/ref/generic/CMakeFiles/pike_quaternion_generic.dir/lattice.c.o\n[ 58%] Building C object src/quaternion/ref/generic/CMakeFiles/pike_quaternion_generic.dir/finit.c.o\n[ 58%] Building C object src/quaternion/ref/generic/CMakeFiles/pike_quaternion_generic.dir/printer.c.o\n[ 62%] Building C object src/ec/ref/NGCC_1/CMakeFiles/pike_ec_NGCC_1.dir/__/ecx/xeval.c.o\n[ 66%] Building C object src/quaternion/ref/generic/CMakeFiles/pike_quaternion_generic.dir/lll.c.o\n[ 66%] Building C object src/quaternion/ref/generic/CMakeFiles/pike_quaternion_generic.dir/matkermod.c.o\n[ 70%] Linking C static library libpike_quaternion_generic.a\n[ 70%] Built target pike_quaternion_generic\n[ 70%] Building C object src/ec/ref/NGCC_1/CMakeFiles/pike_ec_NGCC_1.dir/__/ecx/isog_chains.c.o\n[ 75%] Building C object src/ec/ref/NGCC_1/CMakeFiles/pike_ec_NGCC_1.dir/__/pike_ecx/basis.c.o\n[ 75%] Building C object src/ec/ref/NGCC_1/CMakeFiles/pike_ec_NGCC_1.dir/__/ecx/biextension.c.o\n[ 79%] Building C object src/klpt/ref/NGCC_1/CMakeFiles/pike_klpt_NGCC_1.dir/__/klptx/tools.c.o\n[ 79%] Linking C static library libpike_klpt_NGCC_1.a\n[ 79%] Built target pike_klpt_NGCC_1\n[ 83%] Linking C static library libpike_ec_NGCC_1.a\n[ 83%] Built target pike_ec_NGCC_1\n[ 87%] Building C object src/id2iso/ref/NGCC_1/CMakeFiles/pike_id2iso_NGCC_1.dir/__/id2isox/id2iso.c.o\n[ 87%] Building C object src/hd/ref/NGCC_1/CMakeFiles/pike_hd_NGCC_1.dir/__/hdx/hd.c.o\n[ 91%] Building C object src/hd/ref/NGCC_1/CMakeFiles/pike_hd_NGCC_1.dir/__/hdx/theta_structure.c.o\n[ 91%] Linking C static library libpike_id2iso_NGCC_1.a\n[ 91%] Built target pike_id2iso_NGCC_1\n[ 95%] Building C object src/hd/ref/NGCC_1/CMakeFiles/pike_hd_NGCC_1.dir/__/hdx/theta_isogenies.c.o\n[ 95%] Linking C static library libpike_hd_NGCC_1.a\n[ 95%] Built target pike_hd_NGCC_1\n[ 95%] Building C object src/pike/ref/pikex_compressed/NGCC_1/CMakeFiles/pike_pike_NGCC_1_compressed.dir/__/pike_compressed.c.o\n[100%] Linking C static library libpike_pike_NGCC_1_compressed.a\n[100%] Built target pike_pike_NGCC_1_compressed\n[ 25%] Building C object src/common/generic/CMakeFiles/pike_common_sys.dir/randombytes_system.c.o\n[ 25%] Building C object src/common/generic/CMakeFiles/pike_common_sys.dir/aes_c.c.o\n[ 50%] Building C object src/common/generic/CMakeFiles/pike_common_sys.dir/fips202.c.o\n[ 50%] Building C object src/common/generic/CMakeFiles/pike_common_sys.dir/pike_hash.c.o\n[ 75%] Building C object src/common/generic/CMakeFiles/pike_common_sys.dir/tools.c.o\n[100%] Linking C static library libpike_common_sys.a\n[100%] Built target pike_common_sys\n",
+      "stderr": "gmake[3]: Warning: File 'src/gf/ref/NGCC_1/CMakeFiles/pike_gf_NGCC_1.dir/compiler_depend.make' has modification time 0.057 s in the future\ngmake[3]: Warning: File 'src/precomp/ref/NGCC_1/CMakeFiles/pike_precomp_NGCC_1.dir/compiler_depend.make' has modification time 0.042 s in the future\ngmake[3]: warning:  Clock skew detected.  Your build may be incomplete.\ngmake[3]: Warning: File 'src/intbig/ref/generic/CMakeFiles/pike_intbig_generic.dir/compiler_depend.make' has modification time 0.07 s in the future\ngmake[3]: warning:  Clock skew detected.  Your build may be incomplete.\ngmake[3]: warning:  Clock skew detected.  Your build may be incomplete.\nIn file included from /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/quaternion/ref/generic/include/quaternion.h:13,\n                 from /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/quaternion/ref/generic/internal.h:11,\n                 from /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/quaternion/ref/generic/matkermod.c:1:\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/quaternion/ref/generic/matkermod.c: In function ‘ibz_mat_howell’:\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/quaternion/ref/generic/matkermod.c:209:16: warning: bound argument 1 value [-2147483648, -1] is negative for a variable length array argument 3 of type ‘const __mpz_struct[][<U8990>][1]’ {aka ‘__mpz_struct[][<U8990>][1]’} [-Wstringop-overflow=]\n  209 |         assert(howell_check_matrices(rows, cols, howell, trans, mat, mod));\n      |                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/quaternion/ref/generic/matkermod.c:209:16: note: referencing argument 4 of type ‘const __mpz_struct[][<U8bd0>][1]’ {aka ‘__mpz_struct[][<U8bd0>][1]’}\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/quaternion/ref/generic/matkermod.c:209:16: warning: bound argument 1 value [-2147483648, -1] is negative for a variable length array argument 5 of type ‘const __mpz_struct[][<U8e10>][1]’ {aka ‘__mpz_struct[][<U8e10>][1]’} [-Wstringop-overflow=]\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/quaternion/ref/generic/matkermod.c:122:1: note: in a call to function ‘howell_check_matrices’\n  122 | howell_check_matrices(int rows,\n      | ^~~~~~~~~~~~~~~~~~~~~\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/quaternion/ref/generic/matkermod.c: In function ‘ibz_mat_right_ker_mod’:\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/quaternion/ref/generic/matkermod.c:469:5: warning: bound argument 1 value [-2147483648, -1] is negative for a variable length array argument 3 of type ‘__mpz_struct[rows][cols][1]’ [-Wstringop-overflow=]\n  469 |     ibz_mat_init(rows, rows + 1, check);\n      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/quaternion/ref/generic/include/quaternion.h:225:6: note: in a call to function ‘ibz_mat_init’\n  225 | void ibz_mat_init(int rows, int cols, ibz_t mat[rows][cols]);\n      |      ^~~~~~~~~~~~\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/quaternion/ref/generic/matkermod.c:474:5: warning: bound argument 1 value [-2147483648, -1] is negative for a variable length array argument 3 of type ‘__mpz_struct[rows][cols][1]’ [-Wstringop-overflow=]\n  474 |     ibz_mat_finalize(rows, rows + 1, check);\n      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/quaternion/ref/generic/include/quaternion.h:228:6: note: in a call to function ‘ibz_mat_finalize’\n  228 | void ibz_mat_finalize(int rows, int cols, ibz_t mat[rows][cols]);\n      |      ^~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "command": [
+        "gcc",
+        "-std=c11",
+        "-O3",
+        "-march=x86-64",
+        "-mno-avx",
+        "-fPIC",
+        "-fvisibility=hidden",
+        "-shared",
+        "-pthread",
+        "-DTARGET_AMD64",
+        "-DRADIX_64",
+        "-DTARGET_OS_UNIX",
+        "-DNGCC_PIKE_LEVEL=1",
+        "-DPIKE_XOF_BACKEND=1",
+        "-DALGORITHM_INSTANCE=\"NGCC-1\"",
+        "-DNGCC_ALGORITHM=\"QIMEN-PIKE\"",
+        "-DNGCC_PARAMETER=\"NGCC-1-shake\"",
+        "-DNGCC_GETTER=ngcc_qimen_pike_1_shake_get_v1",
+        "-DNGCC_IMPLEMENTATION=\"official-eff17fd345bbb44c-reference\"",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/more_signatures/build/gmp-install/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/ngcc/common",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/pike/ref/pikex_compressed/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/ec/ref/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/gf/ref/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/common/generic/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/precomp/ref/NGCC_1/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/include",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/pike_adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/pike_rng.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/ngcc/common/KEM_AlgorithmInstance.c",
+        "-Wl,--start-group",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/build/pike-cmake/src/common/generic/libpike_common_sys.a",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/build/pike-cmake/src/ec/ref/NGCC_1/libpike_ec_NGCC_1.a",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/build/pike-cmake/src/gf/ref/NGCC_1/libpike_gf_NGCC_1.a",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/build/pike-cmake/src/hd/ref/NGCC_1/libpike_hd_NGCC_1.a",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/build/pike-cmake/src/id2iso/ref/NGCC_1/libpike_id2iso_NGCC_1.a",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/build/pike-cmake/src/intbig/ref/generic/libpike_intbig_generic.a",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/build/pike-cmake/src/klpt/ref/NGCC_1/libpike_klpt_NGCC_1.a",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/build/pike-cmake/src/pike/ref/pikex_compressed/NGCC_1/libpike_pike_NGCC_1_compressed.a",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/build/pike-cmake/src/precomp/ref/NGCC_1/libpike_precomp_NGCC_1.a",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/build/pike-cmake/src/quaternion/ref/generic/libpike_quaternion_generic.a",
+        "-Wl,--end-group",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/more_signatures/build/gmp-install/lib/libgmp.a",
+        "-lm",
+        "-Wl,-z,defs",
+        "-Wl,--version-script=/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/build/pike-cmake/ngcc_exports.map",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/build/qimen-pike-1-shake.so"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "algorithm_modified": false,
+  "gmp_assembly": false,
+  "gmp_evidence": "adapters/more_signatures/build/gmp-configure.log",
+  "primitive": {
+    "exit_code": -6,
+    "stdout": "",
+    "stderr": "python: /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/full_reference/source/QIMEN-PIKE/src/ec/ref/ecx/biextension.c:185: point_ratio: Assertion `is_point_equal(PnQ, P)' failed.\n"
+  }
+}

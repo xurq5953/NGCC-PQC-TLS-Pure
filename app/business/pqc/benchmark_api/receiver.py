@@ -9,8 +9,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.business.pqc.control_support import control_keys
 from app.utils import Fail, Success, radar_log
-from benchmark.native import NativeAdapter
-from benchmark.receiver import verify_packet
+from benchmark.receiver import confirm_tls_packet
 from benchmark.store import Store
 from benchmark.types import exact, uuid_text
 from profiles.tls.benchmark_gateway import RECEIVER_PATH, TrustedGateway, authenticate_scope
@@ -45,11 +44,7 @@ async def receive_packet(request: Request):
         if store.read_json(store.group_path(group_id) / "status.json")["status"] != "running":
             raise ContractError("INVALID_STATE_TRANSITION", "Receiver group is not running")
 
-        def verify() -> dict:
-            adapter = NativeAdapter(context["signature"], store, case_path)
-            return verify_packet(packet, context, trusted.profile_id, adapter.verify)
-
-        result = await asyncio.to_thread(verify)
+        result = await asyncio.to_thread(confirm_tls_packet, packet, context, trusted.profile_id)
         response = Success(data=control_keys(result))
         response.headers.update({"X-Bench-Group-ID": group_id, "X-Bench-Case-ID": case_id, "X-Bench-Repeat-Index": str(packet["repeat_index"]), "X-Bench-Client-Request-ID": packet["request_id"]})
         return response

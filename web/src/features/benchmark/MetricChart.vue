@@ -2,6 +2,7 @@
 import { watch } from 'vue';
 import { useEcharts } from '@/hooks/common/echarts';
 import type { ECOption } from '@/hooks/common/echarts';
+import { caseSignatureLabel } from '@/service/pqc/benchmark-analysis';
 import type { Case } from '@/service/pqc/benchmark-api';
 const props = defineProps<{ rows: Case[]; metric: string; title: string }>();
 function options(): ECOption {
@@ -13,7 +14,7 @@ function options(): ECOption {
       type: 'category',
       data: props.rows.map(
         item =>
-          `${item.signature.algorithm_id} ${item.signature.parameter_set_id}\n${item.key_establishment_id}\n${item.tls_authentication_id} / ${item.network_profile_id}`
+          `${caseSignatureLabel(item)}\n${item.key_establishment_id}\n${item.tls_authentication_id} / ${item.network_profile_id}`
       ),
       axisLabel: { interval: 0, rotate: 22, fontSize: 10 }
     },

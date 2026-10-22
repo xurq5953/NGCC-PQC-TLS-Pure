@@ -6,6 +6,7 @@ import SettingsPage from './SettingsPage.vue';
 import BenchmarkResults from './BenchmarkResults.vue';
 import BusinessPage from './BusinessPage.vue';
 import LabShell from './LabShell.vue';
+import ExperimentProgress from './ExperimentProgress.vue';
 const store = usePqcExperimentStore();
 const props = withDefaults(
   defineProps<{
@@ -73,14 +74,15 @@ async function restore(): Promise<void> {
   }
   if (props.page !== 'results') {
     store.groupError = null;
-    await store.initializeSettings();
+    if (props.page === 'tls') await store.initializeSettings();
+    else store.initializeBusiness();
     return;
   }
   const id = route.query.group_id;
   store.activateReadOnly();
   if (id !== undefined) {
     if (typeof id === 'string' && uuid.test(id)) {
-      if (!store.history.length) await store.loadHistory();
+      if (!store.history.length) void store.loadHistory();
       if (!viewActive || route.path !== paths.results || route.query.group_id !== id) return;
       await store.openGroup(id);
     } else store.groupError = '实验组ID无效';
@@ -123,17 +125,7 @@ onBeforeUnmount(release);
       :prepare-dataset="prepareDataset"
       @confirmed="confirmBusiness"
     />
-    <SettingsPage
-      v-if="step === 2 && store.businessConfirmed"
-      @back="router.push(destination('business'))"
-      @submitted="open"
-    />
-    <NCard v-else-if="step === 2" title="TLS 设置">
-      <p class="mb-4">请先确认调用次数和测试数据。</p>
-      <NButton type="primary" @click="router.push(destination('business'))">
-        {{ paymentEnabled ? '前往模拟付款工作台' : '前往业务数据设置' }}
-      </NButton>
-    </NCard>
+    <SettingsPage v-if="step === 2" @back="router.push(destination('business'))" @submitted="open" />
     <NAlert v-if="store.groupError" type="error" class="mb-4">{{ store.groupError }}</NAlert>
     <section v-if="step === 3" data-testid="pqc-results-explorer">
       <header class="lab-page-heading">
@@ -192,6 +184,7 @@ onBeforeUnmount(release);
                 取消实验
               </NButton>
             </div>
+            <ExperimentProgress :progress="store.group.progress" :status="store.group.status" />
             <dl class="lab-panel lab-stats">
               <div>
                 <dt>实验组合</dt>

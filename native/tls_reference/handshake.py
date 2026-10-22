@@ -1,0 +1,191 @@
+"""Fresh TLS handshakes for every Reference algorithm and RFC 10024 group."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import socket
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+from profiles.tls.backends import reference
+
+from .build import RUNTIME, digest
+
+
+def run(args: list[str], data: bytes | None = None, *, timeout: int = 300) -> subprocess.CompletedProcess:
+    result = subprocess.run([str(reference.prefix() / "bin/openssl"), *args], input=data, env=reference.environment(), capture_output=True, timeout=timeout, umask=0o077)
+    if result.returncode:
+        raise RuntimeError(result.stderr.decode(errors="replace")[-1500:])
+    return result
+
+
+def certificate(row: dict, folder: Path) -> tuple[Path, Path, Path]:
+    name = row["tls_name"]
+    directory = folder / name
+    directory.mkdir(parents=True, exist_ok=True)
+    ca, ca_key, cert, key, csr, extensions = (directory / filename for filename in ("ca.pem", "ca.key", "leaf.pem", "leaf.key", "leaf.csr", "leaf.ext"))
+    extensions.write_text("basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:localhost,IP:127.0.0.1\n")
+    run(["genpkey", "-algorithm", name, "-out", str(ca_key)])
+    run([
+        "req",
+        "-new",
+        "-x509",
+        "-key",
+        str(ca_key),
+        "-subj",
+        "/CN=Reference probe CA",
+        "-days",
+        "2",
+        "-addext",
+        "basicConstraints=critical,CA:TRUE",
+        "-addext",
+        "keyUsage=critical,keyCertSign,cRLSign",
+        "-out",
+        str(ca),
+    ])
+    run(["genpkey", "-algorithm", name, "-out", str(key)])
+    run(["req", "-new", "-key", str(key), "-subj", "/CN=localhost", "-out", str(csr)])
+    run(["x509", "-req", "-in", str(csr), "-CA", str(ca), "-CAkey", str(ca_key), "-set_serial", "1", "-days", "2", "-extfile", str(extensions), "-out", str(cert)])
+    run(["verify", "-CAfile", str(ca), "-verify_hostname", "localhost", str(cert)])
+    return ca, cert, key
+
+
+def pair(group: str, signature: dict, certs: tuple[Path, Path, Path]) -> dict:
+    ca, cert, key = certs
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        port = listener.getsockname()[1]
+    args = [
+        str(reference.prefix() / "bin/openssl"),
+        "s_server",
+        "-accept",
+        f"127.0.0.1:{port}",
+        "-cert",
+        str(cert),
+        "-key",
+        str(key),
+        "-tls1_3",
+        "-groups",
+        group,
+        "-sigalgs",
+        signature["tls_name"],
+        "-no_ticket",
+        "-www",
+        "-quiet",
+    ]
+    server_log = cert.parent / ("server-" + group + ".log")
+    error_stream = server_log.open("wb")
+    server = subprocess.Popen(args, env=reference.environment(), stdout=subprocess.DEVNULL, stderr=error_stream)
+    try:
+        for _ in range(100):
+            if server.poll() is not None:
+                error_stream.flush()
+                raise RuntimeError("Reference TLS probe server exited: " + server_log.read_text(errors="replace")[-1500:])
+            try:
+                with socket.create_connection(("127.0.0.1", port), timeout=0.1):
+                    break
+            except OSError:
+                time.sleep(0.03)
+        result = run(
+            [
+                "s_client",
+                "-connect",
+                f"127.0.0.1:{port}",
+                "-servername",
+                "localhost",
+                "-CAfile",
+                str(ca),
+                "-verify_hostname",
+                "localhost",
+                "-verify_return_error",
+                "-tls1_3",
+                "-groups",
+                group,
+                "-sigalgs",
+                signature["tls_name"],
+                "-no_ticket",
+                "-brief",
+                "-ign_eof",
+            ],
+            b"GET / HTTP/1.0\r\nHost: localhost\r\n\r\n",
+            timeout=120,
+        )
+        text = (result.stdout + result.stderr).decode(errors="replace")
+        if "Verification: OK" not in text or "HTTP/1.0 200" not in text or "TLSv1.3" not in text:
+            raise RuntimeError("TLS verification or HTTP response missing: " + text[-1500:])
+        if "Negotiated TLS1.3 group: " + group not in text:
+            raise RuntimeError("Negotiated TLS group differs from the selected group")
+        return {
+            "status": "pass",
+            "group": group,
+            "handshake_summary": [
+                line for line in text.splitlines() if any(label in line for label in ("Protocol version:", "Peer signature type:", "Negotiated TLS1.3 group:", "Server Temp Key:", "Verification:"))
+            ],
+            "signature_id": signature["id"],
+            "ca_hostname_verified": True,
+            "pqc_leaf": True,
+            "pqc_ca": True,
+            "application_data": True,
+            "session_reuse": False,
+            "signature_scheme": signature["tls_name"],
+        }
+    finally:
+        server.terminate()
+        try:
+            server.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            server.kill()
+            server.wait(timeout=5)
+        error_stream.close()
+
+
+def probe(signature_id: str | None = None) -> dict:
+    report_path = RUNTIME / "provider-build-report.json"
+    build = json.loads(report_path.read_text())
+    rows = build["algorithms"]
+    signatures = [row for row in rows if row["kind"] == "signature"]
+    kems = [row for row in rows if row["kind"] == "kem"]
+    baseline = next(row for row in signatures if row["id"] == "mldsa65")
+    if signature_id:
+        signatures = [row for row in signatures if row["id"] == signature_id]
+        kems = []
+    results, failures, available = [], [], set()
+    temporary = tempfile.mkdtemp(prefix="ngcc-reference-handshake-")
+    if temporary:
+        folder = Path(temporary)
+        certs = {}
+        for signature in signatures:
+            try:
+                certs[signature["id"]] = certificate(signature, folder)
+                results.append(pair("mlkem768", signature, certs[signature["id"]]))
+                available.add(signature["id"])
+            except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+                failures.append({"id": signature["id"], "kind": "signature", "reason": str(error)})
+        for kem in kems:
+            try:
+                results.append({**pair(kem["tls_name"], baseline, certs[baseline["id"]]), "kem_id": kem["id"]})
+                available.add(kem["id"])
+            except (OSError, RuntimeError, KeyError, subprocess.TimeoutExpired) as error:
+                failures.append({"id": kem["id"], "kind": "kem", "reason": str(error)})
+        for group, _, _, _ in [] if signature_id else reference.HYBRID_GROUPS.values():
+            try:
+                results.append({**pair(group, baseline, certs[baseline["id"]]), "standard": "RFC 10024"})
+            except (OSError, RuntimeError, KeyError, subprocess.TimeoutExpired) as error:
+                failures.append({"id": group, "kind": "hybrid", "reason": str(error)})
+    if not signature_id:
+        build["tls_available_ids"] = sorted(available)
+        build["tls_failures"] = failures
+        report_path.write_text(json.dumps(build, indent=2) + "\n")
+    report = {"schema": "tls-reference-handshake-1", "provider_build_sha256": digest(report_path), "probe_directory": temporary, "results": results, "failures": failures}
+    (RUNTIME / (f"handshake-{signature_id}.json" if signature_id else "handshake-report.json")).write_text(json.dumps(report, indent=2) + "\n")
+    return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--signature")
+    result = probe(parser.parse_args().signature)
+    print(json.dumps({"passed": len(result["results"]), "failures": result["failures"]}, indent=2))

@@ -1,0 +1,4 @@
+{
+    global: ngcc_nev_get_v1;
+    local: *;
+};

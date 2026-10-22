@@ -79,7 +79,11 @@ def _check_private_file(path: Path, *, boundary: Path, max_bytes: int) -> os.sta
     return info
 
 
-def _safe_environment() -> dict[str, str]:
+def _safe_environment(*, ngcc: bool = False) -> dict[str, str]:
+    if ngcc:
+        from native.ngcc.registry import environment as ngcc_environment
+
+        return ngcc_environment()
     environment = dict(os.environ)
     for key in tuple(environment):
         lowered = key.lower()

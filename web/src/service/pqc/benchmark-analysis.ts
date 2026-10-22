@@ -13,13 +13,6 @@ export const BENCHMARK_METRICS = [
     unit: '条/s',
     hint: '服务端计算的确认吞吐，越高越好；不计算分位数。'
   },
-  { key: 'sign_compute_ns', label: '消息签名计算', unit: 'ns', hint: '原生适配器测得的签名计算时间，跨进程单列。' },
-  {
-    key: 'verify_compute_ns',
-    label: '接收端验签计算',
-    unit: 'ns',
-    hint: '原生适配器测得的验签计算时间，不与链路计时相加。'
-  },
   {
     key: 'tls_phase_observed_ms',
     label: 'TLS 阶段观测',
@@ -27,7 +20,13 @@ export const BENCHMARK_METRICS = [
     hint: '包含协议与传输开销，不等同于纯握手或 KEM 计算时间。'
   }
 ] as const;
-export type BenchmarkMetric = (typeof BENCHMARK_METRICS)[number]['key'];
+export type BenchmarkMetric = (typeof BENCHMARK_METRICS)[number]['key'] | 'sign_compute_ns' | 'verify_compute_ns';
+
+export function caseSignatureLabel(item: Case): string {
+  return item.signature
+    ? `${item.signature.algorithm_id} ${item.signature.parameter_set_id}`
+    : (item.signature_label ?? item.tls_authentication_id);
+}
 
 export function benchmarkValue(item: Case, metric: BenchmarkMetric, percentile: 'p50' | 'p95'): number | null {
   const stats = item.summary.metrics[metric];
@@ -44,18 +43,22 @@ export function benchmarkValue(item: Case, metric: BenchmarkMetric, percentile: 
 }
 
 export function benchmarkMatrix(cases: Case[]) {
-  const signature = (item: Case) =>
-    JSON.stringify([item.signature.algorithm_id, item.signature.parameter_set_id, item.signature.implementation_id]);
+  const signature = (item: Case) => JSON.stringify(item.signature ?? item.tls_authentication_id);
   const condition = (item: Case) =>
-    JSON.stringify([item.key_establishment_id, item.tls_authentication_id, item.network_profile_id, item.topology]);
+    JSON.stringify([
+      item.key_establishment_id,
+      item.signature ? item.tls_authentication_id : null,
+      item.network_profile_id,
+      item.topology
+    ]);
   const columns = [
     ...new Map(
       cases.map(item => [
         condition(item),
         {
           key: condition(item),
-          label: item.key_establishment_id,
-          authentication: item.tls_authentication_id,
+          label: item.kem_label ?? item.key_establishment_id,
+          authentication: item.signature ? item.tls_authentication_id : '',
           network: item.network_profile_id,
           topology: item.topology
         }
@@ -68,7 +71,7 @@ export function benchmarkMatrix(cases: Case[]) {
         signature(item),
         {
           key: signature(item),
-          ...item.signature,
+          label: caseSignatureLabel(item),
           cells: columns.map(column =>
             cases.filter(other => signature(other) === signature(item) && condition(other) === column.key)
           )

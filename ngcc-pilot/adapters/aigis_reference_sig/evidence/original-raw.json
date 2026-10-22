@@ -1,0 +1,48 @@
+{
+  "build": {
+    "command": [
+      "gcc",
+      "-std=c11",
+      "-O2",
+      "-march=x86-64",
+      "-mno-avx",
+      "-mno-avx2",
+      "-mno-aes",
+      "-mno-pclmul",
+      "-fno-tree-vectorize",
+      "-fno-tree-slp-vectorize",
+      "-fPIC",
+      "-fvisibility=hidden",
+      "-DPARAMS=1",
+      "-DUSE_SHA3",
+      "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source",
+      "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis",
+      "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+      "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/sign.c",
+      "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/polyvec.c",
+      "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/packing.c",
+      "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/poly.c",
+      "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/reduce.c",
+      "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/ntt.c",
+      "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/rounding.c",
+      "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/fips202.c",
+      "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/hashkdf.c",
+      "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/pspm.c",
+      "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis/os_random.c",
+      "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/raw_probe.c",
+      "-o",
+      "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/raw-probe"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/packing.c: In function ‘unpack_sk’:\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/packing.c:184:42: warning: passing argument 2 of ‘s1_unpack’ discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]\n  184 |                 s1_unpack(s1_table[j],sk + j * POLETA1_SIZE_PACKED);\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/packing.c:71:63: note: expected ‘uint8_t *’ {aka ‘unsigned char *’} but argument is of type ‘const uint8_t *’ {aka ‘const unsigned char *’}\n   71 | static void s1_unpack(uint8_t s1_table[PARAM_N * 3], uint8_t *a) {\n      |                                                      ~~~~~~~~~^\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/packing.c:188:43: warning: passing argument 2 of ‘s2_unpack’ discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]\n  188 |                 s2_unpack(s2_table[i], sk + i * POLETA2_SIZE_PACKED);\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/packing.c:111:62: note: expected ‘uint8_t *’ {aka ‘unsigned char *’} but argument is of type ‘const uint8_t *’ {aka ‘const unsigned char *’}\n  111 | static void s2_unpack(s2Word s2_table[PARAM_N * 3], uint8_t *a) {\n      |                                                     ~~~~~~~~~^\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/packing.c: In function ‘unpack_sig’:\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/packing.c:379:25: warning: passing argument 2 of ‘unpack_h’ discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]\n  379 |         b = unpack_h(h, sm);\n      |                         ^~\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/packing.c:303:40: note: expected ‘uint8_t *’ {aka ‘unsigned char *’} but argument is of type ‘const uint8_t *’ {aka ‘const unsigned char *’}\n  303 | uint8_t unpack_h(polyveck *h, uint8_t *sm)\n      |                               ~~~~~~~~~^~\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/pspm.c: In function ‘emulate_cs1’:\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/pspm.c:33:21: warning: assignment to ‘uint64_t *’ {aka ‘long unsigned int *’} from incompatible pointer type ‘const uint8_t *’ {aka ‘const unsigned char *’} [-Wincompatible-pointer-types]\n   33 |                 s64 = s1_table[l] + PARAM_N - i + (PARAM_N & (c->coeffs[i] >> 31));\n      |                     ^\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/pspm.c: In function ‘emulate_cs2’:\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/pspm.c:136:26: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]\n  136 |                 stable16 = s2_table[k] + PARAM_N - i + (PARAM_N & (c->coeffs[i] >> 31));\n      |                          ^\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/pspm.c:137:21: warning: assignment to ‘uint64_t *’ {aka ‘long unsigned int *’} from incompatible pointer type ‘uint16_t *’ {aka ‘short unsigned int *’} [-Wincompatible-pointer-types]\n  137 |                 s64 = stable16;\n      |                     ^\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/pspm.c:140:34: warning: passing argument 1 of ‘load64’ from incompatible pointer type [-Wincompatible-pointer-types]\n  140 |                     f = load64(w + j * 4);\n      |                                ~~^~~~~~~\n      |                                  |\n      |                                  uint16_t * {aka short unsigned int *}\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/pspm.c:10:40: note: expected ‘uint8_t *’ {aka ‘unsigned char *’} but argument is of type ‘uint16_t *’ {aka ‘short unsigned int *’}\n   10 | static inline uint64_t load64(uint8_t *t) {\n      |                               ~~~~~~~~~^\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/pspm.c:141:41: warning: passing argument 1 of ‘load64’ from incompatible pointer type [-Wincompatible-pointer-types]\n  141 |                     e = load64(stable16 + j * 4);\n      |                                ~~~~~~~~~^~~~~~~\n      |                                         |\n      |                                         uint16_t * {aka short unsigned int *}\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/pspm.c:10:40: note: expected ‘uint8_t *’ {aka ‘unsigned char *’} but argument is of type ‘uint16_t *’ {aka ‘short unsigned int *’}\n   10 | static inline uint64_t load64(uint8_t *t) {\n      |                               ~~~~~~~~~^\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/pspm.c:142:31: warning: passing argument 1 of ‘store64’ from incompatible pointer type [-Wincompatible-pointer-types]\n  142 |                     store64(w + j * 4, f + e);\n      |                             ~~^~~~~~~\n      |                               |\n      |                               uint16_t * {aka short unsigned int *}\n/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/source/pspm.c:16:37: note: expected ‘uint8_t *’ {aka ‘unsigned char *’} but argument is of type ‘uint16_t *’ {aka ‘short unsigned int *’}\n   16 | static inline void store64(uint8_t *t, uint64_t r) {\n      |                            ~~~~~~~~~^\n"
+  },
+  "run": {
+    "command": [
+      "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/aigis_reference_sig/build/original/raw-probe"
+    ],
+    "exit_code": 0,
+    "stdout": "keypair 0 rc=0\nsign 0 rc=0 length=2001\nverify 0 rc=0\nkeypair 1 rc=0\nsign 1 rc=0 length=2005\nverify 1 rc=0\nkeypair 2 rc=0\nsign 2 rc=0 length=1996\nverify 2 rc=0\nkeypair 3 rc=0\nsign 3 rc=0 length=2003\nverify 3 rc=0\nkeypair 4 rc=0\nsign 4 rc=0 length=2008\nverify 4 rc=0\nkeypair 5 rc=0\nsign 5 rc=0 length=1991\nverify 5 rc=0\nkeypair 6 rc=0\nsign 6 rc=0 length=2001\nverify 6 rc=0\nkeypair 7 rc=0\nsign 7 rc=0 length=2004\nverify 7 rc=0\n",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,23 @@
+set working-directory := "../.."
+
+inspect family expression mode='list':
+    ../.runtime/tools/uv run --no-project python adapters/more_signatures/inspect.py '{{family}}' '{{expression}}' '{{mode}}'
+
+pdf-claims family expression='security|安全|160':
+    ../.runtime/tools/uv run --no-project python adapters/more_signatures/pdf_claims.py '{{family}}' '{{expression}}'
+
+build family='all':
+    ../.runtime/tools/uv run --no-project python adapters/more_signatures/build.py --algorithm '{{family}}'
+
+gmp:
+    bash adapters/more_signatures/gmp.sh
+
+sqisign:
+    ../.runtime/tools/uv run --no-project python adapters/more_signatures/sqisign.py
+
+finalize:
+    ../.runtime/tools/uv run --no-project python adapters/more_signatures/finalize.py
+
+format:
+    bash -c 'cd .. && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format ngcc-pilot/adapters/more_signatures --exclude upstream --exclude build'
+    bash -c 'cd .. && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix ngcc-pilot/adapters/more_signatures --exclude upstream --exclude build'

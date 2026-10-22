@@ -1,0 +1,37 @@
+[
+  {
+    "archive_size_bytes": 13910031,
+    "family": "Aigis-Enc+",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/Aigis-Enc%2B.zip",
+    "archive": "downloads/Aigis-Enc+.zip",
+    "archive_sha256": "1c053133175cd189fd9f0e058bde684168f55a6fc3871de2a755404a08990186"
+  },
+  {
+    "archive_size_bytes": 4397050,
+    "family": "Amoeba",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/Amoeba.zip",
+    "archive": "downloads/Amoeba.zip",
+    "archive_sha256": "719c438a30cccd72c9d83da4b5150fee0c55351f2c13e7a66fd61bf653ca5c24"
+  },
+  {
+    "archive_size_bytes": 16321958,
+    "family": "BAG-Loong",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/BAG-Loong.zip",
+    "archive": "downloads/BAG-Loong.zip",
+    "archive_sha256": "2795fd57d3d00791652256362b4a21982116d3aad1fb63633dac923e0e76e05b"
+  },
+  {
+    "archive_size_bytes": 10529983,
+    "family": "BAG-Piglet",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/BAG-Piglet.zip",
+    "archive": "downloads/BAG-Piglet.zip",
+    "archive_sha256": "31afe1f2f4e97ad77929d7855c7d9011d69755049d155c09be9339bc99b1d405"
+  },
+  {
+    "archive_size_bytes": 38667045,
+    "family": "BIKE-MLThre",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/BIKE_MLThre.zip",
+    "archive": "downloads/BIKE_MLThre.zip",
+    "archive_sha256": "3a5d97532003786374b68b39779cff4e4938f593fef9596f171652c6ff593917"
+  }
+]

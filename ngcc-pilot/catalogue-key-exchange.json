@@ -1,0 +1,113 @@
+{
+  "source": "https://www.niccs.org.cn/niccs/Round1Additional/pc/list.html",
+  "algorithms": [
+    {
+      "kind": "key_exchange",
+      "official_rank": 1,
+      "official_title": "ADKEX (Authenticated Ding Key Exchange)",
+      "family": "ADKEX",
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Exchange/ADKEX.zip",
+      "archive": "downloads/ADKEX.zip",
+      "listing_url": "https://www.niccs.org.cn/niccs/R1KeyExchange/pc/list.html",
+      "archive_sha256": "bbadecca0ce9d3f3131129b17c91e0ab89a81e077710e53f7a569a30475a23f2",
+      "archive_size_bytes": 9144467,
+      "download_status": "pass"
+    },
+    {
+      "kind": "key_exchange",
+      "official_rank": 2,
+      "official_title": "AFS-KEX",
+      "family": "AFS-KEX",
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Exchange/AFS-KEX.zip",
+      "archive": "downloads/AFS-KEX.zip",
+      "listing_url": "https://www.niccs.org.cn/niccs/R1KeyExchange/pc/list.html",
+      "archive_sha256": "7d902107b74870e512c84da82c6bfb386633ca864ddc7df2f7b0b183511f983a",
+      "archive_size_bytes": 9752914,
+      "download_status": "pass"
+    },
+    {
+      "kind": "key_exchange",
+      "official_rank": 3,
+      "official_title": "CreTAKE",
+      "family": "CreTAKE",
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Exchange/CreTAKE.zip",
+      "archive": "downloads/CreTAKE.zip",
+      "listing_url": "https://www.niccs.org.cn/niccs/R1KeyExchange/pc/list.html",
+      "archive_sha256": "0b356074741bc20fa82132719e1678e001083b9746f5c4c582425b727b511741",
+      "archive_size_bytes": 17998433,
+      "download_status": "pass"
+    },
+    {
+      "kind": "key_exchange",
+      "official_rank": 4,
+      "official_title": "DKEX (Ding Key Exchange)",
+      "family": "DKEX",
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Exchange/DKEX.zip",
+      "archive": "downloads/DKEX.zip",
+      "listing_url": "https://www.niccs.org.cn/niccs/R1KeyExchange/pc/list.html",
+      "archive_sha256": "979c22239b4a2fb6732e68029c06659f8a7b582c00ca163e1ec72874b227e117",
+      "archive_size_bytes": 11261599,
+      "download_status": "pass"
+    },
+    {
+      "kind": "key_exchange",
+      "official_rank": 5,
+      "official_title": "Loom",
+      "family": "Loom",
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Exchange/Loom.zip",
+      "archive": "downloads/Loom.zip",
+      "listing_url": "https://www.niccs.org.cn/niccs/R1KeyExchange/pc/list.html",
+      "archive_sha256": "e9e7ff0fb453a371634797febeaeac7c1f081b5fd2438204787c763667482ec4",
+      "archive_size_bytes": 24191394,
+      "download_status": "pass"
+    },
+    {
+      "kind": "key_exchange",
+      "official_rank": 6,
+      "official_title": "MAMBA-NIKE",
+      "family": "MAMBA-NIKE",
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Exchange/MAMBA-NIKE.zip",
+      "archive": "downloads/MAMBA-NIKE.zip",
+      "listing_url": "https://www.niccs.org.cn/niccs/R1KeyExchange/pc/list.html",
+      "archive_sha256": "79b53ff726121ccb1ce970003c06b605e973c4e4f452dbe780e70cd4c40ca018",
+      "archive_size_bytes": 10286525,
+      "download_status": "pass"
+    },
+    {
+      "kind": "key_exchange",
+      "official_rank": 7,
+      "official_title": "NEV-AKE",
+      "family": "NEV-AKE",
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Exchange/NEV-AKE.zip",
+      "archive": "downloads/NEV-AKE.zip",
+      "listing_url": "https://www.niccs.org.cn/niccs/R1KeyExchange/pc/list.html",
+      "archive_sha256": "da75005b4060167f25125cbd1a769ed872c8b6fcb770fe0827a599e44536e8e6",
+      "archive_size_bytes": 12680002,
+      "download_status": "pass"
+    },
+    {
+      "kind": "key_exchange",
+      "official_rank": 8,
+      "official_title": "NIIKE",
+      "family": "NIIKE",
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Exchange/NIIKE.zip",
+      "archive": "downloads/NIIKE.zip",
+      "listing_url": "https://www.niccs.org.cn/niccs/R1KeyExchange/pc/list.html",
+      "archive_sha256": "4f79f9a62aed06db83f2965abcc42ca98ce5cc2128cebd15b50a46cfbb633dbe",
+      "archive_size_bytes": 18829414,
+      "download_status": "pass"
+    },
+    {
+      "kind": "key_exchange",
+      "official_rank": 9,
+      "official_title": "TriQ-KEX",
+      "family": "TriQ-KEX",
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Exchange/TriQ-KEX.zip",
+      "archive": "downloads/TriQ-KEX.zip",
+      "listing_url": "https://www.niccs.org.cn/niccs/R1KeyExchange/pc/list.html",
+      "archive_sha256": "dde9bf3e8d75fc3df53bcbcacaba4faed39272b8ef2f1ac199ae0128d327b505",
+      "archive_size_bytes": 26471558,
+      "download_status": "pass"
+    }
+  ]
+}

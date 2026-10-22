@@ -1,0 +1,4 @@
+{
+    global: ngcc_nss_hqc_get_v1;
+    local: *;
+};

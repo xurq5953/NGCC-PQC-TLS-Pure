@@ -1,0 +1,4 @@
+{
+    global: ngcc_trine_get_v1;
+    local: *;
+};

@@ -42,13 +42,15 @@ class BindingTests(unittest.TestCase):
             ):
                 self.assertEqual(gateway.status()["ports"], [22443, 23443])
 
-    def test_four_exact_bindings(self) -> None:
-        rows = gateway.registry()
+    @patch.object(gateway, "reference_active", return_value=False)
+    def test_four_exact_bindings(self, _reference) -> None:
+        rows = [row for row in gateway.registry() if row["id"] in gateway.FIXED_BINDINGS]
         self.assertEqual({row["port"] for row in rows}, {22443, 23443, 24443, 25443})
         self.assertEqual(len({(row["key_establishment_id"], row["tls_authentication_id"]) for row in rows}), 4)
         self.assertTrue(all(row["server_name"] == "localhost" for row in rows))
 
-    def test_unavailable_pair_cannot_be_dropped(self) -> None:
+    @patch.object(gateway, "reference_active", return_value=False)
+    def test_unavailable_pair_cannot_be_dropped(self, _reference) -> None:
         value = parse_draft({**draft(), "key_establishment_ids": ["ke-x25519", "ke-x25519-mlkem768"], "tls_authentication_ids": ["auth-ecdsa-p256", "auth-mldsa65"]})
         current = {
             "signatures": [{"selection": SIGNATURE, "capability": {"available": True}}],

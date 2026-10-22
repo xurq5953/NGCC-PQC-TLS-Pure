@@ -763,7 +763,8 @@
         },
         "source_commit": {
           "type": "string",
-          "pattern": "^[0-9a-f]{40}$(?![\\s\\S])"
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$(?![\\s\\S])",
+          "description": "Immutable source identity: 40 hex Git commit, or full 64 hex SHA-256 of an official source archive without a Git release."
         },
         "license": {
           "type": "string",

@@ -1,0 +1,61 @@
+{
+  "build_command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.venv/bin/python",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/other_kem/build.py",
+    "--algorithm",
+    "nev"
+  ],
+  "build_exit_code": 0,
+  "stdout": "{\n  \"compiler\": \"gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\",\n  \"results\": [\n    {\n      \"algorithm\": \"nev\",\n      \"build_pass\": true,\n      \"returncode\": 0,\n      \"module\": \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/build/modules/ngcc_nev_reference.so\",\n      \"log\": \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/logs/other_kem_nev_build.log\",\n      \"command\": [\n        \"gcc\",\n        \"-std=c11\",\n        \"-O3\",\n        \"-fomit-frame-pointer\",\n        \"-march=x86-64\",\n        \"-mno-avx\",\n        \"-fPIC\",\n        \"-fvisibility=hidden\",\n        \"-ffunction-sections\",\n        \"-fdata-sections\",\n        \"-DPARAMS=10\",\n        \"-DUSE_SHA3\",\n        \"-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include\",\n        \"-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/other_kem\",\n        \"-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/upstream/NEV/Implementations/Reference_Implementation/NEV-C1\",\n        \"-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/upstream/NEV/Implementations/Reference_Implementation/NEV-C1/symmetrics\",\n        \"-shared\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/upstream/NEV/Implementations/Reference_Implementation/NEV-C1/poly.c\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/upstream/NEV/Implementations/Reference_Implementation/NEV-C1/ntt.c\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/upstream/NEV/Implementations/Reference_Implementation/NEV-C1/owpke.c\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/upstream/NEV/Implementations/Reference_Implementation/NEV-C1/verify.c\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/upstream/NEV/Implementations/Reference_Implementation/NEV-C1/sample.c\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/upstream/NEV/Implementations/Reference_Implementation/NEV-C1/pack.c\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/upstream/NEV/Implementations/Reference_Implementation/NEV-C1/cca.c\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/upstream/NEV/Implementations/Reference_Implementation/NEV-C1/cpa.c\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/upstream/NEV/Implementations/Reference_Implementation/NEV-C1/symmetrics/hashkdf.c\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/upstream/NEV/Implementations/Reference_Implementation/NEV-C1/symmetrics/fips202.c\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/other_kem/nev_adapter.c\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/other_kem/os_random.c\",\n        \"-Wl,-z,defs\",\n        \"-Wl,--gc-sections\",\n        \"-Wl,--version-script=/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/other_kem/exports_nev.map\",\n        \"-o\",\n        \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/build/modules/ngcc_nev_reference.so\"\n      ],\n      \"exported_symbols\": [\n        \"ngcc_nev_get_v1\"\n      ],\n      \"module_sha256\": \"f4fad3681affa05059cba7a3073e94faeade95c1587125d4fa7ec2a2fd934437\"\n    }\n  ],\n  \"tls_status\": \"not_implemented\"\n}\n",
+  "stderr": "",
+  "primitive_exit_code": 0,
+  "primitive_stdout": "NGCC_RESULT={\"id\": \"nev-c1-sha3\", \"identity\": {\"algorithm_id\": \"NEV\", \"parameter_id\": \"NEV-C1\", \"implementation_id\": \"Reference-SHA3\"}, \"sizes\": {\"public_key_bytes\": 615, \"secret_key_bytes\": 1246, \"signature_bytes_max\": 0, \"ciphertext_bytes\": 615, \"shared_secret_bytes\": 16}, \"module_sha256\": \"f4fad3681affa05059cba7a3073e94faeade95c1587125d4fa7ec2a2fd934437\", \"build_status\": \"pass\", \"primitive_status\": \"pass\", \"evp_status\": \"not_run\", \"tls_status\": \"not_run\", \"kat_status\": \"not_run\", \"tls_field_size_necessary_conditions\": true, \"checks\": [\"descriptor has usable key sizes\", \"keypair\", \"short public key output rejected\", \"KEM operations present\", \"encaps sample 0\", \"decaps sample 0\", \"shared secret match sample 0\", \"encaps sample 1\", \"decaps sample 1\", \"shared secret match sample 1\", \"encaps sample 2\", \"decaps sample 2\", \"shared secret match sample 2\", \"short ciphertext output rejected\", \"short shared-secret output rejected\", \"truncated ciphertext rejected\", \"corrupt ciphertext is not accepted as original secret\", \"upstream explicit rejection preserved\", \"only descriptor getter exported\"], \"elapsed_seconds_functional_test_only\": 0.042, \"known_issues\": [\"NEV-C1 selects PARAMS=10, not PARAMS=1. Shared secret is 16 bytes. Original explicit decapsulation failure is preserved.\"]}\n",
+  "primitive_stderr": "",
+  "primitive": {
+    "id": "nev-c1-sha3",
+    "identity": {
+      "algorithm_id": "NEV",
+      "parameter_id": "NEV-C1",
+      "implementation_id": "Reference-SHA3"
+    },
+    "sizes": {
+      "public_key_bytes": 615,
+      "secret_key_bytes": 1246,
+      "signature_bytes_max": 0,
+      "ciphertext_bytes": 615,
+      "shared_secret_bytes": 16
+    },
+    "module_sha256": "f4fad3681affa05059cba7a3073e94faeade95c1587125d4fa7ec2a2fd934437",
+    "build_status": "pass",
+    "primitive_status": "pass",
+    "evp_status": "not_run",
+    "tls_status": "not_run",
+    "kat_status": "not_run",
+    "tls_field_size_necessary_conditions": true,
+    "checks": [
+      "descriptor has usable key sizes",
+      "keypair",
+      "short public key output rejected",
+      "KEM operations present",
+      "encaps sample 0",
+      "decaps sample 0",
+      "shared secret match sample 0",
+      "encaps sample 1",
+      "decaps sample 1",
+      "shared secret match sample 1",
+      "encaps sample 2",
+      "decaps sample 2",
+      "shared secret match sample 2",
+      "short ciphertext output rejected",
+      "short shared-secret output rejected",
+      "truncated ciphertext rejected",
+      "corrupt ciphertext is not accepted as original secret",
+      "upstream explicit rejection preserved",
+      "only descriptor getter exported"
+    ],
+    "elapsed_seconds_functional_test_only": 0.042,
+    "known_issues": [
+      "NEV-C1 selects PARAMS=10, not PARAMS=1. Shared secret is 16 bytes. Original explicit decapsulation failure is preserved."
+    ]
+  }
+}

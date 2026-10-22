@@ -1,0 +1,5 @@
+{
+  "exit_code": -6,
+  "stdout": "",
+  "stderr": "python: /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/more_signatures/upstream/SQIsign2D-push12/Implementations/sqisign2d_lvl1/src/sqisign.c:439: secret_key_encode: Assertion `!ibz_cmp(&gcd, &ibz_const_one)' failed.\n"
+}

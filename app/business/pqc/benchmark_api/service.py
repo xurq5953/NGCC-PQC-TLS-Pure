@@ -3,12 +3,33 @@
 from __future__ import annotations
 
 import base64
+from typing import Any
 
-from benchmark import catalog, results
+from benchmark import menu, results
 from benchmark.dataset import decode_item
 from benchmark.store import Store
 from benchmark.types import parse_draft, uuid_text
 from tools.contracts.errors import ContractError
+
+
+def public_view(value: Any) -> Any:
+    """Keep identity maps intact on disk; represent their keys as API values."""
+    if isinstance(value, list):
+        return [public_view(item) for item in value]
+    if not isinstance(value, dict):
+        return value
+    result = {}
+    for key, item in value.items():
+        if key in {"artifacts", "reports"} and isinstance(item, dict) and all(isinstance(checksum, str) for checksum in item.values()):
+            item = [{"path": path, "sha256": checksum} for path, checksum in item.items()]
+        if key == "ngcc_gateway_extension" and isinstance(item, dict):
+            item = dict(item)
+            if isinstance(item.get("artifacts"), dict):
+                item["artifacts"] = [{"path": path, "sha256": checksum} for path, checksum in item["artifacts"].items()]
+            if isinstance(item.get("modules"), dict):
+                item["modules"] = [{"algorithm_id": algorithm, "sha256": checksum} for algorithm, checksum in item["modules"].items()]
+        result[key] = public_view(item)
+    return result
 
 
 def preview(owner: str, value: dict) -> dict:
@@ -16,7 +37,8 @@ def preview(owner: str, value: dict) -> dict:
     if draft.dataset_source == "existing":
         assert draft.dataset_id is not None
         Store().dataset_summary(owner, draft.dataset_id)
-    return catalog.preview(draft, catalog.options())
+    cases = menu.plan(draft)
+    return {"can_execute": True, "validation": "on_start", "case_count": len(cases), "planned_repeats": len(cases) * draft.repetitions, "planned_messages": len(cases) * draft.repetitions * 100}
 
 
 def create(owner: str, client_request_id: str, value: dict) -> dict:
@@ -24,12 +46,10 @@ def create(owner: str, client_request_id: str, value: dict) -> dict:
     accepted = Store().previous_submission(owner, client_request_id, draft)
     if accepted is not None:
         return accepted
-    current = catalog.options()
-    cases = catalog.expand(draft, current)
+    cases = menu.plan(draft)
     environment = {
-        "method": "fullchain-curl-v1",
-        "topologies": sorted({case["network_profile"]["topology"] for case in cases}),
-        "runtime_ids": sorted({case["tls_profile"]["runtime_id"] for case in cases}),
+        "method": "tls-curl-v1",
+        "validation": "pending",
     }
     return Store().submit(owner, client_request_id, draft, cases, environment)
 
@@ -74,8 +94,11 @@ def group_detail(owner: str, group_id: str, baseline_case_id: str | None = None)
     baseline = next((case for case in detail["cases"] if case["case_id"] == baseline_case_id), None)
     if baseline_case_id and baseline is None:
         raise ContractError("NOT_DECLARED", "Baseline case is outside this experiment")
+    choices = menu.options()
     for case in detail["cases"]:
         case.update(dataset_digest=config["dataset"]["dataset_digest"], method=config["method"], topology=case["network_profile"]["topology"])
+        case["signature_label"] = next((row["label"] for row in choices["signatures"] if row["id"] == case["tls_authentication_id"]), case["tls_authentication_id"])
+        case["kem_label"] = next((row["label"] for row in choices["key_establishments"] if row["id"] == case["key_establishment_id"]), case["key_establishment_id"])
     for case in detail["cases"]:
         case["relative_elapsed"], case["relative_elapsed_reason"] = results.relative_p50(case, baseline)
     detail["baseline_case_id"] = baseline_case_id

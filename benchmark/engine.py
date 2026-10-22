@@ -11,10 +11,9 @@ from uuid import uuid4
 from tools.contracts.errors import ContractError
 
 from . import encoding, results
-from .native import NativeAdapter
-from .receiver import validate_ack
+from .receiver import validate_tls_ack
 from .store import Store, now
-from .types import FIXED_POLICY, TERMINAL, digest
+from .types import FIXED_POLICY, TERMINAL, digest, parse_draft
 
 ORDINARY_TRANSPORT_ERRORS = frozenset({"TLS_TRANSPORT_ERROR", "HTTP_ERROR", "NETWORK_TIMEOUT"})
 
@@ -36,6 +35,11 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
     store.update_status(group_id, status="running")
     samples = store.samples(group_id)
 
+    def progress(phase: str, percent: int | None = None) -> None:
+        if percent is None:
+            percent = min(99, 20 + int(80 * len(samples) / config["planned_repeats"]))
+        store.update_status(group_id, progress={"phase": phase, "percent": percent, "completed_repeats": len(samples), "total_repeats": config["planned_repeats"]})
+
     def cancelled() -> bool:
         return stop_requested() or bool(store.read_json(root / "status.json")["cancel_requested"])
 
@@ -43,6 +47,37 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
     fatal_error = None
     network_lease = None
     try:
+        if config["draft"].get("spec_version") not in {"bench-2", "bench-3"}:
+            raise ContractError("SCHEMA_INVALID", "Legacy message-signature experiments are read-only")
+        if cancelled():
+            raise ContractError("CANCELLED", "Experiment cancelled before preparation")
+        if config["environment"].get("validation") == "pending":
+            from . import catalog
+
+            def preparation(phase: str) -> None:
+                if cancelled():
+                    raise ContractError("CANCELLED", "Experiment preparation cancelled")
+                progress(phase, {"algorithms": 3, "tls": 10, "network": 15}[phase])
+
+            draft = parse_draft(config["draft"])
+            current = catalog.options(progress=preparation, tls_only=True, draft=draft)
+            resolved = catalog.expand(draft, current)
+            if len(resolved) != len(config["cases"]):
+                raise ContractError("PROFILE_MISMATCH", "Prepared cases differ from submitted selection")
+            cases = []
+            for planned, ready in zip(config["cases"], resolved):
+                if any(planned[key] != ready[key] for key in ("key_establishment_id", "tls_authentication_id", "network_profile_id")):
+                    raise ContractError("PROFILE_MISMATCH", "Prepared algorithm selection changed")
+                cases.append({**ready, "case_id": planned["case_id"], "ordinal": planned["ordinal"]})
+            config["cases"] = cases
+            config["environment"] = {
+                **config["environment"],
+                "validation": "verified",
+                "topologies": sorted({case["network_profile"]["topology"] for case in cases}),
+                "runtime_ids": sorted({case["tls_profile"]["runtime_id"] for case in cases}),
+            }
+            store.write_json(root / "config.json", config)
+        progress("data", 18)
         payloads = store.dataset_items(config["owner_id"], config["dataset"]["dataset_id"], historical=True)
         if dataset_checksum(payloads) != config["dataset"]["dataset_digest"]:
             raise ContractError("CONTENT_CONFLICT", "Immutable group dataset changed")
@@ -61,32 +96,25 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                 final_status = "cancelled"
                 break
             case_path = root / "cases" / case["case_id"]
+            progress("connection")
             network_observation = network_lease.apply(case["network_profile_id"]) if network_lease is not None else {"topology": "loopback-v1"}
             setup_started = time.monotonic_ns()
             profile = resolve_profile(case["tls_profile_id"])
             if profile != case["tls_profile"]:
                 raise ContractError("PROFILE_MISMATCH", "TLS binding changed after admission")
-            adapter = NativeAdapter(case["signature"], store, case_path, cancellation_check=cancelled, process_observer=process_observer)
-            expected_capability = case["capability"]
-            if any(adapter.capability.get(key) != expected_capability.get(key) for key in ("binary_sha256", "build_id", "actual_implementation")):
-                raise ContractError("SOURCE_UNVERIFIED", "Native implementation changed after admission")
-            adapter.keygen()
             case_configuration = {
                 "dataset_digest": config["dataset"]["dataset_digest"],
-                "signature": case["signature"],
                 "tls_profile": profile,
                 "network_profile": case["network_profile"],
-                "fixed_policy": FIXED_POLICY,
+                "fixed_policy": {**FIXED_POLICY, "method": "tls-curl-v1"},
             }
             context = {
                 "group_id": group_id,
                 "case_id": case["case_id"],
                 "owner_id": config["owner_id"],
+                "method": "tls-curl-v1",
                 "dataset_digest": config["dataset"]["dataset_digest"],
                 "config_digest": digest(case_configuration),
-                "signature": case["signature"],
-                "public_key_ref": "public-key",
-                "public_key_format": adapter.manifest["key_format"]["public_key"],
                 "payload_digests": [hashlib.sha256(raw).hexdigest() for raw in payloads],
                 "tls_profile_id": case["tls_profile_id"],
                 "repetitions": config["draft"]["repetitions"],
@@ -95,7 +123,7 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
             }
             store.write_json(case_path / "context.json", context)
             setup_ms = (time.monotonic_ns() - setup_started) / 1e6
-            store.write_json(case_path / "setup.json", {"case_id": case["case_id"], "case_setup_ms": setup_ms, "capability": adapter.capability, "network": network_observation})
+            store.write_json(case_path / "setup.json", {"case_id": case["case_id"], "case_setup_ms": setup_ms, "network": network_observation})
             for repeat in range(1, config["draft"]["repetitions"] + 1):
                 if cancelled():
                     final_status = "cancelled"
@@ -110,29 +138,22 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                     "repeat_index": repeat,
                     "request_id": request_id,
                     "dataset_digest": context["dataset_digest"],
-                    "signature": case["signature"],
                     "key_establishment_id": case["key_establishment_id"],
                     "tls_authentication_id": case["tls_authentication_id"],
                     "tls_profile_id": case["tls_profile_id"],
                     "network_profile_id": case["network_profile_id"],
                     "topology": case["network_profile"]["topology"],
                     "network_observation": network_observation,
-                    "method": "fullchain-curl-v1",
+                    "method": "tls-curl-v1",
                     "case_setup_ms": setup_ms,
                     "status": "failed",
                     "error": None,
-                    "verified_count": 0,
                     "confirmed_count": 0,
                     "unknown_count": 100,
                     "online_elapsed_ms": None,
                     "online_elapsed_reason": "NOT_MEASURED",
-                    "sign_compute_ns": None,
-                    "sign_compute_reason": "NOT_MEASURED",
-                    "verify_compute_ns": None,
-                    "verify_compute_reason": "NOT_MEASURED",
                     "curl": None,
                     "tls_evidence": None,
-                    "signature_lengths": [],
                     "started_at": now(),
                 }
                 store.write_json(root / "current-sample.json", sample)
@@ -144,29 +165,24 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                 def round_cancelled() -> bool:
                     return cancelled() or time.monotonic_ns() - started >= 150_000_000_000
 
-                adapter.cancellation_check = round_cancelled
                 try:
-                    signatures, timing, reason = adapter.sign(envelopes)
-                    sample.update(sign_compute_ns=timing, sign_compute_reason=reason, signature_lengths=[len(value) for value in signatures])
                     packet = {
                         "group_id": group_id,
                         "case_id": case["case_id"],
                         "repeat_index": repeat,
                         "request_id": request_id,
-                        "records": [
-                            {"item_index": index, "payload_b64": base64.b64encode(payload).decode("ascii"), "signature_b64": base64.b64encode(signature).decode("ascii")}
-                            for index, (payload, signature) in enumerate(zip(envelopes, signatures), 1)
-                        ],
+                        "records": [{"item_index": index, "payload_b64": base64.b64encode(payload).decode("ascii")} for index, payload in enumerate(envelopes, 1)],
                     }
+                    progress("transport")
                     observation = send_packet(packet, profile, cancellation_check=round_cancelled, process_observer=process_observer, network_lease=network_lease)
                     sample.update(curl=observation["curl"], tls_evidence=observation["tls_evidence"])
                     if observation["error"]:
                         error = observation["error"]
                         raise ContractError(error["error_code"], error["message"])
-                    confirmation = validate_ack(packet, observation["response"])
+                    confirmation = validate_tls_ack(packet, observation["response"])
                     sample.update({key: value for key, value in confirmation.items() if key != "success"})
                     if not confirmation["success"]:
-                        raise ContractError("SIGNATURE_INVALID", "Receiver did not confirm all 100 verified messages")
+                        raise ContractError("RESULT_INCOMPLETE", "Receiver did not confirm all 100 TLS messages")
                     if round_cancelled():
                         raise ContractError("CANCELLED", "Repeat was cancelled or exceeded its deadline")
                     sample["status"] = "success"
@@ -186,6 +202,7 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                     sample["online_elapsed_reason"] = None
                     store.append_sample(group_id, sample)
                     samples.append(sample)
+                    progress("running")
                     store.update_status(group_id, current=None, started_repeats=len(samples))
                 if final_status in {"failed", "cancelled"}:
                     break
@@ -210,7 +227,14 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                 raise
     summary = results.summarize(config, samples)
     store.write_json(root / "summary.json", summary)
-    store.update_status(group_id, status=final_status, error=fatal_error, current=None)
+    final_percent = 100 if final_status in {"completed", "completed_with_failures"} else store.read_json(root / "status.json").get("progress", {}).get("percent", 0)
+    store.update_status(
+        group_id,
+        status=final_status,
+        error=fatal_error,
+        current=None,
+        progress={"phase": final_status, "percent": final_percent, "completed_repeats": len(samples), "total_repeats": config["planned_repeats"]},
+    )
     return summary
 
 

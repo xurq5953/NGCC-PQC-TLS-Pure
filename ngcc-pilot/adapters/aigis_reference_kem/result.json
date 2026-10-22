@@ -1,0 +1,100 @@
+[
+  {
+    "kind": "kem",
+    "official_rank": 1,
+    "official_title": "Aigis-Enc+",
+    "family": "Aigis-Enc+",
+    "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/Aigis-Enc+.zip",
+    "archive": "downloads/Aigis-Enc+.zip",
+    "listing_url": "https://www.niccs.org.cn/niccs/R1KeyEncapsulation/pc/list.html",
+    "archive_sha256": "1c053133175cd189fd9f0e058bde684168f55a6fc3871de2a755404a08990186",
+    "archive_size_bytes": 13910031,
+    "download_status": "pass",
+    "id": "aigis-enc-plus-i-sha3",
+    "implementation": "Reference C (unpatched official SHA3)",
+    "reference_path": "Implementations/Reference_Implementation/Aigis-Enc+-I",
+    "parameter_set": "I-sha3",
+    "hash_variant": "Official USE_SHA3 / scalar fips202.c; non-ICCS",
+    "build_recipe": "adapters/aigis_reference_kem/build.py",
+    "getter": "ngcc_aigis_enc_plus_i_reference_get_v1",
+    "module": "adapters/aigis_reference_kem/build/libngcc_aigis_enc_plus_i_reference.so",
+    "module_sha256": "a96f36c0ddd0e301f604af06b3a721bb573f8744e7050528b4f1bea40ab466f3",
+    "descriptor_identity": {
+      "algorithm_id": "aigis-enc-plus",
+      "parameter_id": "I-sha3",
+      "implementation_id": "official-1c053133175cd189-reference-unpatched"
+    },
+    "sizes": {
+      "public_key_bytes": 656,
+      "secret_key_bytes": 1456,
+      "signature_bytes_max": 0,
+      "ciphertext_bytes": 896,
+      "shared_secret_bytes": 16
+    },
+    "build_status": "pass",
+    "primitive_status": "pass",
+    "primitive_validation_scope": "Legitimate ciphertext encapsulation/decapsulation and ABI argument checks only; security diagnostics are separately reported and do not pass.",
+    "tls_eligible": true,
+    "tls_handshake_status": "pending",
+    "functional_validation_status": "pass",
+    "security_validation_status": "fail",
+    "ind_cca": false,
+    "blocked_code": null,
+    "blocked_reason": null,
+    "upstream_known_issues": [
+      {
+        "code": "upstream_decaps_secret_key_underread",
+        "description": "原始 mkem_dec 无条件读取私钥前 16 字节；合法密文 ASan 检查失败。",
+        "source": "Implementations/Reference_Implementation/Aigis-Enc+-I/kem.c:76",
+        "evidence": "adapters/aigis_reference_kem/evidence/original-probe-asan.log"
+      },
+      {
+        "code": "upstream_implicit_rejection_incorrect",
+        "description": "原始 mkem_dec 将拒绝结果写入 buf 而不是输出 ss；错误密文 H3 拒绝检查失败。",
+        "source": "Implementations/Reference_Implementation/Aigis-Enc+-I/kem.c:80",
+        "evidence": "adapters/aigis_reference_kem/evidence/security-diagnostics.json"
+      },
+      {
+        "code": "upstream_deterministic_encaps_buffer_overflow",
+        "description": "未调用的 mdkem_enc 缓冲区仅 16 字节却接收 32 字节 Hash2；适配器只调用 mkem_enc。",
+        "source": "Implementations/Reference_Implementation/Aigis-Enc+-I/kem.c:42",
+        "evidence": "adapters/aigis_reference_kem/evidence/source-provenance.json"
+      }
+    ],
+    "validation_limits": [
+      "TLS eligibility follows the explicitly requested functional adaptation scope, with upstream defects retained.",
+      "ASan and malformed-ciphertext rejection checks fail; this is not an IND-CCA validation or a security guarantee.",
+      "Official ICCS KATs and deterministic mdkem_enc are not used.",
+      "Actual TLS handshake validation must be performed by the runtime integration harness."
+    ],
+    "build_evidence": "adapters/aigis_reference_kem/evidence/module-build.json",
+    "primitive_evidence": "adapters/aigis_reference_kem/evidence/primitive.json",
+    "security_evidence": "adapters/aigis_reference_kem/evidence/security-diagnostics.json",
+    "source_provenance": "adapters/aigis_reference_kem/evidence/source-provenance.json",
+    "implementation_sources_modified": false,
+    "patches": [],
+    "patch_provenance": "No local-fix1 patch applied; all official algorithm source files are byte-identical to the archive.",
+    "adapter_sha256": "43ae60dcd8caec0730020dba64923e184184deab4f367d91ed099eb626d14f4a",
+    "rng_adapter_sha256": "f36e74b799902e08440e592f9c7e7604f00da6b2e50dc82f3ff6ad28fea4ee08",
+    "claimed_security_bits": 128,
+    "claimed_quantum_security_bits": 80,
+    "nist_level": null,
+    "oqs_level": 1,
+    "security_level_basis": "claim_floor_mapping",
+    "security_level_mapping_note": "Official parameter design claim mapped to provider level 1 for configuration only; not NIST certification, security validation of this implementation, or a TLS channel guarantee.",
+    "security_claim_evidence": [
+      {
+        "archive_member": "Algorithm specifications/02-算法文本：Aigis-Enc+.pdf",
+        "pdf_page": 15,
+        "location": "Section 4 Recommended Parameters, Table 1 Aigis-Enc+-512",
+        "quote": "security of at least 128 (80) , 256 (128) and 512 (256) bits, respectively.",
+        "meaning": "Classical/quantum target for the 512-dimensional first parameter is 128/80 bits. params.h PARAMS=1 selects PARAM_N=512; Table 1 matches pk656, ct896, ss16. This is a design claim, not a validation of the defective submitted implementation."
+      },
+      {
+        "archive_member": "Implementations/Reference_Implementation/Aigis-Enc+-I/params.h",
+        "location": "PARAMS == 1",
+        "meaning": "PARAM_N=512, SEED_BYTES=16, BITS_PK=10, BITS_C1=10, BITS_C2=4 match the claimed Aigis-Enc+-512 parameter."
+      }
+    ]
+  }
+]

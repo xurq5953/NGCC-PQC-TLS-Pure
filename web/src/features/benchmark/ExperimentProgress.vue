@@ -1,0 +1,65 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import type { Group } from '@/service/pqc/benchmark-api';
+const props = defineProps<{ progress?: Group['progress']; status: string }>();
+const labels: Record<string, string> = {
+  submitting: '正在提交实验',
+  queued: '等待执行',
+  algorithms: '检查 TLS 算法配置',
+  tls: '检查 KEM 与 TLS 环境',
+  network: '准备网络环境',
+  data: '准备测试数据',
+  connection: '准备 TLS 连接',
+  transport: 'TLS 握手与数据传输',
+  running: '执行实验',
+  completed: '实验完成',
+  completed_with_failures: '实验结束，部分调用失败',
+  failed: '实验失败',
+  cancelled: '实验已取消',
+  interrupted: '实验已中断'
+};
+const finished = computed(() =>
+  ['completed', 'completed_with_failures', 'failed', 'cancelled', 'interrupted'].includes(props.status)
+);
+const percent = computed(() => props.progress?.percent ?? (props.status.startsWith('completed') ? 100 : 0));
+const phase = computed(() => (finished.value ? props.status : (props.progress?.phase ?? props.status)));
+</script>
+
+<template>
+  <section class="lab-panel mb-4" data-testid="pqc-experiment-progress" aria-label="实验进度">
+    <div class="flex items-center justify-between gap-3 mb-3" aria-live="polite">
+      <span>{{ labels[phase] ?? '执行实验' }}</span>
+      <strong>{{ percent }}%</strong>
+    </div>
+    <div
+      class="progress-track"
+      role="progressbar"
+      aria-label="实验进度"
+      :aria-valuenow="percent"
+      :aria-valuemin="0"
+      :aria-valuemax="100"
+    >
+      <div class="progress-fill" :class="{ active: !finished }" :style="{ width: `${percent}%` }" />
+    </div>
+    <p v-if="progress" class="lab-muted mt-2">
+      已处理 {{ progress.completed_repeats }} / {{ progress.total_repeats }} 次调用
+    </p>
+  </section>
+</template>
+
+<style scoped>
+.progress-track {
+  height: 8px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #8882;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--primary-color, #0d9488);
+  transition: width 0.3s ease;
+}
+.progress-fill.active {
+  min-width: 3px;
+}
+</style>

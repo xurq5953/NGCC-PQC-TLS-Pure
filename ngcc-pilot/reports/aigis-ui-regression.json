@@ -1,0 +1,55 @@
+{
+  "status": "pass",
+  "method": "tls-curl-v1",
+  "business_message_signature": false,
+  "tls_signature": "auth-ngcc-aigis-sig-plus-i-sha3",
+  "real_login": true,
+  "menu_response_ms": 139,
+  "submission_ms": 600,
+  "independent_selection": true,
+  "business_requires_no_catalog": true,
+  "preview_requests_before_start": 0,
+  "simulation_button_first_render": true,
+  "generated_synthetic_items": 100,
+  "group_id": "d12b51d8-336e-43fd-aa6d-daafc7a49891",
+  "confirmed_count": 100,
+  "final_status": "completed",
+  "progress_observations": [
+    {
+      "completed_repeats": 0,
+      "percent": 10,
+      "phase": "tls",
+      "total_repeats": 1
+    },
+    {
+      "completed_repeats": 0,
+      "percent": 20,
+      "phase": "connection",
+      "total_repeats": 1
+    },
+    {
+      "completed_repeats": 0,
+      "percent": 20,
+      "phase": "transport",
+      "total_repeats": 1
+    },
+    {
+      "completed_repeats": 0,
+      "percent": 20,
+      "phase": "transport",
+      "total_repeats": 1
+    },
+    {
+      "completed_repeats": 1,
+      "percent": 100,
+      "phase": "completed",
+      "total_repeats": 1
+    }
+  ],
+  "page_errors": [],
+  "created_experiments": 1,
+  "tls_kem": "ke-ngcc-aigis-enc-plus-i-sha3",
+  "tls_mode": "pure_pqc",
+  "pqc_ca": true,
+  "validation_report_sha256": "5e891d1cff2f6980fdd794e67456c98f0980386d9c6398deeccd2053c9beca86"
+}

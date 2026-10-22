@@ -1,0 +1,14 @@
+set working-directory := "../.."
+
+build variant='original':
+    ../.runtime/tools/uv run --no-project python adapters/aigis_reference_sig/build.py '{{variant}}'
+
+claims:
+    ../.runtime/tools/uv run --no-project python adapters/aigis_reference_sig/claims.py
+
+finalize:
+    ../.runtime/tools/uv run --no-project python adapters/aigis_reference_sig/finalize.py
+
+format:
+    bash -c 'cd .. && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format ngcc-pilot/adapters/aigis_reference_sig --exclude build'
+    bash -c 'cd .. && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix ngcc-pilot/adapters/aigis_reference_sig --exclude build'

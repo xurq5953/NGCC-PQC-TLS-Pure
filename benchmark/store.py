@@ -277,7 +277,7 @@ class Store:
         return {"group_id": previous["group_id"], "status": status}
 
     def submit(self, owner: str, client_request_id: str, draft: Draft, cases: list[dict], environment: dict) -> dict:
-        """Capability resolution happens before this short file-only critical section."""
+        """Store declared cases quickly; the worker resolves pending runtime capabilities."""
         uuid_text(client_request_id)
         request_fingerprint = digest(draft.to_dict())
         index_path = self.path("submissions", owner, client_request_id + ".json")
@@ -288,7 +288,7 @@ class Store:
             admission = self.path("admission.json")
             if admission.exists() and self.read_json(admission).get("accepting") is not True:
                 raise ContractError("EXPERIMENT_BUSY", "Benchmark service is stopping")
-            expected_count = len(draft.signatures) * len(draft.key_establishment_ids) * len(draft.tls_authentication_ids) * len(draft.network_profile_ids)
+            expected_count = (len(draft.signatures) if draft.spec_version == "bench-1" else 1) * len(draft.key_establishment_ids) * len(draft.tls_authentication_ids) * len(draft.network_profile_ids)
             if not cases or len(cases) != expected_count:
                 raise ContractError("CONTENT_CONFLICT", "Resolved cases do not match the exact draft product")
             previous = self.read_json(index_path) if index_path.exists() else None
@@ -330,11 +330,23 @@ class Store:
                 "planned_repeats": len(identities) * draft.repetitions,
                 "planned_messages": len(identities) * draft.repetitions * 100,
                 "environment": environment,
-                "method": "fullchain-curl-v1",
+                "method": "fullchain-curl-v1" if draft.spec_version == "bench-1" else "tls-curl-v1",
             }
             root = self.group_path(group_id)
             self.write_json(root / "config.json", config)
-            self.write_json(root / "status.json", {"group_id": group_id, "status": "queued", "cancel_requested": False, "current": None, "started_repeats": 0, "error": None, "updated_at": now()})
+            self.write_json(
+                root / "status.json",
+                {
+                    "group_id": group_id,
+                    "status": "queued",
+                    "cancel_requested": False,
+                    "current": None,
+                    "started_repeats": 0,
+                    "progress": {"phase": "queued", "percent": 0, "completed_repeats": 0, "total_repeats": len(identities) * draft.repetitions},
+                    "error": None,
+                    "updated_at": now(),
+                },
+            )
             self.write_json(active_path, {"group_id": group_id})
             return {"group_id": group_id, "status": "queued"}
 

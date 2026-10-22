@@ -1,0 +1,16 @@
+[
+  {
+    "group": "ngcc_bike_mlthre_128_sha3",
+    "protocol": "TLSv1.3",
+    "reused": ".",
+    "early_data": "",
+    "status": "200"
+  },
+  {
+    "group": "ngcc_bike_mlthre_128_sha3",
+    "protocol": "TLSv1.3",
+    "reused": ".",
+    "early_data": "",
+    "status": "200"
+  }
+]

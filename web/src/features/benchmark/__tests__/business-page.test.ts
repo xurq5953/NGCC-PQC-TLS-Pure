@@ -24,7 +24,7 @@ function render(prepareDataset = vi.fn<() => Promise<boolean>>().mockResolvedVal
       }
     }
   });
-  return { wrapper, prepareDataset, next: () => wrapper.get('[data-testid="pqc-business-next"]').trigger('click') };
+  return { wrapper, prepareDataset, next: () => wrapper.get('[data-testid="pqc-simulate"]').trigger('click') };
 }
 
 describe('business confirmation', () => {
@@ -34,7 +34,7 @@ describe('business confirmation', () => {
     usePqcExperimentStore().activateReadOnly();
   });
 
-  it('prepares automatic payment data before advancing and locks duplicate clicks', async () => {
+  it('shows simulation on first render, generates on demand and locks duplicate clicks', async () => {
     let resolve!: (value: boolean) => void;
     const prepare = vi.fn(
       () =>
@@ -49,7 +49,7 @@ describe('business confirmation', () => {
     expect(wrapper.emitted('confirmed')).toBeUndefined();
     resolve(true);
     await flushPromises();
-    expect(wrapper.emitted('confirmed')).toHaveLength(1);
+    expect(wrapper.emitted('confirmed')).toBeUndefined();
     wrapper.unmount();
   });
 
@@ -61,21 +61,20 @@ describe('business confirmation', () => {
     expect(wrapper.emitted('confirmed')).toBeUndefined();
     await next();
     await flushPromises();
-    expect(wrapper.emitted('confirmed')).toHaveLength(1);
+    expect(wrapper.emitted('confirmed')).toBeUndefined();
     wrapper.unmount();
   });
 
-  it('blocks invalid call counts and unavailable existing data', async () => {
+  it('allows opening TLS before business configuration and shows simulation for existing data', async () => {
     const store = usePqcExperimentStore();
     store.repetitions = 0;
-    const { wrapper, prepareDataset, next } = render();
-    await next();
+    const { wrapper, prepareDataset } = render();
+    await wrapper.get('[data-testid="pqc-business-next"]').trigger('click');
     expect(prepareDataset).not.toHaveBeenCalled();
-    store.repetitions = 5;
-    store.selectDataset('missing');
+    expect(wrapper.emitted('confirmed')).toHaveLength(1);
+    store.selectDataset('existing');
     await flushPromises();
-    await next();
-    expect(wrapper.emitted('confirmed')).toBeUndefined();
+    expect(wrapper.get('[data-testid="pqc-simulate"]').text()).toBe('模拟生成');
     wrapper.unmount();
   });
 });

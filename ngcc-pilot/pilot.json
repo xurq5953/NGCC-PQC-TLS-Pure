@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "repository": "https://github.com/xurq5953/NGCC-PQC-TLS",
+  "repository_commit_inspected": "a75ee9dca830dfbfebb43af3b0a721ea4e6db493",
+  "scope": "Five official NGCC algorithm submissions; one reference parameter each. C adapter pilot, not completed TLS integration.",
+  "target_stack": {
+    "openssl": "3.5.9",
+    "liboqs": "0.16.0",
+    "oqs_provider": "0.11.0",
+    "curl": "8.14.0",
+    "nginx": "1.28.3"
+  },
+  "algorithms": [
+    {
+      "id": "aigis-sig-plus-i-sha3",
+      "family": "Aigis-Sig+",
+      "kind": "signature",
+      "getter": "ngcc_aigis_sig_i_get_v1",
+      "module": "adapters/aigis/build/libngcc_aigis_sig_i.so",
+      "archive": "downloads/Aigis-Sig+.zip",
+      "archive_sha256": "88242576a3ae8f9d090b0c9045020f04ee9b5ae828e01b839f25267959e9c7ea",
+      "archive_size_bytes": 17707823,
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Aigis-Sig+.zip",
+      "upstream_root": "upstream/Aigis-Sig+",
+      "reference_path": "Implementations/Implementations/Reference_Implementation/Aigis-Sig+-I",
+      "build_recipe": "adapters/aigis/build.py",
+      "hash_variant": "official SHA3/SHAKE runtime branch",
+      "implementation": "Reference",
+      "known_issues": [
+        "Official archive challenge sign-bit consumption, extra polynomial unpack after loop, and verifier error-path allocation corrected in an explicit local-fix1 build copy. Output compatibility changes; not official v1.0.1.",
+        "Variable-length signatures: 2015 bytes is the maximum, not a fixed size.",
+        "Adapter checks malformed compressed-hint segment counts before the original verifier."
+      ],
+      "claimed_security_bits": 128,
+      "claimed_security_note": "Submission parameter label, not a security re-assessment or TLS channel guarantee.",
+      "tls_plan": {
+        "name": "ngcc_aigissigp_i_sha3_fix1",
+        "capability": "TLS-SIGALG",
+        "private_code_point": 65104,
+        "private_code_point_hex": "0xfe50",
+        "experimental_oid": "2.25.246560010760343841387105326168010650831",
+        "oid_derivation": "UUIDv5(NAMESPACE_URL, \"https://github.com/xurq5953/NGCC-PQC-TLS#ngcc_aigissigp_i_sha3_fix1\"), unsigned integer below 2.25; experiment only",
+        "registration_status": "planned_not_implemented",
+        "evp_status": "not_run",
+        "tls_status": "not_run",
+        "enabled": false
+      },
+      "descriptor_identity": {
+        "algorithm_id": "aigis-sig-plus",
+        "parameter_id": "I-sha3",
+        "implementation_id": "official-88242576a3ae8f9d-reference-local-fix1"
+      },
+      "sizes": {
+        "public_key_bytes": 928,
+        "secret_key_bytes": 2800,
+        "signature_bytes_max": 2015,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "signature_length_mode": "variable"
+    },
+    {
+      "id": "trine-balanced-i-sha3",
+      "family": "TRINE",
+      "kind": "signature",
+      "getter": "ngcc_trine_get_v1",
+      "module": "build/modules/libngcc_trine.so",
+      "archive": "downloads/TRINE.zip",
+      "archive_sha256": "4b22f54b07509833b08d32402ffe06d7566e4c87622f9931079e791c80f4765d",
+      "archive_size_bytes": 67794477,
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Digital%20Signature/TRINE.zip",
+      "upstream_root": "upstream/TRINE",
+      "reference_path": "Implementations/Reference_Implementation/TRINE-128-balanced",
+      "build_recipe": "adapters/trine/build.py",
+      "hash_variant": "official SHA3/SHAKE runtime branch",
+      "implementation": "Reference",
+      "known_issues": [
+        "Upstream Makefile has stale meds.o; build uses official CMake source list. Attached signature API is adapted to detached signature. Variable-time upstream implementation retained."
+      ],
+      "claimed_security_bits": 128,
+      "claimed_security_note": "Submission parameter label, not a security re-assessment or TLS channel guarantee.",
+      "tls_plan": {
+        "name": "ngcc_trine_balanced_i_sha3",
+        "capability": "TLS-SIGALG",
+        "private_code_point": 65105,
+        "private_code_point_hex": "0xfe51",
+        "experimental_oid": "2.25.294735498071740922354226014539537998874",
+        "oid_derivation": "UUIDv5(NAMESPACE_URL, \"https://github.com/xurq5953/NGCC-PQC-TLS#ngcc_trine_balanced_i_sha3\"), unsigned integer below 2.25; experiment only",
+        "registration_status": "planned_not_implemented",
+        "evp_status": "not_run",
+        "tls_status": "not_run",
+        "enabled": false
+      },
+      "descriptor_identity": {
+        "algorithm_id": "ngcc-trine",
+        "parameter_id": "balanced-i-sha3",
+        "implementation_id": "reference-sha3"
+      },
+      "sizes": {
+        "public_key_bytes": 16004,
+        "secret_key_bytes": 32,
+        "signature_bytes_max": 3156,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "signature_length_mode": "fixed"
+    },
+    {
+      "id": "aigis-enc-plus-i-sha3",
+      "family": "Aigis-Enc+",
+      "kind": "kem",
+      "getter": "ngcc_aigis_enc_i_get_v1",
+      "module": "adapters/aigis/build/libngcc_aigis_enc_i.so",
+      "archive": "downloads/Aigis-Enc+.zip",
+      "archive_sha256": "1c053133175cd189fd9f0e058bde684168f55a6fc3871de2a755404a08990186",
+      "archive_size_bytes": 13910031,
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/Aigis-Enc+.zip",
+      "upstream_root": "upstream/Aigis-Enc+",
+      "reference_path": "Implementations/Reference_Implementation/Aigis-Enc+-I",
+      "build_recipe": "adapters/aigis/build.py",
+      "hash_variant": "official SHA3/SHAKE runtime branch",
+      "implementation": "Reference",
+      "known_issues": [
+        "Official archive H2 buffer length, rejection-seed offset and conditional-copy destination corrected in an explicit local-fix1 build copy; not an official release."
+      ],
+      "claimed_security_bits": 128,
+      "claimed_security_note": "Submission parameter label, not a security re-assessment or TLS channel guarantee.",
+      "rejection": "implicit",
+      "tls_plan": {
+        "name": "ngcc_aigisencp_i_sha3_fix1",
+        "capability": "TLS-GROUP",
+        "private_code_point": 65072,
+        "private_code_point_hex": "0xfe30",
+        "experimental_oid": "2.25.137028807685737465849498299220255523976",
+        "oid_derivation": "UUIDv5(NAMESPACE_URL, \"https://github.com/xurq5953/NGCC-PQC-TLS#ngcc_aigisencp_i_sha3_fix1\"), unsigned integer below 2.25; experiment only",
+        "registration_status": "planned_not_implemented",
+        "evp_status": "not_run",
+        "tls_status": "not_run",
+        "enabled": false
+      },
+      "descriptor_identity": {
+        "algorithm_id": "aigis-enc-plus",
+        "parameter_id": "I-sha3",
+        "implementation_id": "official-1c053133175cd189-reference-local-fix1"
+      },
+      "sizes": {
+        "public_key_bytes": 656,
+        "secret_key_bytes": 1456,
+        "signature_bytes_max": 0,
+        "ciphertext_bytes": 896,
+        "shared_secret_bytes": 16
+      }
+    },
+    {
+      "id": "nev-c1-sha3",
+      "family": "NEV",
+      "kind": "kem",
+      "getter": "ngcc_nev_get_v1",
+      "module": "build/modules/ngcc_nev_reference.so",
+      "archive": "downloads/NEV.zip",
+      "archive_sha256": "8105c6241a322661411e870a3087338f48f4f5c477a540387b800c08955cc7fd",
+      "archive_size_bytes": 13284152,
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/NEV.zip",
+      "upstream_root": "upstream/NEV",
+      "reference_path": "Implementations/Reference_Implementation/NEV-C1",
+      "build_recipe": "adapters/other_kem/build.py",
+      "hash_variant": "official SHA3/SHAKE runtime branch",
+      "implementation": "Reference",
+      "known_issues": [
+        "NEV-C1 selects PARAMS=10, not PARAMS=1. Shared secret is 16 bytes. Original explicit decapsulation failure is preserved."
+      ],
+      "claimed_security_bits": 128,
+      "claimed_security_note": "Submission parameter label, not a security re-assessment or TLS channel guarantee.",
+      "rejection": "explicit",
+      "tls_plan": {
+        "name": "ngcc_nev_c1_sha3",
+        "capability": "TLS-GROUP",
+        "private_code_point": 65073,
+        "private_code_point_hex": "0xfe31",
+        "experimental_oid": "2.25.284122088420221551008219264553778716561",
+        "oid_derivation": "UUIDv5(NAMESPACE_URL, \"https://github.com/xurq5953/NGCC-PQC-TLS#ngcc_nev_c1_sha3\"), unsigned integer below 2.25; experiment only",
+        "registration_status": "planned_not_implemented",
+        "evp_status": "not_run",
+        "tls_status": "not_run",
+        "enabled": false
+      },
+      "descriptor_identity": {
+        "algorithm_id": "NEV",
+        "parameter_id": "NEV-C1",
+        "implementation_id": "Reference-SHA3"
+      },
+      "sizes": {
+        "public_key_bytes": 615,
+        "secret_key_bytes": 1246,
+        "signature_bytes_max": 0,
+        "ciphertext_bytes": 615,
+        "shared_secret_bytes": 16
+      }
+    },
+    {
+      "id": "nss-hqc-128",
+      "family": "NSS-HQC",
+      "kind": "kem",
+      "getter": "ngcc_nss_hqc_get_v1",
+      "module": "build/modules/ngcc_nss_hqc_reference.so",
+      "archive": "downloads/NSS-HQC.zip",
+      "archive_sha256": "033994e27bf0dc824078593a98eb51465f979b1bca0932cabb29be6626447638",
+      "archive_size_bytes": 7408070,
+      "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/NSS-HQC.zip",
+      "upstream_root": "upstream/NSS-HQC",
+      "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/HQC-128",
+      "build_recipe": "adapters/other_kem/build.py",
+      "hash_variant": "official SHA3/SHAKE runtime branch",
+      "implementation": "Reference",
+      "known_issues": [
+        "Upstream README flags provisional k1=16 / kappa=256 interpretation requiring algorithm-author clarification. Decapsulation returns -1 even when it writes a rejection secret. Adapter serializes operations for original global initialization."
+      ],
+      "claimed_security_bits": 128,
+      "claimed_security_note": "Submission parameter label, not a security re-assessment or TLS channel guarantee.",
+      "rejection": "explicit",
+      "tls_plan": {
+        "name": "ngcc_nsshqc_128",
+        "capability": "TLS-GROUP",
+        "private_code_point": 65074,
+        "private_code_point_hex": "0xfe32",
+        "experimental_oid": "2.25.217542044689477758867946794203075032056",
+        "oid_derivation": "UUIDv5(NAMESPACE_URL, \"https://github.com/xurq5953/NGCC-PQC-TLS#ngcc_nsshqc_128\"), unsigned integer below 2.25; experiment only",
+        "registration_status": "planned_not_implemented",
+        "evp_status": "not_run",
+        "tls_status": "not_run",
+        "enabled": false
+      },
+      "descriptor_identity": {
+        "algorithm_id": "NSS-HQC",
+        "parameter_id": "HQC-128",
+        "implementation_id": "Reference"
+      },
+      "sizes": {
+        "public_key_bytes": 3713,
+        "secret_key_bytes": 3777,
+        "signature_bytes_max": 0,
+        "ciphertext_bytes": 5185,
+        "shared_secret_bytes": 32
+      }
+    }
+  ]
+}

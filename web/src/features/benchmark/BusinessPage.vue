@@ -36,21 +36,23 @@ const invalid = computed(() => {
     return '请输入 1–100 之间的整数调用次数';
   if (store.datasetSource === 'existing') {
     const dataset = store.knownDatasets[store.selectedDatasetIds[0] ?? ''];
-    if (!dataset || dataset.deleted_at || dataset.item_count !== 100) return '请选择一份有效的 100 条测试数据';
+    if (!store.selectedDatasetIds.length || (dataset && (dataset.deleted_at || dataset.item_count !== 100)))
+      return '请选择一份有效的 100 条测试数据';
   }
   return null;
 });
-async function confirm(): Promise<void> {
-  if (invalid.value || preparing.value) return;
+async function generate(): Promise<void> {
+  if (preparing.value) return;
   preparing.value = true;
   emit('busy', true);
   error.value = null;
   try {
-    if (store.datasetSource === 'auto' && props.prepareDataset && !(await props.prepareDataset())) {
+    const success = props.prepareDataset ? await props.prepareDataset() : await store.createBatches([100], '模拟消息');
+    if (!success) {
       error.value = '模拟数据生成失败，请重试';
       return;
     }
-    if (active) emit('confirmed');
+    if (!active) return;
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '数据准备失败，请重试';
   } finally {
@@ -65,7 +67,7 @@ async function confirm(): Promise<void> {
     <header class="lab-page-heading">
       <div>
         <h2>{{ prepareDataset ? '准备一组模拟交易' : '准备一组测试消息' }}</h2>
-        <p class="mt-2 text-gray-500">先确定调用次数和测试数据，确认后配置 TLS。</p>
+        <p class="mt-2 text-gray-500">设置调用次数和测试数据，也可以直接前往 TLS 设置。</p>
       </div>
     </header>
     <div class="business-grid">
@@ -112,17 +114,25 @@ async function confirm(): Promise<void> {
         <p v-if="store.datasetSource === 'auto'" class="mb-3">
           {{
             prepareDataset
-              ? '确认后自动生成模拟金额、付款方、收款方和指令编号，共 100 条模拟付款指令。'
+              ? '点击模拟生成，创建含金额、付款方、收款方和指令编号的 100 条模拟付款指令。未选择数据时，实验使用默认测试消息。'
               : '实验开始时自动生成 100 条测试消息，每条 256 B。'
           }}
         </p>
         <p v-else class="mb-3">
-          已选择：{{ store.knownDatasets[store.selectedDatasetIds[0] ?? '']?.display_name ?? '数据不可访问' }}
+          已选择：{{
+            store.knownDatasets[store.selectedDatasetIds[0] ?? '']?.display_name ?? '上次选择的数据（开始时检查）'
+          }}
         </p>
         <NSpace>
           <NButton :disabled="preparing" @click="datasets = true">查看 / 选择数据</NButton>
-          <NButton v-if="store.datasetSource === 'existing'" :disabled="preparing" @click="store.selectDataset(null)">
-            改为自动生成
+          <NButton
+            type="primary"
+            :disabled="preparing"
+            :loading="preparing"
+            data-testid="pqc-simulate"
+            @click="generate"
+          >
+            模拟生成
           </NButton>
         </NSpace>
       </section>
@@ -131,16 +141,16 @@ async function confirm(): Promise<void> {
       {{ invalid || error || store.settingsError }}
     </NAlert>
     <div class="lab-toolbar justify-between">
-      <p class="lab-muted">下一步配置算法与网络，确认后才启动实验。</p>
+      <p class="lab-muted">业务和 TLS 可独立设置，点击开始实验后执行。</p>
       <NButton
         type="primary"
         size="large"
-        :disabled="!!invalid || store.optionsLoading || preparing"
+        :disabled="preparing"
         :loading="preparing"
         data-testid="pqc-business-next"
-        @click="confirm"
+        @click="emit('confirmed')"
       >
-        确认业务设置，下一步
+        前往 TLS 设置
       </NButton>
     </div>
     <DatasetDrawer v-model:show="datasets" :format-payload="formatPayload" :payment="!!prepareDataset" />

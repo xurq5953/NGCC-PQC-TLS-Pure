@@ -1,0 +1,3273 @@
+{
+  "schema_version": 1,
+  "policy": "Official Reference C; no optimized sources, assembly, runtime dispatch or ICCS; empty TLS application context",
+  "algorithms": [
+    {
+      "id": "mlkem512",
+      "canonical_id": "ke-nist-mlkem512",
+      "family": "ML-KEM",
+      "kind": "kem",
+      "parameter_set": "512",
+      "security_level": 1,
+      "oqs_level": 1,
+      "claimed_nist_level": 1,
+      "source_key": "kyber",
+      "source_url": "https://github.com/pq-crystals/kyber",
+      "source_commit": "3edd5af5991927164edd4aacebfcbee00b8064e7",
+      "archive_sha256": "b89cb8cecdd42c9c33c041121ba897e1bdba43375dc4522479468044be5489b4",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-3edd5af599192716-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "ML-KEM",
+        "parameter_id": "512",
+        "implementation_id": "official-3edd5af599192716-reference-c"
+      },
+      "getter": "nist_mlkem512_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_mlkem512.so",
+      "oqs_algorithm": "ML-KEM-512",
+      "openssl_name": "mlkem512",
+      "tls_name": "mlkem512",
+      "oid": "2.16.840.1.101.3.4.4.1",
+      "experimental_oid": "2.16.840.1.101.3.4.4.1",
+      "code_point": 512,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "7a276f810147853d7c5ec62d0dc575a61f6071b11c40412f38c87b85d5b47016",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_MLKEM",
+        "-DNIST_KEM",
+        "-DKYBER_K=2",
+        "-DNIST_FAMILY=\"ML-KEM\"",
+        "-DNIST_PARAMETER=\"512\"",
+        "-DNIST_IMPLEMENTATION=\"official-3edd5af599192716-reference-c\"",
+        "-DNIST_GETTER=nist_mlkem512_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/kem.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/indcpa.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/polyvec.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/poly.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/ntt.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/cbd.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/reduce.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/verify.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/symmetric-shake.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_mlkem512.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/kyber/ref/kem.c",
+          "sha256": "f73a1329290bd7b722949c9a06a4a578c1962a4ae72d9c825f1fa47e8b7e1138"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/indcpa.c",
+          "sha256": "7707ba3c80d96862bd6261e55ce633a113156a86e0c524e040226e98a6f4f834"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/polyvec.c",
+          "sha256": "bc5d7c07cce321ed81eeff65f44c7f2f95d89ba5fb71a257935a4c73bded6702"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/poly.c",
+          "sha256": "4679701512b13f3ff92514531e5abaafa6dcb7544ba6b4025f9dea9c19d14678"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/ntt.c",
+          "sha256": "aeeee3cf363ce87b0617693cee82bed181f1bda5ad90cd355e97a5306bbf65d1"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/cbd.c",
+          "sha256": "95b6893fd3bf909e57c2522bef413dfdb5c9c677cc1b8c7a246001c64264a238"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/reduce.c",
+          "sha256": "5cdb0497f5eaaab41709a35719596435c661a21620e9b42e8cb9deb44bfc510a"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/verify.c",
+          "sha256": "63c206d0a97170ed9956df61369e00a17dcb23a1500687c6463ab1dc07b07986"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/fips202.c",
+          "sha256": "5df8461d9dc938d6a2960d72b0d331adbfa9beed4116f9d295eef6af238632ee"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/symmetric-shake.c",
+          "sha256": "91be00d2a7da7ccb6ab758fef838d200f54154169d3835214c94d3d83ca22ee2"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 800,
+        "secret_key_bytes": 1632,
+        "signature_bytes_max": 0,
+        "ciphertext_bytes": 768,
+        "shared_secret_bytes": 32
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "mlkem768",
+      "canonical_id": "ke-nist-mlkem768",
+      "family": "ML-KEM",
+      "kind": "kem",
+      "parameter_set": "768",
+      "security_level": 3,
+      "oqs_level": 3,
+      "claimed_nist_level": 3,
+      "source_key": "kyber",
+      "source_url": "https://github.com/pq-crystals/kyber",
+      "source_commit": "3edd5af5991927164edd4aacebfcbee00b8064e7",
+      "archive_sha256": "b89cb8cecdd42c9c33c041121ba897e1bdba43375dc4522479468044be5489b4",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-3edd5af599192716-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "ML-KEM",
+        "parameter_id": "768",
+        "implementation_id": "official-3edd5af599192716-reference-c"
+      },
+      "getter": "nist_mlkem768_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_mlkem768.so",
+      "oqs_algorithm": "ML-KEM-768",
+      "openssl_name": "mlkem768",
+      "tls_name": "mlkem768",
+      "oid": "2.16.840.1.101.3.4.4.2",
+      "experimental_oid": "2.16.840.1.101.3.4.4.2",
+      "code_point": 513,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "e24d64e2193fa21558f775effbc462e8ce09ca1dc731441dfa0ce5543b41ae56",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_MLKEM",
+        "-DNIST_KEM",
+        "-DKYBER_K=3",
+        "-DNIST_FAMILY=\"ML-KEM\"",
+        "-DNIST_PARAMETER=\"768\"",
+        "-DNIST_IMPLEMENTATION=\"official-3edd5af599192716-reference-c\"",
+        "-DNIST_GETTER=nist_mlkem768_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/kem.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/indcpa.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/polyvec.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/poly.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/ntt.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/cbd.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/reduce.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/verify.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/symmetric-shake.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_mlkem768.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/kyber/ref/kem.c",
+          "sha256": "f73a1329290bd7b722949c9a06a4a578c1962a4ae72d9c825f1fa47e8b7e1138"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/indcpa.c",
+          "sha256": "7707ba3c80d96862bd6261e55ce633a113156a86e0c524e040226e98a6f4f834"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/polyvec.c",
+          "sha256": "bc5d7c07cce321ed81eeff65f44c7f2f95d89ba5fb71a257935a4c73bded6702"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/poly.c",
+          "sha256": "4679701512b13f3ff92514531e5abaafa6dcb7544ba6b4025f9dea9c19d14678"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/ntt.c",
+          "sha256": "aeeee3cf363ce87b0617693cee82bed181f1bda5ad90cd355e97a5306bbf65d1"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/cbd.c",
+          "sha256": "95b6893fd3bf909e57c2522bef413dfdb5c9c677cc1b8c7a246001c64264a238"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/reduce.c",
+          "sha256": "5cdb0497f5eaaab41709a35719596435c661a21620e9b42e8cb9deb44bfc510a"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/verify.c",
+          "sha256": "63c206d0a97170ed9956df61369e00a17dcb23a1500687c6463ab1dc07b07986"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/fips202.c",
+          "sha256": "5df8461d9dc938d6a2960d72b0d331adbfa9beed4116f9d295eef6af238632ee"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/symmetric-shake.c",
+          "sha256": "91be00d2a7da7ccb6ab758fef838d200f54154169d3835214c94d3d83ca22ee2"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 1184,
+        "secret_key_bytes": 2400,
+        "signature_bytes_max": 0,
+        "ciphertext_bytes": 1088,
+        "shared_secret_bytes": 32
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "mlkem1024",
+      "canonical_id": "ke-nist-mlkem1024",
+      "family": "ML-KEM",
+      "kind": "kem",
+      "parameter_set": "1024",
+      "security_level": 5,
+      "oqs_level": 5,
+      "claimed_nist_level": 5,
+      "source_key": "kyber",
+      "source_url": "https://github.com/pq-crystals/kyber",
+      "source_commit": "3edd5af5991927164edd4aacebfcbee00b8064e7",
+      "archive_sha256": "b89cb8cecdd42c9c33c041121ba897e1bdba43375dc4522479468044be5489b4",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-3edd5af599192716-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "ML-KEM",
+        "parameter_id": "1024",
+        "implementation_id": "official-3edd5af599192716-reference-c"
+      },
+      "getter": "nist_mlkem1024_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_mlkem1024.so",
+      "oqs_algorithm": "ML-KEM-1024",
+      "openssl_name": "mlkem1024",
+      "tls_name": "mlkem1024",
+      "oid": "2.16.840.1.101.3.4.4.3",
+      "experimental_oid": "2.16.840.1.101.3.4.4.3",
+      "code_point": 514,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "b24dd117bba4f6405560019cc7d87bdeeb1b8a338af37dd98fed9528b2a2f1e7",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_MLKEM",
+        "-DNIST_KEM",
+        "-DKYBER_K=4",
+        "-DNIST_FAMILY=\"ML-KEM\"",
+        "-DNIST_PARAMETER=\"1024\"",
+        "-DNIST_IMPLEMENTATION=\"official-3edd5af599192716-reference-c\"",
+        "-DNIST_GETTER=nist_mlkem1024_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/kem.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/indcpa.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/polyvec.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/poly.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/ntt.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/cbd.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/reduce.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/verify.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/kyber/ref/symmetric-shake.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_mlkem1024.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/kyber/ref/kem.c",
+          "sha256": "f73a1329290bd7b722949c9a06a4a578c1962a4ae72d9c825f1fa47e8b7e1138"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/indcpa.c",
+          "sha256": "7707ba3c80d96862bd6261e55ce633a113156a86e0c524e040226e98a6f4f834"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/polyvec.c",
+          "sha256": "bc5d7c07cce321ed81eeff65f44c7f2f95d89ba5fb71a257935a4c73bded6702"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/poly.c",
+          "sha256": "4679701512b13f3ff92514531e5abaafa6dcb7544ba6b4025f9dea9c19d14678"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/ntt.c",
+          "sha256": "aeeee3cf363ce87b0617693cee82bed181f1bda5ad90cd355e97a5306bbf65d1"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/cbd.c",
+          "sha256": "95b6893fd3bf909e57c2522bef413dfdb5c9c677cc1b8c7a246001c64264a238"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/reduce.c",
+          "sha256": "5cdb0497f5eaaab41709a35719596435c661a21620e9b42e8cb9deb44bfc510a"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/verify.c",
+          "sha256": "63c206d0a97170ed9956df61369e00a17dcb23a1500687c6463ab1dc07b07986"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/fips202.c",
+          "sha256": "5df8461d9dc938d6a2960d72b0d331adbfa9beed4116f9d295eef6af238632ee"
+        },
+        {
+          "path": ".runtime/nist/sources/kyber/ref/symmetric-shake.c",
+          "sha256": "91be00d2a7da7ccb6ab758fef838d200f54154169d3835214c94d3d83ca22ee2"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 1568,
+        "secret_key_bytes": 3168,
+        "signature_bytes_max": 0,
+        "ciphertext_bytes": 1568,
+        "shared_secret_bytes": 32
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "mldsa44",
+      "canonical_id": "auth-nist-mldsa44",
+      "family": "ML-DSA",
+      "kind": "signature",
+      "parameter_set": "44",
+      "security_level": 2,
+      "oqs_level": 2,
+      "claimed_nist_level": 2,
+      "source_key": "dilithium",
+      "source_url": "https://github.com/pq-crystals/dilithium",
+      "source_commit": "d35ba3fe5449bee3e6d43e1f296c3ca818bd36be",
+      "archive_sha256": "670a290d188382f9d4030479786e8feac6efc085c9bfd15cc8f6a49b4bbe54b9",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-d35ba3fe5449bee3-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "ML-DSA",
+        "parameter_id": "44",
+        "implementation_id": "official-d35ba3fe5449bee3-reference-c"
+      },
+      "getter": "nist_mldsa44_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_mldsa44.so",
+      "oqs_algorithm": "ML-DSA-44",
+      "openssl_name": "mldsa44",
+      "tls_name": "mldsa44",
+      "oid": "2.16.840.1.101.3.4.3.17",
+      "experimental_oid": "2.16.840.1.101.3.4.3.17",
+      "code_point": 2308,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "f29cc875cd26fc802dfc4cb9c37b7c4b9da31cd2bd20909f2accd687613e1c52",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_MLDSA",
+        "-DDILITHIUM_MODE=2",
+        "-DNIST_FAMILY=\"ML-DSA\"",
+        "-DNIST_PARAMETER=\"44\"",
+        "-DNIST_IMPLEMENTATION=\"official-d35ba3fe5449bee3-reference-c\"",
+        "-DNIST_GETTER=nist_mldsa44_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/sign.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/packing.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/polyvec.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/poly.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/ntt.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/reduce.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/rounding.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/symmetric-shake.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_mldsa44.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/sign.c",
+          "sha256": "3abd138813b3f803f4f3cbabb706b93e319e19e27b8defa99dd065f8fc416bed"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/packing.c",
+          "sha256": "af51fe6b63164c17a765fcca14afa1ad2bfa11a1389a1964781951cdaf0f6016"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/polyvec.c",
+          "sha256": "2fa664c380a5bef7e2e9868e0b8f02f8353c4bd81afe0d6328b498baf6864eac"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/poly.c",
+          "sha256": "845f8991d166c9facbfc9646da77e9e9f6b75f0ea8fb9d629e8ac5f234707d6d"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/ntt.c",
+          "sha256": "921b76ae7a183305893800e69c0b9ea561bffd2a6e85621767eb789c02a0f8d0"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/reduce.c",
+          "sha256": "3088cac3d23355a3f9adaac9fd4ee864be9caf5fb0ad30bcb4a4da17dba0e4f4"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/rounding.c",
+          "sha256": "7223dbbe56b1fba226d536d64eaf05b1ad3f249d33ec767ee655eee471478816"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/fips202.c",
+          "sha256": "e4e486d8c839805ae9ad0c2976c3ad4455eeb9a4126835cb1583d7c287ccd9f6"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/symmetric-shake.c",
+          "sha256": "5b23002163d0dd4a1030e51fed8994a06972644e923df0feca6d1d183f4bdd45"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 1312,
+        "secret_key_bytes": 2560,
+        "signature_bytes_max": 2420,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "mldsa65",
+      "canonical_id": "auth-nist-mldsa65",
+      "family": "ML-DSA",
+      "kind": "signature",
+      "parameter_set": "65",
+      "security_level": 3,
+      "oqs_level": 3,
+      "claimed_nist_level": 3,
+      "source_key": "dilithium",
+      "source_url": "https://github.com/pq-crystals/dilithium",
+      "source_commit": "d35ba3fe5449bee3e6d43e1f296c3ca818bd36be",
+      "archive_sha256": "670a290d188382f9d4030479786e8feac6efc085c9bfd15cc8f6a49b4bbe54b9",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-d35ba3fe5449bee3-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "ML-DSA",
+        "parameter_id": "65",
+        "implementation_id": "official-d35ba3fe5449bee3-reference-c"
+      },
+      "getter": "nist_mldsa65_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_mldsa65.so",
+      "oqs_algorithm": "ML-DSA-65",
+      "openssl_name": "mldsa65",
+      "tls_name": "mldsa65",
+      "oid": "2.16.840.1.101.3.4.3.18",
+      "experimental_oid": "2.16.840.1.101.3.4.3.18",
+      "code_point": 2309,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "16855c116853ffb08e487d250ef17124dda6f9757a24247b1dc7242278a8a21e",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_MLDSA",
+        "-DDILITHIUM_MODE=3",
+        "-DNIST_FAMILY=\"ML-DSA\"",
+        "-DNIST_PARAMETER=\"65\"",
+        "-DNIST_IMPLEMENTATION=\"official-d35ba3fe5449bee3-reference-c\"",
+        "-DNIST_GETTER=nist_mldsa65_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/sign.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/packing.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/polyvec.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/poly.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/ntt.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/reduce.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/rounding.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/symmetric-shake.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_mldsa65.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/sign.c",
+          "sha256": "3abd138813b3f803f4f3cbabb706b93e319e19e27b8defa99dd065f8fc416bed"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/packing.c",
+          "sha256": "af51fe6b63164c17a765fcca14afa1ad2bfa11a1389a1964781951cdaf0f6016"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/polyvec.c",
+          "sha256": "2fa664c380a5bef7e2e9868e0b8f02f8353c4bd81afe0d6328b498baf6864eac"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/poly.c",
+          "sha256": "845f8991d166c9facbfc9646da77e9e9f6b75f0ea8fb9d629e8ac5f234707d6d"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/ntt.c",
+          "sha256": "921b76ae7a183305893800e69c0b9ea561bffd2a6e85621767eb789c02a0f8d0"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/reduce.c",
+          "sha256": "3088cac3d23355a3f9adaac9fd4ee864be9caf5fb0ad30bcb4a4da17dba0e4f4"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/rounding.c",
+          "sha256": "7223dbbe56b1fba226d536d64eaf05b1ad3f249d33ec767ee655eee471478816"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/fips202.c",
+          "sha256": "e4e486d8c839805ae9ad0c2976c3ad4455eeb9a4126835cb1583d7c287ccd9f6"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/symmetric-shake.c",
+          "sha256": "5b23002163d0dd4a1030e51fed8994a06972644e923df0feca6d1d183f4bdd45"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 1952,
+        "secret_key_bytes": 4032,
+        "signature_bytes_max": 3309,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "mldsa87",
+      "canonical_id": "auth-nist-mldsa87",
+      "family": "ML-DSA",
+      "kind": "signature",
+      "parameter_set": "87",
+      "security_level": 5,
+      "oqs_level": 5,
+      "claimed_nist_level": 5,
+      "source_key": "dilithium",
+      "source_url": "https://github.com/pq-crystals/dilithium",
+      "source_commit": "d35ba3fe5449bee3e6d43e1f296c3ca818bd36be",
+      "archive_sha256": "670a290d188382f9d4030479786e8feac6efc085c9bfd15cc8f6a49b4bbe54b9",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-d35ba3fe5449bee3-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "ML-DSA",
+        "parameter_id": "87",
+        "implementation_id": "official-d35ba3fe5449bee3-reference-c"
+      },
+      "getter": "nist_mldsa87_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_mldsa87.so",
+      "oqs_algorithm": "ML-DSA-87",
+      "openssl_name": "mldsa87",
+      "tls_name": "mldsa87",
+      "oid": "2.16.840.1.101.3.4.3.19",
+      "experimental_oid": "2.16.840.1.101.3.4.3.19",
+      "code_point": 2310,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "a8e71c735ec9b75a67a3157249bb8f84e4a3d64ea49ea9b9dded3d56e2b21574",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_MLDSA",
+        "-DDILITHIUM_MODE=5",
+        "-DNIST_FAMILY=\"ML-DSA\"",
+        "-DNIST_PARAMETER=\"87\"",
+        "-DNIST_IMPLEMENTATION=\"official-d35ba3fe5449bee3-reference-c\"",
+        "-DNIST_GETTER=nist_mldsa87_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/sign.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/packing.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/polyvec.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/poly.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/ntt.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/reduce.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/rounding.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/symmetric-shake.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_mldsa87.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/sign.c",
+          "sha256": "3abd138813b3f803f4f3cbabb706b93e319e19e27b8defa99dd065f8fc416bed"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/packing.c",
+          "sha256": "af51fe6b63164c17a765fcca14afa1ad2bfa11a1389a1964781951cdaf0f6016"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/polyvec.c",
+          "sha256": "2fa664c380a5bef7e2e9868e0b8f02f8353c4bd81afe0d6328b498baf6864eac"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/poly.c",
+          "sha256": "845f8991d166c9facbfc9646da77e9e9f6b75f0ea8fb9d629e8ac5f234707d6d"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/ntt.c",
+          "sha256": "921b76ae7a183305893800e69c0b9ea561bffd2a6e85621767eb789c02a0f8d0"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/reduce.c",
+          "sha256": "3088cac3d23355a3f9adaac9fd4ee864be9caf5fb0ad30bcb4a4da17dba0e4f4"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/rounding.c",
+          "sha256": "7223dbbe56b1fba226d536d64eaf05b1ad3f249d33ec767ee655eee471478816"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/fips202.c",
+          "sha256": "e4e486d8c839805ae9ad0c2976c3ad4455eeb9a4126835cb1583d7c287ccd9f6"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/symmetric-shake.c",
+          "sha256": "5b23002163d0dd4a1030e51fed8994a06972644e923df0feca6d1d183f4bdd45"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 2592,
+        "secret_key_bytes": 4896,
+        "signature_bytes_max": 4627,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "falcon512",
+      "canonical_id": "auth-nist-falcon512",
+      "family": "Falcon",
+      "kind": "signature",
+      "parameter_set": "512",
+      "security_level": 1,
+      "oqs_level": 1,
+      "claimed_nist_level": 1,
+      "source_key": "falcon",
+      "source_url": "https://falcon-sign.info/Falcon-impl-20211101.zip",
+      "source_commit": "20211101",
+      "archive_sha256": "d9f982bd825b9903b57b686d6d26018dac173a1dff09f224cc39302f9d85a595",
+      "reference_path": "Falcon-impl-20211101",
+      "implementation": "Reference C",
+      "implementation_id": "official-20211101-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "Falcon",
+        "parameter_id": "512",
+        "implementation_id": "official-20211101-reference-c"
+      },
+      "getter": "nist_falcon512_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_falcon512.so",
+      "oqs_algorithm": "Falcon-512",
+      "openssl_name": "falcon512",
+      "tls_name": "falcon512",
+      "oid": "1.3.9999.3.11",
+      "experimental_oid": "1.3.9999.3.11",
+      "code_point": 65239,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "variable",
+      "module_sha256": "097b78227ac13790930a3ea5a6d3b866be862abac9b90fa55c9654dd6b78f852",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_FALCON",
+        "-DNIST_LOGN=9",
+        "-DFALCON_FPNATIVE=0",
+        "-DFALCON_FPEMU=1",
+        "-DFALCON_AVX2=0",
+        "-DFALCON_FMA=0",
+        "-DFALCON_ASM_CORTEXM4=0",
+        "-DFALCON_KG_CHACHA20=0",
+        "-DFALCON_UNALIGNED=0",
+        "-DNIST_FAMILY=\"Falcon\"",
+        "-DNIST_PARAMETER=\"512\"",
+        "-DNIST_IMPLEMENTATION=\"official-20211101-reference-c\"",
+        "-DNIST_GETTER=nist_falcon512_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/codec.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/common.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/falcon.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/fft.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/fpr.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/keygen.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/rng.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/shake.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/sign.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/vrfy.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_falcon512.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/codec.c",
+          "sha256": "01c33a46d0b53bbc532a052ca243e9d995cae88a358b9c9b88917f2a863c8f2c"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/common.c",
+          "sha256": "5e0bd5caa0e4029c3d154ac816e03a12ad61910baa4ddc999d6f9f63507f17fa"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/falcon.c",
+          "sha256": "71963824bb7ffe12dd24c2477f3a7b5bd6bb7c54637a975ab31eab7da082a0fd"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/fft.c",
+          "sha256": "e61a5af0b998f9701e5de783899eb2dffb0169fc78ce38574f1a9975bf15ad0a"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/fpr.c",
+          "sha256": "6b9cd10b6a849ecc4cfc1f2f159d147fc94df4545f571618f7ef8e78a2d26c48"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/keygen.c",
+          "sha256": "1a172953aef52c8dbdc24d1cf96b5f39a4771d10fe38e4aaa04d2721fa2172c9"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/rng.c",
+          "sha256": "7968e4049a747cea06f3fca468894a6d3066681c347ee2b2921c211576e76c08"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/shake.c",
+          "sha256": "3c7201d3ec42d37a2c5c3ef12994b8f88067d1038ee2a99fc40e616c58e1c6ad"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/sign.c",
+          "sha256": "79ed0e185b757459ffc8292aed1e79d71efd6a082600d8ba0984850eb039ed9a"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/vrfy.c",
+          "sha256": "a7232f888c87f21a26ea612abc7c86a09236d28f148c9e8caa6c5f9a5744a77a"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 897,
+        "secret_key_bytes": 1281,
+        "signature_bytes_max": 752,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "openssl_interop": "not available in OpenSSL default provider",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "falcon1024",
+      "canonical_id": "auth-nist-falcon1024",
+      "family": "Falcon",
+      "kind": "signature",
+      "parameter_set": "1024",
+      "security_level": 5,
+      "oqs_level": 5,
+      "claimed_nist_level": 5,
+      "source_key": "falcon",
+      "source_url": "https://falcon-sign.info/Falcon-impl-20211101.zip",
+      "source_commit": "20211101",
+      "archive_sha256": "d9f982bd825b9903b57b686d6d26018dac173a1dff09f224cc39302f9d85a595",
+      "reference_path": "Falcon-impl-20211101",
+      "implementation": "Reference C",
+      "implementation_id": "official-20211101-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "Falcon",
+        "parameter_id": "1024",
+        "implementation_id": "official-20211101-reference-c"
+      },
+      "getter": "nist_falcon1024_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_falcon1024.so",
+      "oqs_algorithm": "Falcon-1024",
+      "openssl_name": "falcon1024",
+      "tls_name": "falcon1024",
+      "oid": "1.3.9999.3.14",
+      "experimental_oid": "1.3.9999.3.14",
+      "code_point": 65242,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "variable",
+      "module_sha256": "583ff3a569d53dcc32cc64387ed33e82d452dbfb3c1ca59132c72cc9c99e2322",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_FALCON",
+        "-DNIST_LOGN=10",
+        "-DFALCON_FPNATIVE=0",
+        "-DFALCON_FPEMU=1",
+        "-DFALCON_AVX2=0",
+        "-DFALCON_FMA=0",
+        "-DFALCON_ASM_CORTEXM4=0",
+        "-DFALCON_KG_CHACHA20=0",
+        "-DFALCON_UNALIGNED=0",
+        "-DNIST_FAMILY=\"Falcon\"",
+        "-DNIST_PARAMETER=\"1024\"",
+        "-DNIST_IMPLEMENTATION=\"official-20211101-reference-c\"",
+        "-DNIST_GETTER=nist_falcon1024_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/codec.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/common.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/falcon.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/fft.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/fpr.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/keygen.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/rng.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/shake.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/sign.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/falcon/Falcon-impl-20211101/vrfy.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_falcon1024.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/codec.c",
+          "sha256": "01c33a46d0b53bbc532a052ca243e9d995cae88a358b9c9b88917f2a863c8f2c"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/common.c",
+          "sha256": "5e0bd5caa0e4029c3d154ac816e03a12ad61910baa4ddc999d6f9f63507f17fa"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/falcon.c",
+          "sha256": "71963824bb7ffe12dd24c2477f3a7b5bd6bb7c54637a975ab31eab7da082a0fd"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/fft.c",
+          "sha256": "e61a5af0b998f9701e5de783899eb2dffb0169fc78ce38574f1a9975bf15ad0a"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/fpr.c",
+          "sha256": "6b9cd10b6a849ecc4cfc1f2f159d147fc94df4545f571618f7ef8e78a2d26c48"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/keygen.c",
+          "sha256": "1a172953aef52c8dbdc24d1cf96b5f39a4771d10fe38e4aaa04d2721fa2172c9"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/rng.c",
+          "sha256": "7968e4049a747cea06f3fca468894a6d3066681c347ee2b2921c211576e76c08"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/shake.c",
+          "sha256": "3c7201d3ec42d37a2c5c3ef12994b8f88067d1038ee2a99fc40e616c58e1c6ad"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/sign.c",
+          "sha256": "79ed0e185b757459ffc8292aed1e79d71efd6a082600d8ba0984850eb039ed9a"
+        },
+        {
+          "path": ".runtime/nist/sources/falcon/Falcon-impl-20211101/vrfy.c",
+          "sha256": "a7232f888c87f21a26ea612abc7c86a09236d28f148c9e8caa6c5f9a5744a77a"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 1793,
+        "secret_key_bytes": 2305,
+        "signature_bytes_max": 1462,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "openssl_interop": "not available in OpenSSL default provider",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "hqc1",
+      "canonical_id": "ke-nist-hqc1",
+      "family": "HQC",
+      "kind": "kem",
+      "parameter_set": "1",
+      "security_level": 1,
+      "oqs_level": 1,
+      "claimed_nist_level": 1,
+      "source_key": "hqc",
+      "source_url": "https://gitlab.com/pqc-hqc/hqc",
+      "source_commit": "161cd4fdf6b4a5198cf40b3a1243f9f27f13e03d",
+      "archive_sha256": "2a469ff48e73c9cd78c2f7752465ca7a066582fbaa9185f52b4725783218d39d",
+      "reference_path": "src/kem/hqc/pqc-hqc_hqc-1_ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-161cd4fdf6b4a519-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "HQC",
+        "parameter_id": "1",
+        "implementation_id": "official-161cd4fdf6b4a519-reference-c"
+      },
+      "getter": "nist_hqc1_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_hqc1.so",
+      "oqs_algorithm": "HQC-1",
+      "openssl_name": "hqc1",
+      "tls_name": "hqc1",
+      "oid": "2.25.317668896502892288583249121637996191001",
+      "experimental_oid": "2.25.317668896502892288583249121637996191001",
+      "code_point": 65057,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "452da86daa53f2c2346deec717002e513a583993e7d0bc2311b13273593eeb6b",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_KEM",
+        "-DHQC_ARCH_REF=1",
+        "-DUSE_OQS_RANDOMBYTES",
+        "-DPQCHQC_NAMESPACE_PREFIX=PQCHQC_HQC1_C_",
+        "-DNIST_FAMILY=\"HQC\"",
+        "-DNIST_PARAMETER=\"1\"",
+        "-DNIST_IMPLEMENTATION=\"official-161cd4fdf6b4a519-reference-c\"",
+        "-DNIST_GETTER=nist_hqc1_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/shims",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/code.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/crypto_memset.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/fft.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/gf.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/gf2x.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/hqc.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/kem.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/parsing.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/reed_muller.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/reed_solomon.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/symmetric.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/vector.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/hqc_hash.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_hqc1.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/code.c",
+          "sha256": "c207b7708c2e7b894c31b1d31166534af73bc07d855b4d99d3e956862c7626af"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/crypto_memset.c",
+          "sha256": "18de4629c76cc3540d2024b699ab4d00fbb1cf7c815d084d3503023f145ec186"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/fft.c",
+          "sha256": "0c9b38595954cb53433ba63fcf2f112eb7f15774028cbd09648ba26bed004844"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/gf.c",
+          "sha256": "f285b26f7a1c4378ce0c73a7373836cd72cc5a333a2322fab7a977c1f3a6d384"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/gf2x.c",
+          "sha256": "9d8a1fc01bc5f144bed3e0cd06b3828b4386fc712be4cc2efc8749d64fb36771"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/hqc.c",
+          "sha256": "1cc08f75f8ef4d674334939fdbaaac7be75ef56dd71db111bf519a89197fdde9"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/kem.c",
+          "sha256": "05b5dae0f6f347594a369c8d912eff450cb6db397c923df10ed86c5a67c6b809"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/parsing.c",
+          "sha256": "1055b4db4b82d075b27f5b0c969526f27ba73a02fa404338b11c1e8f4b4268c0"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/reed_muller.c",
+          "sha256": "aca120a4c67e7d3653972d86130fec2aba490c3a971c2c085d55aa2a20662da6"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/reed_solomon.c",
+          "sha256": "9e01d64d7b91dd5f8a91a9a9ead64d24cfb9240c94929be9cdd2fcf232b4551c"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/symmetric.c",
+          "sha256": "c2756035f9e81ab5bb6a7c661e1a1af579b9bee089e1eb6790adf5ed5d2bbf0a"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-1_ref/vector.c",
+          "sha256": "2426a7b8908661a6c71a119032d3b703d60006d709787ba26091554057118acc"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fips202.c",
+          "sha256": "f2a076880fa2d32e585c4ba30750171b4b842591d1f6ade6038cf28567ea69c9"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/fips202.c",
+          "sha256": "e4e486d8c839805ae9ad0c2976c3ad4455eeb9a4126835cb1583d7c287ccd9f6"
+        },
+        {
+          "path": "native/nist/hqc_hash.c",
+          "sha256": "4504c64dadbfd842b6c28898850e85f6010215efb5e72d6a19d7bdded5ccfd77"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 2241,
+        "secret_key_bytes": 2321,
+        "signature_bytes_max": 0,
+        "ciphertext_bytes": 4433,
+        "shared_secret_bytes": 32
+      },
+      "openssl_interop": "not available in OpenSSL default provider",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "hqc3",
+      "canonical_id": "ke-nist-hqc3",
+      "family": "HQC",
+      "kind": "kem",
+      "parameter_set": "3",
+      "security_level": 3,
+      "oqs_level": 3,
+      "claimed_nist_level": 3,
+      "source_key": "hqc",
+      "source_url": "https://gitlab.com/pqc-hqc/hqc",
+      "source_commit": "161cd4fdf6b4a5198cf40b3a1243f9f27f13e03d",
+      "archive_sha256": "2a469ff48e73c9cd78c2f7752465ca7a066582fbaa9185f52b4725783218d39d",
+      "reference_path": "src/kem/hqc/pqc-hqc_hqc-3_ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-161cd4fdf6b4a519-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "HQC",
+        "parameter_id": "3",
+        "implementation_id": "official-161cd4fdf6b4a519-reference-c"
+      },
+      "getter": "nist_hqc3_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_hqc3.so",
+      "oqs_algorithm": "HQC-3",
+      "openssl_name": "hqc3",
+      "tls_name": "hqc3",
+      "oid": "2.25.317668896502892288583249121637996191003",
+      "experimental_oid": "2.25.317668896502892288583249121637996191003",
+      "code_point": 65059,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "c0705efdf73ef47b412d7863fbea73301714eaf8d083303e57ad40febf3e3a6a",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_KEM",
+        "-DHQC_ARCH_REF=1",
+        "-DUSE_OQS_RANDOMBYTES",
+        "-DPQCHQC_NAMESPACE_PREFIX=PQCHQC_HQC3_C_",
+        "-DNIST_FAMILY=\"HQC\"",
+        "-DNIST_PARAMETER=\"3\"",
+        "-DNIST_IMPLEMENTATION=\"official-161cd4fdf6b4a519-reference-c\"",
+        "-DNIST_GETTER=nist_hqc3_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/shims",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/code.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/crypto_memset.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/fft.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/gf.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/gf2x.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/hqc.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/kem.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/parsing.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/reed_muller.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/reed_solomon.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/symmetric.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/vector.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/hqc_hash.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_hqc3.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/code.c",
+          "sha256": "c207b7708c2e7b894c31b1d31166534af73bc07d855b4d99d3e956862c7626af"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/crypto_memset.c",
+          "sha256": "18de4629c76cc3540d2024b699ab4d00fbb1cf7c815d084d3503023f145ec186"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/fft.c",
+          "sha256": "0c9b38595954cb53433ba63fcf2f112eb7f15774028cbd09648ba26bed004844"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/gf.c",
+          "sha256": "f285b26f7a1c4378ce0c73a7373836cd72cc5a333a2322fab7a977c1f3a6d384"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/gf2x.c",
+          "sha256": "9d8a1fc01bc5f144bed3e0cd06b3828b4386fc712be4cc2efc8749d64fb36771"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/hqc.c",
+          "sha256": "1cc08f75f8ef4d674334939fdbaaac7be75ef56dd71db111bf519a89197fdde9"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/kem.c",
+          "sha256": "05b5dae0f6f347594a369c8d912eff450cb6db397c923df10ed86c5a67c6b809"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/parsing.c",
+          "sha256": "1055b4db4b82d075b27f5b0c969526f27ba73a02fa404338b11c1e8f4b4268c0"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/reed_muller.c",
+          "sha256": "aca120a4c67e7d3653972d86130fec2aba490c3a971c2c085d55aa2a20662da6"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/reed_solomon.c",
+          "sha256": "9e01d64d7b91dd5f8a91a9a9ead64d24cfb9240c94929be9cdd2fcf232b4551c"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/symmetric.c",
+          "sha256": "c2756035f9e81ab5bb6a7c661e1a1af579b9bee089e1eb6790adf5ed5d2bbf0a"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-3_ref/vector.c",
+          "sha256": "2426a7b8908661a6c71a119032d3b703d60006d709787ba26091554057118acc"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fips202.c",
+          "sha256": "f2a076880fa2d32e585c4ba30750171b4b842591d1f6ade6038cf28567ea69c9"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/fips202.c",
+          "sha256": "e4e486d8c839805ae9ad0c2976c3ad4455eeb9a4126835cb1583d7c287ccd9f6"
+        },
+        {
+          "path": "native/nist/hqc_hash.c",
+          "sha256": "4504c64dadbfd842b6c28898850e85f6010215efb5e72d6a19d7bdded5ccfd77"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 4514,
+        "secret_key_bytes": 4602,
+        "signature_bytes_max": 0,
+        "ciphertext_bytes": 8978,
+        "shared_secret_bytes": 32
+      },
+      "openssl_interop": "not available in OpenSSL default provider",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "hqc5",
+      "canonical_id": "ke-nist-hqc5",
+      "family": "HQC",
+      "kind": "kem",
+      "parameter_set": "5",
+      "security_level": 5,
+      "oqs_level": 5,
+      "claimed_nist_level": 5,
+      "source_key": "hqc",
+      "source_url": "https://gitlab.com/pqc-hqc/hqc",
+      "source_commit": "161cd4fdf6b4a5198cf40b3a1243f9f27f13e03d",
+      "archive_sha256": "2a469ff48e73c9cd78c2f7752465ca7a066582fbaa9185f52b4725783218d39d",
+      "reference_path": "src/kem/hqc/pqc-hqc_hqc-5_ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-161cd4fdf6b4a519-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "HQC",
+        "parameter_id": "5",
+        "implementation_id": "official-161cd4fdf6b4a519-reference-c"
+      },
+      "getter": "nist_hqc5_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_hqc5.so",
+      "oqs_algorithm": "HQC-5",
+      "openssl_name": "hqc5",
+      "tls_name": "hqc5",
+      "oid": "2.25.317668896502892288583249121637996191005",
+      "experimental_oid": "2.25.317668896502892288583249121637996191005",
+      "code_point": 65061,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "4f9c2250b37a1fc85098cec2a72afb5313949cbaf35018720305a1c2930d7429",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_KEM",
+        "-DHQC_ARCH_REF=1",
+        "-DUSE_OQS_RANDOMBYTES",
+        "-DPQCHQC_NAMESPACE_PREFIX=PQCHQC_HQC5_C_",
+        "-DNIST_FAMILY=\"HQC\"",
+        "-DNIST_PARAMETER=\"5\"",
+        "-DNIST_IMPLEMENTATION=\"official-161cd4fdf6b4a519-reference-c\"",
+        "-DNIST_GETTER=nist_hqc5_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/shims",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/code.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/crypto_memset.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/fft.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/gf.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/gf2x.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/hqc.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/kem.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/parsing.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/reed_muller.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/reed_solomon.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/symmetric.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/vector.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/dilithium/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/hqc_hash.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_hqc5.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/code.c",
+          "sha256": "c207b7708c2e7b894c31b1d31166534af73bc07d855b4d99d3e956862c7626af"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/crypto_memset.c",
+          "sha256": "18de4629c76cc3540d2024b699ab4d00fbb1cf7c815d084d3503023f145ec186"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/fft.c",
+          "sha256": "0c9b38595954cb53433ba63fcf2f112eb7f15774028cbd09648ba26bed004844"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/gf.c",
+          "sha256": "f285b26f7a1c4378ce0c73a7373836cd72cc5a333a2322fab7a977c1f3a6d384"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/gf2x.c",
+          "sha256": "9d8a1fc01bc5f144bed3e0cd06b3828b4386fc712be4cc2efc8749d64fb36771"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/hqc.c",
+          "sha256": "1cc08f75f8ef4d674334939fdbaaac7be75ef56dd71db111bf519a89197fdde9"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/kem.c",
+          "sha256": "05b5dae0f6f347594a369c8d912eff450cb6db397c923df10ed86c5a67c6b809"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/parsing.c",
+          "sha256": "1055b4db4b82d075b27f5b0c969526f27ba73a02fa404338b11c1e8f4b4268c0"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/reed_muller.c",
+          "sha256": "aca120a4c67e7d3653972d86130fec2aba490c3a971c2c085d55aa2a20662da6"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/reed_solomon.c",
+          "sha256": "9e01d64d7b91dd5f8a91a9a9ead64d24cfb9240c94929be9cdd2fcf232b4551c"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/symmetric.c",
+          "sha256": "c2756035f9e81ab5bb6a7c661e1a1af579b9bee089e1eb6790adf5ed5d2bbf0a"
+        },
+        {
+          "path": ".runtime/nist/sources/hqc/src/kem/hqc/pqc-hqc_hqc-5_ref/vector.c",
+          "sha256": "2426a7b8908661a6c71a119032d3b703d60006d709787ba26091554057118acc"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fips202.c",
+          "sha256": "f2a076880fa2d32e585c4ba30750171b4b842591d1f6ade6038cf28567ea69c9"
+        },
+        {
+          "path": ".runtime/nist/sources/dilithium/ref/fips202.c",
+          "sha256": "e4e486d8c839805ae9ad0c2976c3ad4455eeb9a4126835cb1583d7c287ccd9f6"
+        },
+        {
+          "path": "native/nist/hqc_hash.c",
+          "sha256": "4504c64dadbfd842b6c28898850e85f6010215efb5e72d6a19d7bdded5ccfd77"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 7237,
+        "secret_key_bytes": 7333,
+        "signature_bytes_max": 0,
+        "ciphertext_bytes": 14421,
+        "shared_secret_bytes": 32
+      },
+      "openssl_interop": "not available in OpenSSL default provider",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "slhdsa-sha2-128s",
+      "canonical_id": "auth-nist-slhdsa-sha2-128s",
+      "family": "SLH-DSA",
+      "kind": "signature",
+      "parameter_set": "sha2-128s",
+      "security_level": 1,
+      "oqs_level": 1,
+      "claimed_nist_level": 1,
+      "source_key": "sphincsplus",
+      "source_url": "https://github.com/sphincs/sphincsplus",
+      "source_commit": "129b72c80e122a22a61f71b5d2b042770890ccee",
+      "archive_sha256": "b301faa7a42ef538323a732929d49341b1cbd8375f643f7d98ca32cd6efacc32",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-129b72c80e122a22-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "SLH-DSA",
+        "parameter_id": "sha2-128s",
+        "implementation_id": "official-129b72c80e122a22-reference-c"
+      },
+      "getter": "nist_slhdsa_sha2_128s_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-sha2-128s.so",
+      "oqs_algorithm": "SLH_DSA_PURE_SHA2_128S",
+      "openssl_name": "slhdsa_sha2_128s",
+      "tls_name": "slhdsa_sha2_128s",
+      "oid": "2.16.840.1.101.3.4.3.20",
+      "experimental_oid": "2.16.840.1.101.3.4.3.20",
+      "code_point": 65088,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "9a43c2a004eb741c082962f75d382c602ba6705d5c60e4654c030f2ddd2e9ee4",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_SLHDSA",
+        "-DPARAMS=sphincs-sha2-128s",
+        "-DNIST_FAMILY=\"SLH-DSA\"",
+        "-DNIST_PARAMETER=\"sha2-128s\"",
+        "-DNIST_IMPLEMENTATION=\"official-129b72c80e122a22-reference-c\"",
+        "-DNIST_GETTER=nist_slhdsa_sha2_128s_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/address.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/merkle.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wots.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utils.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fors.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sign.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sha2.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/hash_sha2.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/thash_sha2_simple.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-sha2-128s.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/address.c",
+          "sha256": "e07ecc87e564db0f2055b761d9b9a56edec7cb7508e3410117e857f4e4e5a5aa"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/merkle.c",
+          "sha256": "822c402a9dbe43274d2dad92ff215e80b20a5464c16ac59ee57d2d5079aedea6"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wots.c",
+          "sha256": "e0624601c3bfa0c2878ed7be1efb75a490a10453d3e2ca70910883fe46258c7e"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+          "sha256": "37159c12b101033de2a53fe4125f9c5d8f254115e9e19f6b34d3b715c03f759b"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utils.c",
+          "sha256": "9c3d1b5929997d3986d66c826a73c0f2cd39b36c68122c8823719ac52f719887"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+          "sha256": "c66cb53481cc2a02c44e53e5ec428d9565b51ee3554e1445d29ae5b731486773"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fors.c",
+          "sha256": "efa5c96c53814d84ea9a142dcf966adf17873a0f73a7a8704c24222902271ec4"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sign.c",
+          "sha256": "4015a353fa2b0433de4c1d0496a847cede14ffd7f9e60c92a25c8c2dffbce2a0"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sha2.c",
+          "sha256": "cbe87248a6a794cf92df33759cbad5ac5f1a2df390edcbb292f07d44baa2de09"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/hash_sha2.c",
+          "sha256": "bc804b4d9b4df95531a8304dfdc01b7438870672d30ab0e7ca34aa4fed934f7a"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/thash_sha2_simple.c",
+          "sha256": "a6da924ab60437c37466a1fd2afe65cf9d7ae8edaba8458d345209cbb901c688"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 32,
+        "secret_key_bytes": 64,
+        "signature_bytes_max": 7856,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "slhdsa-sha2-128f",
+      "canonical_id": "auth-nist-slhdsa-sha2-128f",
+      "family": "SLH-DSA",
+      "kind": "signature",
+      "parameter_set": "sha2-128f",
+      "security_level": 1,
+      "oqs_level": 1,
+      "claimed_nist_level": 1,
+      "source_key": "sphincsplus",
+      "source_url": "https://github.com/sphincs/sphincsplus",
+      "source_commit": "129b72c80e122a22a61f71b5d2b042770890ccee",
+      "archive_sha256": "b301faa7a42ef538323a732929d49341b1cbd8375f643f7d98ca32cd6efacc32",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-129b72c80e122a22-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "SLH-DSA",
+        "parameter_id": "sha2-128f",
+        "implementation_id": "official-129b72c80e122a22-reference-c"
+      },
+      "getter": "nist_slhdsa_sha2_128f_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-sha2-128f.so",
+      "oqs_algorithm": "SLH_DSA_PURE_SHA2_128F",
+      "openssl_name": "slhdsa_sha2_128f",
+      "tls_name": "slhdsa_sha2_128f",
+      "oid": "2.16.840.1.101.3.4.3.21",
+      "experimental_oid": "2.16.840.1.101.3.4.3.21",
+      "code_point": 65089,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "d84506fb774749d546c487b6076d9548b9f327d378bdc2231ca1d3a3fc7bb1be",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_SLHDSA",
+        "-DPARAMS=sphincs-sha2-128f",
+        "-DNIST_FAMILY=\"SLH-DSA\"",
+        "-DNIST_PARAMETER=\"sha2-128f\"",
+        "-DNIST_IMPLEMENTATION=\"official-129b72c80e122a22-reference-c\"",
+        "-DNIST_GETTER=nist_slhdsa_sha2_128f_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/address.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/merkle.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wots.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utils.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fors.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sign.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sha2.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/hash_sha2.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/thash_sha2_simple.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-sha2-128f.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/address.c",
+          "sha256": "e07ecc87e564db0f2055b761d9b9a56edec7cb7508e3410117e857f4e4e5a5aa"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/merkle.c",
+          "sha256": "822c402a9dbe43274d2dad92ff215e80b20a5464c16ac59ee57d2d5079aedea6"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wots.c",
+          "sha256": "e0624601c3bfa0c2878ed7be1efb75a490a10453d3e2ca70910883fe46258c7e"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+          "sha256": "37159c12b101033de2a53fe4125f9c5d8f254115e9e19f6b34d3b715c03f759b"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utils.c",
+          "sha256": "9c3d1b5929997d3986d66c826a73c0f2cd39b36c68122c8823719ac52f719887"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+          "sha256": "c66cb53481cc2a02c44e53e5ec428d9565b51ee3554e1445d29ae5b731486773"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fors.c",
+          "sha256": "efa5c96c53814d84ea9a142dcf966adf17873a0f73a7a8704c24222902271ec4"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sign.c",
+          "sha256": "4015a353fa2b0433de4c1d0496a847cede14ffd7f9e60c92a25c8c2dffbce2a0"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sha2.c",
+          "sha256": "cbe87248a6a794cf92df33759cbad5ac5f1a2df390edcbb292f07d44baa2de09"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/hash_sha2.c",
+          "sha256": "bc804b4d9b4df95531a8304dfdc01b7438870672d30ab0e7ca34aa4fed934f7a"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/thash_sha2_simple.c",
+          "sha256": "a6da924ab60437c37466a1fd2afe65cf9d7ae8edaba8458d345209cbb901c688"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 32,
+        "secret_key_bytes": 64,
+        "signature_bytes_max": 17088,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "slhdsa-sha2-192s",
+      "canonical_id": "auth-nist-slhdsa-sha2-192s",
+      "family": "SLH-DSA",
+      "kind": "signature",
+      "parameter_set": "sha2-192s",
+      "security_level": 3,
+      "oqs_level": 3,
+      "claimed_nist_level": 3,
+      "source_key": "sphincsplus",
+      "source_url": "https://github.com/sphincs/sphincsplus",
+      "source_commit": "129b72c80e122a22a61f71b5d2b042770890ccee",
+      "archive_sha256": "b301faa7a42ef538323a732929d49341b1cbd8375f643f7d98ca32cd6efacc32",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-129b72c80e122a22-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "SLH-DSA",
+        "parameter_id": "sha2-192s",
+        "implementation_id": "official-129b72c80e122a22-reference-c"
+      },
+      "getter": "nist_slhdsa_sha2_192s_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-sha2-192s.so",
+      "oqs_algorithm": "SLH_DSA_PURE_SHA2_192S",
+      "openssl_name": "slhdsa_sha2_192s",
+      "tls_name": "slhdsa_sha2_192s",
+      "oid": "2.16.840.1.101.3.4.3.22",
+      "experimental_oid": "2.16.840.1.101.3.4.3.22",
+      "code_point": 65090,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "98717eba5774647a8b363188b1ca0137e301ad9efe9f1ce37fb3acd81345cbf8",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_SLHDSA",
+        "-DPARAMS=sphincs-sha2-192s",
+        "-DNIST_FAMILY=\"SLH-DSA\"",
+        "-DNIST_PARAMETER=\"sha2-192s\"",
+        "-DNIST_IMPLEMENTATION=\"official-129b72c80e122a22-reference-c\"",
+        "-DNIST_GETTER=nist_slhdsa_sha2_192s_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/address.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/merkle.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wots.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utils.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fors.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sign.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sha2.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/hash_sha2.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/thash_sha2_simple.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-sha2-192s.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/address.c",
+          "sha256": "e07ecc87e564db0f2055b761d9b9a56edec7cb7508e3410117e857f4e4e5a5aa"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/merkle.c",
+          "sha256": "822c402a9dbe43274d2dad92ff215e80b20a5464c16ac59ee57d2d5079aedea6"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wots.c",
+          "sha256": "e0624601c3bfa0c2878ed7be1efb75a490a10453d3e2ca70910883fe46258c7e"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+          "sha256": "37159c12b101033de2a53fe4125f9c5d8f254115e9e19f6b34d3b715c03f759b"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utils.c",
+          "sha256": "9c3d1b5929997d3986d66c826a73c0f2cd39b36c68122c8823719ac52f719887"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+          "sha256": "c66cb53481cc2a02c44e53e5ec428d9565b51ee3554e1445d29ae5b731486773"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fors.c",
+          "sha256": "efa5c96c53814d84ea9a142dcf966adf17873a0f73a7a8704c24222902271ec4"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sign.c",
+          "sha256": "4015a353fa2b0433de4c1d0496a847cede14ffd7f9e60c92a25c8c2dffbce2a0"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sha2.c",
+          "sha256": "cbe87248a6a794cf92df33759cbad5ac5f1a2df390edcbb292f07d44baa2de09"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/hash_sha2.c",
+          "sha256": "bc804b4d9b4df95531a8304dfdc01b7438870672d30ab0e7ca34aa4fed934f7a"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/thash_sha2_simple.c",
+          "sha256": "a6da924ab60437c37466a1fd2afe65cf9d7ae8edaba8458d345209cbb901c688"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 48,
+        "secret_key_bytes": 96,
+        "signature_bytes_max": 16224,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "slhdsa-sha2-192f",
+      "canonical_id": "auth-nist-slhdsa-sha2-192f",
+      "family": "SLH-DSA",
+      "kind": "signature",
+      "parameter_set": "sha2-192f",
+      "security_level": 3,
+      "oqs_level": 3,
+      "claimed_nist_level": 3,
+      "source_key": "sphincsplus",
+      "source_url": "https://github.com/sphincs/sphincsplus",
+      "source_commit": "129b72c80e122a22a61f71b5d2b042770890ccee",
+      "archive_sha256": "b301faa7a42ef538323a732929d49341b1cbd8375f643f7d98ca32cd6efacc32",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-129b72c80e122a22-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "SLH-DSA",
+        "parameter_id": "sha2-192f",
+        "implementation_id": "official-129b72c80e122a22-reference-c"
+      },
+      "getter": "nist_slhdsa_sha2_192f_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-sha2-192f.so",
+      "oqs_algorithm": "SLH_DSA_PURE_SHA2_192F",
+      "openssl_name": "slhdsa_sha2_192f",
+      "tls_name": "slhdsa_sha2_192f",
+      "oid": "2.16.840.1.101.3.4.3.23",
+      "experimental_oid": "2.16.840.1.101.3.4.3.23",
+      "code_point": 65091,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "fe10a9b7b7a57409d5b85d25ff9e9f1ff416d630d9b6f709134de18fd6654439",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_SLHDSA",
+        "-DPARAMS=sphincs-sha2-192f",
+        "-DNIST_FAMILY=\"SLH-DSA\"",
+        "-DNIST_PARAMETER=\"sha2-192f\"",
+        "-DNIST_IMPLEMENTATION=\"official-129b72c80e122a22-reference-c\"",
+        "-DNIST_GETTER=nist_slhdsa_sha2_192f_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/address.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/merkle.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wots.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utils.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fors.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sign.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sha2.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/hash_sha2.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/thash_sha2_simple.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-sha2-192f.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/address.c",
+          "sha256": "e07ecc87e564db0f2055b761d9b9a56edec7cb7508e3410117e857f4e4e5a5aa"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/merkle.c",
+          "sha256": "822c402a9dbe43274d2dad92ff215e80b20a5464c16ac59ee57d2d5079aedea6"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wots.c",
+          "sha256": "e0624601c3bfa0c2878ed7be1efb75a490a10453d3e2ca70910883fe46258c7e"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+          "sha256": "37159c12b101033de2a53fe4125f9c5d8f254115e9e19f6b34d3b715c03f759b"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utils.c",
+          "sha256": "9c3d1b5929997d3986d66c826a73c0f2cd39b36c68122c8823719ac52f719887"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+          "sha256": "c66cb53481cc2a02c44e53e5ec428d9565b51ee3554e1445d29ae5b731486773"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fors.c",
+          "sha256": "efa5c96c53814d84ea9a142dcf966adf17873a0f73a7a8704c24222902271ec4"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sign.c",
+          "sha256": "4015a353fa2b0433de4c1d0496a847cede14ffd7f9e60c92a25c8c2dffbce2a0"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sha2.c",
+          "sha256": "cbe87248a6a794cf92df33759cbad5ac5f1a2df390edcbb292f07d44baa2de09"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/hash_sha2.c",
+          "sha256": "bc804b4d9b4df95531a8304dfdc01b7438870672d30ab0e7ca34aa4fed934f7a"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/thash_sha2_simple.c",
+          "sha256": "a6da924ab60437c37466a1fd2afe65cf9d7ae8edaba8458d345209cbb901c688"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 48,
+        "secret_key_bytes": 96,
+        "signature_bytes_max": 35664,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "slhdsa-sha2-256s",
+      "canonical_id": "auth-nist-slhdsa-sha2-256s",
+      "family": "SLH-DSA",
+      "kind": "signature",
+      "parameter_set": "sha2-256s",
+      "security_level": 5,
+      "oqs_level": 5,
+      "claimed_nist_level": 5,
+      "source_key": "sphincsplus",
+      "source_url": "https://github.com/sphincs/sphincsplus",
+      "source_commit": "129b72c80e122a22a61f71b5d2b042770890ccee",
+      "archive_sha256": "b301faa7a42ef538323a732929d49341b1cbd8375f643f7d98ca32cd6efacc32",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-129b72c80e122a22-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "SLH-DSA",
+        "parameter_id": "sha2-256s",
+        "implementation_id": "official-129b72c80e122a22-reference-c"
+      },
+      "getter": "nist_slhdsa_sha2_256s_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-sha2-256s.so",
+      "oqs_algorithm": "SLH_DSA_PURE_SHA2_256S",
+      "openssl_name": "slhdsa_sha2_256s",
+      "tls_name": "slhdsa_sha2_256s",
+      "oid": "2.16.840.1.101.3.4.3.24",
+      "experimental_oid": "2.16.840.1.101.3.4.3.24",
+      "code_point": 65092,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "3a195518a389f510007b678b3f371ec3e19330a8dba370ac15e5ffd986661cff",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_SLHDSA",
+        "-DPARAMS=sphincs-sha2-256s",
+        "-DNIST_FAMILY=\"SLH-DSA\"",
+        "-DNIST_PARAMETER=\"sha2-256s\"",
+        "-DNIST_IMPLEMENTATION=\"official-129b72c80e122a22-reference-c\"",
+        "-DNIST_GETTER=nist_slhdsa_sha2_256s_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/address.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/merkle.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wots.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utils.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fors.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sign.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sha2.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/hash_sha2.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/thash_sha2_simple.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-sha2-256s.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/address.c",
+          "sha256": "e07ecc87e564db0f2055b761d9b9a56edec7cb7508e3410117e857f4e4e5a5aa"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/merkle.c",
+          "sha256": "822c402a9dbe43274d2dad92ff215e80b20a5464c16ac59ee57d2d5079aedea6"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wots.c",
+          "sha256": "e0624601c3bfa0c2878ed7be1efb75a490a10453d3e2ca70910883fe46258c7e"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+          "sha256": "37159c12b101033de2a53fe4125f9c5d8f254115e9e19f6b34d3b715c03f759b"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utils.c",
+          "sha256": "9c3d1b5929997d3986d66c826a73c0f2cd39b36c68122c8823719ac52f719887"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+          "sha256": "c66cb53481cc2a02c44e53e5ec428d9565b51ee3554e1445d29ae5b731486773"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fors.c",
+          "sha256": "efa5c96c53814d84ea9a142dcf966adf17873a0f73a7a8704c24222902271ec4"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sign.c",
+          "sha256": "4015a353fa2b0433de4c1d0496a847cede14ffd7f9e60c92a25c8c2dffbce2a0"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sha2.c",
+          "sha256": "cbe87248a6a794cf92df33759cbad5ac5f1a2df390edcbb292f07d44baa2de09"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/hash_sha2.c",
+          "sha256": "bc804b4d9b4df95531a8304dfdc01b7438870672d30ab0e7ca34aa4fed934f7a"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/thash_sha2_simple.c",
+          "sha256": "a6da924ab60437c37466a1fd2afe65cf9d7ae8edaba8458d345209cbb901c688"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 64,
+        "secret_key_bytes": 128,
+        "signature_bytes_max": 29792,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "slhdsa-sha2-256f",
+      "canonical_id": "auth-nist-slhdsa-sha2-256f",
+      "family": "SLH-DSA",
+      "kind": "signature",
+      "parameter_set": "sha2-256f",
+      "security_level": 5,
+      "oqs_level": 5,
+      "claimed_nist_level": 5,
+      "source_key": "sphincsplus",
+      "source_url": "https://github.com/sphincs/sphincsplus",
+      "source_commit": "129b72c80e122a22a61f71b5d2b042770890ccee",
+      "archive_sha256": "b301faa7a42ef538323a732929d49341b1cbd8375f643f7d98ca32cd6efacc32",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-129b72c80e122a22-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "SLH-DSA",
+        "parameter_id": "sha2-256f",
+        "implementation_id": "official-129b72c80e122a22-reference-c"
+      },
+      "getter": "nist_slhdsa_sha2_256f_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-sha2-256f.so",
+      "oqs_algorithm": "SLH_DSA_PURE_SHA2_256F",
+      "openssl_name": "slhdsa_sha2_256f",
+      "tls_name": "slhdsa_sha2_256f",
+      "oid": "2.16.840.1.101.3.4.3.25",
+      "experimental_oid": "2.16.840.1.101.3.4.3.25",
+      "code_point": 65093,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "2f8c0f4411061545c166770d799c43a5f449bbc71ac071a0ac2fa912f09dc8df",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_SLHDSA",
+        "-DPARAMS=sphincs-sha2-256f",
+        "-DNIST_FAMILY=\"SLH-DSA\"",
+        "-DNIST_PARAMETER=\"sha2-256f\"",
+        "-DNIST_IMPLEMENTATION=\"official-129b72c80e122a22-reference-c\"",
+        "-DNIST_GETTER=nist_slhdsa_sha2_256f_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/address.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/merkle.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wots.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utils.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fors.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sign.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sha2.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/hash_sha2.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/thash_sha2_simple.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-sha2-256f.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/address.c",
+          "sha256": "e07ecc87e564db0f2055b761d9b9a56edec7cb7508e3410117e857f4e4e5a5aa"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/merkle.c",
+          "sha256": "822c402a9dbe43274d2dad92ff215e80b20a5464c16ac59ee57d2d5079aedea6"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wots.c",
+          "sha256": "e0624601c3bfa0c2878ed7be1efb75a490a10453d3e2ca70910883fe46258c7e"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+          "sha256": "37159c12b101033de2a53fe4125f9c5d8f254115e9e19f6b34d3b715c03f759b"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utils.c",
+          "sha256": "9c3d1b5929997d3986d66c826a73c0f2cd39b36c68122c8823719ac52f719887"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+          "sha256": "c66cb53481cc2a02c44e53e5ec428d9565b51ee3554e1445d29ae5b731486773"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fors.c",
+          "sha256": "efa5c96c53814d84ea9a142dcf966adf17873a0f73a7a8704c24222902271ec4"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sign.c",
+          "sha256": "4015a353fa2b0433de4c1d0496a847cede14ffd7f9e60c92a25c8c2dffbce2a0"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sha2.c",
+          "sha256": "cbe87248a6a794cf92df33759cbad5ac5f1a2df390edcbb292f07d44baa2de09"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/hash_sha2.c",
+          "sha256": "bc804b4d9b4df95531a8304dfdc01b7438870672d30ab0e7ca34aa4fed934f7a"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/thash_sha2_simple.c",
+          "sha256": "a6da924ab60437c37466a1fd2afe65cf9d7ae8edaba8458d345209cbb901c688"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 64,
+        "secret_key_bytes": 128,
+        "signature_bytes_max": 49856,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "slhdsa-shake-128s",
+      "canonical_id": "auth-nist-slhdsa-shake-128s",
+      "family": "SLH-DSA",
+      "kind": "signature",
+      "parameter_set": "shake-128s",
+      "security_level": 1,
+      "oqs_level": 1,
+      "claimed_nist_level": 1,
+      "source_key": "sphincsplus",
+      "source_url": "https://github.com/sphincs/sphincsplus",
+      "source_commit": "129b72c80e122a22a61f71b5d2b042770890ccee",
+      "archive_sha256": "b301faa7a42ef538323a732929d49341b1cbd8375f643f7d98ca32cd6efacc32",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-129b72c80e122a22-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "SLH-DSA",
+        "parameter_id": "shake-128s",
+        "implementation_id": "official-129b72c80e122a22-reference-c"
+      },
+      "getter": "nist_slhdsa_shake_128s_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-shake-128s.so",
+      "oqs_algorithm": "SLH_DSA_PURE_SHAKE_128S",
+      "openssl_name": "slhdsa_shake_128s",
+      "tls_name": "slhdsa_shake_128s",
+      "oid": "2.16.840.1.101.3.4.3.26",
+      "experimental_oid": "2.16.840.1.101.3.4.3.26",
+      "code_point": 65094,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "2b205af148cb9addcf962232523ca72ae10be0472947c494d19d636854f2a0a8",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_SLHDSA",
+        "-DPARAMS=sphincs-shake-128s",
+        "-DNIST_FAMILY=\"SLH-DSA\"",
+        "-DNIST_PARAMETER=\"shake-128s\"",
+        "-DNIST_IMPLEMENTATION=\"official-129b72c80e122a22-reference-c\"",
+        "-DNIST_GETTER=nist_slhdsa_shake_128s_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/address.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/merkle.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wots.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utils.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fors.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sign.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/hash_shake.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/thash_shake_simple.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-shake-128s.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/address.c",
+          "sha256": "e07ecc87e564db0f2055b761d9b9a56edec7cb7508e3410117e857f4e4e5a5aa"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/merkle.c",
+          "sha256": "822c402a9dbe43274d2dad92ff215e80b20a5464c16ac59ee57d2d5079aedea6"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wots.c",
+          "sha256": "e0624601c3bfa0c2878ed7be1efb75a490a10453d3e2ca70910883fe46258c7e"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+          "sha256": "37159c12b101033de2a53fe4125f9c5d8f254115e9e19f6b34d3b715c03f759b"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utils.c",
+          "sha256": "9c3d1b5929997d3986d66c826a73c0f2cd39b36c68122c8823719ac52f719887"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+          "sha256": "c66cb53481cc2a02c44e53e5ec428d9565b51ee3554e1445d29ae5b731486773"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fors.c",
+          "sha256": "efa5c96c53814d84ea9a142dcf966adf17873a0f73a7a8704c24222902271ec4"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sign.c",
+          "sha256": "4015a353fa2b0433de4c1d0496a847cede14ffd7f9e60c92a25c8c2dffbce2a0"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fips202.c",
+          "sha256": "f2a076880fa2d32e585c4ba30750171b4b842591d1f6ade6038cf28567ea69c9"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/hash_shake.c",
+          "sha256": "b4720bbf56f843e333391580ad9e9437f464f502331d3ce06e114179c5e0e4bc"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/thash_shake_simple.c",
+          "sha256": "a15e1c60a9fc3f4aec37abb95c117c360b1f91e93a08dc0a00953acb9248baad"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 32,
+        "secret_key_bytes": 64,
+        "signature_bytes_max": 7856,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "slhdsa-shake-128f",
+      "canonical_id": "auth-nist-slhdsa-shake-128f",
+      "family": "SLH-DSA",
+      "kind": "signature",
+      "parameter_set": "shake-128f",
+      "security_level": 1,
+      "oqs_level": 1,
+      "claimed_nist_level": 1,
+      "source_key": "sphincsplus",
+      "source_url": "https://github.com/sphincs/sphincsplus",
+      "source_commit": "129b72c80e122a22a61f71b5d2b042770890ccee",
+      "archive_sha256": "b301faa7a42ef538323a732929d49341b1cbd8375f643f7d98ca32cd6efacc32",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-129b72c80e122a22-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "SLH-DSA",
+        "parameter_id": "shake-128f",
+        "implementation_id": "official-129b72c80e122a22-reference-c"
+      },
+      "getter": "nist_slhdsa_shake_128f_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-shake-128f.so",
+      "oqs_algorithm": "SLH_DSA_PURE_SHAKE_128F",
+      "openssl_name": "slhdsa_shake_128f",
+      "tls_name": "slhdsa_shake_128f",
+      "oid": "2.16.840.1.101.3.4.3.27",
+      "experimental_oid": "2.16.840.1.101.3.4.3.27",
+      "code_point": 65095,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "3a0b15ba031e78527c4fc8683802dbb6db28be6a37be408ab9350ef76e9e59d9",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_SLHDSA",
+        "-DPARAMS=sphincs-shake-128f",
+        "-DNIST_FAMILY=\"SLH-DSA\"",
+        "-DNIST_PARAMETER=\"shake-128f\"",
+        "-DNIST_IMPLEMENTATION=\"official-129b72c80e122a22-reference-c\"",
+        "-DNIST_GETTER=nist_slhdsa_shake_128f_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/address.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/merkle.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wots.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utils.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fors.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sign.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/hash_shake.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/thash_shake_simple.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-shake-128f.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/address.c",
+          "sha256": "e07ecc87e564db0f2055b761d9b9a56edec7cb7508e3410117e857f4e4e5a5aa"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/merkle.c",
+          "sha256": "822c402a9dbe43274d2dad92ff215e80b20a5464c16ac59ee57d2d5079aedea6"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wots.c",
+          "sha256": "e0624601c3bfa0c2878ed7be1efb75a490a10453d3e2ca70910883fe46258c7e"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+          "sha256": "37159c12b101033de2a53fe4125f9c5d8f254115e9e19f6b34d3b715c03f759b"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utils.c",
+          "sha256": "9c3d1b5929997d3986d66c826a73c0f2cd39b36c68122c8823719ac52f719887"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+          "sha256": "c66cb53481cc2a02c44e53e5ec428d9565b51ee3554e1445d29ae5b731486773"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fors.c",
+          "sha256": "efa5c96c53814d84ea9a142dcf966adf17873a0f73a7a8704c24222902271ec4"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sign.c",
+          "sha256": "4015a353fa2b0433de4c1d0496a847cede14ffd7f9e60c92a25c8c2dffbce2a0"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fips202.c",
+          "sha256": "f2a076880fa2d32e585c4ba30750171b4b842591d1f6ade6038cf28567ea69c9"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/hash_shake.c",
+          "sha256": "b4720bbf56f843e333391580ad9e9437f464f502331d3ce06e114179c5e0e4bc"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/thash_shake_simple.c",
+          "sha256": "a15e1c60a9fc3f4aec37abb95c117c360b1f91e93a08dc0a00953acb9248baad"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 32,
+        "secret_key_bytes": 64,
+        "signature_bytes_max": 17088,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "slhdsa-shake-192s",
+      "canonical_id": "auth-nist-slhdsa-shake-192s",
+      "family": "SLH-DSA",
+      "kind": "signature",
+      "parameter_set": "shake-192s",
+      "security_level": 3,
+      "oqs_level": 3,
+      "claimed_nist_level": 3,
+      "source_key": "sphincsplus",
+      "source_url": "https://github.com/sphincs/sphincsplus",
+      "source_commit": "129b72c80e122a22a61f71b5d2b042770890ccee",
+      "archive_sha256": "b301faa7a42ef538323a732929d49341b1cbd8375f643f7d98ca32cd6efacc32",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-129b72c80e122a22-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "SLH-DSA",
+        "parameter_id": "shake-192s",
+        "implementation_id": "official-129b72c80e122a22-reference-c"
+      },
+      "getter": "nist_slhdsa_shake_192s_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-shake-192s.so",
+      "oqs_algorithm": "SLH_DSA_PURE_SHAKE_192S",
+      "openssl_name": "slhdsa_shake_192s",
+      "tls_name": "slhdsa_shake_192s",
+      "oid": "2.16.840.1.101.3.4.3.28",
+      "experimental_oid": "2.16.840.1.101.3.4.3.28",
+      "code_point": 65096,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "f278398d7797f04dd8267f82db1dbf0cd0c9af3ea6d4161491d9ae0810d5dde9",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_SLHDSA",
+        "-DPARAMS=sphincs-shake-192s",
+        "-DNIST_FAMILY=\"SLH-DSA\"",
+        "-DNIST_PARAMETER=\"shake-192s\"",
+        "-DNIST_IMPLEMENTATION=\"official-129b72c80e122a22-reference-c\"",
+        "-DNIST_GETTER=nist_slhdsa_shake_192s_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/address.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/merkle.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wots.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utils.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fors.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sign.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/hash_shake.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/thash_shake_simple.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-shake-192s.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/address.c",
+          "sha256": "e07ecc87e564db0f2055b761d9b9a56edec7cb7508e3410117e857f4e4e5a5aa"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/merkle.c",
+          "sha256": "822c402a9dbe43274d2dad92ff215e80b20a5464c16ac59ee57d2d5079aedea6"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wots.c",
+          "sha256": "e0624601c3bfa0c2878ed7be1efb75a490a10453d3e2ca70910883fe46258c7e"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+          "sha256": "37159c12b101033de2a53fe4125f9c5d8f254115e9e19f6b34d3b715c03f759b"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utils.c",
+          "sha256": "9c3d1b5929997d3986d66c826a73c0f2cd39b36c68122c8823719ac52f719887"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+          "sha256": "c66cb53481cc2a02c44e53e5ec428d9565b51ee3554e1445d29ae5b731486773"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fors.c",
+          "sha256": "efa5c96c53814d84ea9a142dcf966adf17873a0f73a7a8704c24222902271ec4"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sign.c",
+          "sha256": "4015a353fa2b0433de4c1d0496a847cede14ffd7f9e60c92a25c8c2dffbce2a0"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fips202.c",
+          "sha256": "f2a076880fa2d32e585c4ba30750171b4b842591d1f6ade6038cf28567ea69c9"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/hash_shake.c",
+          "sha256": "b4720bbf56f843e333391580ad9e9437f464f502331d3ce06e114179c5e0e4bc"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/thash_shake_simple.c",
+          "sha256": "a15e1c60a9fc3f4aec37abb95c117c360b1f91e93a08dc0a00953acb9248baad"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 48,
+        "secret_key_bytes": 96,
+        "signature_bytes_max": 16224,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "slhdsa-shake-192f",
+      "canonical_id": "auth-nist-slhdsa-shake-192f",
+      "family": "SLH-DSA",
+      "kind": "signature",
+      "parameter_set": "shake-192f",
+      "security_level": 3,
+      "oqs_level": 3,
+      "claimed_nist_level": 3,
+      "source_key": "sphincsplus",
+      "source_url": "https://github.com/sphincs/sphincsplus",
+      "source_commit": "129b72c80e122a22a61f71b5d2b042770890ccee",
+      "archive_sha256": "b301faa7a42ef538323a732929d49341b1cbd8375f643f7d98ca32cd6efacc32",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-129b72c80e122a22-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "SLH-DSA",
+        "parameter_id": "shake-192f",
+        "implementation_id": "official-129b72c80e122a22-reference-c"
+      },
+      "getter": "nist_slhdsa_shake_192f_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-shake-192f.so",
+      "oqs_algorithm": "SLH_DSA_PURE_SHAKE_192F",
+      "openssl_name": "slhdsa_shake_192f",
+      "tls_name": "slhdsa_shake_192f",
+      "oid": "2.16.840.1.101.3.4.3.29",
+      "experimental_oid": "2.16.840.1.101.3.4.3.29",
+      "code_point": 65097,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "222d976165178c33d3c3af2b24d8a329ae167bd0c36ed2d84a0ff5ea9b5b4b12",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_SLHDSA",
+        "-DPARAMS=sphincs-shake-192f",
+        "-DNIST_FAMILY=\"SLH-DSA\"",
+        "-DNIST_PARAMETER=\"shake-192f\"",
+        "-DNIST_IMPLEMENTATION=\"official-129b72c80e122a22-reference-c\"",
+        "-DNIST_GETTER=nist_slhdsa_shake_192f_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/address.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/merkle.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wots.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utils.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fors.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sign.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/hash_shake.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/thash_shake_simple.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-shake-192f.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/address.c",
+          "sha256": "e07ecc87e564db0f2055b761d9b9a56edec7cb7508e3410117e857f4e4e5a5aa"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/merkle.c",
+          "sha256": "822c402a9dbe43274d2dad92ff215e80b20a5464c16ac59ee57d2d5079aedea6"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wots.c",
+          "sha256": "e0624601c3bfa0c2878ed7be1efb75a490a10453d3e2ca70910883fe46258c7e"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+          "sha256": "37159c12b101033de2a53fe4125f9c5d8f254115e9e19f6b34d3b715c03f759b"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utils.c",
+          "sha256": "9c3d1b5929997d3986d66c826a73c0f2cd39b36c68122c8823719ac52f719887"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+          "sha256": "c66cb53481cc2a02c44e53e5ec428d9565b51ee3554e1445d29ae5b731486773"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fors.c",
+          "sha256": "efa5c96c53814d84ea9a142dcf966adf17873a0f73a7a8704c24222902271ec4"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sign.c",
+          "sha256": "4015a353fa2b0433de4c1d0496a847cede14ffd7f9e60c92a25c8c2dffbce2a0"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fips202.c",
+          "sha256": "f2a076880fa2d32e585c4ba30750171b4b842591d1f6ade6038cf28567ea69c9"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/hash_shake.c",
+          "sha256": "b4720bbf56f843e333391580ad9e9437f464f502331d3ce06e114179c5e0e4bc"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/thash_shake_simple.c",
+          "sha256": "a15e1c60a9fc3f4aec37abb95c117c360b1f91e93a08dc0a00953acb9248baad"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 48,
+        "secret_key_bytes": 96,
+        "signature_bytes_max": 35664,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "slhdsa-shake-256s",
+      "canonical_id": "auth-nist-slhdsa-shake-256s",
+      "family": "SLH-DSA",
+      "kind": "signature",
+      "parameter_set": "shake-256s",
+      "security_level": 5,
+      "oqs_level": 5,
+      "claimed_nist_level": 5,
+      "source_key": "sphincsplus",
+      "source_url": "https://github.com/sphincs/sphincsplus",
+      "source_commit": "129b72c80e122a22a61f71b5d2b042770890ccee",
+      "archive_sha256": "b301faa7a42ef538323a732929d49341b1cbd8375f643f7d98ca32cd6efacc32",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-129b72c80e122a22-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "SLH-DSA",
+        "parameter_id": "shake-256s",
+        "implementation_id": "official-129b72c80e122a22-reference-c"
+      },
+      "getter": "nist_slhdsa_shake_256s_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-shake-256s.so",
+      "oqs_algorithm": "SLH_DSA_PURE_SHAKE_256S",
+      "openssl_name": "slhdsa_shake_256s",
+      "tls_name": "slhdsa_shake_256s",
+      "oid": "2.16.840.1.101.3.4.3.30",
+      "experimental_oid": "2.16.840.1.101.3.4.3.30",
+      "code_point": 65098,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "894acdc435084695ad85cedfae911e85f4e86aa971c5fbf1f0eaa81f21dd2273",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_SLHDSA",
+        "-DPARAMS=sphincs-shake-256s",
+        "-DNIST_FAMILY=\"SLH-DSA\"",
+        "-DNIST_PARAMETER=\"shake-256s\"",
+        "-DNIST_IMPLEMENTATION=\"official-129b72c80e122a22-reference-c\"",
+        "-DNIST_GETTER=nist_slhdsa_shake_256s_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/address.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/merkle.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wots.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utils.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fors.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sign.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/hash_shake.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/thash_shake_simple.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-shake-256s.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/address.c",
+          "sha256": "e07ecc87e564db0f2055b761d9b9a56edec7cb7508e3410117e857f4e4e5a5aa"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/merkle.c",
+          "sha256": "822c402a9dbe43274d2dad92ff215e80b20a5464c16ac59ee57d2d5079aedea6"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wots.c",
+          "sha256": "e0624601c3bfa0c2878ed7be1efb75a490a10453d3e2ca70910883fe46258c7e"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+          "sha256": "37159c12b101033de2a53fe4125f9c5d8f254115e9e19f6b34d3b715c03f759b"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utils.c",
+          "sha256": "9c3d1b5929997d3986d66c826a73c0f2cd39b36c68122c8823719ac52f719887"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+          "sha256": "c66cb53481cc2a02c44e53e5ec428d9565b51ee3554e1445d29ae5b731486773"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fors.c",
+          "sha256": "efa5c96c53814d84ea9a142dcf966adf17873a0f73a7a8704c24222902271ec4"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sign.c",
+          "sha256": "4015a353fa2b0433de4c1d0496a847cede14ffd7f9e60c92a25c8c2dffbce2a0"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fips202.c",
+          "sha256": "f2a076880fa2d32e585c4ba30750171b4b842591d1f6ade6038cf28567ea69c9"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/hash_shake.c",
+          "sha256": "b4720bbf56f843e333391580ad9e9437f464f502331d3ce06e114179c5e0e4bc"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/thash_shake_simple.c",
+          "sha256": "a15e1c60a9fc3f4aec37abb95c117c360b1f91e93a08dc0a00953acb9248baad"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 64,
+        "secret_key_bytes": 128,
+        "signature_bytes_max": 29792,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    },
+    {
+      "id": "slhdsa-shake-256f",
+      "canonical_id": "auth-nist-slhdsa-shake-256f",
+      "family": "SLH-DSA",
+      "kind": "signature",
+      "parameter_set": "shake-256f",
+      "security_level": 5,
+      "oqs_level": 5,
+      "claimed_nist_level": 5,
+      "source_key": "sphincsplus",
+      "source_url": "https://github.com/sphincs/sphincsplus",
+      "source_commit": "129b72c80e122a22a61f71b5d2b042770890ccee",
+      "archive_sha256": "b301faa7a42ef538323a732929d49341b1cbd8375f643f7d98ca32cd6efacc32",
+      "reference_path": "ref",
+      "implementation": "Reference C",
+      "implementation_id": "official-129b72c80e122a22-reference-c",
+      "descriptor_identity": {
+        "algorithm_id": "SLH-DSA",
+        "parameter_id": "shake-256f",
+        "implementation_id": "official-129b72c80e122a22-reference-c"
+      },
+      "getter": "nist_slhdsa_shake_256f_get_v1",
+      "module": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-shake-256f.so",
+      "oqs_algorithm": "SLH_DSA_PURE_SHAKE_256F",
+      "openssl_name": "slhdsa_shake_256f",
+      "tls_name": "slhdsa_shake_256f",
+      "oid": "2.16.840.1.101.3.4.3.31",
+      "experimental_oid": "2.16.840.1.101.3.4.3.31",
+      "code_point": 65099,
+      "primitive_status": "pass",
+      "tls_eligible": true,
+      "blocked_reason": null,
+      "build_status": "pass",
+      "signature_length_mode": "fixed",
+      "module_sha256": "34726503680429e334b90a5cbddecbc44daa2339845f7097376f166301d2c6cb",
+      "build_command": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-std=c99",
+        "-fvisibility=hidden",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-aes",
+        "-mno-pclmul",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "-DNIST_SLHDSA",
+        "-DPARAMS=sphincs-shake-256f",
+        "-DNIST_FAMILY=\"SLH-DSA\"",
+        "-DNIST_PARAMETER=\"shake-256f\"",
+        "-DNIST_IMPLEMENTATION=\"official-129b72c80e122a22-reference-c\"",
+        "-DNIST_GETTER=nist_slhdsa_shake_256f_get_v1",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/include",
+        "-I/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/adapter.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/address.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/merkle.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wots.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utils.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fors.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/sign.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/fips202.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/hash_shake.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/sources/sphincsplus/ref/thash_shake_simple.c",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/native/nist/randombytes.c",
+        "-o",
+        "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/nist/lib/libnist_slhdsa-shake-256f.so"
+      ],
+      "source_files": [
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/address.c",
+          "sha256": "e07ecc87e564db0f2055b761d9b9a56edec7cb7508e3410117e857f4e4e5a5aa"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/merkle.c",
+          "sha256": "822c402a9dbe43274d2dad92ff215e80b20a5464c16ac59ee57d2d5079aedea6"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wots.c",
+          "sha256": "e0624601c3bfa0c2878ed7be1efb75a490a10453d3e2ca70910883fe46258c7e"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/wotsx1.c",
+          "sha256": "37159c12b101033de2a53fe4125f9c5d8f254115e9e19f6b34d3b715c03f759b"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utils.c",
+          "sha256": "9c3d1b5929997d3986d66c826a73c0f2cd39b36c68122c8823719ac52f719887"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/utilsx1.c",
+          "sha256": "c66cb53481cc2a02c44e53e5ec428d9565b51ee3554e1445d29ae5b731486773"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fors.c",
+          "sha256": "efa5c96c53814d84ea9a142dcf966adf17873a0f73a7a8704c24222902271ec4"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/sign.c",
+          "sha256": "4015a353fa2b0433de4c1d0496a847cede14ffd7f9e60c92a25c8c2dffbce2a0"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/fips202.c",
+          "sha256": "f2a076880fa2d32e585c4ba30750171b4b842591d1f6ade6038cf28567ea69c9"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/hash_shake.c",
+          "sha256": "b4720bbf56f843e333391580ad9e9437f464f502331d3ce06e114179c5e0e4bc"
+        },
+        {
+          "path": ".runtime/nist/sources/sphincsplus/ref/thash_shake_simple.c",
+          "sha256": "a15e1c60a9fc3f4aec37abb95c117c360b1f91e93a08dc0a00953acb9248baad"
+        },
+        {
+          "path": "native/nist/randombytes.c",
+          "sha256": "ea49cdf82dfbbdb83a10bf371f51196c8f2a98f3e94004d04de87abdf1ff6259"
+        }
+      ],
+      "sizes": {
+        "public_key_bytes": 64,
+        "secret_key_bytes": 128,
+        "signature_bytes_max": 49856,
+        "ciphertext_bytes": 0,
+        "shared_secret_bytes": 0
+      },
+      "openssl_interop": "pass",
+      "primitive_checks": [
+        "keypair",
+        "roundtrip",
+        "tamper rejection",
+        "capacity rejection",
+        "only descriptor getter exported",
+        "no libcrypto/liboqs fallback"
+      ]
+    }
+  ]
+}

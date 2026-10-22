@@ -1,0 +1,54 @@
+{
+  "exit_code": 0,
+  "stdout": "NGCC_RESULT={\"id\": \"resolved-alpha-160f-shake\", \"identity\": {\"algorithm_id\": \"ReSolveD-alpha\", \"parameter_id\": \"resolved-alpha-160f-shake\", \"implementation_id\": \"official-499821538d7f7946-reference\"}, \"sizes\": {\"public_key_bytes\": 121, \"secret_key_bytes\": 40, \"signature_bytes_max\": 6851, \"ciphertext_bytes\": 0, \"shared_secret_bytes\": 0}, \"module_sha256\": \"4ea49d09cd39803983ff5bf58db2cd1831208c587a887b398f8f44bf526f41bb\", \"build_status\": \"pass\", \"primitive_status\": \"pass\", \"evp_status\": \"not_run\", \"tls_status\": \"not_run\", \"kat_status\": \"not_run\", \"tls_field_size_necessary_conditions\": true, \"checks\": [\"descriptor has usable key sizes\", \"keypair\", \"short public key output rejected\", \"signature operations present\", \"sign sample 0\", \"bounded signature sample 0\", \"verify sample 0\", \"tampered signature sample 0\", \"changed message sample 0\", \"sign sample 1\", \"bounded signature sample 1\", \"verify sample 1\", \"tampered signature sample 1\", \"changed message sample 1\", \"sign sample 2\", \"bounded signature sample 2\", \"verify sample 2\", \"tampered signature sample 2\", \"changed message sample 2\", \"truncated signature rejected\", \"short public key input rejected\", \"short signature output rejected\", \"only descriptor getter exported\"], \"elapsed_seconds_functional_test_only\": 1.461, \"known_issues\": []}\n",
+  "stderr": "",
+  "primitive": {
+    "id": "resolved-alpha-160f-shake",
+    "identity": {
+      "algorithm_id": "ReSolveD-alpha",
+      "parameter_id": "resolved-alpha-160f-shake",
+      "implementation_id": "official-499821538d7f7946-reference"
+    },
+    "sizes": {
+      "public_key_bytes": 121,
+      "secret_key_bytes": 40,
+      "signature_bytes_max": 6851,
+      "ciphertext_bytes": 0,
+      "shared_secret_bytes": 0
+    },
+    "module_sha256": "4ea49d09cd39803983ff5bf58db2cd1831208c587a887b398f8f44bf526f41bb",
+    "build_status": "pass",
+    "primitive_status": "pass",
+    "evp_status": "not_run",
+    "tls_status": "not_run",
+    "kat_status": "not_run",
+    "tls_field_size_necessary_conditions": true,
+    "checks": [
+      "descriptor has usable key sizes",
+      "keypair",
+      "short public key output rejected",
+      "signature operations present",
+      "sign sample 0",
+      "bounded signature sample 0",
+      "verify sample 0",
+      "tampered signature sample 0",
+      "changed message sample 0",
+      "sign sample 1",
+      "bounded signature sample 1",
+      "verify sample 1",
+      "tampered signature sample 1",
+      "changed message sample 1",
+      "sign sample 2",
+      "bounded signature sample 2",
+      "verify sample 2",
+      "tampered signature sample 2",
+      "changed message sample 2",
+      "truncated signature rejected",
+      "short public key input rejected",
+      "short signature output rejected",
+      "only descriptor getter exported"
+    ],
+    "elapsed_seconds_functional_test_only": 1.461,
+    "known_issues": []
+  }
+}

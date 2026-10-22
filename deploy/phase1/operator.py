@@ -248,7 +248,7 @@ def start() -> dict:
         except OSError as error:
             raise RuntimeError(f"启动前检查失败：端口 {port} 已被占用；占用进程保持原样") from error
     try:
-        manager.start("main")
+        manager.start("main", report_progress=True)
         return status()
     except (RuntimeError, OSError, ValueError, KeyError) as error:
         if _owner_present():

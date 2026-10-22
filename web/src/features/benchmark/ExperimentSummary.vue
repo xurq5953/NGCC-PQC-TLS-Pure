@@ -1,18 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { signatureKey, usePqcExperimentStore } from '@/service/pqc/experiment-store';
+import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
+import ExperimentProgress from './ExperimentProgress.vue';
 const store = usePqcExperimentStore();
 defineProps<{ compact: boolean }>();
 const emit = defineEmits<{ submitted: [id: string] }>();
 const combinations = ref(false);
 const count = computed(() => store.caseCount);
 const caseRows = computed(() =>
-  store.selectedSignatures.flatMap(signature =>
-    store.selectedKeyEstablishmentIds.flatMap(key =>
-      store.selectedAuthenticationIds.flatMap(auth =>
-        store.selectedNetworkIds.map(network => ({ signature, key, auth, network }))
-      )
-    )
+  store.selectedKeyEstablishmentIds.flatMap(key =>
+    store.selectedAuthenticationIds.flatMap(auth => store.selectedNetworkIds.map(network => ({ key, auth, network })))
   )
 );
 async function start(): Promise<void> {
@@ -29,16 +26,20 @@ async function start(): Promise<void> {
       <p class="lab-muted">待执行组合</p>
       <dl class="lab-summary-rows">
         <div>
-          <dt>签名配置</dt>
-          <dd>{{ store.selectedSignatures.length }}</dd>
+          <dt>TLS 协议</dt>
+          <dd>{{ store.tlsMode === 'pure_pqc' ? '纯 PQC TLS' : '混合 TLS' }}</dd>
         </div>
         <div>
-          <dt>密钥建立</dt>
+          <dt>签名配置</dt>
+          <dd>{{ store.selectedAuthenticationIds.length }}</dd>
+        </div>
+        <div>
+          <dt>KEM 算法</dt>
           <dd>{{ store.selectedKeyEstablishmentIds.length }}</dd>
         </div>
         <div>
-          <dt>TLS 认证 / 网络</dt>
-          <dd>{{ store.selectedAuthenticationIds.length }} / {{ store.selectedNetworkIds.length }}</dd>
+          <dt>网络环境</dt>
+          <dd>{{ store.selectedNetworkIds.length }}</dd>
         </div>
         <div>
           <dt>每组合 TLS 调用</dt>
@@ -55,11 +56,7 @@ async function start(): Promise<void> {
       </dl>
       <p class="lab-callout">TLS 1.3 · 每次新连接 · 串行执行</p>
       <p v-if="!store.settingsError && !store.datasetError" class="lab-muted my-3" role="status">
-        {{
-          store.previewLoading
-            ? '正在校验配置…'
-            : store.submitReason || (store.preview?.can_execute ? '组合已校验，可以开始' : '等待有效配置校验')
-        }}
+        {{ store.submitReason || '开始后检查算法与运行环境，准备过程将显示进度。' }}
       </p>
       <NButton class="mb-4" size="small" @click="combinations = true">查看全部组合</NButton>
       <NAlert v-if="store.settingsError || store.datasetError" type="error" class="mb-3">
@@ -67,6 +64,7 @@ async function start(): Promise<void> {
       </NAlert>
       <Teleport to="body" :disabled="!compact">
         <div :class="{ 'mobile-start': compact }">
+          <ExperimentProgress v-if="store.starting" status="submitting" />
           <NButton
             type="primary"
             block
@@ -90,9 +88,8 @@ async function start(): Promise<void> {
           }}
         </p>
         <p v-for="(item, index) in caseRows" :key="index" class="mb-3 break-words">
-          {{ signatureKey(item.signature) }} ·
+          {{ store.options?.signatures.find(choice => choice.id === item.auth)?.label ?? item.auth }} ·
           {{ store.options?.key_establishments.find(choice => choice.id === item.key)?.label ?? item.key }} ·
-          {{ store.options?.tls_authentications.find(choice => choice.id === item.auth)?.label ?? item.auth }} ·
           {{ store.options?.network_profiles.find(choice => choice.id === item.network)?.label ?? item.network }}
         </p>
       </NDrawerContent>

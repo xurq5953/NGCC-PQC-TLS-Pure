@@ -1,0 +1,37 @@
+{
+  "id": "nev-c1-sha3",
+  "family": "NEV",
+  "kind": "kem",
+  "getter": "ngcc_nev_get_v1",
+  "module": "build/modules/ngcc_nev_reference.so",
+  "archive": "downloads/NEV.zip",
+  "archive_sha256": "8105c6241a322661411e870a3087338f48f4f5c477a540387b800c08955cc7fd",
+  "archive_size_bytes": 13284152,
+  "source_url": "https://www.niccs.org.cn/niccs/Proposal/Public-Key%20Cryptographic%20Algorithms/Round%201%20candidates/Key%20Encapsulation/NEV.zip",
+  "upstream_root": "upstream/NEV",
+  "reference_path": "Implementations/Reference_Implementation/NEV-C1",
+  "build_recipe": "adapters/full_reference/build.py",
+  "hash_variant": "official SHA3/SHAKE runtime branch",
+  "implementation": "Reference",
+  "known_issues": [
+    "NEV-C1 selects PARAMS=10, not PARAMS=1. Shared secret is 16 bytes. Original explicit decapsulation failure is preserved."
+  ],
+  "claimed_security_bits": 128,
+  "claimed_security_note": "Submission parameter label, not a security re-assessment or TLS channel guarantee.",
+  "rejection": "explicit",
+  "descriptor_identity": {
+    "algorithm_id": "NEV",
+    "parameter_id": "NEV-C1",
+    "implementation_id": "Reference-SHA3"
+  },
+  "sizes": {
+    "public_key_bytes": 615,
+    "secret_key_bytes": 1246,
+    "signature_bytes_max": 0,
+    "ciphertext_bytes": 615,
+    "shared_secret_bytes": 16
+  },
+  "build_status": "pass",
+  "primitive_status": "not_run",
+  "tls_eligible": false
+}

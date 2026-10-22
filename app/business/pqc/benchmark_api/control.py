@@ -3,20 +3,29 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Literal
+from collections.abc import Awaitable
+from typing import Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Query
 from pydantic import ConfigDict, Field, StrictInt
 
-from app.business.pqc.control_support import actor_from_user, control_response
+from app.business.pqc.control_support import actor_from_user
+from app.business.pqc.control_support import control_response as wrapped_response
 from app.utils import DependAuth, DependPermission, SchemaBase
-from benchmark import catalog
+from benchmark import menu
 from benchmark.store import Store
 
 from . import service
 
 router = APIRouter(prefix="/api/pqc/v1/bench", dependencies=[DependPermission], tags=["PQC benchmark"])
+
+
+async def control_response(work: Awaitable[Any]) -> Any:
+    async def converted() -> Any:
+        return service.public_view(await work)
+
+    return await wrapped_response(converted())
 
 
 class StrictBody(SchemaBase):
@@ -28,18 +37,15 @@ class DatasetSource(StrictBody):
     dataset_id: UUID | None = None
 
 
-class SignatureBody(StrictBody):
-    algorithm_id: str = Field(min_length=1, max_length=128)
-    parameter_set_id: str = Field(min_length=1, max_length=128)
-    implementation_id: str = Field(min_length=1, max_length=128)
-
-
 class DraftBody(StrictBody):
-    spec_version: Literal["bench-1"] = "bench-1"
+    spec_version: Literal["bench-3"] = "bench-3"
+    tls_mode: Literal["pure_pqc", "hybrid"]
+    tls_backend_id: str = Field(default="oqs-reference", min_length=1, max_length=64)
+    security_level: StrictInt = Field(default=0, ge=0, le=5)
+    classical_group: Literal["x25519", "p256", "p384"] | None = None
     dataset: DatasetSource
-    message_signatures: list[SignatureBody] = Field(min_length=1, max_length=200)
-    key_establishment_ids: list[str] = Field(min_length=1, max_length=2)
-    tls_authentication_ids: list[str] = Field(min_length=1, max_length=2)
+    key_establishment_ids: list[str] = Field(min_length=1, max_length=200)
+    tls_authentication_ids: list[str] = Field(min_length=1, max_length=200)
     network_profile_ids: list[str] = Field(min_length=1, max_length=3)
     repetitions: StrictInt = Field(default=5, ge=1, le=100)
 
@@ -59,7 +65,7 @@ class CreateDatasetBody(StrictBody):
 @router.get("/options", name="pqc.bench.options")
 async def options(user=DependAuth):
     actor_from_user(user).require_authenticated()
-    return await control_response(asyncio.to_thread(catalog.options))
+    return await control_response(asyncio.to_thread(menu.options))
 
 
 @router.get("/datasets", name="pqc.bench.dataset.list")

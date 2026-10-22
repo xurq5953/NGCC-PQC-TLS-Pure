@@ -1,0 +1,16 @@
+[
+  {
+    "group": "X25519",
+    "protocol": "TLSv1.3",
+    "reused": ".",
+    "early_data": "",
+    "status": "200"
+  },
+  {
+    "group": "X25519",
+    "protocol": "TLSv1.3",
+    "reused": ".",
+    "early_data": "",
+    "status": "200"
+  }
+]

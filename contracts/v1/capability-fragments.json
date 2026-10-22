@@ -17,7 +17,7 @@
         },
         "kind": { "$ref": "#/$defs/algorithm_kind" },
         "upstream": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "source_commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "source_commit": { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$", "description": "Immutable source identity: 40 hex Git commit, or full 64 hex SHA-256 of an official source archive without a Git release." },
         "license": { "type": "string", "minLength": 1, "maxLength": 256 },
         "backend": { "$ref": "#/$defs/backend" },
         "operations": {

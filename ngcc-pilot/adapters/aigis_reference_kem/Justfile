@@ -1,0 +1,20 @@
+set working-directory := "../../.."
+
+original:
+    .runtime/tools/uv run --no-project python ngcc-pilot/adapters/aigis_reference_kem/build.py
+
+check:
+    .runtime/tools/uv run --no-project python ngcc-pilot/adapters/aigis_reference_kem/test.py
+
+sanitize:
+    .runtime/tools/uv run --no-project python ngcc-pilot/adapters/aigis_reference_kem/build.py --sanitize
+
+spec:
+    .runtime/tools/uv run --no-project python ngcc-pilot/adapters/aigis_reference_kem/review_spec.py
+
+lint:
+    .runtime/tools/uv run ruff check ngcc-pilot/adapters/aigis_reference_kem
+
+fmt:
+    .runtime/tools/uv run ruff check --fix ngcc-pilot/adapters/aigis_reference_kem
+    .runtime/tools/uv run ruff format ngcc-pilot/adapters/aigis_reference_kem

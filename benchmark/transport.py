@@ -20,7 +20,6 @@ from tools.transport.curl import (
     _open_private_output,
     _parse_response_headers,
     _read_private_output,
-    _safe_environment,
     _TransportParseError,
     parse_curl_stats,
 )
@@ -55,6 +54,8 @@ def send_packet(packet: dict, registered_profile: dict, *, cancellation_check: C
     profile = gateway.resolve_profile(registered_profile["id"])
     if profile != registered_profile:
         raise ContractError("PROFILE_MISMATCH", "Registered TLS binding changed")
+    if profile.get("ngcc") and network_lease is not None:
+        raise ContractError("PROFILE_UNVERIFIED", "NGCC transport requires the local loopback topology")
     binary, ca, client_headers = gateway.client_material(profile["id"])
     store = Store()
     store.directory(store.root)
@@ -78,10 +79,12 @@ def send_packet(packet: dict, registered_profile: dict, *, cancellation_check: C
             "--tlsv1.3",
             "--tls-max",
             "1.3",
+            # Namespace execution must match the installed helper's exact argv.
+            *(["--no-sessionid"] if network_lease is None else []),
             "--curves",
             profile["expected_group"],
             "--tls13-ciphers",
-            "TLS_AES_128_GCM_SHA256",
+            profile.get("cipher", "TLS_AES_128_GCM_SHA256"),
             "--resolve",
             f"localhost:{profile['port']}:" + ("10.231.0.6" if network_lease is not None else "127.0.0.1"),
             "--cacert",
@@ -118,7 +121,9 @@ def send_packet(packet: dict, registered_profile: dict, *, cancellation_check: C
             process_observer({"kind": "curl", "phase": "prepared", "workspace": str(call_dir), "command_sha256": hashlib.sha256(b"\0".join(os.fsencode(arg) for arg in argv) + b"\0").hexdigest()})
         with _open_private_output(call_dir / "curl.stats", call_dir) as output, _open_private_output(call_dir / "curl.stderr", call_dir) as stderr:
             command = network_lease.curl_command(call_dir.name, profile["id"]) if network_lease is not None else argv
-            process = subprocess.Popen(command, cwd=gateway.ROOT, env=_safe_environment(), stdin=subprocess.DEVNULL, stdout=output, stderr=stderr, start_new_session=True, umask=0o077)
+            process = subprocess.Popen(
+                command, cwd=gateway.ROOT, env=gateway.process_environment(profile["id"]), stdin=subprocess.DEVNULL, stdout=output, stderr=stderr, start_new_session=True, umask=0o077
+            )
             try:
                 if network_lease is not None:
                     from .network import wait_client_ready

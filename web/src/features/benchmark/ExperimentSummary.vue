@@ -49,26 +49,22 @@ async function start(): Promise<void> {
           <dd>{{ count * store.repetitions }}</dd>
         </div>
         <div>
-          <dt>计划处理指令</dt>
+          <dt>计划处理消息</dt>
           <dd>{{ count * store.repetitions * 100 }}</dd>
         </div>
       </dl>
-      <p class="lab-callout">签名 → TLS 传输 → 接收端验签</p>
-      <p class="lab-muted my-3">100 条 / 请求 · 新连接 · 串行</p>
-      <p class="lab-muted mb-4" role="status">
+      <p class="lab-callout">TLS 1.3 · 每次新连接 · 串行执行</p>
+      <p v-if="!store.settingsError && !store.datasetError" class="lab-muted my-3" role="status">
         {{
           store.previewLoading
             ? '正在校验配置…'
-            : store.preview?.can_execute
-              ? '组合已校验，可以开始'
-              : '等待有效配置校验'
+            : store.submitReason || (store.preview?.can_execute ? '组合已校验，可以开始' : '等待有效配置校验')
         }}
       </p>
       <NButton class="mb-4" size="small" @click="combinations = true">查看全部组合</NButton>
       <NAlert v-if="store.settingsError || store.datasetError" type="error" class="mb-3">
         {{ store.settingsError ?? store.datasetError }}
       </NAlert>
-      <p v-if="store.submitReason" class="mb-3" role="status">{{ store.submitReason }}</p>
       <Teleport to="body" :disabled="!compact">
         <div :class="{ 'mobile-start': compact }">
           <NButton

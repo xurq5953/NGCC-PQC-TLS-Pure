@@ -75,6 +75,7 @@ describe('three independent experiment routes', () => {
 
   it('moves between distinct pages, preserves settings on back, and opens submitted results', async () => {
     const { store, router, wrapper, open, start } = await render(business);
+    expect(wrapper.find('.lab-navigation, .lab-tabs, .lab-header').exists()).toBe(false);
     expect(wrapper.findComponent(BusinessPage).exists()).toBe(true);
     store.repetitions = 20;
     wrapper.findComponent(BusinessPage).vm.$emit('confirmed');

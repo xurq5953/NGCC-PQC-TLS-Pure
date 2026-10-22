@@ -287,10 +287,6 @@ async function refreshView(): Promise<void> {
 
 <template>
   <main class="pqc-lab" data-testid="pqc-lab">
-    <NAlert type="info">
-      旧版历史只读；可查看原配置、结果和运行证据。
-      <RouterLink :to="newExperimentPath">前往新版创建实验</RouterLink>
-    </NAlert>
     <header class="lab-header">
       <div class="lab-brand">
         <span class="lab-symbol" aria-hidden="true">
@@ -299,12 +295,11 @@ async function refreshView(): Promise<void> {
           <span />
         </span>
         <div>
-          <div class="lab-eyebrow">NGCC · PQC / TLS</div>
           <h1>{{ t('title') }}</h1>
         </div>
       </div>
       <p class="lab-description">{{ t('description') }}</p>
-      <span class="lab-protocol">TLS 1.3</span>
+      <RouterLink :to="newExperimentPath">新建实验 ↗</RouterLink>
     </header>
     <nav class="lab-tabs" role="tablist" :aria-label="t('navigation')">
       <button
@@ -326,7 +321,6 @@ async function refreshView(): Promise<void> {
         {{ t(page) }}
         <span v-if="page === 'results' && experiments.group" class="tab-count">{{ experiments.group.case_count }}</span>
       </button>
-      <span class="lab-tabs-note">{{ t('flow') }}</span>
     </nav>
     <section
       :id="`lab-panel-${activePage}`"

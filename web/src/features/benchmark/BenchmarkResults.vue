@@ -124,36 +124,37 @@ async function selectComparison(value: string): Promise<void> {
 
 <template>
   <section v-if="store.group" class="lab-panel">
-    <div class="mb-4 flex flex-wrap gap-3" data-testid="pqc-result-filters">
-      <NSelect
-        v-for="item in dimensions"
-        :key="item.key"
-        v-model:value="filters[item.key]"
-        multiple
-        clearable
-        filterable
-        :options="choices(item.key)"
-        :placeholder="`筛选${item.label}`"
-        :aria-label="`筛选${item.label}`"
-        class="min-w-44 flex-1"
-      />
-      <NSelect
-        v-model:value="outcome"
-        clearable
-        placeholder="轮次状态"
-        aria-label="轮次状态"
-        :options="[
-          { value: 'success', label: '有成功轮次' },
-          { value: 'failure', label: '有失败或超时' },
-          { value: 'unfinished', label: '有取消或未执行' }
-        ]"
-        class="min-w-44 flex-1"
-      />
-      <NButton @click="resetFilters">清除筛选</NButton>
-    </div>
-    <p class="lab-muted mb-3">
-      显示 {{ visible.length }} / {{ all.length }} 个组合；导出包含完整实验组，不受当前筛选影响。
-    </p>
+    <details class="mb-4">
+      <summary class="cursor-pointer mb-3">筛选组合 · 当前显示 {{ visible.length }} / {{ all.length }}</summary>
+      <div class="mb-4 flex flex-wrap gap-3" data-testid="pqc-result-filters">
+        <NSelect
+          v-for="item in dimensions"
+          :key="item.key"
+          v-model:value="filters[item.key]"
+          multiple
+          clearable
+          filterable
+          :options="choices(item.key)"
+          :placeholder="`筛选${item.label}`"
+          :aria-label="`筛选${item.label}`"
+          class="min-w-44 flex-1"
+        />
+        <NSelect
+          v-model:value="outcome"
+          clearable
+          placeholder="轮次状态"
+          aria-label="轮次状态"
+          :options="[
+            { value: 'success', label: '有成功轮次' },
+            { value: 'failure', label: '有失败或超时' },
+            { value: 'unfinished', label: '有取消或未执行' }
+          ]"
+          class="min-w-44 flex-1"
+        />
+        <NButton @click="resetFilters">清除筛选</NButton>
+      </div>
+    </details>
+    <p class="lab-muted mb-3">导出包含完整实验组，不受当前筛选影响。</p>
     <div class="mb-4 flex flex-wrap gap-3">
       <NSelect v-model:value="axis" :options="axisOptions" class="w-52" />
       <template v-for="item in dimensions" :key="item.key">
@@ -176,9 +177,12 @@ async function selectComparison(value: string): Promise<void> {
       <NButton :loading="exporting" @click="exportData('json')">导出组JSON</NButton>
     </div>
     <NAlert v-if="exportError" type="error" class="mb-3">{{ exportError }}</NAlert>
-    <p class="mb-3 text-gray-500">
-      分析与导出只读取已有样本。P50/P95使用nearest-rank；小于20个有效样本，仅作实验观察，不移除离群值。
-    </p>
+    <details class="mb-3 lab-muted">
+      <summary class="cursor-pointer">统计口径</summary>
+      <p class="mt-2">
+        分析与导出只读取已有样本。P50/P95使用nearest-rank；小于20个有效样本，仅作实验观察，不移除离群值。
+      </p>
+    </details>
     <NTabs v-model:value="tab" type="line" animated>
       <NTabPane name="overall" tab="图表比较" display-directive="show:lazy">
         <BenchmarkComparison :rows="visible" @select="selectComparison" />

@@ -27,6 +27,12 @@ const families = computed(() =>
     items: visible.value.filter(item => item.selection.algorithm_id === name)
   }))
 );
+const unavailableSelected = computed(() =>
+  store.selectedSignatures.some(
+    sig =>
+      !store.options?.signatures.find(item => signatureKey(item.selection) === signatureKey(sig))?.capability.available
+  )
+);
 function selected(value: AlgorithmSelection): boolean {
   return store.selectedSignatures.some(item => signatureKey(item) === signatureKey(value));
 }
@@ -137,27 +143,29 @@ const choiceSections = computed(() => [
         </section>
       </div>
       <NEmpty v-if="!families.length && !store.optionsLoading" description="没有匹配的算法；已选配置保持不变" />
-      <div class="lab-divider" />
-      <div class="lab-toolbar">
-        <span class="lab-muted">已选签名</span>
-        <NButton text size="small" :disabled="store.starting" @click="store.selectedSignatures = []">清空</NButton>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <NTag
-          v-for="sig in store.selectedSignatures"
-          :key="signatureKey(sig)"
-          :closable="!store.starting"
-          @close="toggle(sig, false)"
-        >
-          {{ sig.algorithm_id }} {{ sig.parameter_set_id }} · {{ sig.implementation_id
-          }}{{
-            !store.options?.signatures.find(item => signatureKey(item.selection) === signatureKey(sig))?.capability
-              .available
-              ? ' · 已失效'
-              : ''
-          }}
-        </NTag>
-      </div>
+      <details class="mt-4" :open="Boolean(search || security) || unavailableSelected">
+        <summary class="cursor-pointer lab-muted">查看 / 移除已选项</summary>
+        <div class="lab-toolbar">
+          <span class="lab-muted">已选签名</span>
+          <NButton text size="small" :disabled="store.starting" @click="store.selectedSignatures = []">清空</NButton>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <NTag
+            v-for="sig in store.selectedSignatures"
+            :key="signatureKey(sig)"
+            :closable="!store.starting"
+            @close="toggle(sig, false)"
+          >
+            {{ sig.algorithm_id }} {{ sig.parameter_set_id }} · {{ sig.implementation_id
+            }}{{
+              !store.options?.signatures.find(item => signatureKey(item.selection) === signatureKey(sig))?.capability
+                .available
+                ? ' · 已失效'
+                : ''
+            }}
+          </NTag>
+        </div>
+      </details>
     </section>
     <section v-for="section in choiceSections" :key="section.kind" class="lab-panel">
       <header class="lab-section-heading">
@@ -181,7 +189,7 @@ const choiceSections = computed(() => [
           >
             {{ item.label }}
           </NCheckbox>
-          <p>{{ item.id }}</p>
+          <p v-if="item.id !== item.label">{{ item.id }}</p>
           <p>{{ item.available ? '绑定已验证' : (item.reason ?? '暂不可用') }}</p>
         </div>
       </div>
@@ -199,6 +207,7 @@ const choiceSections = computed(() => [
 
 <style scoped>
 .signature-family {
+  align-self: start;
   min-width: 0;
   border: 1px solid var(--lab-border);
   border-radius: 8px;

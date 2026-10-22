@@ -4,7 +4,7 @@ import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
 import * as api from '@/service/pqc/benchmark-api';
 const show = defineModel<boolean>('show', { default: false });
 const store = usePqcExperimentStore();
-const props = defineProps<{ formatPayload?: (value: string) => string }>();
+const props = defineProps<{ formatPayload?: (value: string) => string; payment?: boolean }>();
 const deleting = ref<string | null>(null);
 const detailId = ref<string | null>(null);
 const detailPage = ref<Awaited<ReturnType<typeof api.dataset>> | null>(null);
@@ -63,27 +63,34 @@ async function remove(id: string): Promise<void> {
         "
       >
         <NSpace>
-          <NRadio value="auto">开始时自动生成</NRadio>
+          <NRadio value="auto">自动生成</NRadio>
           <NRadio value="existing">已有数据</NRadio>
         </NSpace>
       </NRadioGroup>
-      <p class="mb-3">每组使用一份100条数据。通用自动数据每条256 B。</p>
+      <p v-if="store.datasetSource === 'auto'" class="mb-4">
+        {{ payment ? '确认业务设置时生成 100 条模拟付款指令。' : '实验开始时生成 100 条测试消息，每条 256 B。' }}
+      </p>
+      <h3 class="mb-3 font-medium">已有数据</h3>
       <NInput
         v-model:value="store.datasetQuery"
         placeholder="搜索数据名称"
         class="mb-3"
         @update:value="() => store.loadDatasets(1)"
       />
-      <NInput
-        v-model:value="store.datasetName"
-        :maxlength="64"
-        :disabled="store.starting || store.creating"
-        placeholder="数据名称（选填）"
-        class="mb-3"
-      />
-      <NButton :loading="store.creating" :disabled="store.starting || store.creating" class="mb-4" @click="create">
-        新建并选用
-      </NButton>
+      <details class="mb-4">
+        <summary class="mb-3 cursor-pointer">新建通用测试数据</summary>
+        <p class="mb-3 text-gray-500">生成 100 条通用消息，每条 256 B。</p>
+        <NInput
+          v-model:value="store.datasetName"
+          :maxlength="64"
+          :disabled="store.starting || store.creating"
+          placeholder="数据名称（选填）"
+          class="mb-3"
+        />
+        <NButton :loading="store.creating" :disabled="store.starting || store.creating" class="mb-4" @click="create">
+          新建并选用
+        </NButton>
+      </details>
       <NAlert v-if="store.datasetError" type="error" class="mb-3">{{ store.datasetError }}</NAlert>
       <NSpin :show="store.datasetsLoading">
         <div v-for="item in store.datasets" :key="item.dataset_id" class="mb-4 border-b border-gray-200 pb-3">
@@ -107,7 +114,7 @@ async function remove(id: string): Promise<void> {
             </NPopconfirm>
           </NSpace>
         </div>
-        <NEmpty v-if="!store.datasets.length" description="暂无数据，开始时可自动生成" />
+        <NEmpty v-if="!store.datasets.length" description="暂无匹配数据，可使用自动生成" />
       </NSpin>
       <NPagination
         :page="store.datasetPage"

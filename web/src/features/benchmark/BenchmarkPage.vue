@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, onActivated, onBeforeUnmount, onDeactivated, onMounted, watch } from 'vue';
+import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, watch } from 'vue';
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
 import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
 import SettingsPage from './SettingsPage.vue';
@@ -22,7 +22,6 @@ const props = withDefaults(
 );
 const route = useRoute();
 const router = useRouter();
-const preparing = ref(false);
 let viewActive = false;
 const paymentEnabled = import.meta.env.VITE_PQC_PAYMENT_ENABLED !== 'false';
 const paths = {
@@ -117,34 +116,11 @@ onBeforeUnmount(release);
 </script>
 
 <template>
-  <LabShell title="后量子密码实验台" description="从业务配置到真实链路，比较每一项实验结果。">
-    <template #navigation>
-      <div class="lab-tabs" aria-label="实验步骤">
-        <button
-          v-for="(label, key) in {
-            business: paymentEnabled ? '模拟付款' : '业务数据',
-            tls: 'TLS 设置',
-            results: '实验驾驶舱'
-          }"
-          :key="key"
-          type="button"
-          :aria-current="props.page === key ? 'step' : undefined"
-          :disabled="store.starting || preparing"
-          @click="router.push(destination(key))"
-        >
-          <span>{{ { business: '01', tls: '02', results: '03' }[key] }}</span>
-          {{ label }}
-        </button>
-        <button class="lab-tab-action" type="button" :disabled="store.starting || preparing" @click="newExperiment">
-          新建实验 ↗
-        </button>
-      </div>
-    </template>
+  <LabShell>
     <BusinessPage
       v-if="step === 1"
       :format-payload="formatPayload"
       :prepare-dataset="prepareDataset"
-      @busy="preparing = $event"
       @confirmed="confirmBusiness"
     />
     <SettingsPage
@@ -162,11 +138,13 @@ onBeforeUnmount(release);
     <section v-if="step === 3" data-testid="pqc-results-explorer">
       <header class="lab-page-heading">
         <div>
-          <span class="lab-kicker">RESULTS EXPLORER</span>
-          <h2>实验驾驶舱</h2>
-          <p>选择实验组，在同一批次下比较签名、密钥建立、身份认证与网络条件。</p>
+          <h2>实验结果</h2>
+          <p>选择实验组，对比各组合指标或查看调用明细。</p>
         </div>
-        <NButton :loading="store.historyLoading" @click="store.loadHistory()">刷新历史</NButton>
+        <NSpace>
+          <NButton :loading="store.historyLoading" @click="store.loadHistory()">刷新历史</NButton>
+          <NButton type="primary" :disabled="store.starting" @click="newExperiment">新建实验</NButton>
+        </NSpace>
       </header>
       <div class="lab-results-layout">
         <aside class="lab-panel">
@@ -181,7 +159,9 @@ onBeforeUnmount(release);
               :aria-current="route.query.group_id === item.group_id ? 'true' : undefined"
               @click="open(item.group_id)"
             >
-              {{ item.created_at }}
+              <time :datetime="item.created_at">
+                {{ new Date(item.created_at).toLocaleString('zh-CN', { hour12: false }) }}
+              </time>
               <small>{{ item.case_count }} 个组合 · {{ statusLabels[item.status] ?? item.status }}</small>
               <small>{{ item.group_id.slice(0, 8) }} · {{ item.planned_repeats }} 次调用</small>
             </button>

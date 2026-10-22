@@ -24,17 +24,22 @@ const server = await createServer({
   resolve: { alias: [
     { find: /^.*(?:\/|^)control-api$/, replacement: path.join(fixture, 'control.js') },
     { find: '@/store/modules/theme', replacement: 'virtual:review-theme' },
+    { find: '@/locales', replacement: 'virtual:review-locales' },
     { find: '@', replacement: path.join(root, 'web/src') }
   ] },
   plugins: [vue(), uno({ configFile: false, presets: [presetWind3()] }), {
     name: 'review-only-dependencies',
     resolveId(id) {
       if (id === 'virtual:review-theme') return '\0review-theme';
+      if (id === 'virtual:review-locales') return '\0review-locales';
       if (!id.startsWith('.') && !id.startsWith('/') && !id.startsWith('\0') && !id.startsWith('virtual:')) {
         try { return require.resolve(id); } catch { /* Vite resolves workspace source files. */ }
       }
     },
-    load(id) { if (id === '\0review-theme') return 'export const useThemeStore = () => ({ darkMode: false, themeColor: "#2455db" });'; }
+    load(id) {
+      if (id === '\0review-theme') return 'export const useThemeStore = () => ({ darkMode: false, themeColor: "#2455db" });';
+      if (id === '\0review-locales') return `import messages from ${JSON.stringify(path.join(root, 'web/src/locales/langs/zh-cn.ts'))}; export const $t = key => key.split('.').reduce((value, part) => value[part], messages);`;
+    }
   }],
   server: { host: '127.0.0.1', port: 0, fs: { allow: [root] } },
   define: { 'import.meta.env.VITE_PQC_LEGACY_HISTORY_ENABLED': JSON.stringify('false'), 'import.meta.env.VITE_PQC_PAYMENT_ENABLED': JSON.stringify(pure ? 'false' : 'true') }
@@ -54,6 +59,8 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   const shot = async name => {
+    await expect(page.getByRole('link', { name: '后量子密码实验台' })).toHaveCount(1);
+    await expect(page.locator('.pqc-lab .lab-header, .pqc-lab .lab-tabs, .pqc-lab nav')).toHaveCount(0);
     await expect(page.locator('.n-spin-body:visible')).toHaveCount(0);
     // Naive UI updates its tab wrapper height after the transition callback.
     await page.waitForTimeout(350);
@@ -62,7 +69,25 @@ try {
   const noOverflow = async () => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.goto(`${origin}${pure ? '/pqc/benchmark' : '/pqc/payment/workbench'}`);
   await expect(page.getByTestId('pqc-business-next')).toBeEnabled({ timeout: 60000 });
+  await expect(page.getByRole('navigation', { name: '实验导航' })).toHaveCount(0);
+  await expect(page.locator('.pqc-lab .lab-header, .pqc-lab .lab-tabs')).toHaveCount(0);
+  await expect(page.locator('.n-input-number input')).toHaveCount(0);
+  await page.getByText('自定义', { exact: true }).click();
+  await expect(page.locator('.n-input-number input')).toHaveCount(1);
+  await page.locator('.n-input-number input').fill('7');
+  await page.locator('.n-input-number input').blur();
+  await expect(page.getByText('每组合计划处理 700 条', { exact: false })).toBeVisible();
+  await page.getByText('5 次', { exact: true }).click();
+  await expect(page.locator('.n-input-number input')).toHaveCount(0);
   await shot('business-desktop');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await noOverflow();
+  await shot('business-mobile');
+  await page.getByRole('button', { name: '查看 / 选择数据' }).click();
+  await expect(page.getByText('新建通用测试数据', { exact: true })).toBeVisible();
+  await shot('datasets-mobile');
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByTestId('pqc-business-next').click();
   await expect(page).toHaveURL(/\/pqc\/benchmark(?:\?step=tls)?$/);
   await expect(page.getByTestId('pqc-signature-cards')).toBeVisible();
@@ -70,6 +95,9 @@ try {
   await expect(page.getByTestId('pqc-experiment-start')).toBeEnabled();
   await noOverflow();
   await shot('settings-desktop');
+  await page.getByRole('button', { name: '查看全部组合' }).click();
+  await shot('combinations-desktop');
+  await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByTestId('pqc-experiment-start')).toBeInViewport();
   await noOverflow();
@@ -84,6 +112,9 @@ try {
   await page.getByText('条形对比', { exact: true }).click();
   await expect(page.getByTestId('pqc-experiment-chart').locator('svg')).toBeVisible();
   await shot('results-bars');
+  await page.getByText('阶段分析', { exact: true }).click();
+  await shot('stages-desktop');
+  await page.getByText('图表比较', { exact: true }).click();
   await page.getByText('矩阵热图', { exact: true }).click();
   await page.locator('.heatmap-cell').first().click();
   await expect(page.getByTestId('pqc-sample-details')).toBeVisible();
@@ -99,6 +130,8 @@ try {
   await page.getByText('图表比较', { exact: true }).click();
   await noOverflow();
   await shot('results-mobile');
+  await page.getByRole('button', { name: '新建实验', exact: true }).click();
+  await expect(page.getByTestId('pqc-business-next')).toBeVisible();
   const calls = await page.evaluate(() => window.__reviewCalls);
   assert.equal(calls.filter(call => call.method === 'post' && call.url.endsWith('/experiments')).length, 1);
   assert.equal(calls.filter(call => call.url.includes('/api/pqc/v1/') && !call.url.includes('/bench/')).length, 0);

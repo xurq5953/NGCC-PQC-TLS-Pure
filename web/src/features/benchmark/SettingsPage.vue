@@ -20,7 +20,6 @@ useResizeObserver(container, entries => {
   <main ref="container" class="benchmark-settings" data-testid="pqc-experiment-settings">
     <header class="lab-page-heading">
       <div>
-        <span class="lab-kicker">EXPERIMENT SETTINGS</span>
         <h2>配置一组可比较的实验</h2>
         <p class="mt-2 text-gray-500">选择签名算法、密钥建立、身份认证与网络环境，自动展开全部组合。</p>
       </div>
@@ -94,17 +93,6 @@ useResizeObserver(container, entries => {
               {{ id }} · 已失效
             </NTag>
           </div>
-        </section>
-        <section class="lab-panel">
-          <header class="lab-section-heading">
-            <span class="lab-number">05</span>
-            <div>
-              <h3>TLS 协议</h3>
-              <p>固定连接策略，保持实验条件一致。</p>
-            </div>
-          </header>
-          <NSelect value="1.3" :options="[{ label: 'TLS 1.3', value: '1.3' }]" disabled />
-          <p class="mt-2 text-gray-500">当前执行环境仅支持 TLS 1.3；每次调用建立新连接。</p>
         </section>
         <NButton :disabled="store.starting" @click="emit('back')">上一步：业务数据</NButton>
       </div>

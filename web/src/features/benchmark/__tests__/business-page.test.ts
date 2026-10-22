@@ -18,6 +18,8 @@ function render(prepareDataset = vi.fn<() => Promise<boolean>>().mockResolvedVal
         NSpace: { template: '<div><slot /></div>' },
         NAlert: { template: '<div><slot /></div>' },
         NInputNumber: true,
+        NRadioGroup: { template: '<div><slot /></div>' },
+        NRadioButton: true,
         NButton: { props: ['disabled'], template: '<button :disabled="disabled"><slot /></button>' }
       }
     }

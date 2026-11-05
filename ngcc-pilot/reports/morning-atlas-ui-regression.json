@@ -1,0 +1,83 @@
+{
+  "status": "pass",
+  "method": "tls-curl-v1",
+  "business_message_signature": false,
+  "tls_signature": "auth-ngcc-morning-atlas-reference-iccs",
+  "real_login": true,
+  "menu_response_ms": 239,
+  "submission_ms": 643,
+  "independent_selection": true,
+  "business_requires_no_catalog": true,
+  "preview_requests_before_start": 0,
+  "simulation_button_first_render": true,
+  "generated_synthetic_items": 100,
+  "group_id": "7b0db41d-9331-499a-9fb7-8e5142aaeb13",
+  "confirmed_count": 100,
+  "final_status": "completed",
+  "progress_observations": [
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 10,
+      "phase": "tls",
+      "total_repeats": 1
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 10,
+      "phase": "tls",
+      "total_repeats": 1
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 20,
+      "phase": "connection",
+      "total_repeats": 1
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 20,
+      "phase": "transport",
+      "total_repeats": 1
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 20,
+      "phase": "transport",
+      "total_repeats": 1
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 20,
+      "phase": "transport",
+      "total_repeats": 1
+    },
+    {
+      "attempted_repeats": 1,
+      "completed_repeats": 1,
+      "failed_attempts": 0,
+      "percent": 100,
+      "phase": "completed",
+      "total_repeats": 1
+    }
+  ],
+  "page_errors": [],
+  "created_experiments": 1,
+  "tls_kem": "ke-ngcc-amoeba-reference-iccs",
+  "tls_mode": "pure_pqc",
+  "pqc_ca": true,
+  "signature_uses_iccs": true,
+  "kem_uses_iccs": true,
+  "validation_report_sha256": "3420a5ecb09516961ec60f8e0ec948e730f8da27dd52585e262a7b0930a30539"
+}

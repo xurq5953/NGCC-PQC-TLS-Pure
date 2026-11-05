@@ -33,19 +33,19 @@
 在PowerShell通过原生命周期启动/停止/查看：
 
 ```powershell
-wsl -d Ubuntu-24.04 -- bash -lc 'cd /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS; .runtime/tools/just --justfile deploy/phase1/Justfile operate start'
+./experiment.ps1 start
 # 将start替换为restart、stop或status执行对应操作
 ```
 
 WSL内也可直接执行`./experiment.sh start`、`restart`、`stop`或`status`。健康实例重复start直接复用；组件提前退出时先安全停止，再启动一次。restart用于安全停止后部署当前源码，构建过期时自动更新并保留旧构建。worker取得执行锁并完成恢复后才接收新实验；stop先取消活动组并等待明确终态，保留结果。重启WSL后的失效基准网关记录会在进程、配置、监听端口及Unix socket归属核验通过后保留归档；不会按PID盲目结束进程或删除结果。存在活进程、被复用PID或归属变化时仍阻止启动并保留现场。
 
-受控启动会通过已安装的固定helper恢复`/run/ngcc-network-lab`，并仅在内核、模块SHA256和source version匹配时加载已安装的netem模块；不更换启动内核或主机路由。首次安装或更新已审核helper时使用：
+点击「开始实验」后，worker 会检查隔离网络环境。运行目录或 netem 模块缺失时，会通过已安装的固定 helper 恢复 `/run/ngcc-network-lab` 和已安装的 netem 模块，校验内核版本、模块 SHA256 和 source version。首次安装或更新已审核 helper 时使用：
 
 ```powershell
 wsl -d Ubuntu-24.04 --user root -- bash -lc 'cd /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS; .runtime/tools/just --justfile scripts/network_lab/Justfile install-reviewed'
 ```
 
-`PQC_PAYMENT_ENABLED/PQC_LEGACY_HISTORY_ENABLED`控制后端可选装配；对应前端构建变量为`VITE_PQC_PAYMENT_ENABLED/VITE_PQC_LEGACY_HISTORY_ENABLED`。关闭后需用原受控流程构建和启动同一组设置，不能只隐藏菜单。独立运行的真实导入阻断和bundle检查记录在F02/F04 handoff。
+公开实验启动入口只装配新版历史。`PQC_PAYMENT_ENABLED` 控制付款业务装配，对应前端构建变量为 `VITE_PQC_PAYMENT_ENABLED`。
 
 开发验收脚本在WSL仓库根目录通过项目uv运行；使用原私有虚拟环境：
 

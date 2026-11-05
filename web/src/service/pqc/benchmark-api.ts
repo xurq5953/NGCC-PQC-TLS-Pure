@@ -13,6 +13,7 @@ export interface Choice {
   available: boolean;
   collection?: string;
   reason?: string | null;
+  runtime_issue?: string | null;
   family?: string;
   parameter_set?: string;
   security_level?: number | null;
@@ -20,6 +21,9 @@ export interface Choice {
   security_level_basis?: string | null;
   modes?: ('pure_pqc' | 'hybrid')[];
   classical_groups?: string[];
+  uses_iccs?: boolean;
+  hash_backend?: string;
+  validation_status?: 'experimental' | 'verified' | 'unavailable';
 }
 export type AdaptationStatus = 'pass' | 'fail' | 'blocked' | 'not_run';
 export interface NgccAlgorithm {
@@ -96,6 +100,9 @@ export interface Summary {
   throughput_reason: string | null;
   planned_repeats: number;
   started_repeats: number;
+  statistical_repeats?: number;
+  excluded_attempts?: number;
+  statistics_scope?: string;
   success: number;
   failed: number;
   timeout: number;
@@ -117,17 +124,43 @@ export interface Case {
   key_establishment_id: string;
   tls_authentication_id: string;
   network_profile_id: string;
+  network_profile?: {
+    delay_ms_per_direction?: number;
+    loss_percent_per_direction?: number;
+    rate_mbit_per_direction?: number | null;
+  };
   summary: Summary;
 }
 export interface Group {
   group_id: string;
   status: string;
-  progress?: { phase: string; percent: number; completed_repeats: number; total_repeats: number };
+  progress?: {
+    phase: string;
+    percent: number;
+    completed_repeats: number;
+    total_repeats: number;
+    attempted_repeats?: number;
+    failed_attempts?: number;
+  };
   current: { repeat_index: number } | null;
   error: { error_code: string; message: string } | null;
   summary: Summary;
   cases: Case[];
-  config: { draft: Draft; dataset: Dataset; method: string };
+  config: {
+    draft: Draft;
+    dataset: Dataset;
+    method: string;
+    environment?: {
+      tls_preparation_failures?: {
+        profile_id: string;
+        tls_authentication_id: string;
+        key_establishment_id: string;
+        attempt_index: number;
+        stage: string;
+        error: { error_code: string; message: string };
+      }[];
+    };
+  };
 }
 export interface History {
   group_id: string;
@@ -184,12 +217,12 @@ export const exportGroup = (id: string, representation: 'csv' | 'json') =>
   });
 export const history = (page = 1, scope?: PqcRequestOptions) =>
   control<Page<History>>({ ...config, url: `${root}/experiments`, params: { page } }, scope);
-export const samples = (id: string, page = 1, scope?: PqcRequestOptions, case_id?: string | null) =>
+export const samples = (id: string, page = 1, scope?: PqcRequestOptions, case_id?: string | null, page_size?: number) =>
   control<Page<Record<string, unknown>>>(
     {
       ...config,
       url: `${root}/experiments/${encodeURIComponent(id)}/samples`,
-      params: { page, case_id: case_id ?? undefined }
+      params: { page, case_id: case_id ?? undefined, page_size }
     },
     scope
   );

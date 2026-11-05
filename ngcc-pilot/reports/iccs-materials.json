@@ -1,0 +1,244 @@
+{
+  "results": [
+    {
+      "id": "aigis-sig-plus-i-sha3",
+      "family": "Aigis-Sig+",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "bit-128-shake",
+      "family": "BiT",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "cedrus-c-reference-iccs",
+      "family": "cedrus+c",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "cedrus-reference-iccs",
+      "family": "cedrus-α",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "chinith-reference-iccs",
+      "family": "Chinith",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "compass-sig-128-shake",
+      "family": "COMPASS-SIG",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "cs-reference-iccs",
+      "family": "CS",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "darts-128-shake",
+      "family": "DARTS",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "dove-reference-iccs",
+      "family": "DOVE",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "facto-dsa-reference-iccs",
+      "family": "Facto-DSA",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "flextree-reference-iccs",
+      "family": "Flextree",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "galas-signature-reference-iccs",
+      "family": "Galas Signature",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "greatwall-128f-sha3",
+      "family": "GreatWall",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "lynxer-160f-shake",
+      "family": "Lynxer",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "morning-atlas-reference-iccs",
+      "family": "MORNING-ATLAS",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": "Signed-message length and writable verification-buffer conversion corrected in external adapter; original algorithm sources unchanged.",
+      "module_sha256": "fd373f94c755916c45531a7a6006204baaeed96bf7c1c035193b8b962daf432e"
+    },
+    {
+      "id": "octarine-reference-iccs",
+      "family": "Octarine",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "ops-digital-signature-algorithm-reference-iccs",
+      "family": "OPS Digital Signature Algorithm",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": "CA CN and TLS/X509 internal name lengths corrected; original algorithm module unchanged.",
+      "module_sha256": "389cb9b65871108e39a8be0565fb43580ee4f032e7677caf27a4f8647de3c246"
+    },
+    {
+      "id": "origami-reference-iccs",
+      "family": "Origami",
+      "status": "fail",
+      "exit_code": 1,
+      "detail": "Traceback (most recent call last):\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build.py\", line 540, in <module>\n    main()\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build.py\", line 479, in main\n    print(json.dumps({\"identity\": identity, \"prepared\": bool(prepare([identity]))}))\n                                                             ^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/profiles/tls/reference_materials.py\", line 164, in prepare\n    command(\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/profiles/tls/reference_materials.py\", line 36, in command\n    raise ContractError(\"PROFILE_UNVERIFIED\", \"Reference OpenSSL certificate operation failed: \" + result.stderr.decode(errors=\"replace\")[-700:])\ntools.contracts.errors.ContractError: Reference OpenSSL certificate operation failed: 40CC9839157F0000:error:4000000C:lib(128):oqs_sig_sign:reason(12):/tmp/ngcc-tls-reference-provider-l1sqig3c/sources/oqs-provider/oqsprov/oqs_sig.c:325:\n40CC9839157F0000:error:06880006:asn1 encoding routines:ASN1_item_sign_ctx:EVP lib:../../sources/openssl/crypto/asn1/a_sign.c:274:\n\n"
+    },
+    {
+      "id": "phoenix-shake-128f",
+      "family": "Phoenix",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "qingluan-reference-iccs",
+      "family": "QingLuan",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "resolved-alpha-160f-shake",
+      "family": "ReSolveD-alpha",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "rhyme-shake-128",
+      "family": "Rhyme",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "shuttle-128-sha3",
+      "family": "shuttle",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "sigurd-reference-iccs",
+      "family": "Sigurd",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "sqisign2d2-reference-iccs",
+      "family": "SQIsign2D2",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "sqisign2d-push12-lvl1-shake",
+      "family": "SQIsign2D-push12",
+      "status": "fail",
+      "exit_code": 1,
+      "detail": "Traceback (most recent call last):\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build.py\", line 540, in <module>\n    main()\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build.py\", line 479, in main\n    print(json.dumps({\"identity\": identity, \"prepared\": bool(prepare([identity]))}))\n                                                             ^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/profiles/tls/reference_materials.py\", line 163, in prepare\n    command(*key_args, \"-out\", str(root_key))\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/profiles/tls/reference_materials.py\", line 36, in command\n    raise ContractError(\"PROFILE_UNVERIFIED\", \"Reference OpenSSL certificate operation failed: \" + result.stderr.decode(errors=\"replace\")[-700:])\ntools.contracts.errors.ContractError: Reference OpenSSL certificate operation failed: openssl: /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/more_signatures/upstream/SQIsign2D-push12/Implementations/sqisign2d_lvl1/src/sqisign.c:439: secret_key_encode: Assertion `!ibz_cmp(&gcd, &ibz_const_one)' failed.\n\n"
+    },
+    {
+      "id": "sqisigntriangle-reference-iccs",
+      "family": "SQIsignTriangle",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "sydo-reference-iccs",
+      "family": "SYDO",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "tins-reference-iccs",
+      "family": "Tins",
+      "status": "fail",
+      "exit_code": 1,
+      "detail": "line 540, in <module>\n    main()\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build.py\", line 479, in main\n    print(json.dumps({\"identity\": identity, \"prepared\": bool(prepare([identity]))}))\n                                                             ^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/profiles/tls/reference_materials.py\", line 185, in prepare\n    command(\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/profiles/tls/reference_materials.py\", line 36, in command\n    raise ContractError(\"PROFILE_UNVERIFIED\", \"Reference OpenSSL certificate operation failed: \" + result.stderr.decode(errors=\"replace\")[-700:])\ntools.contracts.errors.ContractError: Reference OpenSSL certificate operation failed: Warning: CSR self-signature does not match the contents\nCertificate request self-signature did not match the contents\n40ACDD64937F0000:error:4000000E:lib(128):oqs_sig_verify:reason(14):/tmp/ngcc-tls-reference-provider-l1sqig3c/sources/oqs-provider/oqsprov/oqs_sig.c:465:\n40ACDD64937F0000:error:06880006:asn1 encoding routines:ASN1_item_verify_ctx:EVP lib:../../sources/openssl/crypto/asn1/a_verify.c:219:\n40ACDD64937F0000:error:4000000E:lib(128):oqs_sig_verify:reason(14):/tmp/ngcc-tls-reference-provider-l1sqig3c/sources/oqs-provider/oqsprov/oqs_sig.c:465:\n40ACDD64937F0000:error:06880006:asn1 encoding routines:ASN1_item_verify_ctx:EVP lib:../../sources/openssl/crypto/asn1/a_verify.c:219:\n\n"
+    },
+    {
+      "id": "trine-balanced-i-sha3",
+      "family": "TRINE",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "tsuov-reference-iccs",
+      "family": "TSUOV",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "uvw-signature-reference-iccs",
+      "family": "UVW signature",
+      "status": "timeout",
+      "exit_code": null,
+      "detail": ""
+    },
+    {
+      "id": "vdoo-reference-iccs",
+      "family": "VDOO",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    },
+    {
+      "id": "yuanyang-dsa-reference-iccs",
+      "family": "YuanYang.DSA",
+      "status": "pass",
+      "exit_code": 0,
+      "detail": ""
+    }
+  ]
+}

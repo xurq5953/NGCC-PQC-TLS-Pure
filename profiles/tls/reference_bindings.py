@@ -34,6 +34,8 @@ def bindings() -> list[dict]:
                     "classical_group": classic,
                     "reference": True,
                     "ngcc": sig["collection"] == "NGCC" or kem["collection"] == "NGCC",
+                    "uses_iccs": bool(sig.get("uses_iccs") or kem.get("uses_iccs")),
+                    "experimental_signature": sig.get("validation_status") == "experimental",
                     "port": 28000 + si * 256 + ki * 4 + variant,
                     "server_name": "localhost",
                     "expected_group": group,

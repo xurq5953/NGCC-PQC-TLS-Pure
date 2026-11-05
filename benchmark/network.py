@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import stat
 import subprocess
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Literal, overload
 
@@ -39,25 +41,36 @@ def call(operation: str, *arguments: str, text: bool = False) -> dict | str:
         raise ContractError("PROFILE_UNVERIFIED", "Network helper is not the owned fixed entry")
     process = subprocess.Popen([str(HELPER), operation, *arguments], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
     try:
-        output, _diagnostic = process.communicate(timeout=20)
+        output, diagnostic = process.communicate(timeout=20)
     except subprocess.TimeoutExpired:
         stop_group(process, kind="benchmark-network-operation")
         raise ContractError("RECOVERY_REQUIRED", "Controlled network operation exceeded its deadline") from None
+    if operation == "capabilities" and not text and process.returncode == 2 and diagnostic.strip() == b'{"error":"STATE_UNAVAILABLE"}':
+        return {"available": False, "reason": "STATE_UNAVAILABLE", "topology": "loopback-v1"}
     if process.returncode or len(output) > 1024 * 1024:
         raise ContractError("RECOVERY_REQUIRED", "Controlled network operation failed; owned resources are preserved for inspection")
     return output.decode() if text else json.loads(output)
 
 
-def capability() -> dict:
+def capability(*, restore_runtime: bool = False) -> dict:
     try:
         facts = call("capabilities")
+        reason = facts.get("reason")
+        state_unavailable = reason == "STATE_UNAVAILABLE"
+        module_unavailable = reason == "NETEM_KERNEL_MODULE_UNAVAILABLE" and facts.get("helper_version") == "network-lab-3"
+        if restore_runtime and not facts["available"] and (state_unavailable or module_unavailable):
+            facts = prepare_runtime()
+        elif state_unavailable:
+            return facts
+        if facts.get("helper_version") not in {"network-lab-2", "network-lab-3"}:
+            return {"available": False, "reason": "NETWORK_HELPER_UPDATE_REQUIRED", "topology": "loopback-v1"}
         return {**facts, "reason": None if facts["available"] else facts.get("reason")}
     except (OSError, ValueError, subprocess.SubprocessError, ContractError):
         return {"available": False, "reason": "OWNED_NETWORK_HELPER_UNAVAILABLE", "topology": "loopback-v1"}
 
 
 def prepare_runtime() -> dict:
-    """Explicit service-start restoration of the installed fixed boot state."""
+    """Restore the installed fixed boot state through the reviewed helper."""
     facts = call("prepare-runtime")
     if facts.get("available") is not True or facts.get("topology") != "namespaces-v1":
         raise ContractError("PROFILE_UNVERIFIED", "The fixed network runtime did not become available")
@@ -93,58 +106,89 @@ def wait_client_ready(process: subprocess.Popen, argv: list[str]) -> None:
 
 
 class NamespaceLease:
-    def __init__(self, group_id: str, store: Store) -> None:
+    def __init__(self, group_id: str, store: Store, *, namespaced: bool = True, cancelled: Callable[[], bool] | None = None) -> None:
         self.group_id, self.store = uuid_text(group_id), store
         self.root = store.group_path(group_id) / "network"
         self.process: subprocess.Popen | None = None
         self.created = False
+        self.namespaced = namespaced
+        self.cancelled = cancelled
+
+    def _check_cancelled(self) -> None:
+        if self.cancelled is not None and self.cancelled():
+            raise ContractError("CANCELLED", "Experiment gateway preparation cancelled")
 
     def start(self) -> None:
-        if capability()["available"] is not True:
+        if self.namespaced and capability()["available"] is not True:
             raise ContractError("PROFILE_UNVERIFIED", "Real namespace/netem environment is unavailable")
         self.store.directory(self.root)
-        configuration = gateway.namespace_configuration(self.group_id)
+        configuration = gateway.namespace_configuration(self.group_id) if self.namespaced else gateway.namespace_configuration(self.group_id, namespaced=False)
         self.store.write(self.root / "nginx.conf", configuration)
+        argv = [str(gateway.runtime_binary("nginx/sbin/nginx")), "-p", str(self.root) + "/", "-c", str(self.root / "nginx.conf")]
+        self.store.write_json(self.root / "server-command.json", {"argv": argv})
         for name in ("error.log", "access.jsonl"):
             if not (self.root / name).exists():
                 self.store.write(self.root / name, b"")
         self.store.directory(self.root / "client-body")
-        self.store.write_json(self.root / "lease.json", {"group_id": self.group_id, "created": True, "closed": False, "identity": None})
+        record = {"group_id": self.group_id, "created": True, "closed": False, "identity": None, "namespaced": self.namespaced, "configuration_sha256": hashlib.sha256(configuration).hexdigest()}
+        self.store.write_json(self.root / "lease.json", record)
         self.created = True
-        call("create", self.group_id)
-        self.store.write_json(self.root / "lease.json", {"group_id": self.group_id, "created": True, "closed": False, "identity": None})
+        if self.namespaced:
+            call("create", self.group_id)
         with (self.root / "error.log").open("ab") as output:
-            self.process = subprocess.Popen([str(HELPER), "server", self.group_id], cwd=gateway.ROOT, stdin=subprocess.DEVNULL, stdout=output, stderr=output, start_new_session=True, umask=0o077)
-        deadline = time.monotonic() + 10
+            command = [str(HELPER), "server", self.group_id] if self.namespaced else argv
+            self.process = subprocess.Popen(
+                command, cwd=gateway.ROOT, env=None if self.namespaced else gateway.process_environment(), stdin=subprocess.DEVNULL, stdout=output, stderr=output, start_new_session=True, umask=0o077
+            )
+        deadline = time.monotonic() + gateway.GATEWAY_START_TIMEOUT
         while time.monotonic() < deadline:
+            self._check_cancelled()
             if self.process.poll() is not None:
                 raise ContractError("PROFILE_UNVERIFIED", "Namespace gateway exited before readiness")
             try:
                 current = gateway.base._process_info(self.process.pid)
                 if (
-                    current["exe"] == str((gateway.ROOT / ".runtime/crypto/install/nginx/sbin/nginx").resolve())
+                    current["exe"] == str(gateway.runtime_binary("nginx/sbin/nginx").resolve())
                     and current["command"].startswith("nginx: master process")
                     and str(self.root / "nginx.conf") in current["command"]
                 ):
-                    snapshot = call("status", self.group_id)
-                    server = next(row for row in snapshot["namespaces"] if row["name"].endswith("-s"))
-                    if Path(f"/proc/{self.process.pid}/ns/net").stat().st_ino == int(server["inode"]):
-                        self.store.write_json(
-                            self.root / "lease.json",
-                            {
-                                "group_id": self.group_id,
-                                "created": True,
-                                "closed": False,
-                                "identity": identity(self.process.pid),
-                                "server_namespace_inode": server["inode"],
-                                "configuration_sha256": hashlib.sha256(configuration).hexdigest(),
-                            },
-                        )
+                    current_identity = identity(self.process.pid)
+                    server_inode = Path(f"/proc/{self.process.pid}/ns/net").stat().st_ino
+                    if self.namespaced:
+                        snapshot = call("status", self.group_id)
+                        expected_inode = int(next(row["inode"] for row in snapshot["namespaces"] if row["name"].endswith("-s")))
+                    else:
+                        expected_inode = Path("/proc/self/ns/net").stat().st_ino
+                    if current_identity is not None and server_inode == expected_inode:
+                        self.store.write_json(self.root / "lease.json", {**record, "identity": current_identity, "server_namespace_inode": server_inode})
                         return
             except (OSError, ValueError):
                 pass
             time.sleep(0.05)
         raise ContractError("PROFILE_UNVERIFIED", "Namespace gateway did not reach its owned server namespace")
+
+    def verify_profile(self, profile_id: str) -> dict:
+        return gateway.probe(profile_id, group_id=self.group_id, experiment_gateway=self)
+
+    def probe(self, profile_id: str, argv: list[str]) -> subprocess.CompletedProcess:
+        command = argv
+        if self.namespaced:
+            self.store.write_json(self.root / "probe-command.json", {"argv": argv, "profile_id": profile_id})
+            command = [str(HELPER), "probe", self.group_id, profile_id]
+        child = subprocess.Popen(command, env=gateway.process_environment(profile_id), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+        deadline = time.monotonic() + 120
+        try:
+            while time.monotonic() < deadline:
+                self._check_cancelled()
+                try:
+                    stdout, stderr = child.communicate(timeout=0.2)
+                    return subprocess.CompletedProcess(command, child.returncode, stdout, stderr)
+                except subprocess.TimeoutExpired:
+                    continue
+            raise subprocess.TimeoutExpired(command, 120)
+        finally:
+            if child.poll() is None:
+                stop_group(child, kind="benchmark-tls-probe")
 
     def apply(self, preset_id: str) -> dict:
         if preset_id not in NETWORKS:
@@ -153,6 +197,17 @@ class NamespaceLease:
         queues = [row for row in value["qdiscs"] if row.get("dev") in {"r0", "r1"} and row.get("kind") == "netem"]
         if value.get("preset") != preset_id or len(queues) != 2 or {row["dev"] for row in queues} != {"r0", "r1"}:
             raise ContractError("PROFILE_UNVERIFIED", "Both real router egress netem queues are required")
+        delay, rate, loss = {"local": (0, 0, 0), "delay20": (0.02, 0, 0), "limited": (0.05, 1250000, 0.01)}[preset_id]
+        for queue in queues:
+            options = queue.get("options", {})
+            if (
+                not queue.get("root")
+                or options.get("limit") != 1000
+                or not math.isclose(options.get("delay", {}).get("delay", 0), delay, abs_tol=1e-9)
+                or options.get("rate", {}).get("rate", 0) != rate
+                or not math.isclose(options.get("loss-random", {}).get("loss", 0), loss, abs_tol=1e-9)
+            ):
+                raise ContractError("PROFILE_UNVERIFIED", "Actual router queue parameters do not match the selected network preset")
         observation = {key: value[key] for key in ("group_id", "preset", "namespaces", "mtu", "queue_limit_packets", "topology")}
         observation["qdiscs"] = queues
         return observation
@@ -165,7 +220,8 @@ class NamespaceLease:
             stop_group(self.process, kind="benchmark-namespace-nginx")
             self.process = None
         if self.created:
-            call("close", self.group_id)
+            if self.namespaced:
+                call("close", self.group_id)
             self.created = False
             self.store.write_json(self.root / "lease.json", {"group_id": self.group_id, "created": True, "closed": True, "identity": None})
 
@@ -178,6 +234,26 @@ def recover_group_network(group_id: str) -> None:
         return
     saved = store.read_json(path)
     if saved.get("closed"):
+        return
+    if saved.get("namespaced") is False:
+        if saved.get("identity") is not None:
+            stop_previous_child(saved)
+        else:
+            config = path.parent / "nginx.conf"
+            argv = store.read_json(path.parent / "server-command.json")["argv"]
+            executable = str(Path(argv[0]).resolve())
+            for proc in Path("/proc").iterdir():
+                if not proc.name.isdecimal():
+                    continue
+                try:
+                    current = gateway.base._process_info(int(proc.name))
+                    if current["exe"] == executable and current["pid"] == current["pgid"] == current["session"] and str(config) in current["command"]:
+                        owned = identity(current["pid"])
+                        if owned is not None:
+                            stop_previous_child({"identity": owned})
+                except (FileNotFoundError, ProcessLookupError, PermissionError, UnicodeError):
+                    continue
+        store.write_json(path, {**saved, "closed": True, "identity": None})
         return
     try:
         facts = call("status", uuid_text(group_id))
@@ -201,7 +277,7 @@ def recover_group_network(group_id: str) -> None:
             or Path(f"/proc/{current['pid']}/ns/net").stat().st_ino != namespaces[process["namespace"]]
         ):
             raise ContractError("RECOVERY_REQUIRED", "Network child identity changed; refusing signals or namespace deletion")
-        expected = "nginx" if process["kind"] == "nginx" else "curl"
+        expected = process["kind"]
         if Path(f"/proc/{current['pid']}/exe").resolve().name != expected:
             raise ContractError("RECOVERY_REQUIRED", "Registered network child is not its expected unprivileged executable")
         stop_previous_child({"identity": current})

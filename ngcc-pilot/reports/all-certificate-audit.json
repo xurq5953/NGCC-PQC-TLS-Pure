@@ -1,0 +1,322 @@
+{
+  "results": [
+    {
+      "id": "auth-nist-mldsa44",
+      "family": "ML-DSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-nist-mldsa65",
+      "family": "ML-DSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-nist-mldsa87",
+      "family": "ML-DSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-nist-falcon512",
+      "family": "Falcon",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-nist-falcon1024",
+      "family": "Falcon",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-nist-slhdsa-sha2-128s",
+      "family": "SLH-DSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-nist-slhdsa-sha2-128f",
+      "family": "SLH-DSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-nist-slhdsa-sha2-192s",
+      "family": "SLH-DSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-nist-slhdsa-sha2-192f",
+      "family": "SLH-DSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-nist-slhdsa-sha2-256s",
+      "family": "SLH-DSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-nist-slhdsa-sha2-256f",
+      "family": "SLH-DSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-nist-slhdsa-shake-128s",
+      "family": "SLH-DSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-nist-slhdsa-shake-128f",
+      "family": "SLH-DSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-nist-slhdsa-shake-192s",
+      "family": "SLH-DSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-nist-slhdsa-shake-192f",
+      "family": "SLH-DSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-nist-slhdsa-shake-256s",
+      "family": "SLH-DSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-nist-slhdsa-shake-256f",
+      "family": "SLH-DSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-aigis-sig-plus-i-sha3",
+      "family": "Aigis-Sig+",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-bit-128-shake",
+      "family": "BiT",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-cedrus-c-reference-iccs",
+      "family": "cedrus+c",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-cedrus-reference-iccs",
+      "family": "cedrus-α",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-chinith-reference-iccs",
+      "family": "Chinith",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-compass-sig-128-shake",
+      "family": "COMPASS-SIG",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-cs-reference-iccs",
+      "family": "CS",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-darts-128-shake",
+      "family": "DARTS",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-dove-reference-iccs",
+      "family": "DOVE",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-facto-dsa-reference-iccs",
+      "family": "Facto-DSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-flextree-reference-iccs",
+      "family": "Flextree",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-galas-signature-reference-iccs",
+      "family": "Galas Signature",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-greatwall-128f-sha3",
+      "family": "GreatWall",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-lynxer-160f-shake",
+      "family": "Lynxer",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-morning-atlas-reference-iccs",
+      "family": "MORNING-ATLAS",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-octarine-reference-iccs",
+      "family": "Octarine",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-ops-digital-signature-algorithm-reference-iccs",
+      "family": "OPS Digital Signature Algorithm",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-origami-reference-iccs",
+      "family": "Origami",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-phoenix-shake-128f",
+      "family": "Phoenix",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-qingluan-reference-iccs",
+      "family": "QingLuan",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-resolved-alpha-160f-shake",
+      "family": "ReSolveD-alpha",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-rhyme-shake-128",
+      "family": "Rhyme",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-shuttle-128-sha3",
+      "family": "shuttle",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-sigurd-reference-iccs",
+      "family": "Sigurd",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-sqisign2d2-reference-iccs",
+      "family": "SQIsign2D2",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-sqisign2d-push12-lvl1-shake",
+      "family": "SQIsign2D-push12",
+      "status": "fail",
+      "detail": "Traceback (most recent call last):\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/profiles/tls/reference_materials.py\", line 196, in issue\n    return command(*args)\n           ^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/profiles/tls/reference_materials.py\", line 37, in command\n    raise ContractError(\"PROFILE_UNVERIFIED\", \"Reference OpenSSL certificate operation failed: \" + result.stderr.decode(errors=\"replace\")[-700:])\ntools.contracts.errors.ContractError: Reference OpenSSL certificate operation failed: openssl: /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/more_signatures/upstream/SQIsign2D-push12/Implementations/sqisign2d_lvl1/src/sqisign.c:439: secret_key_encode: Assertion `!ibz_cmp(&gcd, &ibz_const_one)' failed.\n\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/audit-certificates.py\", line 10, in <module>\n    prepare([__import__('sys').argv[1]])\n  File \"/home/xurq/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/contextlib.py\", line 81, in inner\n    return func(*args, **kwds)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/profiles/tls/reference_materials.py\", line 208, in prepare\n    issue(\"CA 密钥生成\", *key_args, \"-out\", str(root_key))\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/profiles/tls/reference_materials.py\", line 198, in issue\n    raise _preparation_failure(identity, operation, error) from error\ntools.contracts.errors.ContractError: SQIsign2D-push12：TLS 证书准备在“CA 密钥生成”阶段失败（证书操作失败）；算法适配选项保留，本次实验无法进行 TLS 握手\n"
+    },
+    {
+      "id": "auth-ngcc-sqisigntriangle-reference-iccs",
+      "family": "SQIsignTriangle",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-sydo-reference-iccs",
+      "family": "SYDO",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-tins-reference-iccs",
+      "family": "Tins",
+      "status": "fail",
+      "detail": "    raise ContractError(\"PROFILE_UNVERIFIED\", \"Reference OpenSSL certificate operation failed: \" + result.stderr.decode(errors=\"replace\")[-700:])\ntools.contracts.errors.ContractError: Reference OpenSSL certificate operation failed: Warning: CSR self-signature does not match the contents\nCertificate request self-signature did not match the contents\n40FC76C7F77F0000:error:4000000E:lib(128):oqs_sig_verify:reason(14):/tmp/ngcc-tls-reference-provider-mqw_jw8j/sources/oqs-provider/oqsprov/oqs_sig.c:465:\n40FC76C7F77F0000:error:06880006:asn1 encoding routines:ASN1_item_verify_ctx:EVP lib:../../sources/openssl/crypto/asn1/a_verify.c:219:\n40FC76C7F77F0000:error:4000000E:lib(128):oqs_sig_verify:reason(14):/tmp/ngcc-tls-reference-provider-mqw_jw8j/sources/oqs-provider/oqsprov/oqs_sig.c:465:\n40FC76C7F77F0000:error:06880006:asn1 encoding routines:ASN1_item_verify_ctx:EVP lib:../../sources/openssl/crypto/asn1/a_verify.c:219:\n\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/audit-certificates.py\", line 10, in <module>\n    prepare([__import__('sys').argv[1]])\n  File \"/home/xurq/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/contextlib.py\", line 81, in inner\n    return func(*args, **kwds)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/profiles/tls/reference_materials.py\", line 231, in prepare\n    issue(\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/profiles/tls/reference_materials.py\", line 198, in issue\n    raise _preparation_failure(identity, operation, error) from error\ntools.contracts.errors.ContractError: Tins：TLS 证书准备在“服务器证书签发”阶段失败（证书操作失败）；算法适配选项保留，本次实验无法进行 TLS 握手\n"
+    },
+    {
+      "id": "auth-ngcc-trine-balanced-i-sha3",
+      "family": "TRINE",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-tsuov-reference-iccs",
+      "family": "TSUOV",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-uvw-signature-reference-iccs",
+      "family": "UVW signature",
+      "status": "timeout",
+      "deadline_seconds": 65
+    },
+    {
+      "id": "auth-ngcc-vdoo-reference-iccs",
+      "family": "VDOO",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-ngcc-yuanyang-dsa-reference-iccs",
+      "family": "YuanYang.DSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-classic-ecdsa-p256",
+      "family": "ECDSA",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "auth-classic-ecdsa-p384",
+      "family": "ECDSA",
+      "status": "pass",
+      "detail": ""
+    }
+  ]
+}

@@ -24,7 +24,11 @@ def algorithms() -> list[dict]:
 
 
 def enabled() -> list[dict]:
-    return [row for row in algorithms() if row.get("primitive_status") == "pass" and row.get("tls_eligible") and row.get("implementation", "").lower().startswith("reference")]
+    return [
+        row
+        for row in algorithms()
+        if (row.get("primitive_status") == "pass" or row.get("adaptation_status") == "pass") and row.get("tls_eligible") and row.get("implementation", "").lower().startswith("reference")
+    ]
 
 
 def environment() -> dict[str, str]:

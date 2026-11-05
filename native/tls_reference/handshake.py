@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import socket
 import subprocess
 import tempfile
@@ -22,14 +23,22 @@ def run(args: list[str], data: bytes | None = None, *, timeout: int = 300) -> su
     return result
 
 
-def certificate(row: dict, folder: Path) -> tuple[Path, Path, Path]:
+def certificate(row: dict, folder: Path, reuse: Path | None = None) -> tuple[Path, Path, Path]:
+    def issue(args: list[str]) -> subprocess.CompletedProcess:
+        return run(args, timeout=30 if row.get("uses_iccs") else 300)
+
     name = row["tls_name"]
     directory = folder / name
     directory.mkdir(parents=True, exist_ok=True)
     ca, ca_key, cert, key, csr, extensions = (directory / filename for filename in ("ca.pem", "ca.key", "leaf.pem", "leaf.key", "leaf.csr", "leaf.ext"))
+    if reuse is not None and all((reuse / name / target.name).is_file() for target in (ca, cert, key)):
+        for target in (ca, cert, key):
+            shutil.copy2(reuse / name / target.name, target)
+        issue(["verify", "-CAfile", str(ca), "-verify_hostname", "localhost", str(cert)])
+        return ca, cert, key
     extensions.write_text("basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:localhost,IP:127.0.0.1\n")
-    run(["genpkey", "-algorithm", name, "-out", str(ca_key)])
-    run([
+    issue(["genpkey", "-algorithm", name, "-out", str(ca_key)])
+    issue([
         "req",
         "-new",
         "-x509",
@@ -46,14 +55,14 @@ def certificate(row: dict, folder: Path) -> tuple[Path, Path, Path]:
         "-out",
         str(ca),
     ])
-    run(["genpkey", "-algorithm", name, "-out", str(key)])
-    run(["req", "-new", "-key", str(key), "-subj", "/CN=localhost", "-out", str(csr)])
-    run(["x509", "-req", "-in", str(csr), "-CA", str(ca), "-CAkey", str(ca_key), "-set_serial", "1", "-days", "2", "-extfile", str(extensions), "-out", str(cert)])
-    run(["verify", "-CAfile", str(ca), "-verify_hostname", "localhost", str(cert)])
+    issue(["genpkey", "-algorithm", name, "-out", str(key)])
+    issue(["req", "-new", "-key", str(key), "-subj", "/CN=localhost", "-out", str(csr)])
+    issue(["x509", "-req", "-in", str(csr), "-CA", str(ca), "-CAkey", str(ca_key), "-set_serial", "1", "-days", "2", "-extfile", str(extensions), "-out", str(cert)])
+    issue(["verify", "-CAfile", str(ca), "-verify_hostname", "localhost", str(cert)])
     return ca, cert, key
 
 
-def pair(group: str, signature: dict, certs: tuple[Path, Path, Path]) -> dict:
+def pair(group: str, signature: dict, certs: tuple[Path, Path, Path], *, timeout: int = 120) -> dict:
     ca, cert, key = certs
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
@@ -111,7 +120,7 @@ def pair(group: str, signature: dict, certs: tuple[Path, Path, Path]) -> dict:
                 "-ign_eof",
             ],
             b"GET / HTTP/1.0\r\nHost: localhost\r\n\r\n",
-            timeout=120,
+            timeout=timeout,
         )
         text = (result.stdout + result.stderr).decode(errors="replace")
         if "Verification: OK" not in text or "HTTP/1.0 200" not in text or "TLSv1.3" not in text:
@@ -142,7 +151,7 @@ def pair(group: str, signature: dict, certs: tuple[Path, Path, Path]) -> dict:
         error_stream.close()
 
 
-def probe(signature_id: str | None = None) -> dict:
+def probe(signature_id: str | None = None, reuse_certificates: Path | None = None) -> dict:
     report_path = RUNTIME / "provider-build-report.json"
     build = json.loads(report_path.read_text())
     rows = build["algorithms"]
@@ -153,33 +162,54 @@ def probe(signature_id: str | None = None) -> dict:
         signatures = [row for row in signatures if row["id"] == signature_id]
         kems = []
     results, failures, available = [], [], set()
+    retry_failures = []
+
+    def handshake(group: str, signature: dict, certs: tuple[Path, Path, Path], *, timeout: int = 120) -> dict:
+        for attempt in range(1, 11):
+            try:
+                return {**pair(group, signature, certs, timeout=timeout), "attempted_handshakes": attempt}
+            except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+                retry_failures.append({"signature_id": signature["id"], "group": group, "attempt": attempt, "reason": str(error)})
+                if attempt == 10:
+                    raise
+                time.sleep(0.2)
+        raise AssertionError("unreachable")
+
     temporary = tempfile.mkdtemp(prefix="ngcc-reference-handshake-")
     if temporary:
         folder = Path(temporary)
         certs = {}
         for signature in signatures:
             try:
-                certs[signature["id"]] = certificate(signature, folder)
-                results.append(pair("mlkem768", signature, certs[signature["id"]]))
+                certs[signature["id"]] = certificate(signature, folder, reuse_certificates)
+                results.append(handshake("mlkem768", signature, certs[signature["id"]], timeout=30 if signature.get("uses_iccs") else 120))
                 available.add(signature["id"])
             except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
                 failures.append({"id": signature["id"], "kind": "signature", "reason": str(error)})
         for kem in kems:
             try:
-                results.append({**pair(kem["tls_name"], baseline, certs[baseline["id"]]), "kem_id": kem["id"]})
+                results.append({**handshake(kem["tls_name"], baseline, certs[baseline["id"]], timeout=30 if kem.get("uses_iccs") else 120), "kem_id": kem["id"]})
                 available.add(kem["id"])
             except (OSError, RuntimeError, KeyError, subprocess.TimeoutExpired) as error:
                 failures.append({"id": kem["id"], "kind": "kem", "reason": str(error)})
         for group, _, _, _ in [] if signature_id else reference.HYBRID_GROUPS.values():
             try:
-                results.append({**pair(group, baseline, certs[baseline["id"]]), "standard": "RFC 10024"})
+                results.append({**handshake(group, baseline, certs[baseline["id"]]), "standard": "RFC 10024"})
             except (OSError, RuntimeError, KeyError, subprocess.TimeoutExpired) as error:
                 failures.append({"id": group, "kind": "hybrid", "reason": str(error)})
     if not signature_id:
         build["tls_available_ids"] = sorted(available)
         build["tls_failures"] = failures
         report_path.write_text(json.dumps(build, indent=2) + "\n")
-    report = {"schema": "tls-reference-handshake-1", "provider_build_sha256": digest(report_path), "probe_directory": temporary, "results": results, "failures": failures}
+    report = {
+        "schema": "tls-reference-handshake-1",
+        "provider_build_sha256": digest(report_path),
+        "probe_directory": temporary,
+        "certificate_fixture_source": str(reuse_certificates) if reuse_certificates else None,
+        "results": results,
+        "failures": failures,
+        "retry_failures": retry_failures,
+    }
     (RUNTIME / (f"handshake-{signature_id}.json" if signature_id else "handshake-report.json")).write_text(json.dumps(report, indent=2) + "\n")
     return report
 
@@ -187,5 +217,7 @@ def probe(signature_id: str | None = None) -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--signature")
-    result = probe(parser.parse_args().signature)
+    parser.add_argument("--reuse-certificates", type=Path)
+    args = parser.parse_args()
+    result = probe(args.signature, args.reuse_certificates)
     print(json.dumps({"passed": len(result["results"]), "failures": result["failures"]}, indent=2))

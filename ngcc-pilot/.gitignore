@@ -8,4 +8,8 @@ adapters/**/build/
 adapters/**/work/
 adapters/**/extracted/
 *.part
+reports/all-algorithm-experiments.json
+reports/morning-atlas-menu-*.png
+reports/ops-menu-*.png
+reports/network-helper-update.json
 !reports/tls-evidence/**/*.log

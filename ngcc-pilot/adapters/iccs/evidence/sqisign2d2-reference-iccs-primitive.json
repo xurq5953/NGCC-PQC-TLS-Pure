@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.venv/bin/python",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build.py",
+    "probe",
+    "--input",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build/sqisign2d2-reference-iccs/probe-input.json"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "exit_code": -6,
+  "stdout": "",
+  "stderr": "python: /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/source/sqisign2d2-reference-iccs/da4a6ca8ef2e/theta_isogenies.c:1637: theta_chain_comput_strategy: Assertion `test_point_order_twof(&bas2.P, &E12->E2, n)' failed.\n"
+}

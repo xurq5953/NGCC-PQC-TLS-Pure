@@ -11,3 +11,7 @@ build-helper:
 # Root-only, explicitly approved environment installation. Ordinary start never calls it.
 install-reviewed:
     @bash "{{justfile_directory()}}/install-reviewed.sh" --approved-f03
+
+# Explicit approval required; preserves the installed setuid binary and module.
+update-script-reviewed:
+    @bash "{{justfile_directory()}}/update-helper-reviewed.sh" --approved-script-update

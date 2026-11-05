@@ -1,0 +1,1134 @@
+{
+  "schema": "ngcc-adaptation-audit-1",
+  "status": "pass",
+  "modules_loaded_together": 75,
+  "iccs_modules": 51,
+  "registry_sha256": "bbe04fdf4a7f7abe09bfd48e77232052b7cded63c1181b74285523c9a0fdf39e",
+  "results": [
+    {
+      "id": "aigis-sig-plus-i-sha3",
+      "family": "Aigis-Sig+",
+      "kind": "signature",
+      "uses_iccs": false,
+      "module_sha256": "54d12367dd38063b812c39680df326d8c66fc6511cf1c31ed426a64ed1ed6976",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "bit-128-shake",
+      "family": "BiT",
+      "kind": "signature",
+      "uses_iccs": false,
+      "module_sha256": "d42dfa58faee52277b2943f2c29891e5b503825461772b09b9c90721d5ddafa4",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "cedrus-c-reference-iccs",
+      "family": "cedrus+c",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "2cc88029f252385fd9a6ee4711d016a0fa6710f1bf1355543a3c731abdee0895",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "cedrus-reference-iccs",
+      "family": "cedrus-α",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "e8e17a474f99ce9a7fe156081c3d7cc3c8c8052aab5748fe0172d41bc69d1573",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "chinith-reference-iccs",
+      "family": "Chinith",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "6c126f76d4201d4c9570e54f3da1b151efd38f7005c1e954ee058b98c3badae7",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "compass-sig-128-shake",
+      "family": "COMPASS-SIG",
+      "kind": "signature",
+      "uses_iccs": false,
+      "module_sha256": "d670dd019f014f648ff402a68ec6f08b4ad0a87dffd22aa054ca61564b7377ee",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "cs-reference-iccs",
+      "family": "CS",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "155793e691aa4f4c6c007c1cf856a750c385345076fd0a7e68ff1036db709a6e",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "fail",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "darts-128-shake",
+      "family": "DARTS",
+      "kind": "signature",
+      "uses_iccs": false,
+      "module_sha256": "aea010a49efa6b798de38552a634ce90e2a9a217ca4a878420a1f61481e63246",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "dove-reference-iccs",
+      "family": "DOVE",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "9db1a5611d57a96134ea2102ef3fafc79b4ca8bf39874b2a8552b78f04855d3d",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "fail",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "facto-dsa-reference-iccs",
+      "family": "Facto-DSA",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "e3d551485e99f745d023a7e9c3bf8b0d219712f4b9b25b7f8e1aec78b0bf2aeb",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "flextree-reference-iccs",
+      "family": "Flextree",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "5593e736fafe6729d2a9f69e3f248c4fc05d3a1ba8249b1162e40c67d4ca0098",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "galas-signature-reference-iccs",
+      "family": "Galas Signature",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "a5d845a9fbe860004d76866a959cfd6008846e06be355e53e3b6b25c79f9d8ee",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "greatwall-128f-sha3",
+      "family": "GreatWall",
+      "kind": "signature",
+      "uses_iccs": false,
+      "module_sha256": "d1e0dfb26b69c5070426a07f0f1f47314e9602571c4e2705c3ed7536ad1a1af2",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "lynxer-160f-shake",
+      "family": "Lynxer",
+      "kind": "signature",
+      "uses_iccs": false,
+      "module_sha256": "45da4a71467e6088d49ecaa5a74aec0e8fa3c1c091200cf7855692624b065c96",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "morning-atlas-reference-iccs",
+      "family": "MORNING-ATLAS",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "fd373f94c755916c45531a7a6006204baaeed96bf7c1c035193b8b962daf432e",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "octarine-reference-iccs",
+      "family": "Octarine",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "c323794fccf675421b3fb850c92740e338fd95df4242bea15533d221bd06c037",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "ops-digital-signature-algorithm-reference-iccs",
+      "family": "OPS Digital Signature Algorithm",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "389cb9b65871108e39a8be0565fb43580ee4f032e7677caf27a4f8647de3c246",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "origami-reference-iccs",
+      "family": "Origami",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "b7da48c82cceb7bc3bf71a209e587c459cbb24414f9fc5e0d77a05813fd7c208",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "phoenix-shake-128f",
+      "family": "Phoenix",
+      "kind": "signature",
+      "uses_iccs": false,
+      "module_sha256": "a66f603fe75cc2c71ca89adea4c8e59159934686643c08c3139bf62f56eb1c24",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "qingluan-reference-iccs",
+      "family": "QingLuan",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "dbbdd0cd01df948d0f4de8ff580bb13ba19f1ef9125d10025824b93042485a47",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "resolved-alpha-160f-shake",
+      "family": "ReSolveD-alpha",
+      "kind": "signature",
+      "uses_iccs": false,
+      "module_sha256": "4ea49d09cd39803983ff5bf58db2cd1831208c587a887b398f8f44bf526f41bb",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "rhyme-shake-128",
+      "family": "Rhyme",
+      "kind": "signature",
+      "uses_iccs": false,
+      "module_sha256": "a408b574fe135f2126d64120a8312753db6c6bba0dd362bd44fd481a3b352ea5",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "shuttle-128-sha3",
+      "family": "shuttle",
+      "kind": "signature",
+      "uses_iccs": false,
+      "module_sha256": "9feda71b86fa57736f7d14a60f3197427f237d1b27349cec73416e90d2a959be",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "sigurd-reference-iccs",
+      "family": "Sigurd",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "e44636f36922efb160b614a41595f212764f502580c8948464743fdfa7b15b6d",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "sqisign2d2-reference-iccs",
+      "family": "SQIsign2D2",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "81210e035e3be151891176eff8b182d1303b17cc8828d6242c4a38b2d72908a8",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "fail",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "sqisign2d-push12-lvl1-shake",
+      "family": "SQIsign2D-push12",
+      "kind": "signature",
+      "uses_iccs": false,
+      "module_sha256": "8fc2a969332dc447973208ba9143d8bece90faed910008b1be523e860abe434b",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "fail",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "sqisigntriangle-reference-iccs",
+      "family": "SQIsignTriangle",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "6dfd0efbe035ec2da24a06bcc123aa5a0ec03745afbb56083a1f81bf897eef37",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "sydo-reference-iccs",
+      "family": "SYDO",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "6eb9757111ae3259564efafe040d7ae1879d7371cc4c72a7f2b7a700288e63a6",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "tins-reference-iccs",
+      "family": "Tins",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "05c1f5c7117c45c8a73676966fcc3b46eaebc4618c7f33e31f50be3b8000e69a",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "fail",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "trine-balanced-i-sha3",
+      "family": "TRINE",
+      "kind": "signature",
+      "uses_iccs": false,
+      "module_sha256": "f83cabb3bf5eb87f12ae450b3570641f3b6544ce675e053c2832f86c917f1ebb",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "tsuov-reference-iccs",
+      "family": "TSUOV",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "0b60116da0b548e927e5f88d78d6bc7e9eb31c471108d1c0f3896f9126b63a02",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "fail",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "uvw-signature-reference-iccs",
+      "family": "UVW signature",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "823ad94c8140b25edaf45f11c1bd33aea1d15bf54687a52b0699cc891e112b26",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "fail",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "vdoo-reference-iccs",
+      "family": "VDOO",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "63a6cc6f80f289fac120d1005bea1a660c163f6579517306b6186b3385e0c8ed",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "yuanyang-dsa-reference-iccs",
+      "family": "YuanYang.DSA",
+      "kind": "signature",
+      "uses_iccs": true,
+      "module_sha256": "6695815e7902092ee02980fab398f00d9d69f5819dcd102f77940a780fdfad99",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "sign",
+        "verify"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "aigis-enc-plus-i-sha3",
+      "family": "Aigis-Enc+",
+      "kind": "kem",
+      "uses_iccs": false,
+      "module_sha256": "a96f36c0ddd0e301f604af06b3a721bb573f8744e7050528b4f1bea40ab466f3",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "amoeba-reference-iccs",
+      "family": "Amoeba",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "8b2b27be39b206e6e4ed3a44d4d871c2f255958d7fda4c09c6bbd6d332909beb",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "bag-loong-reference-iccs",
+      "family": "BAG-Loong",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "263e46ee5074b1e1da9bb3262b440dcb37f6b996a58774d005078f9ecb4ae7a4",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "bag-piglet-reference-iccs",
+      "family": "BAG-Piglet",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "61a696861a236058db85744864f1d7e8ee1094765b26db05f901da4699f4e871",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "bike-mlthre-reference-iccs",
+      "family": "BIKE_MLThre",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "83a0688d3fe558d7071e4e1a058c7d91f9225a81f02d7fa74c06f78d64d90a95",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "bra-reference-iccs",
+      "family": "BRA",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "e9396d273265d27c59a60225b275c2712dcbbf06f81404ec2441449273aed7fe",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "brqc-reference-iccs",
+      "family": "BRQC",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "6107fef1073e1b7f94f8e5e73731310a303eca02fa38abea425e01f98e6ce65c",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "bw-kem-reference-iccs",
+      "family": "BW-KEM",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "2fb1232db5bde5c70adf781cc1d43d46af4f85064af0617a035e61d7319fed9a",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "cheetahkem-reference-iccs",
+      "family": "CheetahKEM",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "aa487317b7e7e00ffbe98a5043c09568d1f991371e6569d981fa8d1234ea28ae",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "c-multi-ur-ag-reference-iccs",
+      "family": "C-Multi-UR-AG",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "3b7deccea5045a9dab14f9a5f508e63be25b018173c11c560f956eb95efd7b5d",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "compass-kem-reference-iccs",
+      "family": "COMPASS-KEM",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "f4266305131321422728e398204dc43261bd05e5df4460589002c030041fa7ac",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "ctl-reference-iccs",
+      "family": "CTL",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "88696f3759293a88697530b068c20ebb14b7a133ba6d2283eff97c3dfe621ced",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "dkem-reference-iccs",
+      "family": "DKEM",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "3e98ec756b7b593e4968e9afb6eb6e89dd3afb159f199c945ca09f723cc4c50d",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "dtru-reference-iccs",
+      "family": "DTRU",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "845f4be39141fe49e4e51d075736206daa563c2b921770f5ad2cf19d73277b93",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "flit-128-fips202",
+      "family": "FLIT",
+      "kind": "kem",
+      "uses_iccs": false,
+      "module_sha256": "7dea414b7f75da0dfc2531f031b42a1b9055986a562db649309620a1e0d547e2",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "hare-reference-iccs",
+      "family": "HARE",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "927ee9c7b8a36fa548baede283b6f68ca661fca514b01127746c2013d84fe6b8",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "hep-qc-reference-iccs",
+      "family": "HEP-QC",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "dc6cad77e542dec986331dd94190662fe0bbfa96aaf7161978f4616a2cce53ca",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": true
+    },
+    {
+      "id": "loongkem-reference-iccs",
+      "family": "LoongKEM",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "457fafab968e40c411abaa04a4875bef47d734df79b5b207ac761b5c6caa90ce",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "lore-l1-shake",
+      "family": "Lore",
+      "kind": "kem",
+      "uses_iccs": false,
+      "module_sha256": "28e739b0147790b3dd7ffa67fba24294a7465525ca85fd404fca9cb187eb168c",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "mamba-frost-128-shake",
+      "family": "MAMBA-Frost",
+      "kind": "kem",
+      "uses_iccs": false,
+      "module_sha256": "c2c63ffd45c3ee27ff155e0bb50575e664bcaaae3880f5d0faed55d268ee590b",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "mamba-viper-128-shake",
+      "family": "MAMBA-Viper",
+      "kind": "kem",
+      "uses_iccs": false,
+      "module_sha256": "06c25c33937d220f755a02846d49b71e51767d0e03224fd440740502c6809574",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "mithril-reference-iccs",
+      "family": "Mithril",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "8a130e57e6c88460c400d2117c7900aff756bad099c60bc311a82d460d43079b",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "mito-reference-iccs",
+      "family": "Mito",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "f5338bc79c888955fe00732e034e6e5ccc72b555edaf79d37a75d4121ebb0fe3",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "morning-scabbard-reference-iccs",
+      "family": "MORNING-Scabbard",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "0d57156c2ecffdf232f333835f368b2f5351f54a1a94461f9deb34b96856824d",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "nev-c1-sha3",
+      "family": "NEV",
+      "kind": "kem",
+      "uses_iccs": false,
+      "module_sha256": "f4fad3681affa05059cba7a3073e94faeade95c1587125d4fa7ec2a2fd934437",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "nss-hqc-128",
+      "family": "NSS-HQC",
+      "kind": "kem",
+      "uses_iccs": false,
+      "module_sha256": "044a262acac0b3d88cf6d9aa48dcf6abf2f1bc7583358bdcfbf55adcb2ed1e25",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "ntre-reference-iccs",
+      "family": "NTRE",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "e94581de557feb48abfc0d7a28ddd0fa965adc29d6a9414e44efd00b0c90a764",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "oaep-ntru-reference-iccs",
+      "family": "OAEP-NTRU",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "3d0b26ec1a72cc4f0249334e17dcf6620906035e023803f7bd9cad8be049f838",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "polar-kem-reference-iccs",
+      "family": "Polar-KEM",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "385e03059cfaa8dfe640f9b0da9efdc4c595a3db5c977ab20a22f678702bb5b2",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "polarlac-128-shake",
+      "family": "PolarLAC",
+      "kind": "kem",
+      "uses_iccs": false,
+      "module_sha256": "34b42c07dd385f44ff7c82030e2f8a2151d9acde2644724946d42339e188e3cb",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "qimen-pike-1-shake",
+      "family": "QIMEN-PIKE",
+      "kind": "kem",
+      "uses_iccs": false,
+      "module_sha256": "6d79c35db1b8fde621da757a338d249a4629846e89f46aff3456a41e6c0dfe70",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "fail",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "qctm-128",
+      "family": "QCTM",
+      "kind": "kem",
+      "uses_iccs": false,
+      "module_sha256": "e27cf6f5540b648659fd19189230892e76ed545148131c2fdbb9d8d8d3b8e607",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": true
+    },
+    {
+      "id": "qube-reference-iccs",
+      "family": "QUBE",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "963608871bb893ed36e2c86318695deac351dad27818ba05388753c8b55d33b0",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "rudraksh2-reference-iccs",
+      "family": "Rudraksh2",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "77f8742a39624430d73a79aa800f7a9787813bf9a63c4a01e6a70ea8175e9a05",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "scloudplus-128-shake",
+      "family": "Scloud+",
+      "kind": "kem",
+      "uses_iccs": false,
+      "module_sha256": "3acbd6559939a29562cc3c1fd07ef6ce13eba038ae1572e9dfc041749fb4bd45",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "trike-reference-iccs",
+      "family": "TRIKE",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "0760c9e176649716fb7aaaa11acf85f853be2922b3648296ec8492c85d7e47b9",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "triq-kem-reference-iccs",
+      "family": "TriQ-KEM",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "98c46d5906643b268d60fc42c971cfe47aa47ecce0774a22d7b5abf3f0a5bfbb",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "uvw-kem-reference-iccs",
+      "family": "UVW-KEM",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "8eb99e307fd895e4fea68aa159dfc64b84aa361db1929ae19827a43e1f6c682b",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": true
+    },
+    {
+      "id": "weaver-128-shake",
+      "family": "Weaver",
+      "kind": "kem",
+      "uses_iccs": false,
+      "module_sha256": "d1917ee69a803f311e1c463ffd7caa8019a21605aac98d7ef4fd1f1d6dcfb878",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "yuanyang-kem-reference-iccs",
+      "family": "YuanYang.KEM",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "f4a26dac86ff1d8a9c492935af93156a4f021b44d30c3227676463aa78f8e46a",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    },
+    {
+      "id": "zen-reference-iccs",
+      "family": "ZEN",
+      "kind": "kem",
+      "uses_iccs": true,
+      "module_sha256": "af7e257bed9ce864c0f5394310dc17f486594524e504c5e94c7404d5967d4400",
+      "abi": "pass",
+      "callbacks": [
+        "keypair",
+        "encaps",
+        "decaps"
+      ],
+      "primitive_status": "pass",
+      "tls_field_limits_exceeded": false
+    }
+  ]
+}

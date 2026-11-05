@@ -8,6 +8,7 @@ import AlgorithmPicker from '../AlgorithmPicker.vue';
 import BenchmarkComparison from '../BenchmarkComparison.vue';
 import BenchmarkResults from '../BenchmarkResults.vue';
 import SampleDetails from '../SampleDetails.vue';
+import ExperimentProgress from '../ExperimentProgress.vue';
 
 vi.mock('@/service/pqc/benchmark-api', () => ({ preview: vi.fn() }));
 vi.mock('@/service/pqc/control-api', () => ({ PqcControlError: class extends Error {} }));
@@ -49,6 +50,53 @@ describe('bench-1 adaptation of the GitHub UI', () => {
     localStorage.clear();
     setActivePinia(createPinia());
     usePqcExperimentStore().activateReadOnly();
+  });
+
+  it('shows successful progress separately from failed TLS attempts and retains the failure detail', () => {
+    const progress = mount(ExperimentProgress, {
+      props: {
+        status: 'completed_with_failures',
+        progress: {
+          phase: 'completed_with_failures',
+          percent: 100,
+          completed_repeats: 100,
+          total_repeats: 100,
+          attempted_repeats: 101,
+          failed_attempts: 1
+        }
+      }
+    });
+    expect(progress.text()).toContain('已成功 100 / 100');
+    expect(progress.text()).toContain('实际尝试 101');
+    expect(progress.text()).toContain('失败尝试 1');
+    const detail = mount(SampleDetails, {
+      props: {
+        items: [
+          {
+            repeat_index: 1,
+            target_repeat_index: 1,
+            retry_index: 0,
+            status: 'failed',
+            case_id: 'case',
+            request_id: 'first-attempt',
+            error: { error_code: 'TLS_HANDSHAKE_FAILED', message: '签名失败，重新建立 TLS' }
+          }
+        ]
+      },
+      global: {
+        stubs: {
+          NInput: true,
+          NSelect: true,
+          NTable: { template: '<table><slot /></table>' },
+          NTag: { template: '<span><slot /></span>' },
+          NEmpty: true
+        }
+      }
+    });
+    expect(detail.text()).toContain('签名失败，重新建立 TLS');
+    expect(detail.text()).toContain('不计入性能统计');
+    progress.unmount();
+    detail.unmount();
   });
 
   it('keeps authentication, network and topology distinct and retains repeated cases in the matrix', () => {
@@ -159,6 +207,10 @@ describe('bench-1 adaptation of the GitHub UI', () => {
         }
       }
     });
+    const filtersPanel = wrapper.get('#pqc-result-filters');
+    expect(filtersPanel.isVisible()).toBe(false);
+    await wrapper.get('button[aria-controls="pqc-result-filters"]').trigger('click');
+    expect(filtersPanel.isVisible()).toBe(true);
     wrapper
       .findAllComponents({ name: 'NSelect' })
       .find(item => item.attributes('aria-label') === '筛选网络')!

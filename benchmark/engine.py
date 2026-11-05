@@ -15,10 +15,11 @@ from .receiver import validate_tls_ack
 from .store import Store, now
 from .types import FIXED_POLICY, TERMINAL, digest, parse_draft
 
-ORDINARY_TRANSPORT_ERRORS = frozenset({"TLS_TRANSPORT_ERROR", "HTTP_ERROR", "NETWORK_TIMEOUT"})
+ORDINARY_TRANSPORT_ERRORS = frozenset({"TLS_TRANSPORT_ERROR", "TLS_HANDSHAKE_FAILED", "TLS_CERTIFICATE_ERROR", "HTTP_ERROR", "NETWORK_TIMEOUT"})
+MAX_CONSECUTIVE_FAILURES = 10
 
 
-def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: Store | None = None, process_observer: Callable | None = None) -> dict:
+def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: Store | None = None, process_observer: Callable | None = None, managed_gateway: bool = False) -> dict:
     """Called only by the single managed worker; never by a control HTTP request."""
     from profiles.tls.benchmark_gateway import resolve_profile
 
@@ -36,9 +37,20 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
     samples = store.samples(group_id)
 
     def progress(phase: str, percent: int | None = None) -> None:
+        completed = sum(sample["status"] == "success" for sample in samples)
         if percent is None:
-            percent = min(99, 20 + int(80 * len(samples) / config["planned_repeats"]))
-        store.update_status(group_id, progress={"phase": phase, "percent": percent, "completed_repeats": len(samples), "total_repeats": config["planned_repeats"]})
+            percent = min(99, 20 + int(80 * completed / config["planned_repeats"]))
+        store.update_status(
+            group_id,
+            progress={
+                "phase": phase,
+                "percent": percent,
+                "completed_repeats": completed,
+                "total_repeats": config["planned_repeats"],
+                "attempted_repeats": len(samples),
+                "failed_attempts": sum(sample["status"] in {"failed", "timeout"} for sample in samples),
+            },
+        )
 
     def cancelled() -> bool:
         return stop_requested() or bool(store.read_json(root / "status.json")["cancel_requested"])
@@ -46,12 +58,17 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
     final_status = "completed"
     fatal_error = None
     network_lease = None
+    experiment_gateway = None
     try:
         if config["draft"].get("spec_version") not in {"bench-2", "bench-3"}:
             raise ContractError("SCHEMA_INVALID", "Legacy message-signature experiments are read-only")
         if cancelled():
             raise ContractError("CANCELLED", "Experiment cancelled before preparation")
-        if config["environment"].get("validation") == "pending":
+        target = config["draft"]["repetitions"]
+        max_attempts = target + max(10, target)
+        config["environment"]["retry_policy"] = {"target": "successful_tls_repeats", "max_consecutive_failures": MAX_CONSECUTIVE_FAILURES, "maximum_attempts_per_case": max_attempts}
+        store.write_json(root / "config.json", config)
+        if managed_gateway or config["environment"].get("validation") == "pending":
             from . import catalog
 
             def preparation(phase: str) -> None:
@@ -60,13 +77,46 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                 progress(phase, {"algorithms": 3, "tls": 10, "network": 15}[phase])
 
             draft = parse_draft(config["draft"])
-            current = catalog.options(progress=preparation, tls_only=True, draft=draft)
+            if managed_gateway:
+                from profiles.tls import benchmark_gateway
+
+                from .network import NamespaceLease, capability
+
+                tls_started = time.monotonic_ns()
+                preparation("tls")
+                network = capability(restore_runtime=True)
+                namespaced = network["available"] and network.get("helper_version") == "network-lab-3"
+                if not namespaced and set(draft.network_profile_ids) != {"local"}:
+                    reason = "请先更新隔离网络助手至 network-lab-3" if network["available"] else "隔离网络运行环境不可用"
+                    raise ContractError("PROFILE_UNVERIFIED", reason)
+                selected = {case["tls_profile_id"] for case in config["cases"]}
+                rows = [row for row in benchmark_gateway.registry() if row["id"] in selected]
+                if {row["id"] for row in rows} != selected or not rows:
+                    raise ContractError("PROFILE_MISMATCH", "Selected TLS binding changed after submission")
+                for auth in sorted({row["tls_authentication_id"] for row in rows if row.get("reference")}):
+                    preparation("tls")
+                    benchmark_gateway.prepare_selected_authentication(auth)
+                experiment_gateway = NamespaceLease(group_id, store, namespaced=namespaced, cancelled=cancelled)
+                preparation_started = time.monotonic_ns()
+                experiment_gateway.start()
+                if namespaced:
+                    experiment_gateway.apply("local")
+                environment = {"topology": "namespaces-v1" if namespaced else "loopback-v1", "network_preparation_ms": (time.monotonic_ns() - preparation_started) / 1e6}
+                store.write_json(root / "environment.json", environment)
+                current = catalog.options(progress=preparation, tls_only=True, draft=draft, profile_ids=selected, experiment_gateway=experiment_gateway)
+                environment["tls_preparation_ms"] = (time.monotonic_ns() - tls_started) / 1e6
+                config["environment"].update(environment)
+                store.write_json(root / "environment.json", environment)
+            else:
+                current = catalog.options(progress=preparation, tls_only=True, draft=draft)
+            config["environment"]["tls_preparation_failures"] = current.get("tls_preparation_failures", [])
+            store.write_json(root / "config.json", config)
             resolved = catalog.expand(draft, current)
             if len(resolved) != len(config["cases"]):
                 raise ContractError("PROFILE_MISMATCH", "Prepared cases differ from submitted selection")
             cases = []
             for planned, ready in zip(config["cases"], resolved):
-                if any(planned[key] != ready[key] for key in ("key_establishment_id", "tls_authentication_id", "network_profile_id")):
+                if any(planned[key] != ready[key] for key in ("key_establishment_id", "tls_authentication_id", "network_profile_id", "tls_profile_id")):
                     raise ContractError("PROFILE_MISMATCH", "Prepared algorithm selection changed")
                 cases.append({**ready, "case_id": planned["case_id"], "ordinal": planned["ordinal"]})
             config["cases"] = cases
@@ -84,7 +134,9 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
         topologies = {case["network_profile"]["topology"] for case in config["cases"]}
         if len(topologies) != 1 or not topologies <= {"loopback-v1", "namespaces-v1"}:
             raise ContractError("PROFILE_MISMATCH", "One registered topology is required for the complete group")
-        if topologies == {"namespaces-v1"}:
+        if experiment_gateway is not None:
+            network_lease = experiment_gateway if experiment_gateway.namespaced else None
+        elif topologies == {"namespaces-v1"}:
             from .network import NamespaceLease
 
             preparation_started = time.monotonic_ns()
@@ -99,7 +151,7 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
             progress("connection")
             network_observation = network_lease.apply(case["network_profile_id"]) if network_lease is not None else {"topology": "loopback-v1"}
             setup_started = time.monotonic_ns()
-            profile = resolve_profile(case["tls_profile_id"])
+            profile = resolve_profile(case["tls_profile_id"], group_id=group_id) if managed_gateway else resolve_profile(case["tls_profile_id"])
             if profile != case["tls_profile"]:
                 raise ContractError("PROFILE_MISMATCH", "TLS binding changed after admission")
             case_configuration = {
@@ -124,10 +176,13 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
             store.write_json(case_path / "context.json", context)
             setup_ms = (time.monotonic_ns() - setup_started) / 1e6
             store.write_json(case_path / "setup.json", {"case_id": case["case_id"], "case_setup_ms": setup_ms, "network": network_observation})
-            for repeat in range(1, config["draft"]["repetitions"] + 1):
+            successful = attempts = consecutive_failures = 0
+            while successful < target:
                 if cancelled():
                     final_status = "cancelled"
                     break
+                attempts += 1
+                repeat = attempts
                 request_id = str(uuid4())
                 envelopes = [encoding.encode(group_id, case["case_id"], repeat, index, context["dataset_digest"], context["config_digest"], raw) for index, raw in enumerate(payloads, 1)]
                 context.update(repeat_index=repeat, request_id=request_id)
@@ -136,6 +191,8 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                     "group_id": group_id,
                     "case_id": case["case_id"],
                     "repeat_index": repeat,
+                    "target_repeat_index": successful + 1,
+                    "retry_index": consecutive_failures,
                     "request_id": request_id,
                     "dataset_digest": context["dataset_digest"],
                     "key_establishment_id": case["key_establishment_id"],
@@ -174,7 +231,8 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                         "records": [{"item_index": index, "payload_b64": base64.b64encode(payload).decode("ascii")} for index, payload in enumerate(envelopes, 1)],
                     }
                     progress("transport")
-                    observation = send_packet(packet, profile, cancellation_check=round_cancelled, process_observer=process_observer, network_lease=network_lease)
+                    kwargs = {"experiment_gateway": experiment_gateway} if experiment_gateway is not None else {}
+                    observation = send_packet(packet, profile, cancellation_check=round_cancelled, process_observer=process_observer, network_lease=network_lease, **kwargs)
                     sample.update(curl=observation["curl"], tls_evidence=observation["tls_evidence"])
                     if observation["error"]:
                         error = observation["error"]
@@ -192,6 +250,7 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                         sample["status"], final_status = "cancelled", "cancelled"
                     elif error.code == "NETWORK_TIMEOUT" or error.code == "CANCELLED" and round_cancelled():
                         sample["status"] = "timeout"
+                        sample["error"] = ContractError("NETWORK_TIMEOUT", "本次 TLS 调用超时，将使用新连接重试").as_dict()
                     elif error.code not in ORDINARY_TRANSPORT_ERRORS:
                         fatal_error, final_status = error.as_dict(), "failed"
                 except Exception:
@@ -202,10 +261,22 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                     sample["online_elapsed_reason"] = None
                     store.append_sample(group_id, sample)
                     samples.append(sample)
+                    if sample["status"] == "success":
+                        successful += 1
+                        consecutive_failures = 0
+                    else:
+                        consecutive_failures += 1
                     progress("running")
                     store.update_status(group_id, current=None, started_repeats=len(samples))
                 if final_status in {"failed", "cancelled"}:
                     break
+                if successful < target and (consecutive_failures >= MAX_CONSECUTIVE_FAILURES or attempts >= max_attempts):
+                    fatal_error = ContractError("TLS_RETRY_LIMIT", f"TLS 重试已停止：本组合成功 {successful}/{target} 次，实际尝试 {attempts} 次；失败尝试已保留在详细数据中").as_dict()
+                    final_status = "failed"
+                    break
+                if sample["status"] != "success":
+                    progress("retrying")
+                    time.sleep(0.2)
             if final_status in {"failed", "cancelled"}:
                 break
         if final_status == "completed" and any(sample["status"] != "success" for sample in samples):
@@ -217,9 +288,10 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
         final_status = "failed"
         fatal_error = {"error_code": "INTERNAL_ERROR", "message": "Benchmark case preparation failed", "field": None}
     finally:
-        if network_lease is not None:
+        gateway_lease = experiment_gateway or network_lease
+        if gateway_lease is not None:
             try:
-                network_lease.close()
+                gateway_lease.close()
             except Exception:
                 with store.lock():
                     store.write_json(store.path("admission.json"), {"accepting": False})
@@ -233,7 +305,14 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
         status=final_status,
         error=fatal_error,
         current=None,
-        progress={"phase": final_status, "percent": final_percent, "completed_repeats": len(samples), "total_repeats": config["planned_repeats"]},
+        progress={
+            "phase": final_status,
+            "percent": final_percent,
+            "completed_repeats": sum(sample["status"] == "success" for sample in samples),
+            "total_repeats": config["planned_repeats"],
+            "attempted_repeats": len(samples),
+            "failed_attempts": sum(sample["status"] in {"failed", "timeout"} for sample in samples),
+        },
     )
     return summary
 

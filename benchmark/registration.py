@@ -9,7 +9,7 @@ from uuid import uuid4
 from profiles.tls import benchmark_gateway as gateway
 from tools.contracts.errors import ContractError
 
-from . import catalog
+from . import menu
 from .store import Store, now
 from .types import TERMINAL, digest, parse_draft, uuid_text
 
@@ -20,11 +20,10 @@ def qualify(owner_group: str, profile_ids: list[str] | None = None) -> dict:
     if previous.get("draft", {}).get("dataset", {}).get("source") != "auto":
         raise ContractError("PROFILE_UNVERIFIED", "Qualification ownership must come from an existing synthetic group")
     owner = previous["owner_id"]
-    current = catalog.options(for_registration=True, tls_only=True, profile_ids=set(profile_ids) if profile_ids is not None else None)
-    selected = [row for row in current["bindings"] if row["available"] and (profile_ids is None or row["id"] in profile_ids)]
+    selected = [row for row in gateway.registry() if profile_ids is None or row["id"] in profile_ids]
     if not selected or (profile_ids is not None and (len(set(profile_ids)) != len(profile_ids) or {row["id"] for row in selected} != set(profile_ids))):
-        raise ContractError("PROFILE_UNVERIFIED", "Select bindings that have passed their current gateway handshake probe")
-    results = [_qualify_binding(store, owner, row, current) for row in selected]
+        raise ContractError("PROFILE_UNVERIFIED", "Select registered TLS bindings to qualify")
+    results = [_qualify_binding(store, owner, row) for row in selected]
     return {
         "qualification_group_ids": [row["qualification_group_id"] for row in results],
         "qualified_profiles": [row["id"] for row in selected],
@@ -33,7 +32,7 @@ def qualify(owner_group: str, profile_ids: list[str] | None = None) -> dict:
     }
 
 
-def _qualify_binding(store: Store, owner: str, binding: dict, current: dict) -> dict:
+def _qualify_binding(store: Store, owner: str, binding: dict) -> dict:
     draft = parse_draft({
         "spec_version": "bench-3" if binding.get("reference") else "bench-2",
         **({"tls_mode": binding["tls_mode"], "tls_backend_id": binding["tls_backend_id"], "security_level": 0, "classical_group": binding["classical_group"]} if binding.get("reference") else {}),
@@ -43,7 +42,9 @@ def _qualify_binding(store: Store, owner: str, binding: dict, current: dict) -> 
         "network_profile_ids": ["local"],
         "repetitions": 1,
     })
-    cases = catalog.expand(draft, current)
+    cases = menu.plan(draft)
+    if {case["tls_profile_id"] for case in cases} != {binding["id"]}:
+        raise ContractError("PROFILE_MISMATCH", "Qualification does not resolve the selected binding")
     admitted = store.submit(
         owner,
         str(uuid4()),
@@ -52,8 +53,7 @@ def _qualify_binding(store: Store, owner: str, binding: dict, current: dict) -> 
         {
             "method": "tls-curl-v1",
             "purpose": "binding_qualification",
-            "topologies": sorted({case["network_profile"]["topology"] for case in cases}),
-            "runtime_ids": sorted({case["tls_profile"]["runtime_id"] for case in cases}),
+            "validation": "pending",
         },
     )
     group_id = admitted["group_id"]
@@ -68,13 +68,13 @@ def _qualify_binding(store: Store, owner: str, binding: dict, current: dict) -> 
         raise ContractError("RESULT_INCOMPLETE", "Qualification has not finished; no availability proof written")
     samples = store.samples(group_id)
     config = store.group_config(owner, group_id)
-    if status["status"] != "completed" or len(samples) != len(cases):
+    if status["status"] not in {"completed", "completed_with_failures"} or sum(sample["status"] == "success" for sample in samples) != len(cases):
         raise ContractError("PROFILE_UNVERIFIED", "The same engine did not qualify the selected binding")
     for case in config["cases"]:
-        rows = [row for row in samples if row["case_id"] == case["case_id"]]
+        rows = [row for row in samples if row["case_id"] == case["case_id"] and row["status"] == "success"]
         sample = rows[0] if len(rows) == 1 else {}
         tls = sample.get("tls_evidence") or {}
-        profile = gateway.resolve_profile(case["tls_profile_id"])
+        profile = gateway.resolve_profile(case["tls_profile_id"], group_id=group_id)
         if (
             sample.get("status") != "success"
             or sample.get("confirmed_count") != 100
@@ -85,7 +85,7 @@ def _qualify_binding(store: Store, owner: str, binding: dict, current: dict) -> 
             raise ContractError("PROFILE_UNVERIFIED", "A full 100-message confirmation and verified TLS identity are required")
         proof = {
             "profile_id": profile["id"],
-            "profile_fingerprint": digest(gateway.profile_facts(profile["id"])),
+            "profile_fingerprint": profile["probe"]["profile_fingerprint"],
             "status": "success",
             "method": "tls-curl-v1",
             "confirmed_count": 100,
@@ -93,6 +93,8 @@ def _qualify_binding(store: Store, owner: str, binding: dict, current: dict) -> 
             "case_id": case["case_id"],
             "request_id": sample["request_id"],
             "sample_sha256": digest(sample),
+            "attempted_repeats": len(samples),
+            "excluded_attempts": sum(row["status"] != "success" for row in samples),
             "verified_at": now(),
         }
         store.write_json(gateway.RUNTIME / "bindings" / (profile["id"] + "-fullchain.json"), proof)

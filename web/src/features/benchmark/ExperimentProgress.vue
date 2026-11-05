@@ -12,8 +12,9 @@ const labels: Record<string, string> = {
   connection: '准备 TLS 连接',
   transport: 'TLS 握手与数据传输',
   running: '执行实验',
+  retrying: '本次 TLS 调用失败，正在使用新连接重试',
   completed: '实验完成',
-  completed_with_failures: '实验结束，部分调用失败',
+  completed_with_failures: '目标成功次数已完成，失败尝试已单独记录',
   failed: '实验失败',
   cancelled: '实验已取消',
   interrupted: '实验已中断'
@@ -42,7 +43,9 @@ const phase = computed(() => (finished.value ? props.status : (props.progress?.p
       <div class="progress-fill" :class="{ active: !finished }" :style="{ width: `${percent}%` }" />
     </div>
     <p v-if="progress" class="lab-muted mt-2">
-      已处理 {{ progress.completed_repeats }} / {{ progress.total_repeats }} 次调用
+      已成功 {{ progress.completed_repeats }} / {{ progress.total_repeats }} 次调用
+      <span v-if="progress.attempted_repeats !== undefined">· 实际尝试 {{ progress.attempted_repeats }} 次</span>
+      <span v-if="progress.failed_attempts">· 失败尝试 {{ progress.failed_attempts }} 次</span>
     </p>
   </section>
 </template>

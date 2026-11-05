@@ -17,12 +17,13 @@ from tools.transport.curl import _safe_environment
 
 from . import gateway as base
 from .backends import reference
-from .inspection import once_per_inspection
+from .inspection import inspection, once_per_inspection
 
 MATERIALS = base.RUNTIME.parent / "benchmark/gateway/reference-certificates"
 EXTENSIONS = "basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:localhost,IP:127.0.0.1\n"
 
 
+@once_per_inspection
 def authentication(identity: str) -> dict:
     row = next((row for row in algorithms() if row["kind"] == "signature" and row["id"] == identity and row["available"]), None)
     if row is None:
@@ -48,7 +49,64 @@ def ca_file(identity: str) -> Path:
 
 
 @once_per_inspection
+def experimental_ready(identity: str) -> bool:
+    """A failed experimental certificate attempt does not become a gateway listener."""
+    from benchmark.store import Store
+
+    try:
+        row = authentication(identity)
+        record = Store().read_json(MATERIALS / (identity + ".ready.json"))
+        if record.get("module_sha256") != row.get("module_sha256"):
+            return False
+        cert, key = paths(identity)
+        return all(_material_hash(path) == record.get("artifacts", {}).get(path.name) for path in (cert, key, ca_file(identity)))
+    except (OSError, ValueError, ContractError):
+        return False
+
+
+def _material_hash(path: Path) -> str:
+    base._private_file(path, boundary=MATERIALS)
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _preparation_failure(identity: str, stage: str, error: Exception) -> ContractError:
+    """Retain a source-bound diagnostic without exposing OpenSSL paths or key material."""
+    from benchmark.store import Store, now
+
+    row = authentication(identity)
+    reason = "签名接口返回失败" if any(name in str(error) for name in ("oqs_sig_sign", "ASN1_item_sign_ctx")) else "证书操作超时" if isinstance(error, subprocess.TimeoutExpired) else "证书操作失败"
+    Store().write_json(
+        MATERIALS / (identity + ".failure.json"),
+        {"schema": "reference-certificate-failure-1", "module_sha256": row.get("module_sha256"), "stage": stage, "reason": reason, "recorded_at": now()},
+    )
+    return ContractError("PROFILE_UNVERIFIED", f"{row['family']}：TLS 证书准备在“{stage}”阶段失败（{reason}）；算法适配选项保留，本次实验无法进行 TLS 握手")
+
+
+def require_materials(identity: str) -> None:
+    """A registered adapter need not have succeeded in issuing a TLS certificate."""
+    from benchmark.store import Store
+
+    row = authentication(identity)
+    cert, key = paths(identity)
+    if all(path.exists() for path in (cert, key, ca_file(identity))):
+        return
+    failure = None
+    try:
+        record = Store().read_json(MATERIALS / (identity + ".failure.json"))
+        if record.get("schema") == "reference-certificate-failure-1" and record.get("module_sha256") == row.get("module_sha256"):
+            failure = record
+    except (OSError, ValueError, ContractError):
+        pass
+    if failure:
+        reason = f"最近一次证书准备在“{failure['stage']}”阶段失败（{failure['reason']}）"
+    else:
+        reason = "所选签名的 TLS 证书尚未准备成功"
+    raise ContractError("PROFILE_UNVERIFIED", f"{row['family']}：{reason}；算法适配选项保留，本次实验无法进行 TLS 握手")
+
+
+@once_per_inspection
 def certificate_metadata(identity: str) -> dict:
+    require_materials(identity)
     row = authentication(identity)
     cert, key = paths(identity)
     ca = ca_file(identity)
@@ -103,7 +161,8 @@ def certificate_metadata(identity: str) -> dict:
     }
 
 
-def prepare(authentication_ids: list[str] | None = None, *, validate_existing: bool = True) -> dict:
+@inspection()
+def prepare(authentication_ids: list[str] | None = None, *, validate_existing: bool = True, include_experimental: bool = True) -> dict:
     """Create missing materials; startup defers existing certificate checks to the selected experiment."""
     from benchmark.store import Store
 
@@ -112,6 +171,8 @@ def prepare(authentication_ids: list[str] | None = None, *, validate_existing: b
     store = Store()
     store.directory(MATERIALS)
     selected = sorted({row["tls_authentication_id"] for row in bindings()})
+    if not include_experimental:
+        selected = [identity for identity in selected if authentication(identity).get("validation_status") != "experimental"]
     if authentication_ids is not None:
         if not set(authentication_ids) <= set(selected):
             raise ContractError("PROFILE_UNVERIFIED", "Unknown Reference authentication selection")
@@ -129,6 +190,13 @@ def prepare(authentication_ids: list[str] | None = None, *, validate_existing: b
         if any(path.exists() for path in targets):
             raise ContractError("PROFILE_UNVERIFIED", "Incomplete Reference certificate set; preserving files")
         row = authentication(identity)
+
+        def issue(operation: str, *args: str) -> bytes:
+            try:
+                return command(*args)
+            except (ContractError, subprocess.TimeoutExpired) as error:
+                raise _preparation_failure(identity, operation, error) from error
+
         stage = Path(tempfile.mkdtemp(prefix=".prepare-", dir=MATERIALS))
         store.write(stage / "server.ext", EXTENSIONS.encode())
         staged = [stage / path.name for path in targets]
@@ -137,8 +205,9 @@ def prepare(authentication_ids: list[str] | None = None, *, validate_existing: b
         if row.get("curve"):
             key_args += ["-pkeyopt", "ec_paramgen_curve:" + row["parameter_set"]]
         digest_args = (["-sha384"] if row["curve"] == "p384" else ["-sha256"]) if row.get("curve") else []
-        command(*key_args, "-out", str(root_key))
-        command(
+        issue("CA 密钥生成", *key_args, "-out", str(root_key))
+        issue(
+            "CA 自签名",
             "req",
             *digest_args,
             "-new",
@@ -146,7 +215,7 @@ def prepare(authentication_ids: list[str] | None = None, *, validate_existing: b
             "-key",
             str(root_key),
             "-subj",
-            "/CN=Reference TLS CA " + identity,
+            "/CN=Reference TLS CA " + hashlib.sha256(identity.encode()).hexdigest()[:24],
             "-days",
             "365",
             "-addext",
@@ -156,10 +225,11 @@ def prepare(authentication_ids: list[str] | None = None, *, validate_existing: b
             "-out",
             str(root),
         )
-        command(*key_args, "-out", str(leaf_key))
+        issue("服务器密钥生成", *key_args, "-out", str(leaf_key))
         csr = stage / "leaf.csr"
-        command("req", *digest_args, "-new", "-key", str(leaf_key), "-subj", "/CN=localhost", "-out", str(csr))
-        command(
+        issue("服务器证书请求签名", "req", *digest_args, "-new", "-key", str(leaf_key), "-subj", "/CN=localhost", "-out", str(csr))
+        issue(
+            "服务器证书签发",
             "x509",
             *digest_args,
             "-req",
@@ -183,7 +253,21 @@ def prepare(authentication_ids: list[str] | None = None, *, validate_existing: b
             os.link(source, target)
             source.unlink()
         created.add(identity)
-    return {identity: certificate_metadata(identity) if validate_existing or identity in created else {"status": "prepared"} for identity in selected}
+    result = {}
+    for identity in selected:
+        if not validate_existing and identity not in created:
+            result[identity] = {"status": "prepared"}
+            continue
+        try:
+            result[identity] = certificate_metadata(identity)
+        except (ContractError, subprocess.TimeoutExpired) as error:
+            raise _preparation_failure(identity, "证书链与密钥验证", error) from error
+        row = authentication(identity)
+        if row.get("validation_status") == "experimental":
+            cert, key = paths(identity)
+            record = {"schema": "iccs-certificate-ready-1", "module_sha256": row["module_sha256"], "artifacts": {path.name: _material_hash(path) for path in (cert, key, ca_file(identity))}}
+            store.write_json(MATERIALS / (identity + ".ready.json"), record)
+    return result
 
 
 if __name__ == "__main__":

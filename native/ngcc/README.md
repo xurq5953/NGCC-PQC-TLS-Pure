@@ -1,5 +1,7 @@
 # NGCC Reference C 非 ICCS 接入
 
+> **当前策略已扩展（2026-10-23）**：按用户要求接入官方 ICCS 路径并标明，不以官方实现缺陷或运行失败作排除门槛。当前全部 34 项签名、41 项 KEM 均已构建并登记：51 项使用 ICCS，24 项使用此前的非 ICCS 路径。原语诊断为 66 项通过、9 项失败；失败不撤销实验接入。当前事实以 `registry.json`、[全量清单](../../ngcc-pilot/reports/full-reference-inventory.md) 和 [ICCS 适配说明](../../ngcc-pilot/adapters/iccs/README.md) 为准。下文的非 ICCS 排除统计保留为此前阶段记录。
+
 当前清单覆盖[官方目录](https://www.niccs.org.cn/niccs/Round1Additional/pc/list.html)全部 **34 个签名、41 个 KEM**。另外 9 个独立密钥交换协议也已下载，单独列于 `ngcc-pilot/catalogue-key-exchange.json`，不混入 KEM。
 
 84 份官方原始 ZIP 位于 `ngcc-pilot/downloads/`，清单锁定来源 URL、完整 SHA-256 和文件大小。`ngcc-pilot/registry.json` 是 75 项签名/KEM 的当前适配事实来源；`ngcc-pilot/reports/full-reference-inventory.md` 给出逐项结果。其他参数集不会自动获得可用状态。

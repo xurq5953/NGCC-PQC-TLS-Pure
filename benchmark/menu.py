@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import itertools
 import json
+from functools import lru_cache
 
 from native.ngcc import registry as ngcc
 from profiles.tls import reference_bindings
 from profiles.tls.backends import choices as backend_choices
+from profiles.tls.inspection import inspection
 from tools.contracts.errors import ContractError
 
 from . import reference_catalog
@@ -32,7 +34,10 @@ def bindings() -> list[dict]:
     return rows + reference_bindings.bindings()
 
 
+@lru_cache(maxsize=1)
+@inspection()
 def options() -> dict:
+    """Load the backend release's menu declarations once per process."""
     keys = reference_catalog.choices("kem")
     auth = reference_catalog.choices("signature")
     networks = json.loads((ngcc.ROOT / "profiles/network/presets.json").read_text())["presets"]
@@ -43,11 +48,12 @@ def options() -> dict:
         "signatures": auth,
         "key_establishments": keys,
         "tls_authentications": auth,
-        "network_profiles": [{**row, "available": row["id"] == "local", "reason": None if row["id"] == "local" else "Reference TLS 后端尚未接入网络命名空间"} for row in networks],
+        "network_profiles": [{**row, "available": True, "reason": None} for row in networks],
         "limits": {"cases": 200, "repeats": 1000, "repetitions": 100},
     }
 
 
+@inspection()
 def plan(draft: Draft) -> list[dict]:
     menu = options()
     if draft.spec_version not in {"bench-2", "bench-3"}:
@@ -63,8 +69,6 @@ def plan(draft: Draft) -> list[dict]:
             key_name = next((row["label"] for row in menu["key_establishments"] if row["id"] == key), key)
             auth_name = next((row["label"] for row in menu["tls_authentications"] if row["id"] == auth), auth)
             raise ContractError("PROFILE_UNVERIFIED", f"{key_name} 与 {auth_name} 的 TLS 组合尚未接入，请调整 KEM 或身份认证")
-        if (pair.get("ngcc") or pair.get("reference")) and network != "local":
-            raise ContractError("PROFILE_UNVERIFIED", "Reference TLS 后端目前支持本地网络，请选择本地网络")
         rows.append({
             "key_establishment_id": key,
             "tls_authentication_id": auth,

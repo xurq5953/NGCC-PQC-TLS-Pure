@@ -14,6 +14,8 @@ COLUMNS = (
     "group_id",
     "case_id",
     "repeat_index",
+    "target_repeat_index",
+    "retry_index",
     "request_id",
     "dataset_digest",
     "algorithm_id",

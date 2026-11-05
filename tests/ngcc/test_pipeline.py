@@ -18,6 +18,14 @@ from tools.contracts.validate import validate
 
 
 class PipelineTests(unittest.TestCase):
+    def test_long_tls_names_fit_x509_decoder_without_changing_existing_oid(self) -> None:
+        identity = "ops-digital-signature-algorithm-reference-iccs"
+        name, oid = catalog_registry.tls_identifiers(identity)
+        self.assertLess(len(name.encode()), 40)
+        self.assertEqual(oid, "2.25.280050856047542936736878447307821755521")
+        self.assertEqual(catalog_registry.tls_identifiers("bit-128-shake")[0], "ngcc_bit_128_shake")
+        self.assertNotEqual(name, catalog_registry.tls_identifiers(identity + "-next")[0])
+
     def test_aigis_functional_adaptation_keeps_known_issues_without_excluding_it(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             pilot = Path(directory)

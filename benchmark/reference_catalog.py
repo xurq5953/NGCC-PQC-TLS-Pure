@@ -15,6 +15,19 @@ if TYPE_CHECKING:
     from .types import Draft
 
 
+def runtime_issue(identity: str, failures: dict[str, str]) -> str | None:
+    if identity not in failures:
+        return None
+    return {
+        "sqisign2d-push12-lvl1-shake": "密钥生成触发原始实现断言",
+        "tins-reference-iccs": "原始实现生成的签名未通过证书请求验签",
+        "uvw-signature-reference-iccs": "签名操作超时，未完成证书准备",
+        "hep-qc-reference-iccs": "公钥超过 TLS KeyShare 的 65535 字节字段上限",
+        "qctm-128": "公钥超过 TLS KeyShare 的 65535 字节字段上限",
+        "uvw-kem-reference-iccs": "公钥超过 TLS KeyShare 的 65535 字节字段上限",
+    }.get(identity, "最近一次 TLS 验证失败，可保留选择并重试")
+
+
 def tls_proof() -> dict:
     """Read saved TLS results; binary artifact verification waits until execution."""
     try:
@@ -44,13 +57,16 @@ def algorithms() -> list[dict]:
             identity = source.get("descriptor_identity") or {}
             parameter = source.get("parameter_set") or identity.get("parameter_id", "")
             reference_c = source.get("implementation", "").lower().startswith("reference")
-            available = bool(reference_c and source.get("primitive_status") == "pass" and source.get("tls_eligible"))
+            iccs = bool(source.get("uses_iccs"))
+            adapted_iccs = iccs and source.get("adaptation_status") == "pass" and source.get("build_status") == "pass"
+            adapted = (adapted_iccs or source.get("allow_unverified_runtime")) and source.get("adaptation_status") == "pass" and source.get("build_status") == "pass"
+            available = bool(reference_c and (source.get("primitive_status") == "pass" or adapted) and source.get("tls_eligible"))
             reason = source.get("blocked_reason") if not available else None
             if not reference_c and source.get("primitive_status") == "pass":
                 reason = "官方 Reference 仅有 ICCS 路径，优化实现不符合当前要求"
             if available:
                 provider = provider_algorithms.get(source["id"], {})
-                if source["id"] not in verified or provider.get("module_sha256") != source.get("module_sha256"):
+                if (source["id"] not in verified and not adapted) or provider.get("module_sha256") != source.get("module_sha256"):
                     available = False
                     reason = "Reference TLS 验证失败" if source["id"] in failures else "Reference TLS 验证尚未通过"
             key = source.get("canonical_id", f"{'auth' if sig else 'ke'}-ngcc-{source['id']}")
@@ -64,7 +80,11 @@ def algorithms() -> list[dict]:
                 "parameter_set": parameter,
                 "available": available,
                 "reason": reason or (None if available else "无可用的非 ICCS Reference C 实现"),
-                "security_level": source.get("security_level") or source.get("claimed_nist_level") or source.get("oqs_level"),
+                "runtime_issue": runtime_issue(source["id"], failures),
+                "security_level": None
+                if iccs or source.get("security_level_basis") == "unverified_provider_bucket"
+                else source.get("security_level") or source.get("claimed_nist_level") or source.get("oqs_level"),
+                "validation_status": "experimental" if available and (iccs or source["id"] not in verified) else "verified" if available else "unavailable",
                 "modes": ["pure_pqc", "hybrid"] if sig or hybrids else ["pure_pqc"],
                 **({"classical_groups": [row["classical_group"] for row in hybrids]} if not sig else {}),
             })
@@ -103,7 +123,24 @@ def algorithms() -> list[dict]:
 
 
 def choices(kind: str) -> list[dict]:
-    fields = {"id", "label", "family", "parameter_set", "collection", "available", "reason", "security_level", "claimed_security_bits", "security_level_basis", "modes", "classical_groups"}
+    fields = {
+        "id",
+        "label",
+        "family",
+        "parameter_set",
+        "collection",
+        "available",
+        "reason",
+        "runtime_issue",
+        "security_level",
+        "claimed_security_bits",
+        "security_level_basis",
+        "modes",
+        "classical_groups",
+        "uses_iccs",
+        "hash_backend",
+        "validation_status",
+    }
     return [{key: value for key, value in row.items() if key in fields} for row in algorithms() if row["kind"] == kind]
 
 

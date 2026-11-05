@@ -1,0 +1,62 @@
+{
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.venv/bin/python",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build.py",
+    "probe",
+    "--input",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build/chinith-reference-iccs/probe-input.json"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "exit_code": 0,
+  "stdout": "NGCC_RESULT={\"id\": \"chinith-reference-iccs\", \"identity\": {\"algorithm_id\": \"Chinith\", \"parameter_id\": \"sm4th_d3_128f_loose\", \"implementation_id\": \"official-4d31ba3fe8718f59-reference-iccs-unmodified\"}, \"sizes\": {\"public_key_bytes\": 32, \"secret_key_bytes\": 32, \"signature_bytes_max\": 6724, \"ciphertext_bytes\": 0, \"shared_secret_bytes\": 0}, \"module_sha256\": \"6c126f76d4201d4c9570e54f3da1b151efd38f7005c1e954ee058b98c3badae7\", \"build_status\": \"pass\", \"primitive_status\": \"pass\", \"evp_status\": \"not_run\", \"tls_status\": \"not_run\", \"kat_status\": \"not_run\", \"tls_field_size_necessary_conditions\": true, \"checks\": [\"descriptor has usable key sizes\", \"keypair\", \"short public key output rejected\", \"signature operations present\", \"sign sample 0\", \"bounded signature sample 0\", \"verify sample 0\", \"tampered signature sample 0\", \"changed message sample 0\", \"sign sample 1\", \"bounded signature sample 1\", \"verify sample 1\", \"tampered signature sample 1\", \"changed message sample 1\", \"sign sample 2\", \"bounded signature sample 2\", \"verify sample 2\", \"tampered signature sample 2\", \"changed message sample 2\", \"truncated signature rejected\", \"short public key input rejected\", \"short signature output rejected\", \"only descriptor getter exported\"], \"elapsed_seconds_functional_test_only\": 0.707, \"known_issues\": []}\n",
+  "stderr": "",
+  "primitive": {
+    "id": "chinith-reference-iccs",
+    "identity": {
+      "algorithm_id": "Chinith",
+      "parameter_id": "sm4th_d3_128f_loose",
+      "implementation_id": "official-4d31ba3fe8718f59-reference-iccs-unmodified"
+    },
+    "sizes": {
+      "public_key_bytes": 32,
+      "secret_key_bytes": 32,
+      "signature_bytes_max": 6724,
+      "ciphertext_bytes": 0,
+      "shared_secret_bytes": 0
+    },
+    "module_sha256": "6c126f76d4201d4c9570e54f3da1b151efd38f7005c1e954ee058b98c3badae7",
+    "build_status": "pass",
+    "primitive_status": "pass",
+    "evp_status": "not_run",
+    "tls_status": "not_run",
+    "kat_status": "not_run",
+    "tls_field_size_necessary_conditions": true,
+    "checks": [
+      "descriptor has usable key sizes",
+      "keypair",
+      "short public key output rejected",
+      "signature operations present",
+      "sign sample 0",
+      "bounded signature sample 0",
+      "verify sample 0",
+      "tampered signature sample 0",
+      "changed message sample 0",
+      "sign sample 1",
+      "bounded signature sample 1",
+      "verify sample 1",
+      "tampered signature sample 1",
+      "changed message sample 1",
+      "sign sample 2",
+      "bounded signature sample 2",
+      "verify sample 2",
+      "tampered signature sample 2",
+      "changed message sample 2",
+      "truncated signature rejected",
+      "short public key input rejected",
+      "short signature output rejected",
+      "only descriptor getter exported"
+    ],
+    "elapsed_seconds_functional_test_only": 0.707,
+    "known_issues": []
+  }
+}

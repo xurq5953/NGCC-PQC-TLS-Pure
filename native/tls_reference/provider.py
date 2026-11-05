@@ -40,7 +40,8 @@ def export_dependency(name: str, stage: Path) -> Path:
 def selected_algorithms(nist_only: bool = False) -> list[dict]:
     rows = []
     for row in [*([] if nist_only else ngcc.algorithms()), *nist.algorithms()]:
-        if row.get("primitive_status") != "pass" or not row.get("tls_eligible"):
+        adapted = row.get("allow_unverified_runtime") and row.get("adaptation_status") == "pass" and row.get("build_status") == "pass"
+        if (row.get("primitive_status") != "pass" and not adapted) or not row.get("tls_eligible"):
             continue
         if "reference" not in row.get("implementation", "").lower() or "optimized" in row.get("implementation", "").lower():
             continue

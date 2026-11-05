@@ -1,0 +1,585 @@
+{
+  "status": "pass",
+  "ordered_transitions": [
+    {
+      "from": "local",
+      "to": "local",
+      "observation": {
+        "group_id": "91481262-b084-4392-bc21-8b1f7e193fde",
+        "preset": "local",
+        "namespaces": [
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-c",
+            "inode": "4026532378"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-r",
+            "inode": "4026532488"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-s",
+            "inode": "4026532595"
+          }
+        ],
+        "mtu": 1500,
+        "queue_limit_packets": 1000,
+        "topology": "namespaces-v1",
+        "qdiscs": [
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r0",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "ecn": false,
+              "gap": 0
+            }
+          },
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r1",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "ecn": false,
+              "gap": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "local",
+      "to": "delay20",
+      "observation": {
+        "group_id": "91481262-b084-4392-bc21-8b1f7e193fde",
+        "preset": "delay20",
+        "namespaces": [
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-c",
+            "inode": "4026532378"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-r",
+            "inode": "4026532488"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-s",
+            "inode": "4026532595"
+          }
+        ],
+        "mtu": 1500,
+        "queue_limit_packets": 1000,
+        "topology": "namespaces-v1",
+        "qdiscs": [
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r0",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "delay": {
+                "delay": 0.02,
+                "jitter": 0,
+                "correlation": 0
+              },
+              "ecn": false,
+              "gap": 0
+            }
+          },
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r1",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "delay": {
+                "delay": 0.02,
+                "jitter": 0,
+                "correlation": 0
+              },
+              "ecn": false,
+              "gap": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "local",
+      "to": "limited",
+      "observation": {
+        "group_id": "91481262-b084-4392-bc21-8b1f7e193fde",
+        "preset": "limited",
+        "namespaces": [
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-c",
+            "inode": "4026532378"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-r",
+            "inode": "4026532488"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-s",
+            "inode": "4026532595"
+          }
+        ],
+        "mtu": 1500,
+        "queue_limit_packets": 1000,
+        "topology": "namespaces-v1",
+        "qdiscs": [
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r0",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "delay": {
+                "delay": 0.05,
+                "jitter": 0,
+                "correlation": 0
+              },
+              "loss-random": {
+                "loss": 0.01,
+                "correlation": 0
+              },
+              "rate": {
+                "rate": 1250000,
+                "packetoverhead": 0,
+                "cellsize": 0,
+                "celloverhead": 0
+              },
+              "ecn": false,
+              "gap": 0
+            }
+          },
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r1",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "delay": {
+                "delay": 0.05,
+                "jitter": 0,
+                "correlation": 0
+              },
+              "loss-random": {
+                "loss": 0.01,
+                "correlation": 0
+              },
+              "rate": {
+                "rate": 1250000,
+                "packetoverhead": 0,
+                "cellsize": 0,
+                "celloverhead": 0
+              },
+              "ecn": false,
+              "gap": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "delay20",
+      "to": "local",
+      "observation": {
+        "group_id": "91481262-b084-4392-bc21-8b1f7e193fde",
+        "preset": "local",
+        "namespaces": [
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-c",
+            "inode": "4026532378"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-r",
+            "inode": "4026532488"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-s",
+            "inode": "4026532595"
+          }
+        ],
+        "mtu": 1500,
+        "queue_limit_packets": 1000,
+        "topology": "namespaces-v1",
+        "qdiscs": [
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r0",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "ecn": false,
+              "gap": 0
+            }
+          },
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r1",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "ecn": false,
+              "gap": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "delay20",
+      "to": "delay20",
+      "observation": {
+        "group_id": "91481262-b084-4392-bc21-8b1f7e193fde",
+        "preset": "delay20",
+        "namespaces": [
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-c",
+            "inode": "4026532378"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-r",
+            "inode": "4026532488"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-s",
+            "inode": "4026532595"
+          }
+        ],
+        "mtu": 1500,
+        "queue_limit_packets": 1000,
+        "topology": "namespaces-v1",
+        "qdiscs": [
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r0",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "delay": {
+                "delay": 0.02,
+                "jitter": 0,
+                "correlation": 0
+              },
+              "ecn": false,
+              "gap": 0
+            }
+          },
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r1",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "delay": {
+                "delay": 0.02,
+                "jitter": 0,
+                "correlation": 0
+              },
+              "ecn": false,
+              "gap": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "delay20",
+      "to": "limited",
+      "observation": {
+        "group_id": "91481262-b084-4392-bc21-8b1f7e193fde",
+        "preset": "limited",
+        "namespaces": [
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-c",
+            "inode": "4026532378"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-r",
+            "inode": "4026532488"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-s",
+            "inode": "4026532595"
+          }
+        ],
+        "mtu": 1500,
+        "queue_limit_packets": 1000,
+        "topology": "namespaces-v1",
+        "qdiscs": [
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r0",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "delay": {
+                "delay": 0.05,
+                "jitter": 0,
+                "correlation": 0
+              },
+              "loss-random": {
+                "loss": 0.01,
+                "correlation": 0
+              },
+              "rate": {
+                "rate": 1250000,
+                "packetoverhead": 0,
+                "cellsize": 0,
+                "celloverhead": 0
+              },
+              "ecn": false,
+              "gap": 0
+            }
+          },
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r1",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "delay": {
+                "delay": 0.05,
+                "jitter": 0,
+                "correlation": 0
+              },
+              "loss-random": {
+                "loss": 0.01,
+                "correlation": 0
+              },
+              "rate": {
+                "rate": 1250000,
+                "packetoverhead": 0,
+                "cellsize": 0,
+                "celloverhead": 0
+              },
+              "ecn": false,
+              "gap": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "limited",
+      "to": "local",
+      "observation": {
+        "group_id": "91481262-b084-4392-bc21-8b1f7e193fde",
+        "preset": "local",
+        "namespaces": [
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-c",
+            "inode": "4026532378"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-r",
+            "inode": "4026532488"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-s",
+            "inode": "4026532595"
+          }
+        ],
+        "mtu": 1500,
+        "queue_limit_packets": 1000,
+        "topology": "namespaces-v1",
+        "qdiscs": [
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r0",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "ecn": false,
+              "gap": 0
+            }
+          },
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r1",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "ecn": false,
+              "gap": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "limited",
+      "to": "delay20",
+      "observation": {
+        "group_id": "91481262-b084-4392-bc21-8b1f7e193fde",
+        "preset": "delay20",
+        "namespaces": [
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-c",
+            "inode": "4026532378"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-r",
+            "inode": "4026532488"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-s",
+            "inode": "4026532595"
+          }
+        ],
+        "mtu": 1500,
+        "queue_limit_packets": 1000,
+        "topology": "namespaces-v1",
+        "qdiscs": [
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r0",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "delay": {
+                "delay": 0.02,
+                "jitter": 0,
+                "correlation": 0
+              },
+              "ecn": false,
+              "gap": 0
+            }
+          },
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r1",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "delay": {
+                "delay": 0.02,
+                "jitter": 0,
+                "correlation": 0
+              },
+              "ecn": false,
+              "gap": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "limited",
+      "to": "limited",
+      "observation": {
+        "group_id": "91481262-b084-4392-bc21-8b1f7e193fde",
+        "preset": "limited",
+        "namespaces": [
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-c",
+            "inode": "4026532378"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-r",
+            "inode": "4026532488"
+          },
+          {
+            "name": "ngb-91481262b0844392bc218b1f7e193fde-s",
+            "inode": "4026532595"
+          }
+        ],
+        "mtu": 1500,
+        "queue_limit_packets": 1000,
+        "topology": "namespaces-v1",
+        "qdiscs": [
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r0",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "delay": {
+                "delay": 0.05,
+                "jitter": 0,
+                "correlation": 0
+              },
+              "loss-random": {
+                "loss": 0.01,
+                "correlation": 0
+              },
+              "rate": {
+                "rate": 1250000,
+                "packetoverhead": 0,
+                "cellsize": 0,
+                "celloverhead": 0
+              },
+              "ecn": false,
+              "gap": 0
+            }
+          },
+          {
+            "kind": "netem",
+            "handle": "1:",
+            "dev": "r1",
+            "root": true,
+            "refcnt": 25,
+            "options": {
+              "limit": 1000,
+              "delay": {
+                "delay": 0.05,
+                "jitter": 0,
+                "correlation": 0
+              },
+              "loss-random": {
+                "loss": 0.01,
+                "correlation": 0
+              },
+              "rate": {
+                "rate": 1250000,
+                "packetoverhead": 0,
+                "cellsize": 0,
+                "celloverhead": 0
+              },
+              "ecn": false,
+              "gap": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "closed": true
+}

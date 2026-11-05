@@ -5,12 +5,14 @@ import { exportGroup } from '@/service/pqc/benchmark-api';
 import { usePqcExperimentStore, signatureKey } from '@/service/pqc/experiment-store';
 import MetricChart from './MetricChart.vue';
 import BenchmarkComparison from './BenchmarkComparison.vue';
+import TlsResultCharts from './TlsResultCharts.vue';
 import SampleDetails from './SampleDetails.vue';
 const props = withDefaults(defineProps<{ confirmationLabel?: string }>(), { confirmationLabel: '已确认消息' });
 const store = usePqcExperimentStore();
 const tab = ref('overall');
 const axis = ref('all');
 const fixed = ref<Record<string, string>>({});
+const filtersExpanded = ref(false);
 const filters = ref<Record<string, string[]>>({});
 const outcome = ref<string | null>(null);
 const exportError = ref<string | null>(null);
@@ -129,8 +131,20 @@ async function selectComparison(value: string): Promise<void> {
     <NAlert v-if="store.group.config.method !== 'tls-curl-v1'" type="info" class="mb-4">
       旧版实验包含业务消息签名，计时口径与当前 TLS 实验不同。
     </NAlert>
-    <details class="mb-4">
-      <summary class="cursor-pointer mb-3">筛选组合 · 当前显示 {{ visible.length }} / {{ all.length }}</summary>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <button
+        type="button"
+        class="flex cursor-pointer items-center gap-2 text-left"
+        :aria-expanded="filtersExpanded"
+        aria-controls="pqc-result-filters"
+        @click="filtersExpanded = !filtersExpanded"
+      >
+        <span aria-hidden="true">{{ filtersExpanded ? '▾' : '▸' }}</span>
+        筛选组合 · 当前显示 {{ visible.length }} / {{ all.length }}
+      </button>
+      <slot name="group-status" />
+    </div>
+    <div id="pqc-result-filters" :hidden="!filtersExpanded">
       <div class="mb-4 flex flex-wrap gap-3" data-testid="pqc-result-filters">
         <NSelect
           v-for="item in dimensions"
@@ -158,8 +172,7 @@ async function selectComparison(value: string): Promise<void> {
         />
         <NButton @click="resetFilters">清除筛选</NButton>
       </div>
-    </details>
-    <p class="lab-muted mb-3">导出包含完整实验组，不受当前筛选影响。</p>
+    </div>
     <div class="mb-4 flex flex-wrap gap-3">
       <NSelect v-model:value="axis" :options="axisOptions" class="w-52" />
       <template v-for="item in dimensions" :key="item.key">
@@ -182,17 +195,17 @@ async function selectComparison(value: string): Promise<void> {
       <NButton :loading="exporting" @click="exportData('json')">导出组JSON</NButton>
     </div>
     <NAlert v-if="exportError" type="error" class="mb-3">{{ exportError }}</NAlert>
-    <details class="mb-3 lab-muted">
-      <summary class="cursor-pointer">统计口径</summary>
-      <p class="mt-2">
-        分析与导出只读取已有样本。P50/P95使用nearest-rank；小于20个有效样本，仅作实验观察，不移除离群值。
-      </p>
-    </details>
     <NTabs v-model:value="tab" type="line" animated>
       <NTabPane name="overall" tab="图表比较" display-directive="show:lazy">
-        <BenchmarkComparison :rows="visible" @select="selectComparison" />
+        <TlsResultCharts
+          v-if="store.group.config.method === 'tls-curl-v1'"
+          :group-id="store.group.group_id"
+          :rows="visible"
+          @details="selectComparison"
+        />
+        <BenchmarkComparison v-else :rows="visible" @select="selectComparison" />
         <MetricChart
-          v-if="axis === 'auth'"
+          v-if="store.group.config.method !== 'tls-curl-v1' && axis === 'auth'"
           :rows="visible"
           metric="tls_phase_observed_ms"
           title="TLS身份认证阶段 P50 / P95"
@@ -206,7 +219,7 @@ async function selectComparison(value: string): Promise<void> {
                   <th>组合配置</th>
                   <th>在线P50 / P95 (ms)</th>
                   <th>确认吞吐 (条/s)</th>
-                  <th>成功率</th>
+                  <th>尝试成功率</th>
                   <th>成功/失败/超时/取消/未执行</th>
                   <th>有效成功样本</th>
                   <th>相对耗时，越小越快</th>
@@ -261,6 +274,13 @@ async function selectComparison(value: string): Promise<void> {
         </div>
       </NTabPane>
       <NTabPane name="details" tab="详细数据" display-directive="show:lazy">
+        <NAlert v-if="store.group.config.environment?.tls_preparation_failures?.length" type="warning" class="mb-4">
+          <p>TLS 准备期间的失败尝试（不计入性能统计）：</p>
+          <p v-for="(attempt, index) in store.group.config.environment.tls_preparation_failures" :key="index">
+            {{ attempt.tls_authentication_id }} / {{ attempt.key_establishment_id }} · 尝试
+            {{ attempt.attempt_index }} · {{ attempt.error.message }}
+          </p>
+        </NAlert>
         <details class="mb-4">
           <summary class="cursor-pointer lab-muted mb-3">TLS 证书与协议证据</summary>
           <div class="mb-4 overflow-x-auto">

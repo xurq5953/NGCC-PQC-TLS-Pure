@@ -30,6 +30,18 @@ ngcc-ui:
 aigis-ui:
     @cd "{{justfile_directory()}}/../.." && NGCC_UI_AIGIS=1 .runtime/tools/node-v24.16.0-linux-x64/bin/node tests/benchmark/ngcc-browser.mjs
 
+iccs-ui:
+    @cd "{{justfile_directory()}}/../.." && NGCC_UI_ICCS=1 .runtime/tools/node-v24.16.0-linux-x64/bin/node tests/benchmark/ngcc-browser.mjs
+
+morning-ui:
+    @cd "{{justfile_directory()}}/../.." && NGCC_UI_MORNING=1 .runtime/tools/node-v24.16.0-linux-x64/bin/node tests/benchmark/ngcc-browser.mjs
+
+ops-ui:
+    @cd "{{justfile_directory()}}/../.." && NGCC_UI_OPS=1 .runtime/tools/node-v24.16.0-linux-x64/bin/node tests/benchmark/ngcc-browser.mjs
+
+network-ui:
+    @cd "{{justfile_directory()}}/../.." && NGCC_UI_OPS=1 NGCC_UI_NETWORKS=1 NGCC_UI_REPORT_PREFIX=network-ops .runtime/tools/node-v24.16.0-linux-x64/bin/node tests/benchmark/ngcc-browser.mjs
+
 # Explicit incremental leaf creation; does not start or reload a gateway.
 ngcc-materials:
     @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m profiles.tls.benchmark_materials
@@ -55,6 +67,13 @@ ngcc-format:
 reference-check:
     @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m unittest tests.benchmark.test_reference_selection tests.benchmark.test_ngcc_api tests.benchmark.test_ngcc_bindings tests.benchmark.test_f02_core native.tls_reference.test_reference
 
+retry-check:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m unittest tests.benchmark.test_ngcc_api tests.benchmark.test_f03_statistics tests.benchmark.test_f02_core
+
+retry-format:
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format benchmark/catalog.py benchmark/encoding.py tests/benchmark/test_f03_statistics.py
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix benchmark/catalog.py benchmark/encoding.py tests/benchmark/test_f03_statistics.py
+
 reference-format:
     @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format benchmark/reference_catalog.py profiles/tls/reference_bindings.py profiles/tls/reference_materials.py native/tls_reference/transport_build.py tests/benchmark/test_reference_selection.py
     @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix benchmark/reference_catalog.py profiles/tls/reference_bindings.py profiles/tls/reference_materials.py native/tls_reference/transport_build.py tests/benchmark/test_reference_selection.py
@@ -65,6 +84,16 @@ reference-materials-nist:
 
 reference-materials:
     @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -c "from profiles.tls.reference_materials import prepare; result=prepare(); print('Reference CA/leaf pairs:', len(result))"
+
+reference-audit stage='preflight':
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m tests.benchmark.audit_reference {{stage}}
+
+network-command-check:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m unittest tests.benchmark.test_network_commands tests.benchmark.test_ngcc_bindings
+
+network-command-format:
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format tests/benchmark/test_network_commands.py tests/benchmark/test_ngcc_bindings.py tests/benchmark/audit_reference.py
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix tests/benchmark/test_network_commands.py tests/benchmark/test_ngcc_bindings.py tests/benchmark/audit_reference.py
 
 reference-qualify owner_group:
     @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m tests.benchmark.qualify_reference "{{owner_group}}"

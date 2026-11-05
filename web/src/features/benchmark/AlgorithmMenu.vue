@@ -8,8 +8,10 @@ interface Item {
   collection: string;
   available: boolean;
   reason?: string | null;
+  runtime_issue?: string | null;
   security_level?: number | null;
   claimed_security_bits?: number | null;
+  uses_iccs?: boolean;
 }
 const props = defineProps<{
   title: string;
@@ -90,6 +92,7 @@ function choose(name: string, variants: Item[]): void {
           @click="choose(item.name, item.variants)"
         >
           <span>{{ item.name }}</span>
+          <span v-if="item.variants.some(row => row.uses_iccs)" class="lab-muted text-xs">ICCS</span>
           <span class="algorithm-state">
             {{
               item.variants.some(row => selected.includes(row.value))
@@ -118,6 +121,8 @@ function choose(name: string, variants: Item[]): void {
             <span>{{ selected.includes(item.value) ? '✓' : '+' }}</span>
           </button>
           <p v-if="!item.available" class="unavailable-reason">{{ item.reason || '暂无可用的 Reference C 实现' }}</p>
+          <p v-else-if="item.runtime_issue" class="unavailable-reason">{{ item.runtime_issue }}；可选择重试</p>
+          <span v-else-if="item.uses_iccs" class="lab-muted text-xs">ICCS 辅助函数 · 实验接入</span>
           <span v-else-if="item.collection === 'NGCC' && item.claimed_security_bits" class="lab-muted text-xs">
             官方声明 {{ item.claimed_security_bits }} bit
           </span>

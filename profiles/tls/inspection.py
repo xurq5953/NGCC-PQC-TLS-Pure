@@ -13,6 +13,13 @@ T = TypeVar("T")
 _snapshot: ContextVar[dict | None] = ContextVar("tls_inspection", default=None)
 
 
+def invalidate() -> None:
+    """Discard read snapshots after preparing new certificate materials."""
+    snapshot = _snapshot.get()
+    if snapshot is not None:
+        snapshot.clear()
+
+
 @contextmanager
 def inspection() -> Iterator[None]:
     if _snapshot.get() is not None:

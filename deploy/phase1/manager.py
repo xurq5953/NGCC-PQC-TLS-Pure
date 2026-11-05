@@ -454,6 +454,7 @@ class Api:
             if self.process is None:
                 raise RuntimeError("P10 API spawn returned no process handle")
             deadline = _raw_now() + API_START_TIMEOUT
+            exec_deadline = deadline - API_START_TIMEOUT + 3
             attempts = 0
             last_result = "not_probed"
             while _raw_now() < deadline:
@@ -462,7 +463,15 @@ class Api:
                 identity = life._identity(self.process.pid)
                 # Granian's direct master stays in ROOT. Its ASGI worker
                 # configures the profile and changes only its own cwd.
-                life.validate_p07_api_record(asdict(identity), config)
+                try:
+                    life.validate_p07_api_record(asdict(identity), config)
+                except RuntimeError:
+                    # Popen can return before its child completes exec. Require
+                    # the exact identity before probing or registering readiness.
+                    if _raw_now() >= exec_deadline:
+                        raise
+                    time.sleep(0.05)
+                    continue
                 attempts += 1
                 last_result = _api_readiness_probe(max(0.001, min(10, deadline - _raw_now())))
                 if last_result == "ready":
@@ -588,9 +597,9 @@ class Gateway:
             self._started_pid = state.get("pid") if type(state.get("pid")) is int else None
         previous_benchmark = benchmark_gateway._PROCESS
         try:
-            benchmark_gateway.start()
-            for profile in benchmark_gateway.registry():
-                benchmark_gateway.probe(profile["id"])
+            relay = benchmark_gateway.start(relay_only=True)
+            if relay.get("ports"):
+                raise RuntimeError("Benchmark relay still owns legacy TLS listeners")
         except BaseException:
             if previous_benchmark is None and benchmark_gateway._PROCESS is not None:
                 benchmark_gateway.stop()

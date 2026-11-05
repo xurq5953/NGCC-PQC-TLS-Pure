@@ -1,0 +1,62 @@
+{
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.venv/bin/python",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build.py",
+    "probe",
+    "--input",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build/origami-reference-iccs/probe-input.json"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "exit_code": 0,
+  "stdout": "NGCC_RESULT={\"id\": \"origami-reference-iccs\", \"identity\": {\"algorithm_id\": \"Origami\", \"parameter_id\": \"Origami-128\", \"implementation_id\": \"official-e34f18832e968681-reference-iccs-unmodified\"}, \"sizes\": {\"public_key_bytes\": 2996, \"secret_key_bytes\": 16, \"signature_bytes_max\": 116, \"ciphertext_bytes\": 0, \"shared_secret_bytes\": 0}, \"module_sha256\": \"b7da48c82cceb7bc3bf71a209e587c459cbb24414f9fc5e0d77a05813fd7c208\", \"build_status\": \"pass\", \"primitive_status\": \"pass\", \"evp_status\": \"not_run\", \"tls_status\": \"not_run\", \"kat_status\": \"not_run\", \"tls_field_size_necessary_conditions\": true, \"checks\": [\"descriptor has usable key sizes\", \"keypair\", \"short public key output rejected\", \"signature operations present\", \"sign sample 0\", \"bounded signature sample 0\", \"verify sample 0\", \"tampered signature sample 0\", \"changed message sample 0\", \"sign sample 1\", \"bounded signature sample 1\", \"verify sample 1\", \"tampered signature sample 1\", \"changed message sample 1\", \"sign sample 2\", \"bounded signature sample 2\", \"verify sample 2\", \"tampered signature sample 2\", \"changed message sample 2\", \"truncated signature rejected\", \"short public key input rejected\", \"short signature output rejected\", \"only descriptor getter exported\"], \"elapsed_seconds_functional_test_only\": 0.09, \"known_issues\": []}\n",
+  "stderr": "",
+  "primitive": {
+    "id": "origami-reference-iccs",
+    "identity": {
+      "algorithm_id": "Origami",
+      "parameter_id": "Origami-128",
+      "implementation_id": "official-e34f18832e968681-reference-iccs-unmodified"
+    },
+    "sizes": {
+      "public_key_bytes": 2996,
+      "secret_key_bytes": 16,
+      "signature_bytes_max": 116,
+      "ciphertext_bytes": 0,
+      "shared_secret_bytes": 0
+    },
+    "module_sha256": "b7da48c82cceb7bc3bf71a209e587c459cbb24414f9fc5e0d77a05813fd7c208",
+    "build_status": "pass",
+    "primitive_status": "pass",
+    "evp_status": "not_run",
+    "tls_status": "not_run",
+    "kat_status": "not_run",
+    "tls_field_size_necessary_conditions": true,
+    "checks": [
+      "descriptor has usable key sizes",
+      "keypair",
+      "short public key output rejected",
+      "signature operations present",
+      "sign sample 0",
+      "bounded signature sample 0",
+      "verify sample 0",
+      "tampered signature sample 0",
+      "changed message sample 0",
+      "sign sample 1",
+      "bounded signature sample 1",
+      "verify sample 1",
+      "tampered signature sample 1",
+      "changed message sample 1",
+      "sign sample 2",
+      "bounded signature sample 2",
+      "verify sample 2",
+      "tampered signature sample 2",
+      "changed message sample 2",
+      "truncated signature rejected",
+      "short public key input rejected",
+      "short signature output rejected",
+      "only descriptor getter exported"
+    ],
+    "elapsed_seconds_functional_test_only": 0.09,
+    "known_issues": []
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "status": "pass",
+  "method": "tls-curl-v1",
+  "business_message_signature": false,
+  "tls_signature": "auth-ngcc-cedrus-c-reference-iccs",
+  "real_login": true,
+  "menu_response_ms": 245,
+  "submission_ms": 610,
+  "independent_selection": true,
+  "business_requires_no_catalog": true,
+  "preview_requests_before_start": 0,
+  "simulation_button_first_render": true,
+  "generated_synthetic_items": 100,
+  "group_id": "0692d412-f92d-4c64-9101-78ba923f7889",
+  "confirmed_count": 100,
+  "final_status": "completed",
+  "progress_observations": [
+    {
+      "completed_repeats": 0,
+      "percent": 10,
+      "phase": "tls",
+      "total_repeats": 1
+    },
+    {
+      "completed_repeats": 0,
+      "percent": 10,
+      "phase": "tls",
+      "total_repeats": 1
+    },
+    {
+      "completed_repeats": 0,
+      "percent": 10,
+      "phase": "tls",
+      "total_repeats": 1
+    },
+    {
+      "completed_repeats": 0,
+      "percent": 20,
+      "phase": "connection",
+      "total_repeats": 1
+    },
+    {
+      "completed_repeats": 0,
+      "percent": 20,
+      "phase": "transport",
+      "total_repeats": 1
+    },
+    {
+      "completed_repeats": 0,
+      "percent": 20,
+      "phase": "transport",
+      "total_repeats": 1
+    },
+    {
+      "completed_repeats": 0,
+      "percent": 20,
+      "phase": "transport",
+      "total_repeats": 1
+    },
+    {
+      "completed_repeats": 1,
+      "percent": 100,
+      "phase": "completed",
+      "total_repeats": 1
+    }
+  ],
+  "page_errors": [],
+  "created_experiments": 1,
+  "tls_kem": "ke-ngcc-bw-kem-reference-iccs",
+  "tls_mode": "pure_pqc",
+  "pqc_ca": true,
+  "signature_uses_iccs": true,
+  "kem_uses_iccs": true,
+  "validation_report_sha256": "8f64737bf51ee5b3fe593c8c9c2a9c06fd7786c08ba4ab46dfb37a49033618b7"
+}

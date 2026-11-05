@@ -1,5 +1,14 @@
 # Reference TLS backend
 
+Current NGCC policy also accepts explicitly labelled official ICCS Reference C
+modules. All 75 NGCC signature/KEM modules are registered alongside 23 NIST
+parameters. Build/ABI adaptation is independent of upstream functional and
+security diagnostics; failed NGCC diagnostics stay in reports and remain
+selectable as experimental integrations. NIST verification policy is unchanged.
+The menu marks ICCS and does not assign it a security category. Experimental
+certificate preparation runs in isolated processes; missing/failed materials
+do not block unrelated gateway listeners. See `ngcc-pilot/adapters/iccs/README.md`.
+
 This backend keeps algorithm selection separate from the TLS library and the
 protocol mode. It installs into `.runtime/tls-reference/install`, leaving the
 original `.runtime/crypto/install` runtime intact. Builds, probes and C programs
@@ -87,8 +96,9 @@ From the repository root in WSL:
 .runtime/tools/just --justfile native/tls_reference/Justfile check
 ```
 
-The provider command requires the algorithm adapters to have completed their
-primitive checks. It can be rerun as more eligible algorithms are integrated.
+The provider command uses registered Reference C adapters. NGCC adapters whose
+runtime checks fail remain selectable as experimental integrations, with their
+diagnostics retained. Registration alone is not a verified TLS result.
 These commands do not restart any service. Build reports contain artifact
 hashes and the implementation policy. Heavy runtime verification is called only
 after an experiment starts; the page catalog is a cheap declaration.
@@ -108,3 +118,24 @@ reports by SHA-256 and lists the algorithm IDs that passed both verification
 stages. Application verification refuses stale handshake evidence from a
 different provider build. Failed algorithms retain their registry IDs, stages
 and diagnostic reasons; a successful module build alone is not TLS support.
+
+The isolated OpenSSL build raises the bounded default certificate-list limit
+from 100 KiB to 4 MiB for large Reference public keys (including DOVE and VDOO).
+The build report records the original/adapted header hashes. No algorithm or
+TLS wire encoding is changed; oversized KEM public keys still cannot fit the
+16-bit KeyShare field.
+
+The full retained audit is in
+`ngcc-pilot/reports/all-algorithm-tls-audit.md`. Reproduce its stages with
+`tests/benchmark/Justfile reference-audit certificates`, `preflight`, `run`,
+`verify-networks`, and `summary`. Full network checks use the installed
+network-lab-2 helper and verify both directions of the actual netem settings,
+fresh TLS connections, confirmed messages and lease cleanup. `run --local-only`
+limits an audit to the local preset. With no helper, only loopback is available.
+The reviewed helper update changes only the existing root-owned script; its
+receipt is `ngcc-pilot/reports/network-helper-update.json`.
+
+The samples API exposes the raw tc `loss-random` field as `loss_random` so the
+normal response boundary accepts loss presets. The retained raw observations
+keep tc's original spelling. `tests/benchmark/Justfile network-ui` exercises all
+three presets through the real UI, including sample details and response parsing.

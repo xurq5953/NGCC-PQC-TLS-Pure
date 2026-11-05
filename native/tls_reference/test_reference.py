@@ -10,6 +10,20 @@ from profiles.tls.backends.reference import hybrid_choices, require_pqc_chain, r
 
 
 class ReferencePolicyTests(unittest.TestCase):
+    def test_reused_certificate_requires_verification_with_current_provider(self) -> None:
+        from native.tls_reference.handshake import certificate
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "old" / "testsig"
+            source.mkdir(parents=True)
+            for name in ("ca.pem", "leaf.pem", "leaf.key"):
+                (source / name).write_bytes(b"invalid fixture")
+            with patch("native.tls_reference.handshake.run", side_effect=RuntimeError("current provider rejected fixture")) as verify:
+                with self.assertRaisesRegex(RuntimeError, "current provider rejected"):
+                    certificate({"tls_name": "testsig"}, root / "new", root / "old")
+            self.assertEqual(verify.call_args.args[0][0], "verify")
+
     def test_rfc10024_wire_groups(self) -> None:
         self.assertEqual(resolve_group("ke-nist-mlkem768", "hybrid", "x25519"), "X25519MLKEM768")
         self.assertEqual(resolve_group("ke-nist-mlkem768", "hybrid", "p256"), "SecP256r1MLKEM768")

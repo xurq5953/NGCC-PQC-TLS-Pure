@@ -1,5 +1,9 @@
 # NGCC 多算法接入 NGCC-PQC-TLS：首批适配结果与实施方案
 
+> 最新阶段已完成全部 75 项签名/KEM 的 Reference C 接口适配，其中 51 项使用官方 ICCS 路径并标注。
+> 当前策略允许已构建算法进行实验接入，保留官方实现及失败诊断；此前关于 ICCS 排除和运行失败禁用的策略已被用户新要求取代。
+> 当前构建与证据入口见 `adapters/iccs/README.md`、`registry.json` 与 `reports/adaptation-audit.json`。
+
 > 后续实施已扩展为官网全部 34 项签名、41 项 KEM。当前入口为
 > [`native/ngcc/README.md`](../native/ngcc/README.md)、`registry.json` 与
 > `reports/reference-tls-integration.md`。下文保留为历史五算法方案。

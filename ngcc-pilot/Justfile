@@ -26,3 +26,6 @@ format-reference:
 check-collector:
     cd .. && .runtime/tools/uv run --no-project python -m unittest tests.ngcc.test_pipeline
 
+audit-adaptation:
+    cd .. && .runtime/tools/uv run --no-project python -m native.ngcc.audit_adaptation
+

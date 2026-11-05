@@ -5,12 +5,14 @@ from __future__ import annotations
 import hashlib
 import os
 import socket
+import stat
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
-from benchmark.network import prepare_runtime
+from benchmark import network
 from benchmark.store import Store
 from profiles.tls import benchmark_gateway as gateway
 from tools.contracts.errors import ContractError
@@ -112,12 +114,32 @@ class GatewayRecoveryTests(unittest.TestCase):
 
 
 class NetworkRuntimePreparationTests(unittest.TestCase):
+    def test_experiment_check_restores_missing_boot_state(self) -> None:
+        ready = b'{"available":true,"topology":"namespaces-v1","helper_version":"network-lab-3"}'
+        with patch.object(network, "HELPER") as helper, patch.object(network.subprocess, "Popen") as popen:
+            helper.stat.return_value = SimpleNamespace(st_mode=stat.S_IFREG | 0o4750, st_uid=0, st_gid=os.getgid(), st_nlink=1)
+            helper.resolve.return_value = helper
+            missing = popen.return_value
+            missing.returncode = 2
+            missing.communicate.return_value = (b"", b'{"error":"STATE_UNAVAILABLE"}\n')
+
+            facts = network.capability()
+            self.assertEqual(facts["reason"], "STATE_UNAVAILABLE")
+            self.assertFalse(facts["available"])
+            popen.assert_called_once()
+
+            restored = SimpleNamespace(returncode=0, communicate=lambda **_: (ready, b""))
+            popen.reset_mock()
+            popen.side_effect = [missing, restored]
+            self.assertTrue(network.capability(restore_runtime=True)["available"])
+            self.assertEqual([entry.args[0][1] for entry in popen.call_args_list], ["capabilities", "prepare-runtime"])
+
     def test_start_restores_only_the_fixed_runtime(self) -> None:
         with patch("benchmark.network.call", return_value={"available": True, "topology": "namespaces-v1"}) as call:
-            self.assertTrue(prepare_runtime()["available"])
+            self.assertTrue(network.prepare_runtime()["available"])
         call.assert_called_once_with("prepare-runtime")
 
     def test_incomplete_restoration_is_rejected(self) -> None:
         for facts in ({"available": False, "topology": "namespaces-v1"}, {"available": True, "topology": "loopback-v1"}):
             with self.subTest(facts=facts), patch("benchmark.network.call", return_value=facts), self.assertRaises(ContractError):
-                prepare_runtime()
+                network.prepare_runtime()

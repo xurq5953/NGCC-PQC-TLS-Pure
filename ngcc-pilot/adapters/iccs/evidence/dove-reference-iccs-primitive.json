@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.venv/bin/python",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build.py",
+    "probe",
+    "--input",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build/dove-reference-iccs/probe-input.json"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build.py\", line 505, in <module>\n    main()\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build.py\", line 470, in main\n    print(\"NGCC_RESULT=\" + json.dumps(harness.primitive(json.loads(args.input.read_text()))))\n                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/harness.py\", line 173, in primitive\n    check(\"truncated signature rejected\", a.verify(sig, good_siglen - 1, msg, len(message), pk, len(pk)) == -1)\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/harness.py\", line 145, in check\n    raise AssertionError(label)\nAssertionError: truncated signature rejected\n"
+}

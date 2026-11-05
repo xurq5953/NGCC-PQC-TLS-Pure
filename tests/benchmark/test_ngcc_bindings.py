@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -18,6 +19,18 @@ from tools.transport.curl import _safe_environment
 
 
 class NGCCBindingTests(unittest.TestCase):
+    def test_network_helper_budget_covers_every_valid_retry_matrix(self) -> None:
+        from benchmark.engine import MAX_CONSECUTIVE_FAILURES
+        from benchmark.menu import options
+
+        limits = options()["limits"]
+        source = (ngcc.native.ROOT / "scripts/network_lab/helper.sh").read_text()
+        budget = int(re.search(r"readonly MAX_CALLS=(\d+)", source)[1])
+        for cases in range(1, limits["cases"] + 1):
+            for repetitions in range(1, limits["repetitions"] + 1):
+                if cases * repetitions <= limits["repeats"]:
+                    self.assertLessEqual(cases * (repetitions + max(MAX_CONSECUTIVE_FAILURES, repetitions)), budget)
+
     def test_private_certificate_verify_trace_uses_exact_wire_code(self) -> None:
         self.assertTrue(_certificate_verify_matches("UNKNOWN (0xfe82)", "ngcc_bit_128_shake", 0xFE82))
         self.assertTrue(_certificate_verify_matches("UNKNOWN (65154)", "ngcc_bit_128_shake", 0xFE82))
@@ -71,19 +84,20 @@ class NGCCBindingTests(unittest.TestCase):
             with patch.object(ngcc.native, "PILOT", root), patch.object(ngcc.native, "RUNTIME", root), patch.object(ngcc, "runtime_facts", side_effect=ContractError("SOURCE_UNVERIFIED", "changed")):
                 self.assertEqual(ngcc.bindings(), [])
 
-    def test_ngcc_local_uses_loopback_and_rejects_namespace_presets(self) -> None:
+    def test_ngcc_and_reference_preserve_all_measured_network_presets(self) -> None:
         binding = {"id": "bench-ngcc-s0-k2", "key_establishment_id": "ke-ngcc-test", "tls_authentication_id": "auth-ecdsa-p256", "ngcc": True, "available": True, "profile": {}}
         current = {
             "signatures": [{"selection": SIGNATURE, "capability": {"available": True}}],
             "bindings": [binding],
-            "network_profiles": [{"id": "local", "available": True, "topology": "namespaces-v1"}],
+            "network_profiles": [{"id": name, "available": True, "topology": "namespaces-v1"} for name in ("local", "delay20", "limited")],
         }
         with patch("benchmark.types.tls_choices", return_value=(("ke-ngcc-test",), ("auth-ecdsa-p256",))):
-            selection = parse_draft({**draft(), "key_establishment_ids": ["ke-ngcc-test"]})
-            self.assertEqual(catalog.expand(selection, current)[0]["network_profile"]["topology"], "loopback-v1")
-            selection = parse_draft({**draft(), "key_establishment_ids": ["ke-ngcc-test"], "network_profile_ids": ["delay20"]})
+            for preset in ("local", "delay20", "limited"):
+                selection = parse_draft({**draft(), "key_establishment_ids": ["ke-ngcc-test"], "network_profile_ids": [preset]})
+                self.assertEqual(catalog.expand(selection, current)[0]["network_profile"], {"id": preset, "available": True, "topology": "namespaces-v1"})
+            current["network_profiles"][1]["available"] = False
             with self.assertRaises(ContractError):
-                catalog.expand(selection, current)
+                catalog.expand(parse_draft({**draft(), "key_establishment_ids": ["ke-ngcc-test"], "network_profile_ids": ["delay20"]}), current)
 
     def test_extended_environment_is_explicit_and_does_not_recurse(self) -> None:
         baseline = _safe_environment()

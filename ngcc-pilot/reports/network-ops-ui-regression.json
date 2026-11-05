@@ -1,0 +1,921 @@
+{
+  "status": "pass",
+  "method": "tls-curl-v1",
+  "business_message_signature": false,
+  "tls_signature": "auth-ngcc-ops-digital-signature-algorithm-reference-iccs",
+  "real_login": true,
+  "menu_response_ms": 189,
+  "submission_ms": 586,
+  "independent_selection": true,
+  "business_requires_no_catalog": true,
+  "preview_requests_before_start": 0,
+  "simulation_button_first_render": true,
+  "generated_synthetic_items": 100,
+  "group_id": "0a20be2b-eae8-47d8-b79d-a37d11c15de4",
+  "confirmed_count": 300,
+  "selected_networks": [
+    "local",
+    "delay20",
+    "limited"
+  ],
+  "network_samples_boundary_verified": true,
+  "final_status": "completed",
+  "progress_observations": [
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 10,
+      "phase": "tls",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 10,
+      "phase": "tls",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 18,
+      "phase": "data",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 20,
+      "phase": "connection",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 20,
+      "phase": "transport",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 20,
+      "phase": "transport",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 0,
+      "completed_repeats": 0,
+      "failed_attempts": 0,
+      "percent": 20,
+      "phase": "transport",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 1,
+      "completed_repeats": 1,
+      "failed_attempts": 0,
+      "percent": 46,
+      "phase": "connection",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 1,
+      "completed_repeats": 1,
+      "failed_attempts": 0,
+      "percent": 46,
+      "phase": "transport",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 1,
+      "completed_repeats": 1,
+      "failed_attempts": 0,
+      "percent": 46,
+      "phase": "transport",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 1,
+      "completed_repeats": 1,
+      "failed_attempts": 0,
+      "percent": 46,
+      "phase": "transport",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 2,
+      "completed_repeats": 2,
+      "failed_attempts": 0,
+      "percent": 73,
+      "phase": "connection",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 2,
+      "completed_repeats": 2,
+      "failed_attempts": 0,
+      "percent": 73,
+      "phase": "transport",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 2,
+      "completed_repeats": 2,
+      "failed_attempts": 0,
+      "percent": 73,
+      "phase": "transport",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 2,
+      "completed_repeats": 2,
+      "failed_attempts": 0,
+      "percent": 73,
+      "phase": "transport",
+      "total_repeats": 3
+    },
+    {
+      "attempted_repeats": 3,
+      "completed_repeats": 3,
+      "failed_attempts": 0,
+      "percent": 100,
+      "phase": "completed",
+      "total_repeats": 3
+    }
+  ],
+  "page_errors": [],
+  "created_experiments": 1,
+  "tls_kem": "ke-ngcc-amoeba-reference-iccs",
+  "tls_mode": "pure_pqc",
+  "pqc_ca": true,
+  "signature_uses_iccs": true,
+  "kem_uses_iccs": true,
+  "validation_report_sha256": "bae6f9103b44bdfb0fa91322d705a30ac20a7d008d549a3a3b8c192e0317b504"
+}

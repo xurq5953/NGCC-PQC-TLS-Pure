@@ -1,0 +1,57 @@
+{
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.venv/bin/python",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build.py",
+    "probe",
+    "--input",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build/c-multi-ur-ag-reference-iccs/probe-input.json"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "exit_code": 0,
+  "stdout": "NGCC_RESULT={\"id\": \"c-multi-ur-ag-reference-iccs\", \"identity\": {\"algorithm_id\": \"C-Multi-UR-AG\", \"parameter_id\": \"CMultiURAG-128\", \"implementation_id\": \"official-c41e372a55e1dd4a-reference-iccs-unmodified\"}, \"sizes\": {\"public_key_bytes\": 3866, \"secret_key_bytes\": 3960, \"signature_bytes_max\": 0, \"ciphertext_bytes\": 7332, \"shared_secret_bytes\": 64}, \"module_sha256\": \"3b7deccea5045a9dab14f9a5f508e63be25b018173c11c560f956eb95efd7b5d\", \"build_status\": \"pass\", \"primitive_status\": \"pass\", \"evp_status\": \"not_run\", \"tls_status\": \"not_run\", \"kat_status\": \"not_run\", \"tls_field_size_necessary_conditions\": true, \"checks\": [\"descriptor has usable key sizes\", \"keypair\", \"short public key output rejected\", \"KEM operations present\", \"encaps sample 0\", \"decaps sample 0\", \"shared secret match sample 0\", \"encaps sample 1\", \"decaps sample 1\", \"shared secret match sample 1\", \"encaps sample 2\", \"decaps sample 2\", \"shared secret match sample 2\", \"short ciphertext output rejected\", \"short shared-secret output rejected\", \"truncated ciphertext rejected\", \"corrupt ciphertext is not accepted as original secret\", \"only descriptor getter exported\"], \"elapsed_seconds_functional_test_only\": 0.338, \"known_issues\": []}\n",
+  "stderr": "",
+  "primitive": {
+    "id": "c-multi-ur-ag-reference-iccs",
+    "identity": {
+      "algorithm_id": "C-Multi-UR-AG",
+      "parameter_id": "CMultiURAG-128",
+      "implementation_id": "official-c41e372a55e1dd4a-reference-iccs-unmodified"
+    },
+    "sizes": {
+      "public_key_bytes": 3866,
+      "secret_key_bytes": 3960,
+      "signature_bytes_max": 0,
+      "ciphertext_bytes": 7332,
+      "shared_secret_bytes": 64
+    },
+    "module_sha256": "3b7deccea5045a9dab14f9a5f508e63be25b018173c11c560f956eb95efd7b5d",
+    "build_status": "pass",
+    "primitive_status": "pass",
+    "evp_status": "not_run",
+    "tls_status": "not_run",
+    "kat_status": "not_run",
+    "tls_field_size_necessary_conditions": true,
+    "checks": [
+      "descriptor has usable key sizes",
+      "keypair",
+      "short public key output rejected",
+      "KEM operations present",
+      "encaps sample 0",
+      "decaps sample 0",
+      "shared secret match sample 0",
+      "encaps sample 1",
+      "decaps sample 1",
+      "shared secret match sample 1",
+      "encaps sample 2",
+      "decaps sample 2",
+      "shared secret match sample 2",
+      "short ciphertext output rejected",
+      "short shared-secret output rejected",
+      "truncated ciphertext rejected",
+      "corrupt ciphertext is not accepted as original secret",
+      "only descriptor getter exported"
+    ],
+    "elapsed_seconds_functional_test_only": 0.338,
+    "known_issues": []
+  }
+}

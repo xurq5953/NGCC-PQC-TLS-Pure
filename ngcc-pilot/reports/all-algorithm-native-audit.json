@@ -1,0 +1,3169 @@
+{
+  "schema": "all-algorithm-native-audit-1",
+  "coverage": "baseline peers for every signature and KEM; three RFC10024 groups; not all Cartesian pairings",
+  "build": {
+    "sha256": "37e16e4ec2ee4c7bf70c379e366d634d624fb2c22ec345ab4622e902fdba99b9",
+    "report": {
+      "schema": "tls-reference-build-1",
+      "backend_id": "oqs-reference",
+      "openssl_version": "openssl-3.5.9",
+      "openssl_commit": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+      "source_archive_sha256": "715ce226f829b0273995034ae0f7f3ab5811d04b80d3568c03f84ff97a008482",
+      "configure_flags": [
+        "linux-x86_64",
+        "shared",
+        "no-asm",
+        "no-ml-kem",
+        "no-ml-dsa",
+        "no-slh-dsa",
+        "no-tests",
+        "no-docs",
+        "--prefix=/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tls-reference/install",
+        "--openssldir=/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tls-reference/install/ssl",
+        "--libdir=lib",
+        "-Wl,-rpath,/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tls-reference/install/lib"
+      ],
+      "built_in_pqc": false,
+      "assembly": false,
+      "certificate_limit_adaptation": {
+        "file": "include/openssl/ssl.h.in",
+        "original_sha256": "8387f20db98327607715faad213b1f4e7a7f3c132c26a9fd0040c44494b4a444",
+        "adapted_sha256": "b157598ef9138c416955a5a5d51683b1b086a7f2b935f2930190c287e9a77ba1",
+        "max_certificate_list_bytes": 4194304,
+        "algorithm_modified": false
+      },
+      "pqc_implementation_policy": "official-reference-c-only",
+      "prefix": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tls-reference/install",
+      "build_directory": "/tmp/ngcc-tls-reference-openssl-_xoitk5f/build/openssl",
+      "provider_ready": false,
+      "artifacts": {
+        ".runtime/tls-reference/install/bin/openssl": "92d73d17684e3e459d0714453d8434c4bc0b9c71cfa155ad683d8ee107584580",
+        ".runtime/tls-reference/install/lib/libssl.so.3": "4683d166f36e36d6e128e0fc2178c5001d8310691d89f4662f09fbe1954e9740",
+        ".runtime/tls-reference/install/lib/libcrypto.so.3": "e130424f5defc80a0483568cb7640667f6fd8ca4c2e43628d95a179398abb4fe"
+      }
+    }
+  },
+  "handshake": {
+    "sha256": "b984d8f49558b5c6b4c605844dd5c19819dad99192da43b27d1a5e5e0101f8af",
+    "report": {
+      "schema": "tls-reference-handshake-1",
+      "provider_build_sha256": "f5f8d4c25e87dd1fa2ecadd9a1102326ec9977eb41be07b091795f230e0b5c3e",
+      "probe_directory": "/tmp/ngcc-reference-handshake-ke_x65tt",
+      "certificate_fixture_source": "/tmp/ngcc-reference-handshake-t2xdipf4",
+      "results": [
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "aigis-sig-plus-i-sha3",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_aigis_sig_plus_i_sha3",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "bit-128-shake",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_bit_128_shake",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "cedrus-c-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_cedrus_c_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "cedrus-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_cedrus_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "chinith-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_chinith_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "compass-sig-128-shake",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_compass_sig_128_shake",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "cs-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_cs_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "darts-128-shake",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_darts_128_shake",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "dove-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_dove_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "facto-dsa-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_facto_dsa_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "flextree-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_flextree_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "galas-signature-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_galas_signature_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "greatwall-128f-sha3",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_greatwall_128f_sha3",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "lynxer-160f-shake",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_lynxer_160f_shake",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "morning-atlas-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_morning_atlas_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "octarine-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_octarine_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "ops-digital-signature-algorithm-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_ops_digital_sig_3e7bffa301c2551a",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "origami-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_origami_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "phoenix-shake-128f",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_phoenix_shake_128f",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "qingluan-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_qingluan_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "resolved-alpha-160f-shake",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_resolved_alpha_160f_shake",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "rhyme-shake-128",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_rhyme_shake_128",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "shuttle-128-sha3",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_shuttle_128_sha3",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "sigurd-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_sigurd_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "sqisign2d2-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_sqisign2d2_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "sqisigntriangle-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_sqisigntriangle_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "sydo-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_sydo_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "trine-balanced-i-sha3",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_trine_balanced_i_sha3",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "tsuov-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_tsuov_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "vdoo-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_vdoo_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "yuanyang-dsa-reference-iccs",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "ngcc_yuanyang_dsa_reference_iccs",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "mldsa44",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa44",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "mldsa87",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa87",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "falcon512",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "falcon512",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "falcon1024",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "falcon1024",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "slhdsa-sha2-128s",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "slhdsa_sha2_128s",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "slhdsa-sha2-128f",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "slhdsa_sha2_128f",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "slhdsa-sha2-192s",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "slhdsa_sha2_192s",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "slhdsa-sha2-192f",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "slhdsa_sha2_192f",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "slhdsa-sha2-256s",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "slhdsa_sha2_256s",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "slhdsa-sha2-256f",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "slhdsa_sha2_256f",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "slhdsa-shake-128s",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "slhdsa_shake_128s",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "slhdsa-shake-128f",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "slhdsa_shake_128f",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "slhdsa-shake-192s",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "slhdsa_shake_192s",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "slhdsa-shake-192f",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "slhdsa_shake_192f",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "slhdsa-shake-256s",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "slhdsa_shake_256s",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "slhdsa-shake-256f",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "slhdsa_shake_256f",
+          "attempted_handshakes": 1
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_aigis_enc_plus_i_sha3",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_aigis_enc_plus_i_sha3"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "aigis-enc-plus-i-sha3"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_amoeba_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_amoeba_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "amoeba-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_bag_loong_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_bag_loong_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "bag-loong-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_bag_piglet_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_bag_piglet_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "bag-piglet-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_bike_mlthre_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_bike_mlthre_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "bike-mlthre-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_bra_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_bra_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "bra-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_brqc_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_brqc_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "brqc-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_bw_kem_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_bw_kem_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "bw-kem-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_cheetahkem_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_cheetahkem_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "cheetahkem-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_c_multi_ur_ag_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_c_multi_ur_ag_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "c-multi-ur-ag-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_compass_kem_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_compass_kem_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "compass-kem-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_ctl_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_ctl_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "ctl-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_dkem_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_dkem_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "dkem-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_dtru_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_dtru_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "dtru-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_flit_128_fips202",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_flit_128_fips202"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "flit-128-fips202"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_hare_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_hare_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "hare-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_loongkem_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_loongkem_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "loongkem-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_lore_l1_shake",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_lore_l1_shake"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "lore-l1-shake"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_mamba_frost_128_shake",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_mamba_frost_128_shake"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "mamba-frost-128-shake"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_mamba_viper_128_shake",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_mamba_viper_128_shake"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "mamba-viper-128-shake"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_mithril_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_mithril_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "mithril-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_mito_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_mito_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "mito-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_morning_scabbard_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_morning_scabbard_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "morning-scabbard-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_nev_c1_sha3",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_nev_c1_sha3"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "nev-c1-sha3"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_nss_hqc_128",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_nss_hqc_128"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "nss-hqc-128"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_ntre_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_ntre_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "ntre-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_oaep_ntru_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_oaep_ntru_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "oaep-ntru-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_polar_kem_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_polar_kem_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "polar-kem-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_polarlac_128_shake",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_polarlac_128_shake"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "polarlac-128-shake"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_qimen_pike_1_shake",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_qimen_pike_1_shake"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "qimen-pike-1-shake"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_qube_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_qube_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "qube-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_rudraksh2_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_rudraksh2_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "rudraksh2-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_scloudplus_128_shake",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_scloudplus_128_shake"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "scloudplus-128-shake"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_trike_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_trike_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "trike-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_triq_kem_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_triq_kem_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "triq-kem-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_weaver_128_shake",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_weaver_128_shake"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "weaver-128-shake"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_yuanyang_kem_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_yuanyang_kem_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "yuanyang-kem-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "ngcc_zen_reference_iccs",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: ngcc_zen_reference_iccs"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "zen-reference-iccs"
+        },
+        {
+          "status": "pass",
+          "group": "mlkem512",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem512"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "mlkem512"
+        },
+        {
+          "status": "pass",
+          "group": "mlkem768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem768"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "mlkem768"
+        },
+        {
+          "status": "pass",
+          "group": "mlkem1024",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: mlkem1024"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "mlkem1024"
+        },
+        {
+          "status": "pass",
+          "group": "hqc1",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: hqc1"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "hqc1"
+        },
+        {
+          "status": "pass",
+          "group": "hqc3",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: hqc3"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "hqc3"
+        },
+        {
+          "status": "pass",
+          "group": "hqc5",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: hqc5"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "kem_id": "hqc5"
+        },
+        {
+          "status": "pass",
+          "group": "X25519MLKEM768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: X25519MLKEM768"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "standard": "RFC 10024"
+        },
+        {
+          "status": "pass",
+          "group": "SecP256r1MLKEM768",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: SecP256r1MLKEM768"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "standard": "RFC 10024"
+        },
+        {
+          "status": "pass",
+          "group": "SecP384r1MLKEM1024",
+          "handshake_summary": [
+            "Protocol version: TLSv1.3",
+            "Verification: OK",
+            "Negotiated TLS1.3 group: SecP384r1MLKEM1024"
+          ],
+          "signature_id": "mldsa65",
+          "ca_hostname_verified": true,
+          "pqc_leaf": true,
+          "pqc_ca": true,
+          "application_data": true,
+          "session_reuse": false,
+          "signature_scheme": "mldsa65",
+          "attempted_handshakes": 1,
+          "standard": "RFC 10024"
+        }
+      ],
+      "failures": [
+        {
+          "id": "sqisign2d-push12-lvl1-shake",
+          "kind": "signature",
+          "reason": "openssl: /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/more_signatures/upstream/SQIsign2D-push12/Implementations/sqisign2d_lvl1/src/sqisign.c:439: secret_key_encode: Assertion `!ibz_cmp(&gcd, &ibz_const_one)' failed.\n"
+        },
+        {
+          "id": "tins-reference-iccs",
+          "kind": "signature",
+          "reason": "Warning: CSR self-signature does not match the contents\nCertificate request self-signature did not match the contents\n40DCB226597F0000:error:4000000E:lib(128):oqs_sig_verify:reason(14):/tmp/ngcc-tls-reference-provider-mqw_jw8j/sources/oqs-provider/oqsprov/oqs_sig.c:465:\n40DCB226597F0000:error:06880006:asn1 encoding routines:ASN1_item_verify_ctx:EVP lib:../../sources/openssl/crypto/asn1/a_verify.c:219:\n40DCB226597F0000:error:4000000E:lib(128):oqs_sig_verify:reason(14):/tmp/ngcc-tls-reference-provider-mqw_jw8j/sources/oqs-provider/oqsprov/oqs_sig.c:465:\n40DCB226597F0000:error:06880006:asn1 encoding routines:ASN1_item_verify_ctx:EVP lib:../../sources/openssl/crypto/asn1/a_verify.c:219:\n"
+        },
+        {
+          "id": "uvw-signature-reference-iccs",
+          "kind": "signature",
+          "reason": "Command '['/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tls-reference/install/bin/openssl', 'req', '-new', '-x509', '-key', '/tmp/ngcc-reference-handshake-ke_x65tt/ngcc_uvw_signature_reference_iccs/ca.key', '-subj', '/CN=Reference probe CA', '-days', '2', '-addext', 'basicConstraints=critical,CA:TRUE', '-addext', 'keyUsage=critical,keyCertSign,cRLSign', '-out', '/tmp/ngcc-reference-handshake-ke_x65tt/ngcc_uvw_signature_reference_iccs/ca.pem']' timed out after 30 seconds"
+        },
+        {
+          "id": "hep-qc-reference-iccs",
+          "kind": "kem",
+          "reason": "Connecting to 127.0.0.1\n40FCBE57C57F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "id": "qctm-128",
+          "kind": "kem",
+          "reason": "Connecting to 127.0.0.1\n40ECB7615F7F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "id": "uvw-kem-reference-iccs",
+          "kind": "kem",
+          "reason": "Connecting to 127.0.0.1\n40BCB6FFA37F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        }
+      ],
+      "retry_failures": [
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_hep_qc_reference_iccs",
+          "attempt": 1,
+          "reason": "Connecting to 127.0.0.1\n40BC62DDF97F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_hep_qc_reference_iccs",
+          "attempt": 2,
+          "reason": "Connecting to 127.0.0.1\n40AC6874567F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_hep_qc_reference_iccs",
+          "attempt": 3,
+          "reason": "Connecting to 127.0.0.1\n402C4886B07F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_hep_qc_reference_iccs",
+          "attempt": 4,
+          "reason": "Connecting to 127.0.0.1\n407C5679957F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_hep_qc_reference_iccs",
+          "attempt": 5,
+          "reason": "Connecting to 127.0.0.1\n407CBE6B467F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_hep_qc_reference_iccs",
+          "attempt": 6,
+          "reason": "Connecting to 127.0.0.1\n400C0395177F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_hep_qc_reference_iccs",
+          "attempt": 7,
+          "reason": "Connecting to 127.0.0.1\n402CB3AD7C7F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_hep_qc_reference_iccs",
+          "attempt": 8,
+          "reason": "Connecting to 127.0.0.1\n401C00DD587F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_hep_qc_reference_iccs",
+          "attempt": 9,
+          "reason": "Connecting to 127.0.0.1\n409CE8D79E7F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_hep_qc_reference_iccs",
+          "attempt": 10,
+          "reason": "Connecting to 127.0.0.1\n40FCBE57C57F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_qctm_128",
+          "attempt": 1,
+          "reason": "Connecting to 127.0.0.1\n40BC936C2A7F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_qctm_128",
+          "attempt": 2,
+          "reason": "Connecting to 127.0.0.1\n40CC5982617F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_qctm_128",
+          "attempt": 3,
+          "reason": "Connecting to 127.0.0.1\n40DCF639D47F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_qctm_128",
+          "attempt": 4,
+          "reason": "Connecting to 127.0.0.1\n40EC0B1EC87F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_qctm_128",
+          "attempt": 5,
+          "reason": "Connecting to 127.0.0.1\n402C428F197F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_qctm_128",
+          "attempt": 6,
+          "reason": "Connecting to 127.0.0.1\n408CEE4BCF7F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_qctm_128",
+          "attempt": 7,
+          "reason": "Connecting to 127.0.0.1\n40CC125BF97F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_qctm_128",
+          "attempt": 8,
+          "reason": "Connecting to 127.0.0.1\n402C5A56727F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_qctm_128",
+          "attempt": 9,
+          "reason": "Connecting to 127.0.0.1\n403CD5CEE87F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_qctm_128",
+          "attempt": 10,
+          "reason": "Connecting to 127.0.0.1\n40ECB7615F7F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_uvw_kem_reference_iccs",
+          "attempt": 1,
+          "reason": "Connecting to 127.0.0.1\n400C9509257F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_uvw_kem_reference_iccs",
+          "attempt": 2,
+          "reason": "Connecting to 127.0.0.1\n401C5E9C0C7F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_uvw_kem_reference_iccs",
+          "attempt": 3,
+          "reason": "Connecting to 127.0.0.1\n408CBBB3077F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_uvw_kem_reference_iccs",
+          "attempt": 4,
+          "reason": "Connecting to 127.0.0.1\n40DC667F147F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_uvw_kem_reference_iccs",
+          "attempt": 5,
+          "reason": "Connecting to 127.0.0.1\n403C9F205E7F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_uvw_kem_reference_iccs",
+          "attempt": 6,
+          "reason": "Connecting to 127.0.0.1\n402C2A0D5F7F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_uvw_kem_reference_iccs",
+          "attempt": 7,
+          "reason": "Connecting to 127.0.0.1\n401C7951A67F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_uvw_kem_reference_iccs",
+          "attempt": 8,
+          "reason": "Connecting to 127.0.0.1\n407C1490EA7F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_uvw_kem_reference_iccs",
+          "attempt": 9,
+          "reason": "Connecting to 127.0.0.1\n40EC74B9CF7F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "signature_id": "mldsa65",
+          "group": "ngcc_uvw_kem_reference_iccs",
+          "attempt": 10,
+          "reason": "Connecting to 127.0.0.1\n40BCB6FFA37F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        }
+      ]
+    }
+  },
+  "application": {
+    "sha256": "1fe6f714e0797ceae76357bb44b8a6114a35738cc46e9d68e32071734a2c3104",
+    "report": {
+      "schema": "tls-reference-application-1",
+      "handshake_report_sha256": "b984d8f49558b5c6b4c605844dd5c19819dad99192da43b27d1a5e5e0101f8af",
+      "results": [
+        {
+          "group": "mlkem768",
+          "signature_id": "aigis-sig-plus-i-sha3",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "bit-128-shake",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "cedrus-c-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "cedrus-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "chinith-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "compass-sig-128-shake",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "cs-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "darts-128-shake",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "dove-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "facto-dsa-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "flextree-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "galas-signature-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "greatwall-128f-sha3",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "lynxer-160f-shake",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "morning-atlas-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "octarine-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "ops-digital-signature-algorithm-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "origami-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "phoenix-shake-128f",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "qingluan-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "resolved-alpha-160f-shake",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "rhyme-shake-128",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "shuttle-128-sha3",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "sigurd-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "sqisign2d2-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "sqisigntriangle-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "sydo-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "trine-balanced-i-sha3",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "tsuov-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "vdoo-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "yuanyang-dsa-reference-iccs",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "mldsa44",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "mldsa87",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "falcon512",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "falcon1024",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "slhdsa-sha2-128s",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "slhdsa-sha2-128f",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "slhdsa-sha2-192s",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "slhdsa-sha2-192f",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "slhdsa-sha2-256s",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "slhdsa-sha2-256f",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "slhdsa-shake-128s",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "slhdsa-shake-128f",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "slhdsa-shake-192s",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "slhdsa-shake-192f",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "slhdsa-shake-256s",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "slhdsa-shake-256f",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "ngcc_aigis_enc_plus_i_sha3",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_aigis_enc_plus_i_sha3",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "aigis-enc-plus-i-sha3"
+        },
+        {
+          "group": "ngcc_amoeba_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_amoeba_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "amoeba-reference-iccs"
+        },
+        {
+          "group": "ngcc_bag_loong_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_bag_loong_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "bag-loong-reference-iccs"
+        },
+        {
+          "group": "ngcc_bag_piglet_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_bag_piglet_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "bag-piglet-reference-iccs"
+        },
+        {
+          "group": "ngcc_bike_mlthre_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_bike_mlthre_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "bike-mlthre-reference-iccs"
+        },
+        {
+          "group": "ngcc_bra_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_bra_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "bra-reference-iccs"
+        },
+        {
+          "group": "ngcc_brqc_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_brqc_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "brqc-reference-iccs"
+        },
+        {
+          "group": "ngcc_bw_kem_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_bw_kem_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "bw-kem-reference-iccs"
+        },
+        {
+          "group": "ngcc_cheetahkem_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_cheetahkem_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "cheetahkem-reference-iccs"
+        },
+        {
+          "group": "ngcc_c_multi_ur_ag_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_c_multi_ur_ag_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "c-multi-ur-ag-reference-iccs"
+        },
+        {
+          "group": "ngcc_compass_kem_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_compass_kem_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "compass-kem-reference-iccs"
+        },
+        {
+          "group": "ngcc_ctl_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_ctl_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "ctl-reference-iccs"
+        },
+        {
+          "group": "ngcc_dkem_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_dkem_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "dkem-reference-iccs"
+        },
+        {
+          "group": "ngcc_dtru_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_dtru_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "dtru-reference-iccs"
+        },
+        {
+          "group": "ngcc_flit_128_fips202",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_flit_128_fips202",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "flit-128-fips202"
+        },
+        {
+          "group": "ngcc_hare_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_hare_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "hare-reference-iccs"
+        },
+        {
+          "group": "ngcc_loongkem_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_loongkem_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "loongkem-reference-iccs"
+        },
+        {
+          "group": "ngcc_lore_l1_shake",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_lore_l1_shake",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "lore-l1-shake"
+        },
+        {
+          "group": "ngcc_mamba_frost_128_shake",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_mamba_frost_128_shake",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "mamba-frost-128-shake"
+        },
+        {
+          "group": "ngcc_mamba_viper_128_shake",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_mamba_viper_128_shake",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "mamba-viper-128-shake"
+        },
+        {
+          "group": "ngcc_mithril_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_mithril_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "mithril-reference-iccs"
+        },
+        {
+          "group": "ngcc_mito_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_mito_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "mito-reference-iccs"
+        },
+        {
+          "group": "ngcc_morning_scabbard_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_morning_scabbard_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "morning-scabbard-reference-iccs"
+        },
+        {
+          "group": "ngcc_nev_c1_sha3",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_nev_c1_sha3",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "nev-c1-sha3"
+        },
+        {
+          "group": "ngcc_nss_hqc_128",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_nss_hqc_128",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "nss-hqc-128"
+        },
+        {
+          "group": "ngcc_ntre_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_ntre_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "ntre-reference-iccs"
+        },
+        {
+          "group": "ngcc_oaep_ntru_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_oaep_ntru_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "oaep-ntru-reference-iccs"
+        },
+        {
+          "group": "ngcc_polar_kem_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_polar_kem_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "polar-kem-reference-iccs"
+        },
+        {
+          "group": "ngcc_polarlac_128_shake",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_polarlac_128_shake",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "polarlac-128-shake"
+        },
+        {
+          "group": "ngcc_qimen_pike_1_shake",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_qimen_pike_1_shake",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "qimen-pike-1-shake"
+        },
+        {
+          "group": "ngcc_qube_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_qube_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "qube-reference-iccs"
+        },
+        {
+          "group": "ngcc_rudraksh2_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_rudraksh2_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "rudraksh2-reference-iccs"
+        },
+        {
+          "group": "ngcc_scloudplus_128_shake",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_scloudplus_128_shake",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "scloudplus-128-shake"
+        },
+        {
+          "group": "ngcc_trike_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_trike_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "trike-reference-iccs"
+        },
+        {
+          "group": "ngcc_triq_kem_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_triq_kem_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "triq-kem-reference-iccs"
+        },
+        {
+          "group": "ngcc_weaver_128_shake",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_weaver_128_shake",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "weaver-128-shake"
+        },
+        {
+          "group": "ngcc_yuanyang_kem_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_yuanyang_kem_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "yuanyang-kem-reference-iccs"
+        },
+        {
+          "group": "ngcc_zen_reference_iccs",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "ngcc_zen_reference_iccs",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "zen-reference-iccs"
+        },
+        {
+          "group": "mlkem512",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "mlkem512",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "mlkem512"
+        },
+        {
+          "group": "mlkem768",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "mlkem768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "mlkem768"
+        },
+        {
+          "group": "mlkem1024",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "mlkem1024",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "mlkem1024"
+        },
+        {
+          "group": "hqc1",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "hqc1",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "hqc1"
+        },
+        {
+          "group": "hqc3",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "hqc3",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "hqc3"
+        },
+        {
+          "group": "hqc5",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "hqc5",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": "hqc5"
+        },
+        {
+          "group": "X25519MLKEM768",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "X25519MLKEM768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "SecP256r1MLKEM768",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "SecP256r1MLKEM768",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        },
+        {
+          "group": "SecP384r1MLKEM1024",
+          "signature_id": "mldsa65",
+          "status": "pass",
+          "actual_group": "SecP384r1MLKEM1024",
+          "ca_hostname_verified": true,
+          "session_reuse": false,
+          "curl_nginx_application_data": true,
+          "kem_id": null
+        }
+      ],
+      "failures": [],
+      "application_available_ids": [
+        "aigis-enc-plus-i-sha3",
+        "aigis-sig-plus-i-sha3",
+        "amoeba-reference-iccs",
+        "bag-loong-reference-iccs",
+        "bag-piglet-reference-iccs",
+        "bike-mlthre-reference-iccs",
+        "bit-128-shake",
+        "bra-reference-iccs",
+        "brqc-reference-iccs",
+        "bw-kem-reference-iccs",
+        "c-multi-ur-ag-reference-iccs",
+        "cedrus-c-reference-iccs",
+        "cedrus-reference-iccs",
+        "cheetahkem-reference-iccs",
+        "chinith-reference-iccs",
+        "compass-kem-reference-iccs",
+        "compass-sig-128-shake",
+        "cs-reference-iccs",
+        "ctl-reference-iccs",
+        "darts-128-shake",
+        "dkem-reference-iccs",
+        "dove-reference-iccs",
+        "dtru-reference-iccs",
+        "facto-dsa-reference-iccs",
+        "falcon1024",
+        "falcon512",
+        "flextree-reference-iccs",
+        "flit-128-fips202",
+        "galas-signature-reference-iccs",
+        "greatwall-128f-sha3",
+        "hare-reference-iccs",
+        "hqc1",
+        "hqc3",
+        "hqc5",
+        "loongkem-reference-iccs",
+        "lore-l1-shake",
+        "lynxer-160f-shake",
+        "mamba-frost-128-shake",
+        "mamba-viper-128-shake",
+        "mithril-reference-iccs",
+        "mito-reference-iccs",
+        "mldsa44",
+        "mldsa65",
+        "mldsa87",
+        "mlkem1024",
+        "mlkem512",
+        "mlkem768",
+        "morning-atlas-reference-iccs",
+        "morning-scabbard-reference-iccs",
+        "nev-c1-sha3",
+        "nss-hqc-128",
+        "ntre-reference-iccs",
+        "oaep-ntru-reference-iccs",
+        "octarine-reference-iccs",
+        "ops-digital-signature-algorithm-reference-iccs",
+        "origami-reference-iccs",
+        "phoenix-shake-128f",
+        "polar-kem-reference-iccs",
+        "polarlac-128-shake",
+        "qimen-pike-1-shake",
+        "qingluan-reference-iccs",
+        "qube-reference-iccs",
+        "resolved-alpha-160f-shake",
+        "rhyme-shake-128",
+        "rudraksh2-reference-iccs",
+        "scloudplus-128-shake",
+        "shuttle-128-sha3",
+        "sigurd-reference-iccs",
+        "slhdsa-sha2-128f",
+        "slhdsa-sha2-128s",
+        "slhdsa-sha2-192f",
+        "slhdsa-sha2-192s",
+        "slhdsa-sha2-256f",
+        "slhdsa-sha2-256s",
+        "slhdsa-shake-128f",
+        "slhdsa-shake-128s",
+        "slhdsa-shake-192f",
+        "slhdsa-shake-192s",
+        "slhdsa-shake-256f",
+        "slhdsa-shake-256s",
+        "sqisign2d2-reference-iccs",
+        "sqisigntriangle-reference-iccs",
+        "sydo-reference-iccs",
+        "trike-reference-iccs",
+        "trine-balanced-i-sha3",
+        "triq-kem-reference-iccs",
+        "tsuov-reference-iccs",
+        "vdoo-reference-iccs",
+        "weaver-128-shake",
+        "yuanyang-dsa-reference-iccs",
+        "yuanyang-kem-reference-iccs",
+        "zen-reference-iccs"
+      ]
+    }
+  },
+  "validation": {
+    "sha256": "bae6f9103b44bdfb0fa91322d705a30ac20a7d008d549a3a3b8c192e0317b504",
+    "report": {
+      "schema": "tls-reference-validation-1",
+      "backend_id": "oqs-reference",
+      "reports": {
+        "provider-build-report.json": "f5f8d4c25e87dd1fa2ecadd9a1102326ec9977eb41be07b091795f230e0b5c3e",
+        "handshake-report.json": "b984d8f49558b5c6b4c605844dd5c19819dad99192da43b27d1a5e5e0101f8af",
+        "application-report.json": "1fe6f714e0797ceae76357bb44b8a6114a35738cc46e9d68e32071734a2c3104"
+      },
+      "tls_available_ids": [
+        "aigis-enc-plus-i-sha3",
+        "aigis-sig-plus-i-sha3",
+        "amoeba-reference-iccs",
+        "bag-loong-reference-iccs",
+        "bag-piglet-reference-iccs",
+        "bike-mlthre-reference-iccs",
+        "bit-128-shake",
+        "bra-reference-iccs",
+        "brqc-reference-iccs",
+        "bw-kem-reference-iccs",
+        "c-multi-ur-ag-reference-iccs",
+        "cedrus-c-reference-iccs",
+        "cedrus-reference-iccs",
+        "cheetahkem-reference-iccs",
+        "chinith-reference-iccs",
+        "compass-kem-reference-iccs",
+        "compass-sig-128-shake",
+        "cs-reference-iccs",
+        "ctl-reference-iccs",
+        "darts-128-shake",
+        "dkem-reference-iccs",
+        "dove-reference-iccs",
+        "dtru-reference-iccs",
+        "facto-dsa-reference-iccs",
+        "falcon1024",
+        "falcon512",
+        "flextree-reference-iccs",
+        "flit-128-fips202",
+        "galas-signature-reference-iccs",
+        "greatwall-128f-sha3",
+        "hare-reference-iccs",
+        "hqc1",
+        "hqc3",
+        "hqc5",
+        "loongkem-reference-iccs",
+        "lore-l1-shake",
+        "lynxer-160f-shake",
+        "mamba-frost-128-shake",
+        "mamba-viper-128-shake",
+        "mithril-reference-iccs",
+        "mito-reference-iccs",
+        "mldsa44",
+        "mldsa65",
+        "mldsa87",
+        "mlkem1024",
+        "mlkem512",
+        "mlkem768",
+        "morning-atlas-reference-iccs",
+        "morning-scabbard-reference-iccs",
+        "nev-c1-sha3",
+        "nss-hqc-128",
+        "ntre-reference-iccs",
+        "oaep-ntru-reference-iccs",
+        "octarine-reference-iccs",
+        "ops-digital-signature-algorithm-reference-iccs",
+        "origami-reference-iccs",
+        "phoenix-shake-128f",
+        "polar-kem-reference-iccs",
+        "polarlac-128-shake",
+        "qimen-pike-1-shake",
+        "qingluan-reference-iccs",
+        "qube-reference-iccs",
+        "resolved-alpha-160f-shake",
+        "rhyme-shake-128",
+        "rudraksh2-reference-iccs",
+        "scloudplus-128-shake",
+        "shuttle-128-sha3",
+        "sigurd-reference-iccs",
+        "slhdsa-sha2-128f",
+        "slhdsa-sha2-128s",
+        "slhdsa-sha2-192f",
+        "slhdsa-sha2-192s",
+        "slhdsa-sha2-256f",
+        "slhdsa-sha2-256s",
+        "slhdsa-shake-128f",
+        "slhdsa-shake-128s",
+        "slhdsa-shake-192f",
+        "slhdsa-shake-192s",
+        "slhdsa-shake-256f",
+        "slhdsa-shake-256s",
+        "sqisign2d2-reference-iccs",
+        "sqisigntriangle-reference-iccs",
+        "sydo-reference-iccs",
+        "trike-reference-iccs",
+        "trine-balanced-i-sha3",
+        "triq-kem-reference-iccs",
+        "tsuov-reference-iccs",
+        "vdoo-reference-iccs",
+        "weaver-128-shake",
+        "yuanyang-dsa-reference-iccs",
+        "yuanyang-kem-reference-iccs",
+        "zen-reference-iccs"
+      ],
+      "failures": [
+        {
+          "id": "sqisign2d-push12-lvl1-shake",
+          "kind": "signature",
+          "reason": "openssl: /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/more_signatures/upstream/SQIsign2D-push12/Implementations/sqisign2d_lvl1/src/sqisign.c:439: secret_key_encode: Assertion `!ibz_cmp(&gcd, &ibz_const_one)' failed.\n"
+        },
+        {
+          "id": "tins-reference-iccs",
+          "kind": "signature",
+          "reason": "Warning: CSR self-signature does not match the contents\nCertificate request self-signature did not match the contents\n40DCB226597F0000:error:4000000E:lib(128):oqs_sig_verify:reason(14):/tmp/ngcc-tls-reference-provider-mqw_jw8j/sources/oqs-provider/oqsprov/oqs_sig.c:465:\n40DCB226597F0000:error:06880006:asn1 encoding routines:ASN1_item_verify_ctx:EVP lib:../../sources/openssl/crypto/asn1/a_verify.c:219:\n40DCB226597F0000:error:4000000E:lib(128):oqs_sig_verify:reason(14):/tmp/ngcc-tls-reference-provider-mqw_jw8j/sources/oqs-provider/oqsprov/oqs_sig.c:465:\n40DCB226597F0000:error:06880006:asn1 encoding routines:ASN1_item_verify_ctx:EVP lib:../../sources/openssl/crypto/asn1/a_verify.c:219:\n"
+        },
+        {
+          "id": "uvw-signature-reference-iccs",
+          "kind": "signature",
+          "reason": "Command '['/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tls-reference/install/bin/openssl', 'req', '-new', '-x509', '-key', '/tmp/ngcc-reference-handshake-ke_x65tt/ngcc_uvw_signature_reference_iccs/ca.key', '-subj', '/CN=Reference probe CA', '-days', '2', '-addext', 'basicConstraints=critical,CA:TRUE', '-addext', 'keyUsage=critical,keyCertSign,cRLSign', '-out', '/tmp/ngcc-reference-handshake-ke_x65tt/ngcc_uvw_signature_reference_iccs/ca.pem']' timed out after 30 seconds"
+        },
+        {
+          "id": "hep-qc-reference-iccs",
+          "kind": "kem",
+          "reason": "Connecting to 127.0.0.1\n40FCBE57C57F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "id": "qctm-128",
+          "kind": "kem",
+          "reason": "Connecting to 127.0.0.1\n40ECB7615F7F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        },
+        {
+          "id": "uvw-kem-reference-iccs",
+          "kind": "kem",
+          "reason": "Connecting to 127.0.0.1\n40BCB6FFA37F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+        }
+      ]
+    }
+  },
+  "first_handshake_run": {
+    "passed": 94,
+    "failures": [
+      {
+        "id": "rhyme-shake-128",
+        "kind": "signature",
+        "reason": "Connecting to 127.0.0.1\n40BC550F537F0000:error:4000000E:lib(128):oqs_sig_verify:reason(14):/tmp/ngcc-tls-reference-provider-mqw_jw8j/sources/oqs-provider/oqsprov/oqs_sig.c:465:\n40BC550F537F0000:error:0A00007B:SSL routines:tls_process_cert_verify:bad signature:../../sources/openssl/ssl/statem/statem_lib.c:591:\n"
+      },
+      {
+        "id": "sqisign2d-push12-lvl1-shake",
+        "kind": "signature",
+        "reason": "openssl: /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/more_signatures/upstream/SQIsign2D-push12/Implementations/sqisign2d_lvl1/src/sqisign.c:439: secret_key_encode: Assertion `!ibz_cmp(&gcd, &ibz_const_one)' failed.\n"
+      },
+      {
+        "id": "tins-reference-iccs",
+        "kind": "signature",
+        "reason": "Warning: CSR self-signature does not match the contents\nCertificate request self-signature did not match the contents\n401C514CC07F0000:error:4000000E:lib(128):oqs_sig_verify:reason(14):/tmp/ngcc-tls-reference-provider-mqw_jw8j/sources/oqs-provider/oqsprov/oqs_sig.c:465:\n401C514CC07F0000:error:06880006:asn1 encoding routines:ASN1_item_verify_ctx:EVP lib:../../sources/openssl/crypto/asn1/a_verify.c:219:\n401C514CC07F0000:error:4000000E:lib(128):oqs_sig_verify:reason(14):/tmp/ngcc-tls-reference-provider-mqw_jw8j/sources/oqs-provider/oqsprov/oqs_sig.c:465:\n401C514CC07F0000:error:06880006:asn1 encoding routines:ASN1_item_verify_ctx:EVP lib:../../sources/openssl/crypto/asn1/a_verify.c:219:\n"
+      },
+      {
+        "id": "uvw-signature-reference-iccs",
+        "kind": "signature",
+        "reason": "Command '['/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.runtime/tls-reference/install/bin/openssl', 'req', '-new', '-x509', '-key', '/tmp/ngcc-reference-handshake-t2xdipf4/ngcc_uvw_signature_reference_iccs/ca.key', '-subj', '/CN=Reference probe CA', '-days', '2', '-addext', 'basicConstraints=critical,CA:TRUE', '-addext', 'keyUsage=critical,keyCertSign,cRLSign', '-out', '/tmp/ngcc-reference-handshake-t2xdipf4/ngcc_uvw_signature_reference_iccs/ca.pem']' timed out after 30 seconds"
+      },
+      {
+        "id": "hep-qc-reference-iccs",
+        "kind": "kem",
+        "reason": "Connecting to 127.0.0.1\n401CF038167F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+      },
+      {
+        "id": "qctm-128",
+        "kind": "kem",
+        "reason": "Connecting to 127.0.0.1\n40CC7A1F157F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+      },
+      {
+        "id": "uvw-kem-reference-iccs",
+        "kind": "kem",
+        "reason": "Connecting to 127.0.0.1\n405C4E254C7F0000:error:0A0C0103:SSL routines:add_key_share:internal error:../../sources/openssl/ssl/statem/extensions_clnt.c:675:\n"
+      }
+    ]
+  },
+  "first_application_run": {
+    "passed": 94,
+    "failures": []
+  }
+}

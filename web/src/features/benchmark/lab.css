@@ -155,7 +155,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   padding: 0;
-  margin-bottom: 20px;
+  margin-top: 20px;
 }
 .pqc-lab .lab-stats > div {
   min-width: 0;
@@ -198,9 +198,12 @@
 }
 .pqc-lab .lab-results-layout {
   display: grid;
-  grid-template-columns: 218px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   align-items: start;
+}
+.pqc-lab .lab-results-with-history {
+  grid-template-columns: minmax(0, 1fr) 218px;
 }
 @media (max-width: 1100px) {
   .pqc-lab .lab-grid {
@@ -211,9 +214,12 @@
   }
 }
 @media (max-width: 760px) {
-  .pqc-lab .lab-results-layout,
+  .pqc-lab .lab-results-with-history,
   .pqc-lab .lab-choice-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .pqc-lab .lab-history-panel {
+    order: -1;
   }
   .pqc-lab .lab-panel {
     padding: 16px;

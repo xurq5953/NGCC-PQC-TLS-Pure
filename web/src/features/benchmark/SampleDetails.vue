@@ -50,7 +50,7 @@ function display(value: unknown): string {
       <NTable size="small">
         <thead>
           <tr>
-            <th>轮次 / 组合</th>
+            <th>尝试 / 目标成功轮次</th>
             <th>状态</th>
             <th>已确认</th>
             <th>在线链路 (ms)</th>
@@ -62,6 +62,10 @@ function display(value: unknown): string {
           <tr v-for="(item, index) in visible" :key="String(item.request_id ?? index)">
             <td>
               <strong>#{{ item.repeat_index }}</strong>
+              <p v-if="item.target_repeat_index" class="lab-muted text-xs">
+                目标第 {{ item.target_repeat_index }} 次成功
+                <span v-if="item.retry_index">· 重试 {{ item.retry_index }}</span>
+              </p>
               <p class="lab-muted text-xs" :title="String(item.case_id)">{{ String(item.case_id).slice(0, 12) }}</p>
             </td>
             <td>
@@ -70,6 +74,10 @@ function display(value: unknown): string {
               </NTag>
               <p v-if="nested(item, 'error', 'error_code')" class="text-xs">
                 {{ nested(item, 'error', 'error_code') }}
+              </p>
+              <p v-if="nested(item, 'error', 'message')" class="text-xs">{{ nested(item, 'error', 'message') }}</p>
+              <p v-if="item.target_repeat_index && item.status !== 'success'" class="lab-muted text-xs">
+                不计入性能统计
               </p>
             </td>
             <td>{{ display(item.confirmed_count) }}</td>

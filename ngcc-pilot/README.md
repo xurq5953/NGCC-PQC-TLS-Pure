@@ -1,5 +1,13 @@
 # NGCC-PQC-TLS initial adapter kit
 
+> **Latest integration:** all 34 signature and 41 KEM submissions now have Reference C ABI adapters.
+> 51 use the official ICCS path and are explicitly labelled; 24 retain non-ICCS paths.
+> Upstream defects and failed runtime diagnostics are recorded independently of experimental registration.
+> See [ICCS adapters](adapters/iccs/README.md), [the current inventory](reports/full-reference-inventory.md),
+> and `registry.json`. Earlier exclusion policies below are historical.
+> For current TLS availability, certificate diagnostics and real network-preset experiments,
+> see [the all-algorithm TLS audit](reports/all-algorithm-tls-audit.md).
+
 > **Current integration:** start with [the full 75-algorithm result matrix](reports/full-reference-inventory.md), `registry.json`
 > and [the current integration guide](../native/ngcc/README.md). The sections
 > below describe the historical five-algorithm pilot. All 34 signature and 41 KEM archives,

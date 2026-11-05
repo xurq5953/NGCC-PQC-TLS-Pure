@@ -1,0 +1,62 @@
+{
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.venv/bin/python",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build.py",
+    "probe",
+    "--input",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build/yuanyang-dsa-reference-iccs/probe-input.json"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "exit_code": 0,
+  "stdout": "NGCC_RESULT={\"id\": \"yuanyang-dsa-reference-iccs\", \"identity\": {\"algorithm_id\": \"YuanYang.DSA\", \"parameter_id\": \"yuanyang-1024\", \"implementation_id\": \"official-1eb45f24ad8f7ff2-reference-iccs-unmodified\"}, \"sizes\": {\"public_key_bytes\": 1570, \"secret_key_bytes\": 31264, \"signature_bytes_max\": 1150, \"ciphertext_bytes\": 0, \"shared_secret_bytes\": 0}, \"module_sha256\": \"6695815e7902092ee02980fab398f00d9d69f5819dcd102f77940a780fdfad99\", \"build_status\": \"pass\", \"primitive_status\": \"pass\", \"evp_status\": \"not_run\", \"tls_status\": \"not_run\", \"kat_status\": \"not_run\", \"tls_field_size_necessary_conditions\": true, \"checks\": [\"descriptor has usable key sizes\", \"keypair\", \"short public key output rejected\", \"signature operations present\", \"sign sample 0\", \"bounded signature sample 0\", \"verify sample 0\", \"tampered signature sample 0\", \"changed message sample 0\", \"sign sample 1\", \"bounded signature sample 1\", \"verify sample 1\", \"tampered signature sample 1\", \"changed message sample 1\", \"sign sample 2\", \"bounded signature sample 2\", \"verify sample 2\", \"tampered signature sample 2\", \"changed message sample 2\", \"truncated signature rejected\", \"short public key input rejected\", \"short signature output rejected\", \"only descriptor getter exported\"], \"elapsed_seconds_functional_test_only\": 0.065, \"known_issues\": []}\n",
+  "stderr": "",
+  "primitive": {
+    "id": "yuanyang-dsa-reference-iccs",
+    "identity": {
+      "algorithm_id": "YuanYang.DSA",
+      "parameter_id": "yuanyang-1024",
+      "implementation_id": "official-1eb45f24ad8f7ff2-reference-iccs-unmodified"
+    },
+    "sizes": {
+      "public_key_bytes": 1570,
+      "secret_key_bytes": 31264,
+      "signature_bytes_max": 1150,
+      "ciphertext_bytes": 0,
+      "shared_secret_bytes": 0
+    },
+    "module_sha256": "6695815e7902092ee02980fab398f00d9d69f5819dcd102f77940a780fdfad99",
+    "build_status": "pass",
+    "primitive_status": "pass",
+    "evp_status": "not_run",
+    "tls_status": "not_run",
+    "kat_status": "not_run",
+    "tls_field_size_necessary_conditions": true,
+    "checks": [
+      "descriptor has usable key sizes",
+      "keypair",
+      "short public key output rejected",
+      "signature operations present",
+      "sign sample 0",
+      "bounded signature sample 0",
+      "verify sample 0",
+      "tampered signature sample 0",
+      "changed message sample 0",
+      "sign sample 1",
+      "bounded signature sample 1",
+      "verify sample 1",
+      "tampered signature sample 1",
+      "changed message sample 1",
+      "sign sample 2",
+      "bounded signature sample 2",
+      "verify sample 2",
+      "tampered signature sample 2",
+      "changed message sample 2",
+      "truncated signature rejected",
+      "short public key input rejected",
+      "short signature output rejected",
+      "only descriptor getter exported"
+    ],
+    "elapsed_seconds_functional_test_only": 0.065,
+    "known_issues": []
+  }
+}

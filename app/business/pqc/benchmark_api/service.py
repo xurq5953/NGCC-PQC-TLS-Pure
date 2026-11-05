@@ -28,7 +28,9 @@ def public_view(value: Any) -> Any:
                 item["artifacts"] = [{"path": path, "sha256": checksum} for path, checksum in item["artifacts"].items()]
             if isinstance(item.get("modules"), dict):
                 item["modules"] = [{"algorithm_id": algorithm, "sha256": checksum} for algorithm, checksum in item["modules"].items()]
-        result[key] = public_view(item)
+        # Preserve raw tc JSON on disk while exposing a canonical API member.
+        public_key = "loss_random" if key == "loss-random" else key
+        result[public_key] = public_view(item)
     return result
 
 

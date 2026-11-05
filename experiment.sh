@@ -15,4 +15,5 @@ if [[ ! -x "$REPO_ROOT/.runtime/tools/just" ]]; then
     exit 1
 fi
 cd -- "$REPO_ROOT"
+export PQC_LEGACY_HISTORY_ENABLED=false
 exec "$REPO_ROOT/.runtime/tools/just" --justfile deploy/phase1/Justfile operate "$1"

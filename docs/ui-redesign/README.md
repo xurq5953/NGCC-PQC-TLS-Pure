@@ -4,9 +4,9 @@
 
 ## 当前主流程的融合（bench-1）
 
-主入口已将本页设计适配到本地三步流程：`/pqc/payment/workbench` 准备业务数据，`/pqc/benchmark` 选择 TLS 实验配置，`/pqc/dashboard/cockpit` 分析结果。算法分组卡片、实验概览、历史侧栏、状态指标、热图与条形图切换、逐轮明细均在主流程中呈现；旧版历史入口继续保留。
+主入口已将本页设计适配到本地三步流程：`/pqc/payment/workbench` 准备业务数据，`/pqc/benchmark` 选择 TLS 实验配置，`/pqc/dashboard/cockpit` 分析结果。结果页默认打开最近一组实验。
 
-主流程使用 `benchmark-api.ts` 和 `experiment-store.ts`，调用 `/api/pqc/v1/bench/*`。旧版页面继续使用 `legacy-experiment-store.ts`。不要把新版视觉与旧版 API 绑定视为完成融合。
+主流程使用 `benchmark-api.ts` 和 `experiment-store.ts`，调用 `/api/pqc/v1/bench/*`。
 
 ### 分叉核对与功能入口（2026-10-22）
 

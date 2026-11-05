@@ -1,0 +1,6 @@
+{
+  "identity": "auth-ngcc-morning-atlas-reference-iccs",
+  "certificate_preparation": "pass",
+  "module_sha256": "fd373f94c755916c45531a7a6006204baaeed96bf7c1c035193b8b962daf432e",
+  "interface_conversion": "Convert official signed-message length and writable verification message buffer to the detached TLS signature ABI; original algorithm sources unchanged."
+}

@@ -20,6 +20,7 @@ RESULTS = (
     "adapters/more_signatures/result.json",
     "adapters/aigis_reference_sig/result.json",
     "adapters/aigis_reference_kem/result.json",
+    "adapters/iccs/result.json",
 )
 REASONS = {
     "iccs_only": "官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。",
@@ -33,6 +34,7 @@ REASONS = {
     "tls_field_overflow": "公钥或签名大小超出 TLS 1.3 字段容量。",
     "security_claim_unavailable": "原语已通过，但官方参数安全强度尚未确认，暂不能登记 TLS。",
     "assessment_pending": "适配审查尚未完成。",
+    "adapter_recipe_pending": "ICCS Reference 构建或接口适配尚未完成，详见构建记录。",
 }
 
 
@@ -42,6 +44,15 @@ def read_rows(path: str) -> list[dict]:
         return []
     value = json.loads(target.read_text(encoding="utf-8"))
     return value if isinstance(value, list) else value["algorithms"]
+
+
+def tls_identifiers(algorithm_id: str) -> tuple[str, str]:
+    original = "ngcc_" + re.sub(r"[^a-z0-9]+", "_", algorithm_id.lower()).strip("_")
+    # X509 uses 50 bytes, but TLS -sigalgs accepts at most 39 characters.
+    name = original if len(original) < 40 else original[:20].rstrip("_") + "_" + uuid.uuid5(uuid.NAMESPACE_URL, original).hex[:16]
+    # Keep the existing OID stable when only the internal name is shortened.
+    oid = "2.25." + str(uuid.uuid5(uuid.NAMESPACE_URL, "https://github.com/xurq5953/NGCC-PQC-TLS#" + original).int)
+    return name, oid
 
 
 def collect(*, write_registry: bool = True) -> dict:
@@ -83,18 +94,23 @@ def collect(*, write_registry: bool = True) -> dict:
             "source_audit": "reports/reference-audit.json",
         }
         code = row.get("blocked_code")
-        if item["family"] == "BIKE_MLThre":
+        iccs = bool(row.get("uses_iccs"))
+        adapted_iccs = iccs and row.get("adaptation_status") == "pass" and row.get("build_status") == "pass"
+        adapted = bool(row.get("build_status") == "pass" and row.get("module") and row.get("descriptor_identity") and row.get("sizes") and row.get("implementation", "").startswith("Reference"))
+        if adapted:
+            row.update(adaptation_status="pass", allow_unverified_runtime=True, euf_cma=False, ind_cca=False)
+        if item["family"] == "BIKE_MLThre" and not iccs:
             code = "reference_iccs_only"
             row.update(implementation="Reference (inspected; unavailable)", primitive_status="blocked", build_status="blocked")
             if audit.get("reference_files"):
                 row["reference_path"] = audit["reference_files"][0].rsplit("/", 1)[0]
             for key in ("module", "getter", "module_sha256", "descriptor_identity", "sizes"):
                 row.pop(key, None)
-        elif item["family"] in {"Mithril", "Octarine"}:
+        elif item["family"] in {"Mithril", "Octarine"} and not iccs:
             code = "optimized_only_non_iccs"
-        elif item["family"] == "DKEM":
+        elif item["family"] == "DKEM" and not iccs:
             code = "missing_reference_dependency"
-        elif row["primitive_status"] != "pass" and code not in REASONS:
+        elif row["primitive_status"] != "pass" and not adapted and code not in REASONS:
             code = "iccs_only" if row["build_status"] in {"blocked", "not_run"} else "reference_build_failure"
         claim = claims.get(item["family"])
         if claim:
@@ -106,17 +122,31 @@ def collect(*, write_registry: bool = True) -> dict:
         row["oqs_level"] = (5 if bits >= 256 else 3 if bits >= 192 else 1 if bits >= 128 else 0) if isinstance(bits, int) else 0
         row["nist_level"] = None
         row["security_level_basis"] = "claim_floor_mapping" if row["oqs_level"] else "unknown"
+        if adapted and not row["oqs_level"]:
+            row["oqs_level"] = 1
+            row["security_level_basis"] = "unverified_provider_bucket"
+            row["security_level"] = None
+        if iccs:
+            # oqs_level is a provider ABI bucket, not a security claim for ICCS helpers.
+            row["oqs_level"] = row["oqs_level"] or 1
+            row["security_level_basis"] = "iccs_no_security_guarantee"
+            row["security_level"] = None
+            row["experimental"] = True
         row["parameter_set"] = (row.get("descriptor_identity") or {}).get("parameter_id") or row.get("parameter_set")
-        row["tls_name"] = "ngcc_" + re.sub(r"[^a-z0-9]+", "_", row["id"].lower()).strip("_")
+        row["tls_name"], row["experimental_oid"] = tls_identifiers(row["id"])
         row["code_point"] = (0xFE80 if item["kind"] == "signature" else 0xFE60) + item["official_rank"]
-        row["experimental_oid"] = "2.25." + str(uuid.uuid5(uuid.NAMESPACE_URL, "https://github.com/xurq5953/NGCC-PQC-TLS#" + row["tls_name"]).int)
-        row["tls_eligible"] = row["primitive_status"] == "pass" and row["implementation"].startswith("Reference")
+        row["tls_eligible"] = (row["primitive_status"] == "pass" or adapted_iccs or adapted) and row["implementation"].startswith("Reference")
         size = row.get("sizes") or {}
         if row["tls_eligible"]:
             if digest(PILOT / row["module"]) != row.get("module_sha256"):
                 raise RuntimeError(f"Primitive evidence module mismatch: {row['id']}")
             code = None
-            if item["kind"] == "kem" and (size.get("public_key_bytes", 0) > 65000 or size.get("ciphertext_bytes", 0) > 65535):
+            overflow = (item["kind"] == "kem" and (size.get("public_key_bytes", 0) > 65000 or size.get("ciphertext_bytes", 0) > 65535)) or (
+                item["kind"] == "signature" and size.get("signature_bytes_max", 0) > 65535
+            )
+            if adapted:
+                row["tls_field_limits_exceeded"] = bool(overflow)
+            elif item["kind"] == "kem" and (size.get("public_key_bytes", 0) > 65000 or size.get("ciphertext_bytes", 0) > 65535):
                 code = "tls_field_overflow"
             elif item["kind"] == "signature" and size.get("signature_bytes_max", 0) > 65535:
                 code = "tls_field_overflow"
@@ -136,7 +166,10 @@ def collect(*, write_registry: bool = True) -> dict:
         "schema_version": 2,
         "source": "https://www.niccs.org.cn/niccs/Round1Additional/pc/list.html",
         "selection": "All 34 signature and 41 KEM submissions in official category order; one reviewed reference parameter per usable submission",
-        "policy": "Official Reference C only; no AVX2/NEON/assembly algorithm variants; non-ICCS runtime hash paths; no algorithm implementation repairs",
+        "policy": (
+            "Official Reference C only; no AVX2/NEON/assembly algorithm variants; original non-ICCS or explicitly labelled ICCS paths; "
+            "no algorithm implementation repairs; ICCS build/ABI adaptation is independent of functional/security diagnostics"
+        ),
         "separate_key_exchange_catalogue": "catalogue-key-exchange.json",
         "algorithms": entries,
     }
@@ -146,6 +179,8 @@ def collect(*, write_registry: bool = True) -> dict:
         "kem": 41,
         "downloaded": sum(r.get("download_status") == "pass" for r in entries),
         "primitive_pass": sum(r["primitive_status"] == "pass" for r in entries),
+        "adaptation_pass": sum(r.get("adaptation_status") == "pass" for r in entries),
+        "iccs_adaptation_pass": sum(bool(r.get("uses_iccs")) and r.get("adaptation_status") == "pass" for r in entries),
         "tls_eligible": sum(bool(r["tls_eligible"]) for r in entries),
         "blocked_codes": dict(Counter(r["blocked_code"] for r in entries if r["blocked_code"])),
     }

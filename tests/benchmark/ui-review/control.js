@@ -8,9 +8,14 @@ const signatures = ['ML-DSA-44', 'ML-DSA-65', 'Aigis-Sig-I', 'TRINE-I'].flatMap(
   security_classification: { classification_id: index === 1 ? 'cat3' : 'cat2', label: index === 1 ? 'NIST Category 3' : 'NIST Category 2', source_ref: 'Synthetic fixture' }
 })));
 const options = {
-  signatures,
-  key_establishments: [{ id: 'ke-x25519', label: '传统密钥交换 · X25519', available: true }, { id: 'ke-x25519-mlkem768', label: '混合密钥建立 · X25519 + ML-KEM-768', available: true }],
-  tls_authentications: [{ id: 'auth-ecdsa-p256', label: 'ECDSA P-256', available: true }, { id: 'auth-mldsa65', label: 'ML-DSA-65', available: true }],
+  spec_version: 'bench-3',
+  validation: 'on_start',
+  signatures: [44, 65, 87].map((parameter, index) => ({
+    id: `auth-nist-mldsa${parameter}`, label: `ML-DSA-${parameter}`, family: 'ML-DSA', parameter_set: String(parameter), collection: 'NIST', available: true, security_level: [2, 3, 5][index], modes: ['pure_pqc', 'hybrid']
+  })),
+  key_establishments: [512, 768].map((parameter, index) => ({
+    id: `ke-nist-mlkem${parameter}`, label: `ML-KEM-${parameter}`, family: 'ML-KEM', parameter_set: String(parameter), collection: 'NIST', available: true, security_level: [1, 3][index], modes: ['pure_pqc', 'hybrid'], classical_groups: ['x25519']
+  })),
   network_profiles: [{ id: 'local', label: '本地基线', topology: 'netns', available: true }, { id: 'delay20', label: '附加延迟 20 ms', topology: 'netns', available: true }],
   limits: { cases: 200, repeats: 1000, repetitions: 100 }
 };
@@ -23,6 +28,35 @@ const cases = signatures.filter(item => item.capability.available).flatMap((item
 const draft = { spec_version: 'bench-1', dataset: { source: 'existing', dataset_id: datasetId }, message_signatures: [signatures[0].selection], key_establishment_ids: ['ke-x25519-mlkem768'], tls_authentication_ids: ['auth-ecdsa-p256'], network_profile_ids: ['local'], repetitions: 5 };
 const group = { group_id: groupId, status: 'completed', current: null, error: null, cases, config: { draft, dataset, method: 'fullchain-curl-v1' }, summary: { ...summary(80), planned_repeats: cases.length * 5, started_repeats: cases.length * 5, success: cases.length * 5, confirmed_count: cases.length * 500 } };
 const allSamples = cases.flatMap(item => Array.from({ length: 5 }, (_, index) => ({ case_id: item.case_id, repeat_index: index + 1, request_id: `request-${item.case_id}-${index}`, status: 'success', confirmed_count: 100, online_elapsed_ms: 42 + index, curl: { tcp_connect_observed_ms: 1, tls_phase_observed_ms: 21 }, sign_compute_ns: '123456', verify_compute_ns: '9007199254740993' })));
+const tlsGroupId = '33333333-3333-4333-8333-333333333333';
+const tlsCases = ['Ed25519', 'ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87'].flatMap((signature, index) =>
+  [[0, 0], [20, 0], [50, 1]].map(([delay, loss], network) => ({
+    ...cases[0],
+    case_id: `tls-${index}-${network}`,
+    signature: undefined,
+    signature_label: signature,
+    kem_label: 'X25519MLKEM768',
+    tls_authentication_id: signature,
+    network_profile_id: ['local', 'delay20', 'limited'][network],
+    network_profile: { delay_ms_per_direction: delay, loss_percent_per_direction: loss },
+    summary: summary(2 * (delay + index * 4 + 5))
+  }))
+);
+const tlsGroup = {
+  ...group,
+  group_id: tlsGroupId,
+  cases: tlsCases,
+  config: { ...group.config, method: 'tls-curl-v1' }
+};
+const tlsSamples = tlsCases.flatMap(item => [
+  ...[0.8, 0.9, 1, 1.2, 2].map((factor, index) => ({
+    case_id: item.case_id,
+    repeat_index: index + 1,
+    status: 'success',
+    curl: { tls_phase_observed_ms: item.summary.metrics.tls_phase_observed_ms.p50 * factor }
+  })),
+  { case_id: item.case_id, status: 'failed', curl: { tls_phase_observed_ms: 900 } }
+]);
 function page(items, number = 1) { return { items: items.slice((number - 1) * 20, number * 20), page: number, page_size: 20, total: items.length }; }
 export async function control(config) {
   window.__reviewCalls ??= [];
@@ -33,6 +67,10 @@ export async function control(config) {
   if (route.startsWith('/datasets/')) return { ...page([]), metadata: structuredClone(dataset) };
   if (route === '/preview') { const d = config.data; const count = d.message_signatures.length * d.key_establishment_ids.length * d.tls_authentication_ids.length * d.network_profile_ids.length; return { can_execute: true, case_count: count, planned_repeats: count * d.repetitions, planned_messages: count * d.repetitions * 100 }; }
   if (route === '/experiments') return config.method === 'post' ? { group_id: groupId, status: 'completed' } : page([{ group_id: groupId, status: 'completed', created_at: '2026-10-22 01:00', case_count: cases.length, planned_repeats: cases.length * 5 }]);
+  if (route === `/experiments/${tlsGroupId}`) return structuredClone(tlsGroup);
+  if (route === `/experiments/${tlsGroupId}/samples`) {
+    return page(tlsSamples.filter(item => !config.params?.case_id || item.case_id === config.params.case_id), config.params?.page);
+  }
   if (route.endsWith('/samples')) return page(allSamples.filter(item => !config.params?.case_id || item.case_id === config.params.case_id), config.params?.page);
   if (route === `/experiments/${groupId}`) {
     if (config.params?.representation) return { filename: `synthetic.${config.params.representation}`, content_type: 'text/plain', content: config.params.representation === 'json' ? JSON.stringify(group) : 'case_id,online_elapsed_ms\ncase-0-0,45' };

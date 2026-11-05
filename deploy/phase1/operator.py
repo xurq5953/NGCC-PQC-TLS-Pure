@@ -7,7 +7,6 @@ import fcntl
 import http.client
 import json
 import os
-import socket
 import stat
 import subprocess
 from contextlib import contextmanager
@@ -192,11 +191,8 @@ def status() -> dict:
     from profiles.tls import benchmark_gateway
 
     benchmark = benchmark_gateway.status()
-    if benchmark.get("status") != "running" or not benchmark.get("ports"):
-        raise RuntimeError("Benchmark TLS gateway is not fully running")
-    for port in benchmark["ports"]:
-        with socket.create_connection(("127.0.0.1", port), timeout=2):
-            pass
+    if benchmark.get("status") != "running" or benchmark.get("ports"):
+        raise RuntimeError("Benchmark Unix relay is not ready")
     store = Store()
     if store.read_json(store.path("admission.json")).get("accepting") is not True:
         raise RuntimeError("Experiment admission is closed; a controlled restart is required")
@@ -209,7 +205,7 @@ def status() -> dict:
     tls_identity = tls.get("identity")
     if not isinstance(tls_identity, dict) or type(tls_identity.get("pid")) is not int:
         raise RuntimeError("TLS readiness did not provide an owned process identity")
-    services = {"api": api_identity["pid"], "tls": tls_identity["pid"], "benchmark-tls": benchmark["pid"]}
+    services = {"api": api_identity["pid"], "tls": tls_identity["pid"], "benchmark-relay": benchmark["pid"]}
     for role in ("serial-worker", "static-ui"):
         services[role] = life._verify_owned(config, role)[1].pid
     manager.require_worker_ready(config)
@@ -228,10 +224,6 @@ def start() -> dict:
         except (RuntimeError, OSError, ValueError, KeyError):
             print("现有实例未完全就绪，先按原生命周期安全停止，再重新启动……", flush=True)
             stop()
-    from benchmark.network import prepare_runtime
-
-    print("检查并恢复隔离网络运行环境……", flush=True)
-    prepare_runtime()
     try:
         assets._read_manifest()
     except (RuntimeError, OSError, ValueError, KeyError):

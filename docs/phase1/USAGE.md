@@ -30,7 +30,8 @@ cd /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS
 
 ## 四个动作的行为
 
-- `start` 会检查并启动所需的 Redis 依赖，然后检查 main profile。健康实例直接复用；部分组件退出时，先按原生命周期安全停止，再启动一次。停止无法完成则保留现场并报错。启动前恢复隔离网络环境；构建缺失、损坏或源码发生变化时，保留旧构建并通过 `refresh-benchmark-assets` 更新资源。仅在 main profile 尚未完成初始化时执行首次 provision；已有数据和账号保留，普通启动不自动迁移。
+- `start` 会检查并启动所需的 Redis 依赖，然后检查 main profile。健康实例直接复用；部分组件退出时，先按原生命周期安全停止，再启动一次。停止无法完成则保留现场并报错。Benchmark 在网页启动时只开 Unix socket 转发器。构建缺失、损坏或源码发生变化时，保留旧构建并通过 `refresh-benchmark-assets` 更新资源。仅在 main profile 尚未完成初始化时执行首次 provision；已有数据和账号保留，普通启动不自动迁移。
+- 提交 Benchmark 实验后，串行 worker 才恢复隔离网络环境、准备所选证书并启动该组 TLS 监听。隔离网络使用 `network-lab-3` 在实际客户端命名空间里验证握手。现有 `network-lab-2` 环境下，`local` 实验走回环，延时和限速实验需要维护者先批准并在 WSL 仓库根目录执行 `sudo .runtime/tools/just --justfile scripts/network_lab/Justfile update-script-reviewed`。
 - `status` 检查 Redis、五项服务（原 TLS 网关、四端口基准网关、API、串行 worker、静态 UI）、实验接收状态和 API/页面健康响应，并输出服务 PID。worker 必须取得执行锁并完成恢复；状态诊断包含未就绪组件。查询使用已部署构建，不因待部署源码修改失效。明确停止时输出 `stopped`，不要求共享 Redis 同时停止。所有权无法确认或健康检查失败时报告 `BLOCKED`。
 - `stop` 会停止接收页面请求，向尚未结束的 Run 请求取消并等待明确终态，然后停止本实验拥有的 TLS 网关、API、worker 和静态 UI。共享 Redis、数据库、账号、Dataset、Run、结果和日志都会保留。若 Run 仍无法达到明确终态或所有权核验失败，停止会保持 `BLOCKED`，不会强行杀进程。
 - `restart` 按安全 `stop` 后再 `start` 执行。若安全停止被 `BLOCKED`，重启会停在该处，不会继续启动。

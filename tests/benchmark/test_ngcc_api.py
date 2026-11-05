@@ -69,6 +69,44 @@ class NgccApiTests(unittest.TestCase):
             self.assertEqual(summary["started_repeats"], 0)
             adapter.assert_not_called()
 
+    def test_managed_group_passes_its_selected_gateway_to_transport_and_closes_it(self) -> None:
+        from benchmark.receiver import confirm_tls_packet
+
+        with tempfile.TemporaryDirectory() as temporary:
+            store = Store(Path(temporary))
+            selection = parse_draft({**draft(), "repetitions": 1})
+            planned = menu.plan(selection)
+            group_id = store.submit("owner1", str(uuid4()), selection, planned, {"validation": "pending"})["group_id"]
+            group = store.group_path(group_id)
+            profile = {"id": planned[0]["tls_profile_id"], "runtime_id": "test"}
+            ready = [{**planned[0], "tls_profile": profile, "network_profile": {"id": "local", "topology": "loopback-v1"}}]
+
+            def send(packet: dict, registered: dict, **kwargs: object) -> dict:
+                self.assertEqual(registered, profile)
+                self.assertIs(kwargs["experiment_gateway"], gateway_class.return_value)
+                self.assertIsNone(kwargs["network_lease"])
+                context = store.read_json(group / "cases" / packet["case_id"] / "context.json")
+                return {"response": confirm_tls_packet(packet, context, profile["id"]), "error": None, "curl": {}, "tls_evidence": {}}
+
+            with (
+                patch("benchmark.network.capability", return_value={"available": False}) as capability,
+                patch("benchmark.network.NamespaceLease") as gateway_class,
+                patch("benchmark.catalog.options", return_value={}) as options,
+                patch("benchmark.catalog.expand", return_value=ready),
+                patch("profiles.tls.benchmark_gateway.registry", return_value=[profile]),
+                patch("profiles.tls.benchmark_gateway.resolve_profile", return_value=profile) as resolve,
+                patch("benchmark.transport.send_packet", side_effect=send),
+            ):
+                gateway_class.return_value.namespaced = False
+                summary = execute_group(group_id, lambda: False, store=store, managed_gateway=True)
+
+            self.assertEqual(summary["confirmed_count"], 100)
+            capability.assert_called_once_with(restore_runtime=True)
+            self.assertEqual(options.call_args.kwargs["profile_ids"], {profile["id"]})
+            resolve.assert_called_once_with(profile["id"], group_id=group_id)
+            gateway_class.return_value.start.assert_called_once()
+            gateway_class.return_value.close.assert_called_once()
+
     def test_tls_engine_sends_unsigned_messages_and_has_no_message_crypto_metrics(self) -> None:
         from benchmark.export import export
         from benchmark.receiver import confirm_tls_packet
@@ -117,6 +155,77 @@ class NgccApiTests(unittest.TestCase):
         exposed = response["bindings"][0]["profile"]["runtime"]["ngcc_gateway_extension"]
         self.assertEqual(exposed["artifacts"], [{"path": ".runtime/ngcc/install/lib/oqsprovider.so", "sha256": "a" * 64}])
         self.assertEqual(exposed["modules"], [{"algorithm_id": "bit-128-shake", "sha256": "b" * 64}])
+
+    def test_tls_failure_is_retained_and_101_attempts_supply_100_successful_repeats(self) -> None:
+        from benchmark.export import export
+        from benchmark.receiver import confirm_tls_packet
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            root.chmod(0o700)
+            store = Store(root)
+            selection = parse_draft({**draft(), "repetitions": 100})
+            cases = menu.plan(selection)
+            profile = {"id": cases[0]["tls_profile_id"], "runtime_id": "test"}
+            cases[0].update(tls_profile=profile, network_profile={"id": "local", "topology": "loopback-v1"})
+            accepted = store.submit("owner1", str(uuid4()), selection, cases, {"validation": "verified"})
+            calls = []
+
+            def transport(packet: dict, registered: dict, **kwargs: object) -> dict:
+                calls.append(packet)
+                if len(calls) == 1:
+                    return {"response": None, "error": {"error_code": "TLS_HANDSHAKE_FAILED", "message": "signature failed"}, "curl": {"tls_phase_observed_ms": 9999}, "tls_evidence": None}
+                context = store.read_json(store.group_path(accepted["group_id"]) / "cases" / packet["case_id"] / "context.json")
+                return {"response": confirm_tls_packet(packet, context, profile["id"]), "error": None, "curl": {"tls_phase_observed_ms": 1}, "tls_evidence": {}}
+
+            with patch("profiles.tls.benchmark_gateway.resolve_profile", return_value=profile), patch("benchmark.transport.send_packet", side_effect=transport), patch("benchmark.engine.time.sleep"):
+                summary = execute_group(accepted["group_id"], lambda: False, store=store)
+            rows = store.samples(accepted["group_id"])
+            status = store.read_json(store.group_path(accepted["group_id"]) / "status.json")
+            self.assertEqual(len(calls), 101)
+            self.assertEqual(len({packet["request_id"] for packet in calls}), 101)
+            self.assertEqual([packet["repeat_index"] for packet in calls], list(range(1, 102)))
+            self.assertEqual([row["target_repeat_index"] for row in rows[:3]], [1, 1, 2])
+            self.assertEqual([row["retry_index"] for row in rows[:3]], [0, 1, 0])
+            self.assertEqual(rows[0]["error"]["error_code"], "TLS_HANDSHAKE_FAILED")
+            self.assertEqual((summary["success"], summary["failed"], summary["started_repeats"], summary["not_run"]), (100, 1, 101, 0))
+            self.assertEqual(summary["confirmed_count"], 10000)
+            self.assertEqual(summary["metrics"]["tls_phase_observed_ms"]["count"], 100)
+            self.assertEqual(summary["metrics"]["tls_phase_observed_ms"]["p95"], 1)
+            self.assertEqual(status["status"], "completed_with_failures")
+            self.assertEqual(status["progress"]["completed_repeats"], 100)
+            self.assertEqual(status["progress"]["attempted_repeats"], 101)
+            self.assertEqual(status["progress"]["percent"], 100)
+            config = store.group_config("owner1", accepted["group_id"])
+            csv = export(config, rows, "csv")["content"]
+            self.assertIn("target_repeat_index", csv.splitlines()[0])
+            self.assertIn("TLS_HANDSHAKE_FAILED", csv)
+
+    def test_permanent_tls_failure_has_a_bound_and_cancel_can_stop_retries(self) -> None:
+        for cancel in (False, True):
+            with self.subTest(cancel=cancel), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                root.chmod(0o700)
+                store = Store(root)
+                selection = parse_draft({**draft(), "repetitions": 1})
+                cases = menu.plan(selection)
+                profile = {"id": cases[0]["tls_profile_id"], "runtime_id": "test"}
+                cases[0].update(tls_profile=profile, network_profile={"id": "local", "topology": "loopback-v1"})
+                accepted = store.submit("owner1", str(uuid4()), selection, cases, {"validation": "verified"})
+                failure = {"response": None, "error": {"error_code": "TLS_HANDSHAKE_FAILED", "message": "failed"}, "curl": {}, "tls_evidence": None}
+                with (
+                    patch("profiles.tls.benchmark_gateway.resolve_profile", return_value=profile),
+                    patch("benchmark.transport.send_packet", return_value=failure) as transport,
+                    patch("benchmark.engine.time.sleep"),
+                ):
+                    summary = execute_group(accepted["group_id"], lambda: cancel and transport.call_count > 0, store=store)
+                status = store.read_json(store.group_path(accepted["group_id"]) / "status.json")
+                self.assertEqual(transport.call_count, 1 if cancel else 10)
+                self.assertEqual(summary["success"], 0)
+                self.assertEqual(summary["not_run"], 1)
+                self.assertEqual(status["status"], "cancelled" if cancel else "failed")
+                if not cancel:
+                    self.assertEqual(status["error"]["error_code"], "TLS_RETRY_LIMIT")
 
     def test_inspection_reuses_checks_only_inside_one_request(self) -> None:
         calls = []

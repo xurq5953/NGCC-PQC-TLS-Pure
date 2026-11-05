@@ -17,8 +17,8 @@ import pytest
 
 from benchmark import network
 from benchmark.store import Store
-from deploy.phase1 import lifecycle as life
 from deploy.phase1 import acceptance, config, manager, operator, provision
+from deploy.phase1 import lifecycle as life
 from profiles.tls import benchmark_gateway
 
 
@@ -68,14 +68,16 @@ def test_partial_start_safely_stops_before_one_retry(monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(operator, "_just", Mock())
     monkeypatch.setattr(operator, "status", Mock(side_effect=[RuntimeError("partial"), {"status": "running"}]))
     monkeypatch.setattr(operator, "stop", lambda: events.append("stop"))
-    monkeypatch.setattr(network, "prepare_runtime", lambda: events.append("network"))
+    prepare_network = Mock()
+    monkeypatch.setattr(network, "prepare_runtime", prepare_network)
     monkeypatch.setattr(operator.assets, "_read_manifest", lambda: {})
     monkeypatch.setattr(life, "_assert_port_free", lambda p: None)
     spawn = Mock(side_effect=lambda *a, **kw: events.append("start"))
     monkeypatch.setattr(manager, "start", spawn)
     assert operator.start()["status"] == "running"
     spawn.assert_called_once_with("main", report_progress=True)
-    assert events == ["stop", "network", "start"]
+    assert events == ["stop", "start"]
+    prepare_network.assert_not_called()
 
 
 def test_failed_stop_prevents_restart_and_credentials(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
@@ -91,9 +93,10 @@ def test_failed_stop_prevents_restart_and_credentials(monkeypatch: pytest.Monkey
 
 @pytest.mark.parametrize("flags", [(False, False, False), (True, False, False), (False, True, False), (False, False, True)])
 def test_absent_api_requires_all_legacy_work_terminal(flags: tuple[bool, bool, bool], monkeypatch: pytest.MonkeyPatch) -> None:
+    from tortoise import Tortoise
+
     from app.business.pqc.domain.models import ExperimentCase, RunMetadata
     from app.business.pqc.experiments import admission
-    from tortoise import Tortoise
 
     monkeypatch.setattr(Tortoise, "init", AsyncMock())
     closed = AsyncMock()
@@ -166,21 +169,27 @@ def test_new_start_failure_safely_reclaims_instance(monkeypatch: pytest.MonkeyPa
 
 
 @pytest.mark.parametrize("borrowed", [False, True])
-def test_failed_tls_probe_rolls_back_only_new_gateways(borrowed: bool, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_failed_relay_start_rolls_back_only_new_gateways(borrowed: bool, monkeypatch: pytest.MonkeyPatch) -> None:
     adapter = manager.Gateway()
     monkeypatch.setattr(adapter, "status", Mock(side_effect=[{"status": "running" if borrowed else "stopped"}, {"status": "running", "pid": 123}]))
     monkeypatch.setattr(manager.gateway, "start", Mock())
     monkeypatch.setattr(benchmark_gateway, "_PROCESS", None)
-    monkeypatch.setattr(benchmark_gateway, "start", lambda: setattr(benchmark_gateway, "_PROCESS", object()))
-    monkeypatch.setattr(benchmark_gateway, "registry", lambda: [{"id": "test"}])
-    monkeypatch.setattr(benchmark_gateway, "probe", Mock(side_effect=RuntimeError("probe failed")))
+    def fail_relay(*, relay_only: bool) -> dict:
+        assert relay_only is True
+        benchmark_gateway._PROCESS = object()
+        raise RuntimeError("relay failed")
+
+    monkeypatch.setattr(benchmark_gateway, "start", fail_relay)
+    probe = Mock()
+    monkeypatch.setattr(benchmark_gateway, "probe", probe)
     bench_stop = Mock(side_effect=lambda: setattr(benchmark_gateway, "_PROCESS", None))
     monkeypatch.setattr(benchmark_gateway, "stop", bench_stop)
     stop = Mock()
     monkeypatch.setattr(adapter, "stop", stop)
-    with pytest.raises(RuntimeError, match="probe failed"):
+    with pytest.raises(RuntimeError, match="relay failed"):
         adapter.start(None)
     bench_stop.assert_called_once()
+    probe.assert_not_called()
     assert stop.call_count == int(not borrowed)
 
 

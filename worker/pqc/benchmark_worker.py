@@ -70,7 +70,7 @@ async def run(*, once: bool = False, stop: threading.Event | None = None) -> lis
                 status = store.read_json(store.group_path(group_id) / "status.json")
                 if status["status"] == "queued":
                     lease.begin(group_id, kind="benchmark")
-                    await asyncio.to_thread(execute_group, group_id, stop.is_set, store=store, process_observer=lease.observe)
+                    await asyncio.to_thread(execute_group, group_id, stop.is_set, store=store, process_observer=lease.observe, managed_gateway=True)
                     lease.clear()
                     completed.append(group_id)
                     if once:

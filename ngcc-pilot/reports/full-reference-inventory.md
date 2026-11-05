@@ -1,83 +1,89 @@
-# NGCC 全量 Reference C 适配结果
+# NGCC 全量 Reference C 接口适配结果
 
-官方签名 34 项、KEM 41 项，75 份原包均已下载并锁定 SHA-256。另 9 个独立密钥交换包已单独下载。22 项通过正常原语功能检查，21 项满足当前 TLS 注册必要条件；TLS 握手状态由统一 runtime 报告提供。Aigis 的已知官方缺陷独立记录，不作为功能适配的排除条件。
+全部 **34 项签名、41 项 KEM** 均已完成构建与项目 ABI 登记，可在页面选择实验。其中 **51 项使用 ICCS、24 项使用非 ICCS 路径**。
+原语诊断为 67 项通过、8 项失败。页面明确标记 ICCS，并保留各项运行诊断。
 
-| 类别 | 算法 | 原语 | TLS 候选 | 原因 |
-| --- | --- | --- | --- | --- |
-| 签名 | Aigis-Sig+ | pass | 是 | 官方原始 Reference C / SHA3，正常签名验签通过；保留已知缺陷及诊断记录。 |
-| 签名 | BiT | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| 签名 | cedrus+c | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | cedrus-α | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | Chinith | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | COMPASS-SIG | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| 签名 | CS | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | DARTS | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| 签名 | DOVE | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | Facto-DSA | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | Flextree | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | Galas Signature | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | GreatWall | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| 签名 | Lynxer | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| 签名 | MORNING-ATLAS | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | Octarine | blocked | 否 | 非 ICCS 路径依赖 AVX2 或汇编，不符合 Reference C 要求。 |
-| 签名 | OPS Digital Signature Algorithm | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | Origami | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | Phoenix | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| 签名 | QingLuan | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | ReSolveD-alpha | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| 签名 | Rhyme | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| 签名 | shuttle | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| 签名 | Sigurd | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | SQIsign2D2 | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | SQIsign2D-push12 | fail | 否 | 官方 Reference 原语检查触发断言失败，未修改算法核心。 |
-| 签名 | SQIsignTriangle | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | SYDO | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | Tins | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | TRINE | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| 签名 | TSUOV | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | UVW signature | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | VDOO | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| 签名 | YuanYang.DSA | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | Aigis-Enc+ | pass | 是 | 官方原始 Reference C / SHA3，正常封装解封装通过；保留已知缺陷及诊断记录。 |
-| KEM | Amoeba | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | BAG-Loong | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | BAG-Piglet | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | BIKE_MLThre | blocked | 否 | Reference 仅提供 ICCS 路径；非 ICCS 优化实现不符合要求。 |
-| KEM | BRA | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | BRQC | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | BW-KEM | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | CheetahKEM | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | C-Multi-UR-AG | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | COMPASS-KEM | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | CTL | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | DKEM | blocked | 否 | 官方 SHA3 参考分支缺少 fips202.c 实现，无法链接。 |
-| KEM | DTRU | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | FLIT | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| KEM | HARE | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | HEP-QC | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | LoongKEM | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | Lore | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| KEM | MAMBA-Frost | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| KEM | MAMBA-Viper | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| KEM | Mithril | blocked | 否 | 非 ICCS 路径依赖 AVX2 或汇编，不符合 Reference C 要求。 |
-| KEM | Mito | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | MORNING-Scabbard | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | NEV | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| KEM | NSS-HQC | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| KEM | NTRE | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | OAEP-NTRU | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | Polar-KEM | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | PolarLAC | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| KEM | QIMEN-PIKE | fail | 否 | 官方 Reference 原语检查触发断言失败，未修改算法核心。 |
-| KEM | QCTM | pass | 否 | 公钥或签名大小超出 TLS 1.3 字段容量。 |
-| KEM | QUBE | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | Rudraksh2 | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | Scloud+ | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| KEM | TRIKE | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | TriQ-KEM | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | UVW-KEM | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | Weaver | pass | 是 | 官方 Reference C 非 ICCS 路径；模块摘要已核对。 |
-| KEM | YuanYang.KEM | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
-| KEM | ZEN | blocked | 否 | 官方 Reference 运算依赖 ICCS 辅助函数，未提供可选的非 ICCS 路径。 |
+TLS 列仅记录本轮握手与 HTTPS 诊断，接口适配状态和实际运行结果分别展示。完整结果见 [接口审计](adaptation-audit.json)、[ICCS 构建说明](../adapters/iccs/README.md) 与当前运行时验证报告。
 
-强度仅记录官方对应参数声明，保守映射为 provider 桶，不表示 NIST 对 NGCC 算法的认可。全部算法核心保持原包内容；失败时不修复算法或关闭断言。原先 BIKE 优化路径已禁用。
+| 类别 | 算法 | 辅助路径 | 接口适配 | 原语诊断 | TLS/HTTPS 诊断 | 说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 签名 | Aigis-Sig+ | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | BiT | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | cedrus+c | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | cedrus-α | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | Chinith | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | COMPASS-SIG | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | CS | ICCS | pass | fail | pass | 保留官方实现与诊断记录 |
+| 签名 | DARTS | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | DOVE | ICCS | pass | fail | pass | 保留官方实现与诊断记录 |
+| 签名 | Facto-DSA | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | Flextree | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | Galas Signature | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | GreatWall | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | Lynxer | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | MORNING-ATLAS | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | Octarine | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | OPS Digital Signature Algorithm | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | Origami | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | Phoenix | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | QingLuan | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | ReSolveD-alpha | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | Rhyme | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | shuttle | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | Sigurd | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | SQIsign2D2 | ICCS | pass | fail | pass | 保留官方实现与诊断记录 |
+| 签名 | SQIsign2D-push12 | 非 ICCS | pass | fail | fail | 保留官方实现与诊断记录 |
+| 签名 | SQIsignTriangle | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | SYDO | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | Tins | ICCS | pass | fail | fail | 保留官方实现与诊断记录 |
+| 签名 | TRINE | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | TSUOV | ICCS | pass | fail | pass | 保留官方实现与诊断记录 |
+| 签名 | UVW signature | ICCS | pass | fail | fail | 保留官方实现与诊断记录 |
+| 签名 | VDOO | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| 签名 | YuanYang.DSA | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | Aigis-Enc+ | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | Amoeba | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | BAG-Loong | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | BAG-Piglet | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | BIKE_MLThre | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | BRA | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | BRQC | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | BW-KEM | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | CheetahKEM | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | C-Multi-UR-AG | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | COMPASS-KEM | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | CTL | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | DKEM | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | DTRU | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | FLIT | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | HARE | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | HEP-QC | ICCS | pass | pass | fail | 超出 TLS 字段尺寸，保留实验项并记录实际失败 |
+| KEM | LoongKEM | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | Lore | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | MAMBA-Frost | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | MAMBA-Viper | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | Mithril | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | Mito | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | MORNING-Scabbard | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | NEV | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | NSS-HQC | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | NTRE | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | OAEP-NTRU | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | Polar-KEM | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | PolarLAC | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | QIMEN-PIKE | 非 ICCS | pass | fail | pass | 保留官方实现与诊断记录 |
+| KEM | QCTM | 非 ICCS | pass | pass | fail | 超出 TLS 字段尺寸，保留实验项并记录实际失败 |
+| KEM | QUBE | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | Rudraksh2 | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | Scloud+ | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | TRIKE | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | TriQ-KEM | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | UVW-KEM | ICCS | pass | pass | fail | 超出 TLS 字段尺寸，保留实验项并记录实际失败 |
+| KEM | Weaver | 非 ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | YuanYang.KEM | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+| KEM | ZEN | ICCS | pass | pass | pass | 保留官方实现与诊断记录 |
+
+全部模块在同一进程加载并核对 ABI 版本、尺寸、回调、唯一导出 getter 与 SHA-256。原始来源见 `full-catalogue.json`；运行和安全诊断不等同于接口适配。
+ICCS 项不宣称安全类别；未知强度的 provider 内部桶不代表安全保证。官方算法主体不因诊断失败而修补。
+
+另外 9 项独立密钥交换协议仍单列于 `key-exchange-inventory.json`；它们是会话协议，不属于本表签名/KEM 的 75 项。

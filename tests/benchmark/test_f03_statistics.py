@@ -66,6 +66,23 @@ class StatisticsTests(unittest.TestCase):
         self.assertIsNone(value["confirmed_throughput"])
         self.assertEqual(value["throughput_reason"], "MISSING_EXECUTED_DURATION")
 
+    def test_tls_performance_excludes_failed_partial_and_cancelled_attempts(self) -> None:
+        rows = [
+            dict(status="success", confirmed_count=100, online_elapsed_ms=100, curl={"tls_phase_observed_ms": 3, "raw": {"time_namelookup": 0.001}}),
+            dict(status="failed", confirmed_count=99, online_elapsed_ms=300, curl={"tls_phase_observed_ms": 999, "raw": {"time_namelookup": 1}}, error={"error_code": "TLS_HANDSHAKE_FAILED"}),
+            dict(status="cancelled", confirmed_count=100, online_elapsed_ms=900),
+        ]
+        value = summarize({"group_id": "g", "method": "tls-curl-v1", "planned_repeats": 1}, rows)
+        self.assertEqual(value["confirmed_count"], 100)
+        self.assertEqual(value["confirmed_throughput"], 1000)
+        self.assertEqual(value["throughput_elapsed_ms"], 100)
+        self.assertEqual(value["not_run"], 0)
+        self.assertEqual(value["excluded_attempts"], 2)
+        self.assertEqual(value["success_rate"], 0.5)
+        self.assertEqual(value["metrics"]["tls_phase_observed_ms"]["count"], 1)
+        self.assertEqual(value["metrics"]["tls_phase_observed_ms"]["p95"], 3)
+        self.assertEqual(value["metrics"]["dns_observed_ms"]["p50"], 1)
+
     def test_nested_timings_are_not_added_to_total(self) -> None:
         raw = dict(time_namelookup=0.001, time_connect=0.004, time_appconnect=0.010, time_total=0.020, num_connects=1)
         phases = timing_observations(raw)

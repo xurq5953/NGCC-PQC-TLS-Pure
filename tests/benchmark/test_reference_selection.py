@@ -69,6 +69,41 @@ class ReferenceSelectionTests(unittest.TestCase):
         self.assertFalse(row["available"])
         self.assertIn("TLS 验证", row["reason"])
 
+    def test_failed_ngcc_runtime_remains_selectable_with_a_short_diagnostic(self) -> None:
+        self.assertIn("KeyShare", reference_catalog.runtime_issue("hep-qc-reference-iccs", {"hep-qc-reference-iccs": "internal error"}))
+        self.assertIsNone(reference_catalog.runtime_issue("hep-qc-reference-iccs", {}))
+
+    def test_all_network_presets_can_be_planned_before_runtime_preparation(self) -> None:
+        rows = menu.plan(parse_draft(draft(network_profile_ids=["local", "delay20", "limited"])))
+        self.assertEqual({row["network_profile_id"] for row in rows}, {"local", "delay20", "limited"})
+
+    def test_missing_selected_certificate_is_prepared_before_listener_activation(self) -> None:
+        with (
+            tempfile.TemporaryDirectory() as temporary,
+            patch.object(benchmark_gateway, "reference_active", return_value=True),
+            patch.object(reference_materials, "paths", return_value=(Path(temporary) / "leaf", Path(temporary) / "key")),
+            patch.object(reference_materials, "ca_file", return_value=Path(temporary) / "ca"),
+            patch.object(reference_materials, "authentication", return_value={"validation_status": "experimental"}),
+            patch.object(reference_materials, "prepare") as prepare,
+        ):
+            benchmark_gateway.prepare_selected_authentication("auth-example")
+            prepare.assert_called_once_with(["auth-example"])
+
+    def test_iccs_build_registration_is_available_despite_failed_functional_diagnostics(self) -> None:
+        source = next(row for row in reference_catalog.ngcc.algorithms() if row["family"] == "BiT")
+        source = {**source, "uses_iccs": True, "hash_backend": "ICCS", "build_status": "pass", "adaptation_status": "pass", "primitive_status": "fail", "tls_eligible": True}
+        evidence = {"algorithms": [source], "tls_available_ids": [], "tls_failures": [{"id": source["id"], "reason": "upstream runtime failure"}]}
+        with patch.object(reference_catalog.ngcc, "algorithms", return_value=[source]), patch.object(reference_catalog, "tls_proof", return_value=evidence):
+            row = next(row for row in reference_catalog.choices("signature") if row["family"] == "BiT")
+            self.assertTrue(row["available"])
+            self.assertTrue(row["uses_iccs"])
+            self.assertEqual(row["validation_status"], "experimental")
+            self.assertIsNone(row["security_level"])
+        evidence["algorithms"] = [{**source, "module_sha256": "0" * 64}]
+        with patch.object(reference_catalog.ngcc, "algorithms", return_value=[source]), patch.object(reference_catalog, "tls_proof", return_value=evidence):
+            row = next(row for row in reference_catalog.choices("signature") if row["family"] == "BiT")
+            self.assertFalse(row["available"])
+
     def test_ngcc_unclassified_claim_uses_conservative_strength_mapping(self) -> None:
         source = next(row for row in reference_catalog.ngcc.algorithms() if row["family"] == "BiT")
         with patch("benchmark.reference_catalog.ngcc.algorithms", return_value=[{**source, "claimed_nist_level": None}]):
@@ -83,6 +118,13 @@ class ReferenceSelectionTests(unittest.TestCase):
         self.assertEqual(normalize_control(200, {"code": "0000", "msg": "ok", "data": public}), public)
         self.assertIsInstance(public["runtime"]["reports"], list)
 
+    def test_kernel_loss_field_crosses_http_boundary_without_changing_raw_evidence(self) -> None:
+        value = {"network_observation": {"qdiscs": [{"dev": "r0", "options": {"loss-random": {"loss": 0.01, "correlation": 0}}}]}}
+        public = public_view(value)
+        normalized = normalize_control(200, {"code": "0000", "msg": "ok", "data": public})
+        self.assertEqual(normalized["network_observation"]["qdiscs"][0]["options"]["loss_random"]["loss"], 0.01)
+        self.assertIn("loss-random", value["network_observation"]["qdiscs"][0]["options"])
+
     def test_startup_inventory_snapshot_is_reused_but_not_retained_between_operations(self) -> None:
         rows = nist_algorithms()
         evidence = {"tls_available_ids": [row["id"] for row in rows], "algorithms": rows}
@@ -96,6 +138,26 @@ class ReferenceSelectionTests(unittest.TestCase):
             with inspection():
                 benchmark_gateway.registry()
                 self.assertEqual(proof.call_count, 2)
+
+    def test_gateway_shares_certificate_contexts_without_mixing_tls_modes_or_losing_ports(self) -> None:
+        base = {"reference": True, "tls_authentication_id": "auth-nist-mldsa65", "signature_scheme": "mldsa65", "cipher": "TLS_AES_256_GCM_SHA384"}
+        profiles = [
+            {**base, "id": "one", "port": 31000, "tls_mode": "pure_pqc", "expected_group": "mlkem512"},
+            {**base, "id": "two", "port": 31004, "tls_mode": "pure_pqc", "expected_group": "mlkem768"},
+            {**base, "id": "three", "port": 31008, "tls_mode": "hybrid", "expected_group": "X25519MLKEM768"},
+        ]
+        with (
+            patch.object(benchmark_gateway, "registry", return_value=profiles),
+            patch.object(benchmark_gateway, "listening_profiles", return_value=profiles),
+            patch.object(reference_materials, "paths", return_value=(Path("/tmp/cert.pem"), Path("/tmp/key.pem"))),
+        ):
+            configuration = benchmark_gateway._template("a" * 48)
+        self.assertEqual(configuration.count("ssl_certificate "), 2)
+        self.assertIn("ssl_ecdh_curve mlkem512:mlkem768;", configuration)
+        self.assertIn("ssl_ecdh_curve X25519MLKEM768;", configuration)
+        for profile in profiles:
+            self.assertEqual(configuration.count(f"listen 127.0.0.1:{profile['port']} ssl;"), 1)
+            self.assertIn(f"{profile['port']} {profile['id']};", configuration)
 
     def test_startup_defers_existing_certificates_but_explicit_validation_still_runs(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -123,6 +185,73 @@ class ReferenceSelectionTests(unittest.TestCase):
                 ca_key.unlink()
                 with self.assertRaisesRegex(ContractError, "Incomplete"):
                     reference_materials.prepare(validate_existing=False)
+
+    def test_failed_ca_signature_is_recorded_and_missing_material_reports_its_actual_stage(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            materials = Path(directory)
+            identity = "auth-ngcc-ops-digital-signature-algorithm-reference-iccs"
+            row = {"family": "OPS Digital Signature Algorithm", "tls_name": "opssig", "module_sha256": "a" * 64}
+            cert, key, ca = [materials / (identity + suffix) for suffix in (".pem", ".key.pem", ".ca.pem")]
+            store = Mock()
+            with (
+                patch.object(reference_materials, "MATERIALS", materials),
+                patch("benchmark.store.Store", return_value=store),
+                patch("profiles.tls.reference_bindings.bindings", return_value=[{"tls_authentication_id": identity}]),
+                patch.object(reference_materials, "authentication", return_value=row),
+                patch.object(reference_materials, "paths", return_value=(cert, key)),
+                patch.object(reference_materials, "ca_file", return_value=ca),
+                patch.object(reference_materials, "command", side_effect=[b"", ContractError("PROFILE_UNVERIFIED", "oqs_sig_sign: /private/build/path")]) as command,
+            ):
+                with self.assertRaisesRegex(ContractError, "OPS Digital Signature Algorithm.*CA 自签名.*签名接口返回失败") as failure:
+                    reference_materials.prepare([identity])
+                ca_arguments = command.call_args_list[1].args
+                ca_subject = ca_arguments[ca_arguments.index("-subj") + 1]
+                self.assertLessEqual(len(ca_subject.removeprefix("/CN=").encode()), 64)
+                self.assertNotIn("/private", str(failure.exception))
+                record_path, record = store.write_json.call_args.args
+                self.assertEqual(record_path.name, identity + ".failure.json")
+                self.assertEqual(record["module_sha256"], row["module_sha256"])
+                store.read_json.return_value = record
+                with self.assertRaisesRegex(ContractError, "最近一次证书准备.*CA 自签名"):
+                    reference_materials.certificate_metadata(identity)
+                self.assertEqual(command.call_count, 2)
+                row["module_sha256"] = "b" * 64
+                with self.assertRaisesRegex(ContractError, "TLS 证书尚未准备成功") as stale:
+                    reference_materials.certificate_metadata(identity)
+                self.assertNotIn("CA 自签名", str(stale.exception))
+
+    def test_preparation_retries_transient_handshake_and_keeps_failures_separate(self) -> None:
+        from benchmark import catalog
+
+        row = next(row for row in benchmark_gateway.registry() if row["tls_authentication_id"] == "auth-nist-mldsa65")
+        profile = {"id": row["id"]}
+        with (
+            patch.object(benchmark_gateway, "registry", return_value=[row]),
+            patch.object(benchmark_gateway, "probe", side_effect=[ContractError("TLS_HANDSHAKE_FAILED", "one failed handshake"), {}]) as probe,
+            patch.object(benchmark_gateway, "prepare_selected_authentication"),
+            patch.object(benchmark_gateway, "activate_selected_profiles"),
+            patch.object(benchmark_gateway, "resolve_profile", return_value=profile),
+            patch("benchmark.catalog.time.sleep"),
+        ):
+            value = catalog.options(tls_only=True, profile_ids={row["id"]})
+        self.assertEqual(probe.call_count, 2)
+        self.assertTrue(value["bindings"][0]["available"])
+        self.assertEqual(len(value["tls_preparation_failures"]), 1)
+        self.assertEqual(value["tls_preparation_failures"][0]["error"]["error_code"], "TLS_HANDSHAKE_FAILED")
+
+    def test_preparation_missing_material_is_reported_once_without_handshake_retry(self) -> None:
+        from benchmark import catalog
+
+        row = next(row for row in benchmark_gateway.registry() if row["tls_authentication_id"] == "auth-nist-mldsa65")
+        with (
+            patch.object(benchmark_gateway, "registry", return_value=[row]),
+            patch.object(benchmark_gateway, "probe", side_effect=ContractError("PROFILE_UNVERIFIED", "certificate preparation failed")) as probe,
+            patch.object(benchmark_gateway, "prepare_selected_authentication"),
+            patch.object(benchmark_gateway, "activate_selected_profiles"),
+        ):
+            value = catalog.options(tls_only=True, profile_ids={row["id"]})
+        self.assertEqual(probe.call_count, 1)
+        self.assertFalse(value["bindings"][0]["available"])
 
 
 if __name__ == "__main__":

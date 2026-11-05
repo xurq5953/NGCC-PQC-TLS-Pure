@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.venv/bin/python",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build.py",
+    "probe",
+    "--input",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build/uvw-signature-reference-iccs/probe-input.json"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "DBG_SIGN: e1e1e2_hw=8633 fe_hw=8633 diff=0\nDBG_SIGN: e1e1e2_hw=8633 f_hw=4302 e_hw=4331 sum=8633 w=8633 d_zeros=0 p_dups=0\nDBG_VFY: ew=4331 ertw=4302 sum=8633 w=8633 match=1\nTraceback (most recent call last):\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build.py\", line 505, in <module>\n    main()\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build.py\", line 470, in main\n    print(\"NGCC_RESULT=\" + json.dumps(harness.primitive(json.loads(args.input.read_text()))))\n                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/harness.py\", line 168, in primitive\n    check(f\"tampered signature sample {n}\", a.verify(sig, siglen.value, msg, len(message), pk, len(pk)) == -1)\n  File \"/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/harness.py\", line 145, in check\n    raise AssertionError(label)\nAssertionError: tampered signature sample 0\n"
+}

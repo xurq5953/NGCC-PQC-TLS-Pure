@@ -1,0 +1,62 @@
+{
+  "command": [
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/.venv/bin/python",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build.py",
+    "probe",
+    "--input",
+    "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS/ngcc-pilot/adapters/iccs/build/facto-dsa-reference-iccs/probe-input.json"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "exit_code": 0,
+  "stdout": "NGCC_RESULT={\"id\": \"facto-dsa-reference-iccs\", \"identity\": {\"algorithm_id\": \"Facto-DSA\", \"parameter_id\": \"Facto-DSA-128\", \"implementation_id\": \"official-b3de38fcc2d92ce8-reference-iccs-unmodified\"}, \"sizes\": {\"public_key_bytes\": 40040, \"secret_key_bytes\": 3094, \"signature_bytes_max\": 40, \"ciphertext_bytes\": 0, \"shared_secret_bytes\": 0}, \"module_sha256\": \"e3d551485e99f745d023a7e9c3bf8b0d219712f4b9b25b7f8e1aec78b0bf2aeb\", \"build_status\": \"pass\", \"primitive_status\": \"pass\", \"evp_status\": \"not_run\", \"tls_status\": \"not_run\", \"kat_status\": \"not_run\", \"tls_field_size_necessary_conditions\": true, \"checks\": [\"descriptor has usable key sizes\", \"keypair\", \"short public key output rejected\", \"signature operations present\", \"sign sample 0\", \"bounded signature sample 0\", \"verify sample 0\", \"tampered signature sample 0\", \"changed message sample 0\", \"sign sample 1\", \"bounded signature sample 1\", \"verify sample 1\", \"tampered signature sample 1\", \"changed message sample 1\", \"sign sample 2\", \"bounded signature sample 2\", \"verify sample 2\", \"tampered signature sample 2\", \"changed message sample 2\", \"truncated signature rejected\", \"short public key input rejected\", \"short signature output rejected\", \"only descriptor getter exported\"], \"elapsed_seconds_functional_test_only\": 0.236, \"known_issues\": []}\n",
+  "stderr": "",
+  "primitive": {
+    "id": "facto-dsa-reference-iccs",
+    "identity": {
+      "algorithm_id": "Facto-DSA",
+      "parameter_id": "Facto-DSA-128",
+      "implementation_id": "official-b3de38fcc2d92ce8-reference-iccs-unmodified"
+    },
+    "sizes": {
+      "public_key_bytes": 40040,
+      "secret_key_bytes": 3094,
+      "signature_bytes_max": 40,
+      "ciphertext_bytes": 0,
+      "shared_secret_bytes": 0
+    },
+    "module_sha256": "e3d551485e99f745d023a7e9c3bf8b0d219712f4b9b25b7f8e1aec78b0bf2aeb",
+    "build_status": "pass",
+    "primitive_status": "pass",
+    "evp_status": "not_run",
+    "tls_status": "not_run",
+    "kat_status": "not_run",
+    "tls_field_size_necessary_conditions": true,
+    "checks": [
+      "descriptor has usable key sizes",
+      "keypair",
+      "short public key output rejected",
+      "signature operations present",
+      "sign sample 0",
+      "bounded signature sample 0",
+      "verify sample 0",
+      "tampered signature sample 0",
+      "changed message sample 0",
+      "sign sample 1",
+      "bounded signature sample 1",
+      "verify sample 1",
+      "tampered signature sample 1",
+      "changed message sample 1",
+      "sign sample 2",
+      "bounded signature sample 2",
+      "verify sample 2",
+      "tampered signature sample 2",
+      "changed message sample 2",
+      "truncated signature rejected",
+      "short public key input rejected",
+      "short signature output rejected",
+      "only descriptor getter exported"
+    ],
+    "elapsed_seconds_functional_test_only": 0.236,
+    "known_issues": []
+  }
+}

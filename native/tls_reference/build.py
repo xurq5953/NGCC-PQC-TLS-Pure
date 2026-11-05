@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNTIME = ROOT / ".runtime/tls-reference"
 PREFIX = RUNTIME / "install"
 FLAGS = ["linux-x86_64", "shared", "no-asm", "no-ml-kem", "no-ml-dsa", "no-slh-dsa", "no-tests", "no-docs"]
+MAX_CERTIFICATE_LIST_BYTES = 4 * 1024 * 1024
 
 
 def digest(path: Path) -> str:
@@ -53,6 +54,18 @@ def patch_provider(source: Path) -> None:
     path.write_text(content.replace(end, end + "\n#endif", 1))
 
 
+def patch_certificate_limit(source: Path) -> dict:
+    """Allow large reference public keys without changing TLS wire encodings."""
+    path = source / "include/openssl/ssl.h.in"
+    original = "#define SSL_MAX_CERT_LIST_DEFAULT (1024 * 100)"
+    content = path.read_text()
+    if content.count(original) != 1:
+        raise RuntimeError("Locked OpenSSL certificate-list default changed")
+    before = digest(path)
+    path.write_text(content.replace(original, f"#define SSL_MAX_CERT_LIST_DEFAULT ({MAX_CERTIFICATE_LIST_BYTES})"))
+    return {"file": "include/openssl/ssl.h.in", "original_sha256": before, "adapted_sha256": digest(path), "max_certificate_list_bytes": MAX_CERTIFICATE_LIST_BYTES, "algorithm_modified": False}
+
+
 def build() -> dict:
     if sys.platform != "linux":
         raise RuntimeError("Build C code in WSL/Linux")
@@ -69,6 +82,7 @@ def build() -> dict:
     source.mkdir(parents=True, exist_ok=True)
     with tarfile.open(archive) as package:
         package.extractall(source, filter="data")
+    certificate_limit = patch_certificate_limit(source)
     build_dir = stage / "build/openssl"
     build_dir.mkdir(parents=True, exist_ok=True)
     flags = [*FLAGS, "--prefix=" + str(PREFIX), "--openssldir=" + str(PREFIX / "ssl"), "--libdir=lib", "-Wl,-rpath," + str(PREFIX / "lib")]
@@ -88,6 +102,7 @@ def build() -> dict:
         "configure_flags": flags,
         "built_in_pqc": False,
         "assembly": False,
+        "certificate_limit_adaptation": certificate_limit,
         "pqc_implementation_policy": "official-reference-c-only",
         "prefix": str(PREFIX),
         "build_directory": str(build_dir),

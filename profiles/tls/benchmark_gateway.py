@@ -7,6 +7,8 @@ import hmac
 import json
 import os
 import re
+import resource
+import signal
 import socket
 import ssl
 import stat
@@ -15,6 +17,7 @@ import time
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from native.core.process_control import stop_group
 from tools.contracts.errors import ContractError
@@ -23,7 +26,10 @@ from tools.transport.curl import _safe_environment
 from . import gateway as base
 from . import ngcc, reference_bindings, reference_materials
 from .backends import reference
-from .inspection import inspection, once_per_inspection
+from .inspection import inspection, invalidate, once_per_inspection
+
+if TYPE_CHECKING:
+    from benchmark.network import NamespaceLease
 
 ROOT = base.ROOT
 RUNTIME = base.RUNTIME.parent / "benchmark/gateway"
@@ -37,6 +43,9 @@ FIXED_BINDINGS = {
 }
 _SEAL = object()
 _PROCESS: subprocess.Popen | None = None
+# Loading all Reference certificates is slower than a small TLS registry,
+# especially on WSL's mounted filesystem. Bound both parses by the same budget.
+GATEWAY_START_TIMEOUT = 60
 
 
 def reference_active() -> bool:
@@ -68,6 +77,19 @@ def registry() -> list[dict]:
             raise ContractError("PROFILE_UNVERIFIED", "TLS binding differs from its registered target")
         seen.add(row["id"])
     return rows + ngcc.bindings()
+
+
+@once_per_inspection
+def listening_profiles() -> list[dict]:
+    """Keep a failed experimental certificate from preventing every other listener from starting."""
+    rows = []
+    for row in registry():
+        if row.get("experimental_signature"):
+            identity = row["tls_authentication_id"]
+            if not reference_materials.experimental_ready(identity):
+                continue
+        rows.append(row)
+    return rows
 
 
 def process_environment(profile_id: str | None = None) -> dict[str, str]:
@@ -171,7 +193,7 @@ def client_material(profile_id: str) -> tuple[Path, Path, Path]:
     return ROOT / ".runtime/crypto/install/bin/curl", base.ca_certificate_file(), headers
 
 
-def profile_facts(profile_id: str) -> dict:
+def profile_facts(profile_id: str, *, group_id: str | None = None) -> dict:
     row = next((row for row in registry() if row["id"] == profile_id), None)
     if row is None:
         raise ContractError("PROFILE_UNVERIFIED", "Unknown Benchmark TLS binding")
@@ -179,7 +201,8 @@ def profile_facts(profile_id: str) -> dict:
     if not row.get("reference") and any(item.get("ngcc") for item in registry()):
         runtime = {**runtime, "ngcc_gateway_extension": ngcc.runtime_facts(), "client_stack": "ngcc" if row.get("ngcc") else "baseline"}
     store = _store()
-    config = store.read(RUNTIME / "nginx.conf", 8 * 1024 * 1024)
+    root = RUNTIME if group_id is None else store.group_path(group_id) / "network"
+    config = store.read(root / "nginx.conf", 8 * 1024 * 1024)
     from .benchmark_materials import certificate_metadata
 
     certificate = (reference_materials.certificate_metadata if row.get("reference") else certificate_metadata)(row["tls_authentication_id"])
@@ -207,11 +230,12 @@ def profile_facts(profile_id: str) -> dict:
     }
 
 
-def resolve_profile(profile_id: str, *, require_full_chain: bool = False) -> dict:
-    value = profile_facts(profile_id)
+def resolve_profile(profile_id: str, *, require_full_chain: bool = False, group_id: str | None = None) -> dict:
+    value = profile_facts(profile_id, group_id=group_id) if group_id else profile_facts(profile_id)
     store = _store()
+    root = RUNTIME if group_id is None else store.group_path(group_id) / "network"
     try:
-        probe = store.read_json(RUNTIME / "bindings" / (profile_id + ".json"), 65536)
+        probe = store.read_json(root / "bindings" / (profile_id + ".json"), 65536)
     except FileNotFoundError as error:
         raise ContractError("PROFILE_UNVERIFIED", "Benchmark binding has not passed a verified handshake") from error
     from benchmark.types import digest
@@ -233,29 +257,36 @@ def resolve_profile(profile_id: str, *, require_full_chain: bool = False) -> dic
     return {**value, "probe": probe}
 
 
-def _template(token: str, network_root: Path | None = None) -> str:
+def _template(token: str, network_root: Path | None = None, profile_ids: set[str] | None = None, *, namespaced: bool = True) -> str:
     template = (ROOT / "profiles/tls/benchmark-nginx.conf.template").read_text()
     if not re.fullmatch(r"[A-Za-z0-9_-]{40,100}", token):
         raise ContractError("UNAUTHORIZED", "Gateway credential is not valid")
     target_root = RUNTIME if network_root is None else network_root
     if network_root is not None and network_root != _store().group_path(network_root.parent.name) / "network":
         raise ContractError("KEY_REF_INVALID", "Namespace gateway configuration escaped its group")
-    listen_ip = "127.0.0.1" if network_root is None else "10.231.0.6"
-    proxy_target = "http://127.0.0.1:20999" if network_root is None else f"http://unix:{RUNTIME / 'receiver.sock'}:{RECEIVER_PATH}"
+    isolated = network_root is not None and namespaced
+    listen_ip = "10.231.0.6" if isolated else "127.0.0.1"
+    proxy_target = f"http://unix:{RUNTIME / 'receiver.sock'}:{RECEIVER_PATH}" if isolated else "http://127.0.0.1:20999"
     servers = []
     from .benchmark_materials import paths
 
-    for row in registry():
-        if network_root is not None and row.get("ngcc"):
-            continue
+    groups = {}
+    selected = listening_profiles() if profile_ids is None else [row for row in registry() if row["id"] in profile_ids] if profile_ids else []
+    for row in selected:
+        key = (row["tls_authentication_id"], row.get("tls_mode"), row.get("cipher"), row.get("signature_scheme")) if row.get("reference") else (row["id"],)
+        groups.setdefault(key, []).append(row)
+    for profiles in groups.values():
+        row = profiles[0]
         certificate, private_key = (reference_materials.paths if row.get("reference") else paths)(row["tls_authentication_id"])
         from .benchmark_materials import algorithms
 
         scheme = row["signature_scheme"] if row.get("reference") else _signature_algorithms(algorithms()[row["tls_authentication_id"]][3])
+        listeners = "\n            ".join(f"listen {listen_ip}:{profile['port']} ssl;" for profile in profiles)
+        curves = ":".join(dict.fromkeys(profile["expected_group"] for profile in profiles))
         servers.append(f'''server {{
-            listen {listen_ip}:{row["port"]} ssl;
+            {listeners}
             server_name localhost;
-            ssl_ecdh_curve {row["expected_group"]};
+            ssl_ecdh_curve {curves};
             ssl_conf_command Ciphersuites {row.get("cipher", "TLS_AES_128_GCM_SHA256")};
             ssl_conf_command SignatureAlgorithms {scheme};
             ssl_certificate "{certificate}";
@@ -311,15 +342,83 @@ def _template(token: str, network_root: Path | None = None) -> str:
             }}
             location / {{ deny all; }}
         }}""")
-    mappings = "\n".join(f"{row['port']} {row['id']};" for row in registry())
+    mappings = "\n".join(f"{row['port']} {row['id']};" for row in selected)
     return template.replace("@RUNTIME@", str(target_root)).replace("@TLS_BASE@", str(base.RUNTIME.parent / "tls-base")).replace("@PROFILE_MAP@", mappings).replace("@SERVERS@", "\n".join(servers))
 
 
-def namespace_configuration(group_id: str) -> bytes:
+def namespace_configuration(group_id: str, *, namespaced: bool = True) -> bytes:
     _runtime_facts()
     _, internal = base.credential_files()
-    root = _store().group_path(group_id) / "network"
-    return _template(internal.read_text().strip(), root).encode()
+    store = _store()
+    group = store.group_path(group_id)
+    config = store.read_json(group / "config.json")
+    selected = {case["tls_profile_id"] for case in config["cases"]}
+    return _template(internal.read_text().strip(), group / "network", selected, namespaced=namespaced).encode()
+
+
+def prepare_selected_authentication(identity: str) -> None:
+    """Prepare an experimental certificate when its first experiment starts."""
+    if not reference_active():
+        return
+    cert, key = reference_materials.paths(identity)
+    complete = all(path.is_file() for path in (cert, key, reference_materials.ca_file(identity)))
+    row = reference_materials.authentication(identity)
+    if complete and (row.get("validation_status") != "experimental" or reference_materials.experimental_ready(identity)):
+        return
+    reference_materials.prepare([identity])
+    invalidate()
+
+
+@inspection()
+def activate_selected_profiles(profile_ids: set[str]) -> None:
+    """Reload the owned master only if newly prepared certificates need listeners."""
+    if not reference_active():
+        return
+    store = _store()
+    with store.lock("tls-listener-preparation"):
+        state = status()
+        if state["status"] != "running":
+            raise ContractError("PROFILE_UNVERIFIED", "TLS 网关未运行")
+        owner_path = RUNTIME / "owner.json"
+        record = store.read_json(owner_path)
+        if record.get("relay_only") is True:
+            raise ContractError("PROFILE_UNVERIFIED", "Use the experiment worker to activate TLS profiles")
+        selected = [row for row in registry() if row["id"] in profile_ids]
+        missing = [row for row in selected if row["port"] not in record["ports"]]
+        if not missing:
+            return
+        _, internal = base.credential_files()
+        configuration = _template(internal.read_text().strip()).encode()
+        pending = RUNTIME / "nginx.pending.conf"
+        store.write(pending, configuration)
+        try:
+            checked = subprocess.run(
+                [str(runtime_binary("nginx/sbin/nginx")), "-t", "-p", str(RUNTIME) + "/", "-c", str(pending)], env=process_environment(), capture_output=True, timeout=GATEWAY_START_TIMEOUT
+            )
+            if checked.returncode:
+                raise ContractError("PROFILE_UNVERIFIED", "所选签名的 TLS 网关配置检查失败")
+            status()
+            ports = [int(port) for port in re.findall(rb"listen 127\.0\.0\.1:(\d+) ssl;", configuration)]
+            soft, hard = resource.prlimit(state["pid"], resource.RLIMIT_NOFILE)
+            required = max(soft, len(ports) + 256)
+            if required > hard:
+                raise ContractError("PROFILE_UNVERIFIED", "当前文件句柄上限不足以启用所选 TLS 组合")
+            resource.prlimit(state["pid"], resource.RLIMIT_NOFILE, (required, hard))
+            store.write(RUNTIME / "nginx.conf", configuration)
+            store.write_json(owner_path, {**record, "configuration_sha256": hashlib.sha256(configuration).hexdigest(), "ports": ports})
+            os.kill(state["pid"], signal.SIGHUP)
+            deadline = time.monotonic() + GATEWAY_START_TIMEOUT
+            while time.monotonic() < deadline:
+                try:
+                    for row in missing:
+                        with socket.create_connection(("127.0.0.1", row["port"]), timeout=0.2):
+                            pass
+                    return
+                except OSError:
+                    time.sleep(0.1)
+            raise ContractError("PROFILE_UNVERIFIED", "所选签名的 TLS 监听器准备超时")
+        finally:
+            pending.unlink(missing_ok=True)
 
 
 def _socket_facts() -> dict:
@@ -379,7 +478,7 @@ def recover_dead_owner() -> dict:
         ports = [int(port) for port in re.findall(rb"listen 127\.0\.0\.1:(\d+) ssl;", configuration)]
         if (
             hashlib.sha256(configuration).hexdigest() != record.get("configuration_sha256")
-            or not ports
+            or (not ports and record.get("relay_only") is not True)
             or len(set(ports)) != len(ports)
             or not set(ports) <= _allowed_owned_ports()
             or record.get("ports", ports) != ports
@@ -433,7 +532,7 @@ def recover_dead_owner() -> dict:
 def prepare() -> dict:
     _runtime_facts()
     if reference_active():
-        reference_materials.prepare(validate_existing=False)
+        reference_materials.prepare(validate_existing=False, include_experimental=False)
     base.ca_certificate_file()
     _, internal = base.credential_files()
     base._private_file(internal, boundary=base.RUNTIME)
@@ -447,21 +546,24 @@ def prepare() -> dict:
         if not path.exists():
             store.write(path, b"")
     binary = runtime_binary("nginx/sbin/nginx")
-    test = subprocess.run(
-        [str(binary), "-t", "-p", str(RUNTIME) + "/", "-c", str(RUNTIME / "nginx.conf")],
-        env=process_environment(),
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        timeout=15,
-    )
+    try:
+        test = subprocess.run(
+            [str(binary), "-t", "-p", str(RUNTIME) + "/", "-c", str(RUNTIME / "nginx.conf")],
+            env=process_environment(),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=GATEWAY_START_TIMEOUT,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise ContractError("PROFILE_UNVERIFIED", f"TLS 网关配置检查超过 {GATEWAY_START_TIMEOUT} 秒；请检查 benchmark/gateway/error.log") from error
     if test.returncode:
         raise ContractError("PROFILE_UNVERIFIED", "Benchmark Nginx configuration failed its check")
-    return {"status": "prepared", "profiles": [row["id"] for row in registry()]}
+    return {"status": "prepared", "profiles": [row["id"] for row in listening_profiles()]}
 
 
 @inspection()
-def start() -> dict:
+def start(*, relay_only: bool = False) -> dict:
     global _PROCESS
     store = _store()
     owner_path = RUNTIME / "owner.json"
@@ -469,31 +571,52 @@ def start() -> dict:
         recover_dead_owner()
         if owner_path.exists():
             return status()
-    prepare()
-    for row in registry():
+    if relay_only:
+        _, internal = base.credential_files()
+        base._private_file(internal, boundary=base.RUNTIME)
+        store.directory(RUNTIME)
+        store.directory(RUNTIME / "client-body")
+        store.write(RUNTIME / "nginx.conf", _template(internal.read_text().strip(), profile_ids=set()).encode())
+    else:
+        prepare()
+    listeners = [] if relay_only else listening_profiles()
+    for row in listeners:
         with socket.socket() as probe:
             probe.bind(("127.0.0.1", row["port"]))
-    binary = runtime_binary("nginx/sbin/nginx")
+    binary = ROOT / ".runtime/crypto/install/nginx/sbin/nginx" if relay_only else runtime_binary("nginx/sbin/nginx")
+    soft_limit, hard_limit = resource.getrlimit(resource.RLIMIT_NOFILE)
+    listener_limit = max(soft_limit, len(listeners) + 256)
+    if listener_limit > hard_limit:
+        raise ContractError("PROFILE_UNVERIFIED", "当前文件句柄上限不足以启动已适配 TLS 组合")
+
+    def configure_limits() -> None:
+        resource.setrlimit(resource.RLIMIT_NOFILE, (listener_limit, hard_limit))
+
     with (RUNTIME / "error.log").open("ab") as output:
         process = subprocess.Popen(
             [str(binary), "-p", str(RUNTIME) + "/", "-c", str(RUNTIME / "nginx.conf")],
-            env=process_environment(),
+            env=_safe_environment() if relay_only else process_environment(),
             stdin=subprocess.DEVNULL,
             stdout=output,
             stderr=output,
             start_new_session=True,
             umask=0o077,
+            preexec_fn=configure_limits,
         )
     try:
-        deadline = time.monotonic() + 15
+        deadline = time.monotonic() + GATEWAY_START_TIMEOUT
         while time.monotonic() < deadline:
             if process.poll() is not None:
                 raise ContractError("PROFILE_UNVERIFIED", "Benchmark gateway exited before readiness")
             try:
-                for row in registry():
+                for row in listeners:
                     with socket.create_connection(("127.0.0.1", row["port"]), timeout=0.2):
                         pass
                 _socket_facts()
+                if relay_only:
+                    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as receiver:
+                        receiver.settimeout(0.2)
+                        receiver.connect(str(RUNTIME / "receiver.sock"))
                 break
             except OSError:
                 time.sleep(0.1)
@@ -502,17 +625,19 @@ def start() -> dict:
         owner = base._process_info(process.pid)
         _socket_facts()
         (RUNTIME / "receiver.sock").chmod(0o600)
+        configured_ports = [int(port) for port in re.findall(rb"listen 127\.0\.0\.1:(\d+) ssl;", store.read(RUNTIME / "nginx.conf"))]
         store.write_json(
             owner_path,
             {
                 "identity": owner,
                 "configuration_sha256": hashlib.sha256(store.read(RUNTIME / "nginx.conf")).hexdigest(),
                 "receiver_socket": _socket_facts(),
-                "ports": [row["port"] for row in registry()],
+                "ports": configured_ports,
+                "relay_only": relay_only,
             },
         )
         _PROCESS = process
-        return {"status": "running", "pid": process.pid, "ports": [row["port"] for row in registry()]}
+        return {"status": "running", "pid": process.pid, "ports": configured_ports}
     except BaseException:
         stop_group(process, kind="benchmark-nginx")
         raise
@@ -543,7 +668,7 @@ def status() -> dict:
     # Inspect the immutable owned configuration, even when a future registry
     # revision is being prepared in the working tree before controlled stop.
     ports = [int(port) for port in re.findall(rb"listen 127\.0\.0\.1:(\d+) ssl;", _store().read(RUNTIME / "nginx.conf"))]
-    if not ports or len(set(ports)) != len(ports) or not set(ports) <= _allowed_owned_ports() or ("ports" in record and record["ports"] != ports):
+    if (not ports and record.get("relay_only") is not True) or len(set(ports)) != len(ports) or not set(ports) <= _allowed_owned_ports() or ("ports" in record and record["ports"] != ports):
         raise ContractError("RECOVERY_REQUIRED", "Owned gateway listener inventory changed")
     return {"status": "running", "pid": owner["pid"], "ports": ports}
 
@@ -575,50 +700,56 @@ def _certificate_verify_matches(observed: str, expected_scheme: str, private_cod
     return match[1] == expected_scheme
 
 
-def probe(profile_id: str, *, force: bool = False) -> dict:
+def probe(profile_id: str, *, force: bool = False, group_id: str | None = None, experiment_gateway: NamespaceLease | None = None) -> dict:
     """Explicit registration diagnosis, never a discarded formal repeat."""
-    if reference_active() and not force:
+    if group_id is None and reference_active() and not force:
         return {"profile_id": profile_id, "status": "deferred_until_experiment"}
-    status()
-    facts = profile_facts(profile_id)
+    if group_id is None:
+        status()
+    facts = profile_facts(profile_id, group_id=group_id) if group_id else profile_facts(profile_id)
     from .benchmark_materials import algorithms
 
     expected_scheme = facts["signature_scheme"] if facts.get("reference") else algorithms()[facts["tls_authentication_id"]][3]
     binary = runtime_binary("bin/openssl")
     ca = reference_materials.ca_file(facts["tls_authentication_id"]) if facts.get("reference") else base.ca_certificate_file()
-    result = subprocess.run(
-        [
-            str(binary),
-            "s_client",
-            "-connect",
-            f"127.0.0.1:{facts['port']}",
-            "-servername",
-            "localhost",
-            "-CAfile",
-            str(ca),
-            "-verify_hostname",
-            "localhost",
-            "-verify_return_error",
-            "-tls1_3",
-            "-groups",
-            facts["expected_group"],
-            "-sigalgs",
-            expected_scheme if facts.get("reference") else _signature_algorithms(expected_scheme),
-            "-no_ticket",
-            "-showcerts",
-            "-trace",
-        ],
-        input=b"",
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        env=process_environment(profile_id),
-        timeout=120,
+    argv = [
+        str(binary),
+        "s_client",
+        "-connect",
+        f"{'10.231.0.6' if experiment_gateway is not None and experiment_gateway.namespaced else '127.0.0.1'}:{facts['port']}",
+        "-servername",
+        "localhost",
+        "-CAfile",
+        str(ca),
+        "-verify_hostname",
+        "localhost",
+        "-verify_return_error",
+        "-tls1_3",
+        "-groups",
+        facts["expected_group"],
+        "-sigalgs",
+        expected_scheme if facts.get("reference") else _signature_algorithms(expected_scheme),
+        "-no_ticket",
+        "-showcerts",
+        "-trace",
+    ]
+    result = (
+        experiment_gateway.probe(profile_id, argv)
+        if experiment_gateway is not None
+        else subprocess.run(
+            argv,
+            input=b"",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=process_environment(profile_id),
+            timeout=120,
+        )
     )
     text = (result.stdout + result.stderr).decode("utf-8", errors="replace")
     match = re.search(r"(?:Negotiated TLS1.3 group|(?:Server|Peer) Temp Key):\s*([A-Za-z0-9_-]+)", text)
     actual_group = reference_bindings.normalize_group(ngcc.normalize_group(match[1])) if match else None
     if result.returncode != 0 or not ("Verification: OK" in text or "Verify return code: 0 (ok)" in text) or "TLSv1.3" not in text or actual_group != facts["expected_group"]:
-        raise ContractError("PROFILE_UNVERIFIED", "Explicit CA/hostname/TLS group handshake diagnosis failed")
+        raise ContractError("TLS_HANDSHAKE_FAILED", "Explicit CA/hostname/TLS group handshake diagnosis failed")
     from benchmark.store import now
     from benchmark.types import digest
 
@@ -642,7 +773,9 @@ def probe(profile_id: str, *, force: bool = False) -> dict:
         "probe_certificate_verify_code_point": expected_code,
         "peer_certificate_der_sha256": facts["certificate"]["server_certificate_der_sha256"],
     }
-    _store().write_json(RUNTIME / "bindings" / (profile_id + ".json"), proof)
+    store = _store()
+    root = RUNTIME if group_id is None else store.group_path(group_id) / "network"
+    store.write_json(root / "bindings" / (profile_id + ".json"), proof)
     return proof
 
 
@@ -723,7 +856,9 @@ def authenticate_scope(scope: dict) -> TrustedGateway:
             return headers[("x-pqfin-" + name).encode()].decode("ascii")
 
         profile_id = text("tls-profile")
-        profile = profile_facts(profile_id)
+        profile = next((row for row in registry() if row["id"] == profile_id), None)
+        if profile is None:
+            raise ContractError("PROFILE_UNVERIFIED", "Unknown receiver TLS binding")
         group = reference_bindings.normalize_group(ngcc.normalize_group(text("tls-group")))
         if (
             group != profile["expected_group"]

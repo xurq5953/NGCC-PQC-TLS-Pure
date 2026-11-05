@@ -48,14 +48,14 @@ def timing_observations(stats: dict | None) -> dict:
     return {**values, "timing_reasons": reasons}
 
 
-def send_packet(packet: dict, registered_profile: dict, *, cancellation_check: Callable[[], bool] | None = None, process_observer: Callable | None = None, network_lease: Any = None) -> dict[str, Any]:
+def send_packet(
+    packet: dict, registered_profile: dict, *, cancellation_check: Callable[[], bool] | None = None, process_observer: Callable | None = None, network_lease: Any = None, experiment_gateway: Any = None
+) -> dict[str, Any]:
     from profiles.tls import benchmark_gateway as gateway
 
-    profile = gateway.resolve_profile(registered_profile["id"])
+    profile = gateway.resolve_profile(registered_profile["id"], group_id=packet["group_id"]) if experiment_gateway is not None else gateway.resolve_profile(registered_profile["id"])
     if profile != registered_profile:
         raise ContractError("PROFILE_MISMATCH", "Registered TLS binding changed")
-    if profile.get("ngcc") and network_lease is not None:
-        raise ContractError("PROFILE_UNVERIFIED", "NGCC transport requires the local loopback topology")
     binary, ca, client_headers = gateway.client_material(profile["id"])
     store = Store()
     store.directory(store.root)
@@ -79,8 +79,7 @@ def send_packet(packet: dict, registered_profile: dict, *, cancellation_check: C
             "--tlsv1.3",
             "--tls-max",
             "1.3",
-            # Namespace execution must match the installed helper's exact argv.
-            *(["--no-sessionid"] if network_lease is None else []),
+            "--no-sessionid",
             "--curves",
             profile["expected_group"],
             "--tls13-ciphers",
@@ -114,12 +113,14 @@ def send_packet(packet: dict, registered_profile: dict, *, cancellation_check: C
             "--dump-header",
             str(call_dir / "response.headers"),
             "--write-out",
-            WRITE_OUT.replace("\n", "\\n") if network_lease is not None else WRITE_OUT,
+            WRITE_OUT,
             f"https://localhost:{profile['port']}/api/pqc/v1/bench-receiver/packets",
         ]
         if process_observer is not None:
             process_observer({"kind": "curl", "phase": "prepared", "workspace": str(call_dir), "command_sha256": hashlib.sha256(b"\0".join(os.fsencode(arg) for arg in argv) + b"\0").hexdigest()})
         with _open_private_output(call_dir / "curl.stats", call_dir) as output, _open_private_output(call_dir / "curl.stderr", call_dir) as stderr:
+            if network_lease is not None:
+                store.write_json(call_dir / "namespace-command.json", {"profile_id": profile["id"], "argv": argv})
             command = network_lease.curl_command(call_dir.name, profile["id"]) if network_lease is not None else argv
             process = subprocess.Popen(
                 command, cwd=gateway.ROOT, env=gateway.process_environment(profile["id"]), stdin=subprocess.DEVNULL, stdout=output, stderr=stderr, start_new_session=True, umask=0o077
@@ -141,7 +142,7 @@ def send_packet(packet: dict, registered_profile: dict, *, cancellation_check: C
         except _TransportParseError:
             if not error:
                 error = ContractError("RESULT_INCOMPLETE", "curl did not return valid bounded timing data").as_dict()
-        if not error and exit_code:
+        if exit_code and (not error or error["error_code"] == "RESULT_INCOMPLETE"):
             code = (
                 "NETWORK_TIMEOUT"
                 if exit_code == 28
@@ -160,7 +161,7 @@ def send_packet(packet: dict, registered_profile: dict, *, cancellation_check: C
                 code = failure.get("errorCode") if isinstance(failure, dict) else None
                 allowed = {"UNAUTHORIZED", "PROFILE_MISMATCH", "RUN_CONTEXT_MISMATCH", "SIGNATURE_INVALID", "NATIVE_FAILURE", "NATIVE_UNAVAILABLE", "RESULT_INCOMPLETE", "INVALID_STATE_TRANSITION"}
                 raise ContractError(code if code in allowed else "RESULT_INCOMPLETE", "Trusted benchmark receiver rejected the packet")
-            evidence = gateway.read_access_event(request_id, packet, profile, group_id=packet["group_id"] if network_lease is not None else None)
+            evidence = gateway.read_access_event(request_id, packet, profile, group_id=packet["group_id"] if network_lease is not None or experiment_gateway is not None else None)
             if stats is None or stats["http_code"] != str(status) or stats["num_connects"] != 1 or stats["http_version"] != "1.1":
                 raise ContractError("PROFILE_MISMATCH", "curl connection facts differ from the trusted gateway")
             if status in {401, 403}:
@@ -177,5 +178,6 @@ def send_packet(packet: dict, registered_profile: dict, *, cancellation_check: C
     finally:
         if process is not None and process.returncode is None:
             stop_group(process, kind="curl", process_observer=process_observer)
+        (call_dir / "namespace-command.json").unlink(missing_ok=True)
         _cleanup_call_dir(call_dir, store.root)
     return {"response": response, "error": error, "tls_evidence": evidence, "curl": {"raw": stats, "exit_code": exit_code, **timing_observations(stats)}}

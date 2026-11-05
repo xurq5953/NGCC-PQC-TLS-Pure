@@ -1,0 +1,8 @@
+{
+  "identity": "auth-ngcc-ops-digital-signature-algorithm-reference-iccs",
+  "certificate_preparation": "pass",
+  "module_sha256": "389cb9b65871108e39a8be0565fb43580ee4f032e7677caf27a4f8647de3c246",
+  "tls_name": "ngcc_ops_digital_sig_3e7bffa301c2551a",
+  "experimental_oid": "2.25.280050856047542936736878447307821755521",
+  "code_point": 65169
+}

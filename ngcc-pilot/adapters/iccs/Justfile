@@ -1,0 +1,30 @@
+set working-directory := "../../.."
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+discover:
+    .runtime/tools/uv run --no-project python ngcc-pilot/adapters/iccs/build.py discover
+
+build family='':
+    .runtime/tools/uv run --no-project python ngcc-pilot/adapters/iccs/build.py build {{if family == '' { '' } else { '--family "' + family + '"' }}}
+
+check family='':
+    .runtime/tools/uv run --no-project python ngcc-pilot/adapters/iccs/build.py check {{if family == '' { '' } else { '--family "' + family + '"' }}}
+
+remaining:
+    .runtime/tools/uv run --no-project python ngcc-pilot/adapters/iccs/build.py build --pending
+
+remaining-except family:
+    .runtime/tools/uv run --no-project python ngcc-pilot/adapters/iccs/build.py build --pending --exclude '{{family}}'
+
+candidate family:
+    .runtime/tools/uv run --no-project python ngcc-pilot/adapters/iccs/build.py candidate --family '{{family}}'
+
+merge:
+    .runtime/tools/uv run --no-project python ngcc-pilot/adapters/iccs/build.py merge
+
+materials:
+    PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python ngcc-pilot/adapters/iccs/build.py materials
+
+format:
+    UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format ngcc-pilot/adapters/iccs
+    UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix ngcc-pilot/adapters/iccs

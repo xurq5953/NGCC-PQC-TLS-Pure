@@ -1,5 +1,6 @@
 # Local build, dependencies, databases, credentials and temporary upstream checkouts
 .runtime/
+/.pnpm-store/
 .venv/
 **/node_modules/
 **/__pycache__/
@@ -17,6 +18,7 @@ web/build/plugins/*
 .env
 .plan/repo_binding.local.json
 .plan/claims/
+/.plan/evidence/raw/P10/*/P10-G06-offline-package.tar.gz
 
 # Original FastSoyAdmin exclusions
 # ========================

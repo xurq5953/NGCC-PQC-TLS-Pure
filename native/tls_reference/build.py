@@ -6,11 +6,16 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tarfile
 import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
+
+from profiles.tls.backends.provider import ProviderRuntime
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNTIME = ROOT / ".runtime/tls-reference"
@@ -23,8 +28,32 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def run(command: list[str], label: str, cwd: Path) -> None:
-    logs = RUNTIME / "logs"
+def oqs_versions(backend: ProviderRuntime) -> dict[str, str]:
+    """Attest both source-lock versions against the provider loaded by this TLS binary."""
+    dependencies = json.loads((ROOT / ".plan/environment.lock.json").read_bytes())["dependencies"]
+    versions = {row["id"]: row["tag"] for row in dependencies if row["id"] in {"oqs-provider", "liboqs"}}
+    output = subprocess.check_output([str(backend.prefix() / "bin/openssl"), "list", "-providers", "-verbose"], env=backend.environment(), text=True, timeout=15)
+    found = re.search(r"build info:\s+OQS Provider v\.(\S+)[^\n]* based on liboqs v\.(\S+)", output)
+    if not found or (found[1], found[2]) != (versions["oqs-provider"], versions["liboqs"]):
+        raise RuntimeError("Loaded OQS provider or liboqs version differs from the source lock")
+    return {"oqs_provider_version": found[1], "liboqs_version": found[2]}
+
+
+@contextmanager
+def build_lock(runtime: Path) -> Iterator[None]:
+    """Serialize installs into one prefix, while different TLS stacks build independently."""
+    if sys.platform != "linux":
+        raise RuntimeError("Build TLS C code in WSL/Linux")
+    import fcntl
+
+    runtime.mkdir(parents=True, exist_ok=True)
+    with (runtime / ".build.lock").open("a") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        yield
+
+
+def run(command: list[str], label: str, cwd: Path, *, runtime: Path = RUNTIME) -> None:
+    logs = runtime / "logs"
     logs.mkdir(parents=True, exist_ok=True)
     with (logs / (label + ".log")).open("w") as log:
         result = subprocess.run(command, cwd=cwd, stdout=log, stderr=subprocess.STDOUT, check=False)
@@ -67,8 +96,11 @@ def patch_certificate_limit(source: Path) -> dict:
 
 
 def build() -> dict:
-    if sys.platform != "linux":
-        raise RuntimeError("Build C code in WSL/Linux")
+    with build_lock(RUNTIME):
+        return _build()
+
+
+def _build() -> dict:
     lock = json.loads((ROOT / ".plan/environment.lock.json").read_text())
     dependency = next(row for row in lock["dependencies"] if row["id"] == "openssl")
     RUNTIME.mkdir(parents=True, exist_ok=True)
@@ -88,6 +120,7 @@ def build() -> dict:
     flags = [*FLAGS, "--prefix=" + str(PREFIX), "--openssldir=" + str(PREFIX / "ssl"), "--libdir=lib", "-Wl,-rpath," + str(PREFIX / "lib")]
     run(["perl", str(source / "Configure"), *flags], "configure", build_dir)
     run(["make", "-j" + str(min(os.cpu_count() or 2, 8))], "build", build_dir)
+    (RUNTIME / "build-report.json").unlink(missing_ok=True)
     run(["make", "install_sw"], "install", build_dir)
     config = (PREFIX / "include/openssl/configuration.h").read_text()
     for macro in ("OPENSSL_NO_ASM", "OPENSSL_NO_ML_KEM", "OPENSSL_NO_ML_DSA", "OPENSSL_NO_SLH_DSA"):

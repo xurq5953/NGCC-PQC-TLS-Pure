@@ -8,11 +8,13 @@ from typing import TYPE_CHECKING
 
 from native.ngcc import registry as ngcc
 from native.nist.catalog import algorithms as nist_algorithms
-from profiles.tls.backends import reference
+from profiles.tls.backends import reference, registered
 from profiles.tls.inspection import once_per_inspection
 
 if TYPE_CHECKING:
     from .types import Draft
+
+NIST_STANDARDS = {"ML-KEM": "FIPS 203", "ML-DSA": "FIPS 204", "SLH-DSA": "FIPS 205"}
 
 
 def runtime_issue(identity: str, failures: dict[str, str]) -> str | None:
@@ -28,15 +30,23 @@ def runtime_issue(identity: str, failures: dict[str, str]) -> str | None:
     }.get(identity, "最近一次 TLS 验证失败，可保留选择并重试")
 
 
-def tls_proof() -> dict:
+@once_per_inspection
+def tls_proof(backend_id: str = reference.BACKEND_ID) -> dict:
     """Read saved TLS results; binary artifact verification waits until execution."""
     try:
-        runtime = reference.prefix().parent
+        backend = registered()[backend_id]
+        runtime = backend.prefix().parent
         provider_bytes = (runtime / "provider-build-report.json").read_bytes()
         proof = json.loads(provider_bytes)
-        validation = json.loads((runtime / "validation-report.json").read_text())
-        if validation.get("reports", {}).get("provider-build-report.json") != hashlib.sha256(provider_bytes).hexdigest():
+        validation = json.loads((runtime / "validation-report.json").read_text()) if backend_id == reference.BACKEND_ID else backend.validation()
+        if (
+            validation.get("backend_id") != backend_id
+            or proof.get("backend_id") != backend_id
+            or validation.get("reports", {}).get("provider-build-report.json") != hashlib.sha256(provider_bytes).hexdigest()
+        ):
             return {}
+        if backend_id != reference.BACKEND_ID:
+            return {**proof, "tls_available_ids": validation.get("tls_available_ids", []), "verified_pairs": validation.get("verified_pairs", [])}
         proof["tls_available_ids"] = sorted(set(proof.get("tls_available_ids", [])) & set(validation.get("tls_available_ids", [])))
         proof["tls_failures"] = [*proof.get("tls_failures", []), *validation.get("failures", [])]
         return proof
@@ -45,9 +55,11 @@ def tls_proof() -> dict:
 
 
 @once_per_inspection
-def algorithms() -> list[dict]:
+def algorithms(backend_id: str = reference.BACKEND_ID) -> list[dict]:
     rows = []
-    proof = tls_proof()
+    proof = tls_proof() if backend_id == reference.BACKEND_ID else tls_proof(backend_id)
+    strict = backend_id != reference.BACKEND_ID
+    verified_keys = {key for pair in proof.get("verified_pairs", []) for key in (pair["key_establishment_id"], pair["tls_authentication_id"])}
     verified = set(proof.get("tls_available_ids", []))
     provider_algorithms = {row["id"]: row for row in proof.get("algorithms", [])}
     failures = {row["id"]: row.get("reason", "TLS 握手验证失败") for row in proof.get("tls_failures", [])}
@@ -64,15 +76,25 @@ def algorithms() -> list[dict]:
             reason = source.get("blocked_reason") if not available else None
             if not reference_c and source.get("primitive_status") == "pass":
                 reason = "官方 Reference 仅有 ICCS 路径，优化实现不符合当前要求"
-            if available:
-                provider = provider_algorithms.get(source["id"], {})
-                if (source["id"] not in verified and not adapted) or provider.get("module_sha256") != source.get("module_sha256"):
-                    available = False
-                    reason = "Reference TLS 验证失败" if source["id"] in failures else "Reference TLS 验证尚未通过"
+            provider = provider_algorithms.get(source["id"], {})
+            native = provider.get("implementation_source") == "native"
+            if native:
+                available = bool(collection == "NIST" and source["id"] in verified and provider.get("implementation_version") and provider.get("tls_name") and provider.get("code_point"))
+                reason = None if available else "该库的原生实现尚未通过 TLS 验证"
+            elif available and ((source["id"] not in verified and (strict or not adapted)) or not source.get("module_sha256") or provider.get("module_sha256") != source["module_sha256"]):
+                available = False
+                reason = "Reference TLS 验证失败" if source["id"] in failures else "Reference TLS 验证尚未通过"
             key = source.get("canonical_id", f"{'auth' if sig else 'ke'}-ngcc-{source['id']}")
-            hybrids = reference.hybrid_choices(key) if not sig else []
+            if strict and key not in verified_keys:
+                available = False
+                reason = "该 TLS 后端尚未验证此参数集"
+            hybrids = reference.hybrid_choices(key) if not (sig or strict) else []
             rows.append({
                 **source,
+                **{field: provider[field] for field in ("tls_name", "code_point", "openssl_name") if field in provider},
+                "implementation_source": "native" if native else "shared-module",
+                "implementation_version": provider.get("implementation_version") or source.get("source_commit") or source.get("archive_sha256"),
+                "algorithm_standard": NIST_STANDARDS.get(source["family"]) if collection == "NIST" else None,
                 "id": key,
                 "source_id": source["id"],
                 "collection": collection,
@@ -91,7 +113,7 @@ def algorithms() -> list[dict]:
                 "security_bits": source.get("security_bits", source.get("claimed_security_bits")),
                 "quantum_security_bits": source.get("quantum_security_bits", source.get("claimed_quantum_security_bits")),
                 "validation_status": "experimental" if available and (iccs or source["id"] not in verified) else "verified" if available else "unavailable",
-                "modes": ["pure_pqc", "hybrid"] if sig or hybrids else ["pure_pqc"],
+                "modes": ["pure_pqc", "hybrid"] if not strict and (sig or hybrids) else ["pure_pqc"],
                 **({"classical_groups": [row["classical_group"] for row in hybrids]} if not sig else {}),
             })
     for curve, label, level, tls_name in (("p256", "P-256", 1, "ecdsa_secp256r1_sha256"), ("p384", "P-384", 3, "ecdsa_secp384r1_sha384")):
@@ -105,8 +127,8 @@ def algorithms() -> list[dict]:
             "collection": "经典",
             "security_level": None,
             "classical_security_bits": 128 if level == 1 else 192,
-            "available": True,
-            "reason": None,
+            "available": not strict,
+            "reason": "该 TLS 后端尚未验证此参数集" if strict else None,
             "modes": ["hybrid"],
             "tls_name": tls_name,
             "curve": curve,
@@ -128,7 +150,7 @@ def algorithms() -> list[dict]:
     return rows
 
 
-def choices(kind: str) -> list[dict]:
+def choices(kind: str, backend_id: str = reference.BACKEND_ID) -> list[dict]:
     fields = {
         "id",
         "label",
@@ -151,14 +173,26 @@ def choices(kind: str) -> list[dict]:
         "uses_iccs",
         "hash_backend",
         "validation_status",
+        "implementation_source",
+        "implementation_version",
+        "algorithm_standard",
     }
-    return [{key: value for key, value in row.items() if key in fields} for row in algorithms() if row["kind"] == kind]
+    rows = algorithms() if backend_id == reference.BACKEND_ID else algorithms(backend_id)
+    return [{key: value for key, value in row.items() if key in fields} for row in rows if row["kind"] == kind and (backend_id == reference.BACKEND_ID or row["available"])]
 
 
 def validate(draft: Draft) -> None:
     from tools.contracts.errors import ContractError
 
-    inventory = {row["id"]: row for row in algorithms()}
+    backend_id = draft.tls_backend_id
+    rows = algorithms() if backend_id == reference.BACKEND_ID else algorithms(backend_id)
+    inventory = {row["id"]: row for row in rows}
+    if backend_id != reference.BACKEND_ID:
+        if draft.tls_mode != "pure_pqc" or draft.network_profile_ids != ("local",):
+            raise ContractError("PROFILE_UNVERIFIED", "该 TLS 后端仅开放本机纯 PQC 实验")
+        allowed = {(pair["key_establishment_id"], pair["tls_authentication_id"]) for pair in tls_proof(backend_id).get("verified_pairs", [])}
+        if any((kem, sig) not in allowed for kem in draft.key_establishment_ids for sig in draft.tls_authentication_ids):
+            raise ContractError("PROFILE_UNVERIFIED", "所选 KEM 与签名组合尚未通过该 TLS 后端的握手验证")
     for key in (*draft.key_establishment_ids, *draft.tls_authentication_ids):
         row = inventory.get(key)
         if row is None or not row["available"]:

@@ -18,6 +18,32 @@ useResizeObserver(container, entries => {
 const frozen = computed(() => store.starting || store.optionsLoading);
 const backends = computed(() => store.options?.tls_backends ?? []);
 const backend = computed(() => backends.value.find(item => item.id === store.tlsBackendId));
+const verifiedPresets = computed(() =>
+  backend.value?.verified_pairs?.map((pair, index) => {
+    const kem = backend.value?.key_establishments?.find(item => item.id === pair.key_establishment_id);
+    const auth = backend.value?.tls_authentications?.find(item => item.id === pair.tls_authentication_id);
+    return {
+      id: String(index),
+      label: `${kem?.label ?? pair.key_establishment_id} + ${auth?.label ?? pair.tls_authentication_id}`,
+      pair
+    };
+  })
+);
+const presetChoices = computed(() =>
+  verifiedPresets.value
+    ? [
+        { id: 'default', label: '选择已验证组合', disabled: true },
+        ...verifiedPresets.value.map(({ id, label }) => ({ id, label, disabled: false }))
+      ]
+    : [
+        { id: 'default', label: '默认混合配置', disabled: false },
+        { id: 'compare', label: '纯 PQC · 8 组对比', disabled: false }
+      ]
+);
+function selectBackend(event: Event): void {
+  store.selectBackend((event.target as HTMLSelectElement).value);
+  preset.value = 'default';
+}
 function locate(dimension: string): void {
   if (dimension === 'dataset') {
     emit('back');
@@ -30,6 +56,15 @@ function locate(dimension: string): void {
   target?.focus({ preventScroll: true });
 }
 function applyPreset(): void {
+  if (verifiedPresets.value) {
+    const selected = verifiedPresets.value.find(item => item.id === preset.value);
+    if (!selected) return;
+    store.tlsMode = 'pure_pqc';
+    store.selectedKeyEstablishmentIds = [selected.pair.key_establishment_id];
+    store.selectedAuthenticationIds = [selected.pair.tls_authentication_id];
+    store.selectedNetworkIds = ['local'];
+    return;
+  }
   store.tlsMode = preset.value === 'compare' ? 'pure_pqc' : 'hybrid';
   store.securityLevel = 0;
   store.classicalGroup = 'x25519';
@@ -68,8 +103,9 @@ function applyPreset(): void {
               aria-label="切换配置方案"
               @change="applyPreset"
             >
-              <option value="default">默认混合配置</option>
-              <option value="compare">纯 PQC · 8 组对比</option>
+              <option v-for="item in presetChoices" :key="item.id" :value="item.id" :disabled="item.disabled">
+                {{ item.label }}
+              </option>
             </select>
           </label>
           <button class="btn" type="button" :disabled="frozen" @click="store.initializeSettings(true)">
@@ -110,19 +146,31 @@ function applyPreset(): void {
                 <TlsIcon name="sliders" />
                 连接策略
               </h2>
-              <span class="section-extra reference-label">TLS 1.3 / Reference C</span>
+              <span class="section-extra reference-label">TLS 1.3</span>
             </div>
             <div class="protocol-body">
               <div class="mode-options" role="radiogroup" aria-label="TLS 协议模式">
                 <label class="mode-card" :class="{ selected: store.tlsMode === 'pure_pqc' }">
-                  <input v-model="store.tlsMode" type="radio" name="tls-mode" value="pure_pqc" :disabled="frozen" />
+                  <input
+                    v-model="store.tlsMode"
+                    type="radio"
+                    name="tls-mode"
+                    value="pure_pqc"
+                    :disabled="frozen || backend?.modes?.includes('pure_pqc') === false"
+                  />
                   <span>
                     <span class="mode-name">纯 PQC TLS</span>
                     <span class="mode-subtitle">PQC 密钥建立与认证</span>
                   </span>
                 </label>
                 <label class="mode-card" :class="{ selected: store.tlsMode === 'hybrid' }">
-                  <input v-model="store.tlsMode" type="radio" name="tls-mode" value="hybrid" :disabled="frozen" />
+                  <input
+                    v-model="store.tlsMode"
+                    type="radio"
+                    name="tls-mode"
+                    value="hybrid"
+                    :disabled="frozen || backend?.modes?.includes('hybrid') === false"
+                  />
                   <span>
                     <span class="mode-name">混合 TLS</span>
                     <span class="mode-subtitle">经典 + PQC 密钥建立</span>
@@ -133,20 +181,22 @@ function applyPreset(): void {
                 <div class="field">
                   <span id="backend-label" class="field-label">TLS 库</span>
                   <select
-                    v-if="
-                      backends.filter(item => item.available).length > 1 ||
-                      (!backend?.available && backends.some(item => item.available))
-                    "
-                    v-model="store.tlsBackendId"
+                    v-if="backends.length > 1 || (!backend?.available && backends.some(item => item.available))"
+                    :value="store.tlsBackendId"
                     aria-labelledby="backend-label"
                     :disabled="frozen"
+                    @change="selectBackend"
                   >
                     <option v-for="item in backends" :key="item.id" :value="item.id" :disabled="!item.available">
-                      {{ item.label }}
+                      {{ item.label }} {{ item.backend_version
+                      }}{{ !item.available && item.reason ? ' · ' + item.reason : '' }}
                     </option>
                   </select>
                   <div v-else class="field-readonly" aria-labelledby="backend-label">
-                    <span>{{ backend?.label ?? (store.optionsLoading ? '读取中…' : '所选库未提供') }}</span>
+                    <span>
+                      {{ backend?.label ?? (store.optionsLoading ? '读取中…' : '所选库未提供') }}
+                      {{ backend?.backend_version }}
+                    </span>
                     <TlsIcon name="lock" />
                   </div>
                 </div>
@@ -167,6 +217,13 @@ function applyPreset(): void {
                     <option value="p384">ECDH P-384</option>
                   </select>
                 </div>
+              </div>
+              <div
+                v-if="backend?.liboqs_version && backend.oqs_provider_version"
+                class="parameter-meta implementation-meta"
+              >
+                <span>liboqs {{ backend.liboqs_version }}</span>
+                <span>oqs-provider {{ backend.oqs_provider_version }}</span>
               </div>
             </div>
             <div class="protocol-foot">
@@ -199,8 +256,9 @@ function applyPreset(): void {
           aria-label="移动端切换配置方案"
           @change="applyPreset"
         >
-          <option value="default">默认混合配置</option>
-          <option value="compare">纯 PQC · 8 组对比</option>
+          <option v-for="item in presetChoices" :key="item.id" :value="item.id" :disabled="item.disabled">
+            {{ item.label }}
+          </option>
         </select>
       </label>
       <div class="footer-note">

@@ -27,7 +27,7 @@ def process_workspace(event: dict) -> dict:
 
         if workspace.parent != PRIVATE_ROOT or not workspace.name.startswith("task-"):
             raise ContractError("RECOVERY_REQUIRED", "Native child workspace escaped the controlled task root")
-    elif kind == "curl":
+    elif kind in {"curl", "openhitls"}:
         argv = (proc / "cmdline").read_bytes().split(b"\0")
         workspace = Path(os.fsdecode(argv[argv.index(b"--output") + 1])).parent
         from profiles.tls.gateway import RUNTIME
@@ -94,7 +94,7 @@ def cleanup_workspaces(saved: dict) -> None:
             from native.core.launcher import _remove_task_workspace
 
             _remove_task_workspace(path)
-        elif entry["kind"] == "curl":
+        elif entry["kind"] in {"curl", "openhitls"}:
             from profiles.tls.gateway import RUNTIME
             from tools.transport.curl import _cleanup_call_dir
 
@@ -223,10 +223,10 @@ class SingleWorkerLease:
             if (
                 path.resolve() != path
                 or (workspace["kind"] == "native" and path.parent != PRIVATE_ROOT)
-                or (workspace["kind"] == "curl" and path.parent not in {files.RUNS.parent / "transport/calls", RUNTIME.parent / "benchmark/transport/calls"})
+                or (workspace["kind"] in {"curl", "openhitls"} and path.parent not in {files.RUNS.parent / "transport/calls", RUNTIME.parent / "benchmark/transport/calls"})
             ):
                 raise ContractError("RECOVERY_REQUIRED", "Prepared process workspace is outside its controlled root")
-            if workspace["kind"] not in {"native", "curl"}:
+            if workspace["kind"] not in {"native", "curl", "openhitls"}:
                 raise ContractError("RECOVERY_REQUIRED", "Prepared process kind is unknown")
             self.record["pending_launches"].append(dict(workspace=workspace, command_sha256=event["command_sha256"]))
             if workspace not in self.record["workspaces"]:

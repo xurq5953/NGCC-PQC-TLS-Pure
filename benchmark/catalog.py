@@ -62,8 +62,8 @@ def _options(
         progress("tls")
     bindings = []
     preparation_failures = []
-    authentication_preparation: dict[str, Exception | None] = {}
-    for row in gateway.registry():
+    authentication_preparation: dict[tuple[str, str | None], Exception | None] = {}
+    for row in gateway.registry(draft.tls_backend_id if draft and draft.spec_version == "bench-3" else None):
         if profile_ids is not None and row["id"] not in profile_ids:
             continue
         if draft is not None and (row["key_establishment_id"] not in draft.key_establishment_ids or row["tls_authentication_id"] not in draft.tls_authentication_ids):
@@ -77,15 +77,16 @@ def _options(
         try:
             if row.get("reference") or experiment_gateway is not None:
                 identity = row["tls_authentication_id"]
-                if experiment_gateway is None and identity not in authentication_preparation:
+                preparation_key = (identity, row.get("tls_backend_id"))
+                if experiment_gateway is None and preparation_key not in authentication_preparation:
                     try:
-                        gateway.prepare_selected_authentication(identity)
+                        gateway.prepare_selected_authentication(identity, row["tls_backend_id"])
                         gateway.activate_selected_profiles({row["id"]})
-                        authentication_preparation[identity] = None
+                        authentication_preparation[preparation_key] = None
                     except (ContractError, OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
-                        authentication_preparation[identity] = error
-                if authentication_preparation.get(identity) is not None:
-                    error = authentication_preparation[identity]
+                        authentication_preparation[preparation_key] = error
+                if authentication_preparation.get(preparation_key) is not None:
+                    error = authentication_preparation[preparation_key]
                     if isinstance(error, subprocess.TimeoutExpired):
                         raise ContractError("NETWORK_TIMEOUT", "所选签名的 TLS 证书准备超时") from error
                     raise error

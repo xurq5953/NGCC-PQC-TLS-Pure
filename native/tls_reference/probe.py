@@ -9,10 +9,12 @@ from pathlib import Path
 
 from profiles.tls.backends import reference
 
+from .handshake import LEGACY_OPENSSL
+
 
 def probe() -> dict:
-    executable = reference.prefix() / "bin/openssl"
-    env = reference.environment()
+    executable = LEGACY_OPENSSL.prefix() / "bin/openssl"
+    env = LEGACY_OPENSSL.environment()
     if not Path(env["OPENSSL_CONF"]).exists():
         env["OPENSSL_CONF"] = "/dev/null"
 
@@ -44,9 +46,9 @@ def probe() -> dict:
         "tls13_groups": run(["list", "-tls-groups", "-tls1_3"]).stdout.strip(),
         "tls13_signature_schemes": schemes.strip(),
         "provider_loaded": Path(env["OPENSSL_CONF"]).name == "oqs-provider.cnf",
-        "runtime_reports": reference.runtime_facts()["reports"] if (reference.prefix().parent / "validation-report.json").is_file() else {},
+        "runtime_reports": reference.runtime_facts(LEGACY_OPENSSL.prefix().parent)["reports"] if (LEGACY_OPENSSL.prefix().parent / "validation-report.json").is_file() else {},
     }
-    (reference.prefix().parent / "capability-probe.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    (LEGACY_OPENSSL.prefix().parent / "capability-probe.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     return report
 
 

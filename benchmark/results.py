@@ -7,6 +7,8 @@ import re
 from collections import Counter
 from typing import Any
 
+from .types import TLS_METHODS
+
 METRICS = ("tcp_connect_observed_ms", "tls_phase_observed_ms", "post_tls_exchange_ms", "request_total_ms")
 
 
@@ -32,7 +34,7 @@ def distribution(values: list[Any], *, unit: str = "ms", scope: str = "available
 def summarize(config: dict, samples: list[dict]) -> dict[str, Any]:
     counts = {state: sum(sample["status"] == state for sample in samples) for state in ("success", "failed", "timeout", "cancelled")}
     executed = counts["success"] + counts["failed"] + counts["timeout"]
-    success_only = config.get("method") == "tls-curl-v1"
+    success_only = config.get("method") in TLS_METHODS
     included = [sample for sample in samples if sample["status"] == "success"] if success_only else [sample for sample in samples if sample["status"] != "cancelled"]
     measured = included if success_only else samples
     denominator = len(included) if success_only else executed
@@ -48,7 +50,7 @@ def summarize(config: dict, samples: list[dict]) -> dict[str, Any]:
         [raw["time_namelookup"] * 1000 if type(raw.get("time_namelookup")) in (int, float) else None for sample in measured for raw in [(sample.get("curl") or {}).get("raw") or {}]],
         scope="successful_repeats" if success_only else "available_measurements",
     )
-    for name in () if config.get("method") == "tls-curl-v1" else ("sign_compute_ns", "verify_compute_ns"):
+    for name in () if success_only else ("sign_compute_ns", "verify_compute_ns"):
         metrics[name] = distribution([sample.get(name) for sample in samples], unit="ns")
     errors = Counter((sample.get("error") or {}).get("error_code", "UNKNOWN") for sample in samples if sample["status"] in {"failed", "timeout"})
     return {

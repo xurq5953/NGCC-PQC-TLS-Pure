@@ -1,0 +1,20 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+build:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m native.tls_tongsuo.build
+
+nist action *args:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project --with PyYAML==6.0.2 --with Jinja2==3.1.6 --with tabulate==0.9.0 python -m native.tls_reference.nist_runtime tongsuo {{action}} {{args}}
+
+provider:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project --with PyYAML==6.0.2 --with Jinja2==3.1.6 --with tabulate==0.9.0 python -m native.tls_tongsuo.provider
+
+transport-build:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m native.tls_reference.transport_build --backend tongsuo
+
+verify *args:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m native.tls_tongsuo.verify {{args}}
+
+check:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/just --justfile tests/benchmark/Justfile reference-check
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m unittest tests.benchmark.test_backend_materials

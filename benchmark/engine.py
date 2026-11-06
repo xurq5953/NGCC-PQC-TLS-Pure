@@ -79,23 +79,30 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
             draft = parse_draft(config["draft"])
             if managed_gateway:
                 from profiles.tls import benchmark_gateway
+                from profiles.tls.backends import reference
 
                 from .network import NamespaceLease, capability
 
                 tls_started = time.monotonic_ns()
                 preparation("tls")
-                network = capability(restore_runtime=True)
-                namespaced = network["available"] and network.get("helper_version") == "network-lab-3"
+                backend_id = config["draft"].get("tls_backend_id")
+                # The installed privileged helper pins its own allowed binaries.
+                network = capability(restore_runtime=True) if backend_id in (None, reference.BACKEND_ID) else {"available": False}
+                native_prefix = backend_id in (None, reference.BACKEND_ID) and reference.prefix().parent.name == "tls-reference-native"
+                outdated_prefix = native_prefix and network["available"] and not network.get("tls_reference_native")
+                namespaced = network["available"] and network.get("helper_version") == "network-lab-3" and not outdated_prefix
                 if not namespaced and set(draft.network_profile_ids) != {"local"}:
+                    if outdated_prefix:
+                        raise ContractError("PROFILE_UNVERIFIED", "已安装的隔离网络助手尚未允许原生 NIST 前缀，请更新 network_lab 助手或选择本机网络")
                     reason = "请先更新隔离网络助手至 network-lab-3" if network["available"] else "隔离网络运行环境不可用"
                     raise ContractError("PROFILE_UNVERIFIED", reason)
                 selected = {case["tls_profile_id"] for case in config["cases"]}
-                rows = [row for row in benchmark_gateway.registry() if row["id"] in selected]
+                rows = [row for row in benchmark_gateway.registry(backend_id) if row["id"] in selected]
                 if {row["id"] for row in rows} != selected or not rows:
                     raise ContractError("PROFILE_MISMATCH", "Selected TLS binding changed after submission")
                 for auth in sorted({row["tls_authentication_id"] for row in rows if row.get("reference")}):
                     preparation("tls")
-                    benchmark_gateway.prepare_selected_authentication(auth)
+                    benchmark_gateway.prepare_selected_authentication(auth, draft.tls_backend_id)
                 experiment_gateway = NamespaceLease(group_id, store, namespaced=namespaced, cancelled=cancelled)
                 preparation_started = time.monotonic_ns()
                 experiment_gateway.start()
@@ -158,13 +165,13 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                 "dataset_digest": config["dataset"]["dataset_digest"],
                 "tls_profile": profile,
                 "network_profile": case["network_profile"],
-                "fixed_policy": {**FIXED_POLICY, "method": "tls-curl-v1"},
+                "fixed_policy": {**FIXED_POLICY, "method": config["method"]},
             }
             context = {
                 "group_id": group_id,
                 "case_id": case["case_id"],
                 "owner_id": config["owner_id"],
-                "method": "tls-curl-v1",
+                "method": config["method"],
                 "dataset_digest": config["dataset"]["dataset_digest"],
                 "config_digest": digest(case_configuration),
                 "payload_digests": [hashlib.sha256(raw).hexdigest() for raw in payloads],
@@ -201,7 +208,7 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                     "network_profile_id": case["network_profile_id"],
                     "topology": case["network_profile"]["topology"],
                     "network_observation": network_observation,
-                    "method": "tls-curl-v1",
+                    "method": config["method"],
                     "case_setup_ms": setup_ms,
                     "status": "failed",
                     "error": None,

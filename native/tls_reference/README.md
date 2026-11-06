@@ -1,5 +1,54 @@
 # Reference TLS backend
 
+## Native NIST selection in OpenSSL and Tongsuo
+
+Build the native-enabled runtime from the WSL repository root. Use
+`native/tls_tongsuo/Justfile` in the same commands for Tongsuo.
+
+```sh
+J=.runtime/tools/just
+$J --justfile native/tls_reference/Justfile nist build
+$J --justfile native/tls_reference/Justfile nist provider
+$J --justfile native/tls_reference/Justfile nist transport
+$J --justfile native/tls_reference/Justfile nist verify
+```
+
+These targets build separate `.runtime/tls-reference-native` and
+`.runtime/tls-tongsuo-native` installations. Each TLS library uses its default
+provider for all ML-KEM, ML-DSA and SLH-DSA parameters. Both releases already
+implement SLH-DSA primitives; the build registers the project's twelve private
+TLS SignatureScheme IDs with the default provider. The bridge supplies Falcon
+and HQC from the project's five pinned Reference modules and loads the same
+NGCC modules on either stack.
+
+`nist verify` checks exclusive EVP provider ownership for each NIST algorithm,
+issues CA and leaf certificates, checks the negotiated group and CertificateVerify
+code, and transfers application data with curl and Nginx. It covers all 23
+NIST parameters with ML-KEM-768 and ML-DSA-65 as pairing partners, the three
+configured hybrid groups, an ECDSA hybrid control, and five NGCC pairs.
+Additional combinations can be repeated as
+`nist verify --pair SIGNATURE_ID KEM_ID`. The resulting allowlist contains the
+default checks and the pairs requested in that run.
+
+The experiment runtime selects the native generation after successful qualification
+and validation of its build and test report hashes. The original Reference-only
+prefix and its existing tools remain available for reproducibility. Each provider
+report records the canonical ID, TLS name, code point, implementation source
+and implementation version. Shared modules include their SHA-256 digest.
+The provider report also records oqs-provider 0.11.0 and liboqs 0.16.0 after
+comparing the loaded provider's build information against the locked sources.
+
+Loopback experiments work with the native OpenSSL prefix immediately. Network
+presets that use Linux namespaces also require the installed fixed network
+helper to advertise `tls_reference_native: true`. With an older helper the
+worker uses loopback for `local` and explains the required update for delay/loss
+presets. To enable those presets on an existing WSL installation, review
+`scripts/network_lab/helper.sh`, finish any active network leases, then run
+`sudo .runtime/tools/just --justfile scripts/network_lab/Justfile update-script-reviewed`
+from the repository root. This recipe updates the installed helper script.
+
+## Reference-only implementation
+
 Current NGCC policy also accepts explicitly labelled official ICCS Reference C
 modules. All 75 NGCC signature/KEM modules are registered alongside 23 NIST
 parameters. Build/ABI adaptation is independent of upstream functional and

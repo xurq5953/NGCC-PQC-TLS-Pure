@@ -1,16 +1,19 @@
 """Reference policy and independent TLS selection regressions."""
 
+import hashlib
+import json
 import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 from app.business.pqc.benchmark_api.service import public_view
 from benchmark import menu, reference_catalog
 from benchmark.types import parse_draft
 from native.nist.catalog import algorithms as nist_algorithms
 from profiles.tls import benchmark_gateway, reference_bindings, reference_materials
+from profiles.tls.backends import tongsuo
 from profiles.tls.inspection import inspection
 from tools.contracts.boundary import normalize_control
 from tools.contracts.errors import ContractError
@@ -121,7 +124,7 @@ class ReferenceSelectionTests(unittest.TestCase):
             patch.object(reference_materials, "prepare") as prepare,
         ):
             benchmark_gateway.prepare_selected_authentication("auth-example")
-            prepare.assert_called_once_with(["auth-example"])
+            prepare.assert_called_once_with(["auth-example"], backend_id="oqs-reference")
 
     def test_iccs_build_registration_is_available_despite_failed_functional_diagnostics(self) -> None:
         source = next(row for row in reference_catalog.ngcc.algorithms() if row["family"] == "BiT")
@@ -169,10 +172,10 @@ class ReferenceSelectionTests(unittest.TestCase):
                 first.clear()
                 self.assertTrue(benchmark_gateway.registry())
                 reference_catalog.algorithms()
-                self.assertEqual(proof.call_count, 1)
+                self.assertEqual(proof.call_args_list.count(call()), 1)
             with inspection():
                 benchmark_gateway.registry()
-                self.assertEqual(proof.call_count, 2)
+                self.assertEqual(proof.call_args_list.count(call()), 2)
 
     def test_gateway_shares_certificate_contexts_without_mixing_tls_modes_or_losing_ports(self) -> None:
         base = {"reference": True, "tls_authentication_id": "auth-nist-mldsa65", "signature_scheme": "mldsa65", "cipher": "TLS_AES_256_GCM_SHA384"}
@@ -287,6 +290,63 @@ class ReferenceSelectionTests(unittest.TestCase):
             value = catalog.options(tls_only=True, profile_ids={row["id"]})
         self.assertEqual(probe.call_count, 1)
         self.assertFalse(value["bindings"][0]["available"])
+
+
+class TongsuoSelectionTests(unittest.TestCase):
+    def test_native_nist_uses_backend_proof_and_version_without_shared_object(self) -> None:
+        source = next(row for row in nist_algorithms() if row["id"] == "mlkem768")
+        source = {**source, "primitive_status": "not_run", "tls_eligible": False, "module_sha256": None}
+        provider = {"id": source["id"], "tls_name": "MLKEM768", "code_point": 513, "implementation_source": "native", "implementation_version": "openHiTLS test version"}
+        proof = {
+            "algorithms": [provider],
+            "tls_available_ids": [source["id"]],
+            "verified_pairs": [{"key_establishment_id": source["canonical_id"], "tls_authentication_id": "auth-nist-mldsa65"}],
+        }
+        with patch.object(reference_catalog, "nist_algorithms", return_value=[source]), patch.object(reference_catalog, "tls_proof", return_value=proof):
+            row = next(row for row in reference_catalog.choices("kem", "openhitls") if row["id"] == source["canonical_id"])
+            self.assertEqual((row["implementation_source"], row["implementation_version"], row["algorithm_standard"]), ("native", "openHiTLS test version", "FIPS 203"))
+            proof["verified_pairs"] = []
+            self.assertFalse(reference_catalog.choices("kem", "openhitls"))
+
+    def test_pairs_are_backend_local_and_bound_to_reference_module_hashes(self) -> None:
+        with tempfile.TemporaryDirectory() as temp, patch.object(tongsuo, "prefix", return_value=Path(temp) / "install"):
+            runtime = Path(temp)
+            available = [row for row in reference_catalog.ngcc.algorithms() if row.get("tls_eligible") and row.get("primitive_status") == "pass" and row.get("module_sha256")]
+            kems = [row for row in available if row["kind"] == "kem"][:2]
+            sigs = [row for row in available if row["kind"] == "signature"][:2]
+            keys = ["ke-ngcc-" + row["id"] for row in kems]
+            auth = ["auth-ngcc-" + row["id"] for row in sigs]
+            pairs = [{"key_establishment_id": key, "tls_authentication_id": sig} for key, sig in zip(keys, auth, strict=True)]
+            provider = {"backend_id": "tongsuo", "algorithms": [*sigs, *kems]}
+            validation = {"backend_id": "tongsuo", "verified_pairs": pairs, "tls_available_ids": [row["id"] for row in provider["algorithms"]], "reports": {}}
+
+            def write_reports() -> None:
+                for name in tongsuo.PROOF_REPORTS:
+                    data = json.dumps(provider if name == "provider-build-report.json" else {"backend_id": "tongsuo"}).encode()
+                    (runtime / name).write_bytes(data)
+                    validation["reports"][name] = hashlib.sha256(data).hexdigest()
+                (runtime / "validation-report.json").write_text(json.dumps(validation))
+
+            write_reports()
+            menu_entry = next(row for row in menu.options()["tls_backends"] if row["id"] == "tongsuo")
+            self.assertTrue(menu_entry["available"])
+            self.assertEqual(menu_entry["verified_pairs"], pairs)
+            self.assertEqual(menu_entry["network_profile_ids"], ["local"])
+            settings = draft(tls_backend_id="tongsuo", tls_mode="pure_pqc", classical_group=None, key_establishment_ids=keys[:1], tls_authentication_ids=auth[:1])
+            with inspection():
+                case = menu.plan(parse_draft(settings))[0]
+                binding = next(row for row in reference_bindings.bindings("tongsuo") if row["id"] == case["tls_profile_id"])
+                self.assertTrue(binding["id"].startswith("bench-tongsuo-"))
+                self.assertGreaterEqual(binding["port"], 32000)
+                for changes in ({"tls_authentication_ids": auth[1:]}, {"network_profile_ids": ["delay20"]}, {"tls_mode": "hybrid", "classical_group": "x25519"}):
+                    with self.subTest(changes=changes), self.assertRaises(ContractError):
+                        menu.plan(parse_draft({**settings, **changes}))
+            provider["algorithms"][0] = dict(sigs[0], module_sha256="0" * 64)
+            write_reports()
+            self.assertEqual(len(reference_bindings.bindings("tongsuo")), 1)
+            (runtime / "handshake-report.json").write_text("{}")
+            self.assertEqual(reference_bindings.bindings("tongsuo"), [])
+            self.assertFalse(next(row for row in menu.options()["tls_backends"] if row["id"] == "tongsuo")["available"])
 
 
 if __name__ == "__main__":

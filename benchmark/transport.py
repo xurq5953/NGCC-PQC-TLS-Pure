@@ -9,6 +9,8 @@ from collections.abc import Callable
 from typing import Any
 
 from native.core.process_control import stop_group, wait_process
+from profiles.tls.backends import openhitls
+from profiles.tls.inspection import inspection
 from tools.contracts.boundary import normalize_control
 from tools.contracts.canonical_encoding import load_json
 from tools.contracts.errors import ContractError
@@ -48,6 +50,7 @@ def timing_observations(stats: dict | None) -> dict:
     return {**values, "timing_reasons": reasons}
 
 
+@inspection()
 def send_packet(
     packet: dict, registered_profile: dict, *, cancellation_check: Callable[[], bool] | None = None, process_observer: Callable | None = None, network_lease: Any = None, experiment_gateway: Any = None
 ) -> dict[str, Any]:
@@ -63,61 +66,77 @@ def send_packet(
     process = None
     stats, response, evidence, error = None, None, None, None
     exit_code = None
+    client_kind = "openhitls" if profile.get("tls_backend_id") == openhitls.BACKEND_ID else "curl"
     try:
         raw_packet = canonical(packet)
         _create_private_output(call_dir / "request.snapshot", call_dir, contents=raw_packet)
         for name in ("body.bin", "response.headers", "curl.stats", "curl.stderr"):
             _create_private_output(call_dir / name, call_dir)
-        argv = [
-            str(binary),
-            "--disable",
-            "--silent",
-            "--show-error",
-            "--proto",
-            "=https",
-            "--http1.1",
-            "--tlsv1.3",
-            "--tls-max",
-            "1.3",
-            "--no-sessionid",
-            "--curves",
-            profile["expected_group"],
-            "--tls13-ciphers",
-            profile.get("cipher", "TLS_AES_128_GCM_SHA256"),
-            "--resolve",
-            f"localhost:{profile['port']}:" + ("10.231.0.6" if network_lease is not None else "127.0.0.1"),
-            "--cacert",
-            str(ca),
-            "--noproxy",
-            "*",
-            "--proxy",
-            "",
-            "--max-redirs",
-            "0",
-            "--connect-timeout",
-            "10",
-            "--max-time",
-            "120",
-            "--max-filesize",
-            "16777216",
-            "--header",
-            "Content-Type: application/json",
-            "--header",
-            "Expect:",
-            "--header",
-            "@" + str(client_headers),
-            "--data-binary",
-            "@" + str(call_dir / "request.snapshot"),
-            "--output",
-            str(call_dir / "body.bin"),
-            "--dump-header",
-            str(call_dir / "response.headers"),
-            "--write-out",
-            WRITE_OUT,
-            f"https://localhost:{profile['port']}/api/pqc/v1/bench-receiver/packets",
-        ]
+        if client_kind == "openhitls":
+            if experiment_gateway is None or network_lease is not None:
+                raise ContractError("PROFILE_UNVERIFIED", "openHiTLS 需要本机实验网关")
+            from native.tls_hitls.transport import request_command
+
+            argv = request_command(
+                experiment_gateway.root / gateway.config_name(openhitls.BACKEND_ID),
+                profile["id"],
+                ca,
+                client_headers,
+                call_dir / "request.snapshot",
+                call_dir / "body.bin",
+                call_dir / "response.headers",
+            )
+        else:
+            argv = [
+                str(binary),
+                "--disable",
+                "--silent",
+                "--show-error",
+                "--proto",
+                "=https",
+                "--http1.1",
+                "--tlsv1.3",
+                "--tls-max",
+                "1.3",
+                "--no-sessionid",
+                "--curves",
+                profile["expected_group"],
+                "--tls13-ciphers",
+                profile.get("cipher", "TLS_AES_128_GCM_SHA256"),
+                "--resolve",
+                f"localhost:{profile['port']}:" + ("10.231.0.6" if network_lease is not None else "127.0.0.1"),
+                "--cacert",
+                str(ca),
+                "--noproxy",
+                "*",
+                "--proxy",
+                "",
+                "--max-redirs",
+                "0",
+                "--connect-timeout",
+                "10",
+                "--max-time",
+                "120",
+                "--max-filesize",
+                "16777216",
+                "--header",
+                "Content-Type: application/json",
+                "--header",
+                "Expect:",
+                "--header",
+                "@" + str(client_headers),
+                "--data-binary",
+                "@" + str(call_dir / "request.snapshot"),
+                "--output",
+                str(call_dir / "body.bin"),
+                "--dump-header",
+                str(call_dir / "response.headers"),
+                "--write-out",
+                WRITE_OUT,
+                f"https://localhost:{profile['port']}/api/pqc/v1/bench-receiver/packets",
+            ]
         if process_observer is not None:
-            process_observer({"kind": "curl", "phase": "prepared", "workspace": str(call_dir), "command_sha256": hashlib.sha256(b"\0".join(os.fsencode(arg) for arg in argv) + b"\0").hexdigest()})
+            process_observer({"kind": client_kind, "phase": "prepared", "workspace": str(call_dir), "command_sha256": hashlib.sha256(b"\0".join(os.fsencode(arg) for arg in argv) + b"\0").hexdigest()})
         with _open_private_output(call_dir / "curl.stats", call_dir) as output, _open_private_output(call_dir / "curl.stderr", call_dir) as stderr:
             if network_lease is not None:
                 store.write_json(call_dir / "namespace-command.json", {"profile_id": profile["id"], "argv": argv})
@@ -130,7 +149,7 @@ def send_packet(
                     from .network import wait_client_ready
 
                     wait_client_ready(process, argv)
-                exit_code = wait_process(process, 125, kind="curl", cancellation_check=cancellation_check, process_observer=process_observer, deadline_clock=_curl_deadline_clock)
+                exit_code = wait_process(process, 125, kind=client_kind, cancellation_check=cancellation_check, process_observer=process_observer, deadline_clock=_curl_deadline_clock)
             except subprocess.TimeoutExpired:
                 exit_code = process.returncode
                 error = ContractError("NETWORK_TIMEOUT", "Registered TLS request exceeded its deadline").as_dict()
@@ -163,7 +182,7 @@ def send_packet(
                 raise ContractError(code if code in allowed else "RESULT_INCOMPLETE", "Trusted benchmark receiver rejected the packet")
             evidence = gateway.read_access_event(request_id, packet, profile, group_id=packet["group_id"] if network_lease is not None or experiment_gateway is not None else None)
             if stats is None or stats["http_code"] != str(status) or stats["num_connects"] != 1 or stats["http_version"] != "1.1":
-                raise ContractError("PROFILE_MISMATCH", "curl connection facts differ from the trusted gateway")
+                raise ContractError("PROFILE_MISMATCH", "HTTP client connection facts differ from the trusted gateway")
             if status in {401, 403}:
                 raise ContractError("UNAUTHORIZED", "Benchmark receiver authentication was refused")
             if 300 <= status < 500:
@@ -177,7 +196,7 @@ def send_packet(
         error = failure.as_dict()
     finally:
         if process is not None and process.returncode is None:
-            stop_group(process, kind="curl", process_observer=process_observer)
+            stop_group(process, kind=client_kind, process_observer=process_observer)
         (call_dir / "namespace-command.json").unlink(missing_ok=True)
         _cleanup_call_dir(call_dir, store.root)
-    return {"response": response, "error": error, "tls_evidence": evidence, "curl": {"raw": stats, "exit_code": exit_code, **timing_observations(stats)}}
+    return {"response": response, "error": error, "tls_evidence": evidence, "curl": {"client": client_kind, "raw": stats, "exit_code": exit_code, **timing_observations(stats)}}

@@ -9,6 +9,7 @@ import TlsResultCharts from './TlsResultCharts.vue';
 import SampleDetails from './SampleDetails.vue';
 const props = withDefaults(defineProps<{ confirmationLabel?: string }>(), { confirmationLabel: '已确认消息' });
 const store = usePqcExperimentStore();
+const tlsOnly = computed(() => ['tls-curl-v1', 'tls-openhitls-v1'].includes(store.group?.config.method ?? ''));
 const tab = ref('overall');
 const axis = ref('all');
 const fixed = ref<Record<string, string>>({});
@@ -128,9 +129,7 @@ async function selectComparison(value: string): Promise<void> {
 
 <template>
   <section v-if="store.group" class="lab-panel">
-    <NAlert v-if="store.group.config.method !== 'tls-curl-v1'" type="info" class="mb-4">
-      旧版实验包含业务消息签名，计时口径与当前 TLS 实验不同。
-    </NAlert>
+    <NAlert v-if="!tlsOnly" type="info" class="mb-4">旧版实验包含业务消息签名，计时口径与当前 TLS 实验不同。</NAlert>
     <div class="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <button
         type="button"
@@ -197,15 +196,10 @@ async function selectComparison(value: string): Promise<void> {
     <NAlert v-if="exportError" type="error" class="mb-3">{{ exportError }}</NAlert>
     <NTabs v-model:value="tab" type="line" animated>
       <NTabPane name="overall" tab="图表比较" display-directive="show:lazy">
-        <TlsResultCharts
-          v-if="store.group.config.method === 'tls-curl-v1'"
-          :group-id="store.group.group_id"
-          :rows="visible"
-          @details="selectComparison"
-        />
+        <TlsResultCharts v-if="tlsOnly" :group-id="store.group.group_id" :rows="visible" @details="selectComparison" />
         <BenchmarkComparison v-else :rows="visible" @select="selectComparison" />
         <MetricChart
-          v-if="store.group.config.method !== 'tls-curl-v1' && axis === 'auth'"
+          v-if="!tlsOnly && axis === 'auth'"
           :rows="visible"
           metric="tls_phase_observed_ms"
           title="TLS身份认证阶段 P50 / P95"
@@ -335,9 +329,7 @@ async function selectComparison(value: string): Promise<void> {
         />
         <NCollapse class="mt-4">
           <NCollapseItem title="实际配置与计量方法" name="method">
-            <p class="mb-3">
-              未采集TLS内部KEM/认证CPU时间、完整握手线上字节及TCP重传字节。online不含Case准备；TCP、TLS、请求总计来自同一curl时钟。
-            </p>
+            <p class="mb-3">TCP、TLS 和请求总耗时使用同一 HTTP 客户端时钟。在线耗时从实验组准备完成后开始计量。</p>
             <pre class="max-h-100 overflow-auto whitespace-pre-wrap break-all text-xs">{{
               JSON.stringify(store.group.config, null, 2)
             }}</pre>

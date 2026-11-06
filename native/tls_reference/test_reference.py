@@ -6,10 +6,30 @@ from pathlib import Path
 from unittest.mock import patch
 
 from profiles.tls.backends import reference
+from profiles.tls.backends.provider import NATIVE_POLICY, PROOF_REPORTS, selected_prefix
 from profiles.tls.backends.reference import hybrid_choices, require_pqc_chain, resolve_group
 
 
 class ReferencePolicyTests(unittest.TestCase):
+    def test_native_runtime_requires_current_qualified_reports(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            original = Path(folder) / "tls-reference"
+            native = original.with_name("tls-reference-native")
+            native.mkdir()
+            reports = {}
+            for name in PROOF_REPORTS:
+                (native / name).write_bytes(b"{}")
+                reports[name] = hashlib.sha256(b"{}").hexdigest()
+            proof = {"backend_id": "oqs-reference", "pqc_implementation_policy": NATIVE_POLICY, "verified_pairs": [{}], "reports": reports}
+            validation = native / "validation-report.json"
+            validation.write_text(json.dumps(proof))
+            self.assertEqual(selected_prefix(original, "oqs-reference"), original / "install")
+            proof["qualified"] = True
+            validation.write_text(json.dumps(proof))
+            self.assertEqual(selected_prefix(original, "oqs-reference"), native / "install")
+            (native / "transport-build-report.json").write_bytes(b"changed")
+            self.assertEqual(selected_prefix(original, "oqs-reference"), original / "install")
+
     def test_reused_certificate_requires_verification_with_current_provider(self) -> None:
         from native.tls_reference.handshake import certificate
 

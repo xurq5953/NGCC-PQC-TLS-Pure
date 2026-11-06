@@ -49,6 +49,11 @@ const selectedItems = computed(() =>
 const invalid = computed(() => selectedItems.value.filter(row => !row.item?.available));
 const additions = computed(() => filtered.value.filter(item => item.available && !props.selected.includes(item.id)));
 const editable = computed(() => !props.disabled && !props.loading);
+function displayVersion(version: string): string {
+  if (/^[0-9a-f]{64}$/i.test(version)) return `SHA-256 ${version.slice(0, 12)}`;
+  if (/^[0-9a-f]{40}$/i.test(version)) return `Git ${version.slice(0, 12)}`;
+  return version;
+}
 function toggle(id: string): void {
   if (!editable.value) return;
   if (props.selected.includes(id))
@@ -228,6 +233,15 @@ watch(query, value => {
                 }}
               </span>
             </label>
+            <div
+              v-if="item.implementation_version"
+              class="parameter-meta implementation-meta"
+              :title="item.implementation_version"
+            >
+              <span v-if="item.algorithm_standard">{{ item.algorithm_standard }}</span>
+              <span>{{ item.implementation_source === 'native' ? 'TLS 库原生实现' : '共享参考实现' }}</span>
+              <span>{{ displayVersion(item.implementation_version) }}</span>
+            </div>
             <div
               v-if="
                 item.collection === 'NGCC' &&

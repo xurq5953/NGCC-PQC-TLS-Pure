@@ -80,16 +80,19 @@ class ParameterProviderTests(unittest.TestCase):
         return row
 
     def generate(self, rows: list[dict]) -> None:
-        def run_generator(command: list[str], label: str, *, cwd: Path, env: dict) -> None:
+        isolated_runtime = self.source.parent / "runtime"
+
+        def run_generator(command: list[str], label: str, *, cwd: Path, env: dict, runtime: Path) -> None:
             self.assertEqual(label, "provider-generate")
             self.assertEqual(command, [sys.executable, "oqs-template/generate.py"])
             self.assertEqual(cwd, self.source)
+            self.assertEqual(runtime, isolated_runtime)
             self.assertEqual(env["LIBOQS_SRC_DIR"], str(self.oqs))
             result = subprocess.run(command, cwd=cwd, env=env, capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, (result.stdout + result.stderr)[-6000:])
 
         with patch.object(provider.bridge, "run", side_effect=run_generator) as run:
-            provider.configure_provider(self.source, self.oqs, rows)
+            provider.configure_provider(self.source, self.oqs, rows, runtime=isolated_runtime)
         run.assert_called_once()
 
     def assert_generated_bits(self, row: dict, expected: int) -> None:

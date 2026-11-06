@@ -330,7 +330,7 @@ class Store:
                 "planned_repeats": len(identities) * draft.repetitions,
                 "planned_messages": len(identities) * draft.repetitions * 100,
                 "environment": environment,
-                "method": "fullchain-curl-v1" if draft.spec_version == "bench-1" else "tls-curl-v1",
+                "method": draft.method,
             }
             root = self.group_path(group_id)
             self.write_json(root / "config.json", config)

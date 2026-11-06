@@ -1,0 +1,22 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+build:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m native.tls_hitls.build library
+
+provider:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m native.tls_hitls.build provider
+
+transport-build:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m native.tls_hitls.transport_build
+
+verify *args:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m native.tls_hitls.verify {{args}}
+
+managed-check:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m unittest tests.benchmark.test_openhitls
+
+matrix-check:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m tests.benchmark.tls_backend_matrix
+
+interop:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m native.tls_hitls.interop

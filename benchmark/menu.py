@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import itertools
 import json
-from functools import lru_cache
 
 from native.ngcc import registry as ngcc
 from profiles.tls import reference_bindings
 from profiles.tls.backends import choices as backend_choices
+from profiles.tls.backends import reference, registered
 from profiles.tls.inspection import inspection
 from tools.contracts.errors import ContractError
 
@@ -31,19 +31,17 @@ def bindings() -> list[dict]:
             "tls_authentication_id": "auth-ngcc-" + sig["id"] if sig else "auth-ecdsa-p256",
             "ngcc": True,
         })
-    return rows + reference_bindings.bindings()
+    return rows + [binding for backend_id in registered() for binding in reference_bindings.bindings(backend_id)]
 
 
-@lru_cache(maxsize=1)
 @inspection()
-def options() -> dict:
-    """Load the backend release's menu declarations once per process."""
+def _reference_options() -> dict:
+    """Read the current default backend's inventory, including its selected generation."""
     keys = reference_catalog.choices("kem")
     auth = reference_catalog.choices("signature")
     networks = json.loads((ngcc.ROOT / "profiles/network/presets.json").read_text())["presets"]
     return {
         "spec_version": "bench-3",
-        "tls_backends": backend_choices(),
         "validation": "on_start",
         "signatures": auth,
         "key_establishments": keys,
@@ -54,14 +52,36 @@ def options() -> dict:
 
 
 @inspection()
+def options() -> dict:
+    backends = backend_choices()
+    for backend in backends:
+        backend_id = backend["id"]
+        if backend_id == reference.BACKEND_ID:
+            continue
+        pairs = reference_bindings.bindings(backend_id) if backend["available"] else []
+        keys = {pair["key_establishment_id"] for pair in pairs}
+        auth = {pair["tls_authentication_id"] for pair in pairs}
+        backend.update({
+            "key_establishments": [choice for choice in reference_catalog.choices("kem", backend_id) if choice["id"] in keys] if pairs else [],
+            "tls_authentications": [choice for choice in reference_catalog.choices("signature", backend_id) if choice["id"] in auth] if pairs else [],
+            "verified_pairs": [{"key_establishment_id": pair["key_establishment_id"], "tls_authentication_id": pair["tls_authentication_id"]} for pair in pairs],
+            "network_profile_ids": ["local"],
+        })
+        if not pairs:
+            backend.update(available=False, reason=backend.get("reason") or "本机尚未验证该 TLS 后端的 NGCC 握手")
+    return {**_reference_options(), "tls_backends": backends}
+
+
+@inspection()
 def plan(draft: Draft) -> list[dict]:
     menu = options()
     if draft.spec_version not in {"bench-2", "bench-3"}:
         raise ContractError("SCHEMA_INVALID", "旧版业务签名实验仅供查看，请使用 TLS 实验配置")
-    pairs = bindings()
     if draft.spec_version == "bench-3":
         reference_catalog.validate(draft)
-        pairs = [row for row in pairs if row.get("tls_backend_id") == draft.tls_backend_id and row.get("tls_mode") == draft.tls_mode and row.get("classical_group") == draft.classical_group]
+        pairs = [row for row in reference_bindings.bindings(draft.tls_backend_id) if row["tls_mode"] == draft.tls_mode and row["classical_group"] == draft.classical_group]
+    else:
+        pairs = [row for row in bindings() if row.get("tls_backend_id", reference.BACKEND_ID) == reference.BACKEND_ID]
     rows = []
     for key, auth, network in itertools.product(draft.key_establishment_ids, draft.tls_authentication_ids, draft.network_profile_ids):
         pair = next((row for row in pairs if row["key_establishment_id"] == key and row["tls_authentication_id"] == auth), None)

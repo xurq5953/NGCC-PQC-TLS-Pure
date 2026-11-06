@@ -86,12 +86,37 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
       selectedAuthenticationIds.value.length *
       selectedNetworkIds.value.length
   );
+  const tlsBackend = computed(() => options.value?.tls_backends?.find(item => item.id === tlsBackendId.value));
   const signatureChoices = computed(() =>
-    contextualChoices(options.value?.signatures ?? [], tlsMode.value, classicalGroup.value, securityLevel.value)
+    contextualChoices(
+      tlsBackend.value?.tls_authentications ?? options.value?.signatures ?? [],
+      tlsMode.value,
+      classicalGroup.value,
+      securityLevel.value
+    )
   );
   const kemChoices = computed(() =>
-    contextualChoices(options.value?.key_establishments ?? [], tlsMode.value, classicalGroup.value, securityLevel.value)
+    contextualChoices(
+      tlsBackend.value?.key_establishments ?? options.value?.key_establishments ?? [],
+      tlsMode.value,
+      classicalGroup.value,
+      securityLevel.value
+    )
   );
+  const networkChoices = computed(() => {
+    const supported = tlsBackend.value?.network_profile_ids;
+    return (options.value?.network_profiles ?? []).map(item =>
+      supported && !supported.includes(item.id)
+        ? { ...item, available: false, reason: '该 TLS 后端未开放此网络条件' }
+        : item
+    );
+  });
+  function selectBackend(id: string): void {
+    tlsBackendId.value = id;
+    const backend = tlsBackend.value;
+    if (!backend?.available) return;
+    if (backend.modes?.length && !backend.modes.includes(tlsMode.value)) tlsMode.value = backend.modes[0]!;
+  }
   const datasetDescription = computed(() => {
     if (datasetSource.value === 'auto') return '提交时自动生成 · 100条消息';
     const item = knownDatasets.value[selectedDatasetIds.value[0] ?? ''];
@@ -101,7 +126,7 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   const invalidSelections = computed(() => [
     ...selectionIssues(selectedAuthenticationIds.value, signatureChoices.value, 'signature'),
     ...selectionIssues(selectedKeyEstablishmentIds.value, kemChoices.value, 'kem'),
-    ...selectionIssues(selectedNetworkIds.value, options.value?.network_profiles ?? [], 'network')
+    ...selectionIssues(selectedNetworkIds.value, networkChoices.value, 'network')
   ]);
   const blockingIssues = computed<SelectionIssue[]>(() => {
     const issues: SelectionIssue[] = [];
@@ -137,8 +162,21 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
       (selectedDatasetIds.value.length !== 1 || dataset?.deleted_at || (dataset && dataset.item_count !== 100))
     )
       add('dataset', '请选择一份有效的100条业务数据');
-    const backend = options.value.tls_backends?.find(item => item.id === tlsBackendId.value);
+    const backend = tlsBackend.value;
     if (!backend?.available) add('protocol', backend?.reason || '所选 TLS 库不在可用目录中');
+    else if (backend.modes && !backend.modes.includes(tlsMode.value)) add('protocol', '所选 TLS 库未开放此协议模式');
+    if (
+      backend?.verified_pairs &&
+      selectedKeyEstablishmentIds.value.some(kem =>
+        selectedAuthenticationIds.value.some(
+          auth =>
+            !backend.verified_pairs?.some(
+              item => item.key_establishment_id === kem && item.tls_authentication_id === auth
+            )
+        )
+      )
+    )
+      add('protocol', '所选 KEM 与签名组合尚未通过该 TLS 后端的握手验证');
     issues.push(...invalidSelections.value);
     return issues;
   });
@@ -402,10 +440,12 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     selectedAuthenticationIds,
     tlsMode,
     tlsBackendId,
+    selectBackend,
     securityLevel,
     classicalGroup,
     signatureChoices,
     kemChoices,
+    networkChoices,
     selectedNetworkIds,
     repetitions,
     options,

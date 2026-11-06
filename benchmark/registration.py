@@ -51,7 +51,7 @@ def _qualify_binding(store: Store, owner: str, binding: dict) -> dict:
         draft,
         cases,
         {
-            "method": "tls-curl-v1",
+            "method": draft.method,
             "purpose": "binding_qualification",
             "validation": "pending",
         },
@@ -87,7 +87,7 @@ def _qualify_binding(store: Store, owner: str, binding: dict) -> dict:
             "profile_id": profile["id"],
             "profile_fingerprint": profile["probe"]["profile_fingerprint"],
             "status": "success",
-            "method": "tls-curl-v1",
+            "method": draft.method,
             "confirmed_count": 100,
             "group_id": group_id,
             "case_id": case["case_id"],

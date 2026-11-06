@@ -2100,6 +2100,14 @@
   .parameter-meta + .parameter-help {
     margin-top: -3px;
   }
+  .implementation-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+  }
+  .protocol-fields + .implementation-meta {
+    margin: 0.5rem 0 0;
+  }
   .eyebrow,
   .brand-desc,
   .nav-heading,

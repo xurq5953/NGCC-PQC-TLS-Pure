@@ -15,6 +15,7 @@ from typing import Literal, overload
 
 from native.core.process_control import stop_group
 from profiles.tls import benchmark_gateway as gateway
+from profiles.tls.backends import openhitls
 from tools.contracts.errors import ContractError
 from tools.transport.process import identity, stop_previous_child
 
@@ -123,23 +124,40 @@ class NamespaceLease:
             raise ContractError("PROFILE_UNVERIFIED", "Real namespace/netem environment is unavailable")
         self.store.directory(self.root)
         configuration = gateway.namespace_configuration(self.group_id) if self.namespaced else gateway.namespace_configuration(self.group_id, namespaced=False)
-        self.store.write(self.root / "nginx.conf", configuration)
-        argv = [str(gateway.runtime_binary("nginx/sbin/nginx")), "-p", str(self.root) + "/", "-c", str(self.root / "nginx.conf")]
+        config = self.store.read_json(self.store.group_path(self.group_id) / "config.json")
+        backend_id = config.get("draft", {}).get("tls_backend_id")
+        config_path = self.root / gateway.config_name(backend_id)
+        self.store.write(config_path, configuration)
+        is_hitls = backend_id == openhitls.BACKEND_ID
+        if is_hitls:
+            from native.tls_hitls.transport import server_command
+
+            config_path.with_suffix(".ready").unlink(missing_ok=True)
+            argv = server_command(config_path)
+        else:
+            argv = [str(gateway.runtime_binary("nginx/sbin/nginx", backend_id)), "-p", str(self.root) + "/", "-c", str(config_path)]
         self.store.write_json(self.root / "server-command.json", {"argv": argv})
         for name in ("error.log", "access.jsonl"):
             if not (self.root / name).exists():
                 self.store.write(self.root / name, b"")
         self.store.directory(self.root / "client-body")
-        record = {"group_id": self.group_id, "created": True, "closed": False, "identity": None, "namespaced": self.namespaced, "configuration_sha256": hashlib.sha256(configuration).hexdigest()}
+        record = {
+            "group_id": self.group_id,
+            "created": True,
+            "closed": False,
+            "identity": None,
+            "namespaced": self.namespaced,
+            "backend_id": backend_id,
+            "configuration_sha256": hashlib.sha256(configuration).hexdigest(),
+        }
         self.store.write_json(self.root / "lease.json", record)
         self.created = True
         if self.namespaced:
             call("create", self.group_id)
         with (self.root / "error.log").open("ab") as output:
             command = [str(HELPER), "server", self.group_id] if self.namespaced else argv
-            self.process = subprocess.Popen(
-                command, cwd=gateway.ROOT, env=None if self.namespaced else gateway.process_environment(), stdin=subprocess.DEVNULL, stdout=output, stderr=output, start_new_session=True, umask=0o077
-            )
+            env = None if self.namespaced else gateway.server_environment(backend_id)
+            self.process = subprocess.Popen(command, cwd=gateway.ROOT, env=env, stdin=subprocess.DEVNULL, stdout=output, stderr=output, start_new_session=True, umask=0o077)
         deadline = time.monotonic() + gateway.GATEWAY_START_TIMEOUT
         while time.monotonic() < deadline:
             self._check_cancelled()
@@ -147,11 +165,12 @@ class NamespaceLease:
                 raise ContractError("PROFILE_UNVERIFIED", "Namespace gateway exited before readiness")
             try:
                 current = gateway.base._process_info(self.process.pid)
-                if (
-                    current["exe"] == str(gateway.runtime_binary("nginx/sbin/nginx").resolve())
-                    and current["command"].startswith("nginx: master process")
-                    and str(self.root / "nginx.conf") in current["command"]
-                ):
+                if is_hitls:
+                    cmdline = Path(f"/proc/{self.process.pid}/cmdline").read_bytes().split(b"\0")[:-1]
+                    ready = cmdline == [os.fsencode(arg) for arg in argv] and config_path.with_suffix(".ready").read_text().strip() == str(self.process.pid)
+                else:
+                    ready = current["exe"] == str(Path(argv[0]).resolve()) and current["command"].startswith("nginx: master process") and str(config_path) in current["command"]
+                if ready:
                     current_identity = identity(self.process.pid)
                     server_inode = Path(f"/proc/{self.process.pid}/ns/net").stat().st_ino
                     if self.namespaced:
@@ -239,7 +258,7 @@ def recover_group_network(group_id: str) -> None:
         if saved.get("identity") is not None:
             stop_previous_child(saved)
         else:
-            config = path.parent / "nginx.conf"
+            config = path.parent / gateway.config_name(saved.get("backend_id"))
             argv = store.read_json(path.parent / "server-command.json")["argv"]
             executable = str(Path(argv[0]).resolve())
             for proc in Path("/proc").iterdir():

@@ -6,6 +6,8 @@ import * as api from '@/service/pqc/benchmark-api';
 import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
 import AlgorithmPicker from '../AlgorithmPicker.vue';
 import NetworkProfileSelector from '../NetworkProfileSelector.vue';
+import SettingsPage from '../SettingsPage.vue';
+vi.mock('../TlsWorkspaceShell.vue', () => ({ default: { template: '<div><slot /></div>' } }));
 vi.mock('@/service/pqc/benchmark-api', () => ({
   options: vi.fn(),
   create: vi.fn(),
@@ -23,6 +25,9 @@ function catalog(): api.Options {
         family: 'ML-DSA',
         parameter_set: '65',
         collection: 'NIST',
+        implementation_source: 'native',
+        implementation_version: 'OpenSSL 3.5.9',
+        algorithm_standard: 'FIPS 204',
         available: true,
         security_level: 3
       },
@@ -80,6 +85,52 @@ beforeEach(() => {
   vi.mocked(api.options).mockResolvedValue(catalog());
 });
 describe('TLS settings catalog and draft semantics', () => {
+  it('retains selections on a backend switch and applies only the chosen verified preset', async () => {
+    const data = catalog();
+    const choices = (ids: string[]): api.Choice[] =>
+      ids.map(id => ({ id, label: id, available: true, modes: ['pure_pqc'] }));
+    data.tls_backends!.push({
+      id: 'tongsuo',
+      label: 'Tongsuo TLS',
+      available: true,
+      modes: ['pure_pqc'],
+      key_establishments: choices(['k1', 'k2']),
+      tls_authentications: choices(['s1', 's2']),
+      verified_pairs: [
+        { key_establishment_id: 'k1', tls_authentication_id: 's1' },
+        { key_establishment_id: 'k2', tls_authentication_id: 's2' }
+      ],
+      network_profile_ids: ['local']
+    });
+    vi.mocked(api.options).mockResolvedValueOnce(data);
+    const store = await ready();
+    store.selectedNetworkIds = ['custom'];
+    const wrapper = mount(SettingsPage);
+    await wrapper.get('select[aria-labelledby="backend-label"]').setValue('tongsuo');
+    expect(store.draft).toMatchObject({
+      tls_mode: 'pure_pqc',
+      key_establishment_ids: ['ke-nist-mlkem768'],
+      tls_authentication_ids: ['auth-nist-mldsa65'],
+      network_profile_ids: ['custom']
+    });
+    expect(store.submitReason).toContain('握手验证');
+    await wrapper.get('select[aria-label="切换配置方案"]').setValue('0');
+    expect(store.draft).toMatchObject({
+      tls_backend_id: 'tongsuo',
+      tls_mode: 'pure_pqc',
+      classical_group: null,
+      key_establishment_ids: ['k1'],
+      tls_authentication_ids: ['s1'],
+      network_profile_ids: ['local']
+    });
+    expect(store.submitReason).toBeNull();
+    expect(store.networkChoices.find(item => item.id === 'custom')?.available).toBe(false);
+    store.selectedAuthenticationIds = ['s2'];
+    expect(store.submitReason).toContain('握手验证');
+    store.selectedKeyEstablishmentIds = ['k2'];
+    expect(store.submitReason).toBeNull();
+    wrapper.unmount();
+  });
   it('keeps incompatible and missing selections counted and allows restoring their context', async () => {
     const store = await ready();
     store.selectedAuthenticationIds.push('classic', 'gone');
@@ -181,6 +232,9 @@ describe('TLS settings controls', () => {
     const wrapper = mount(AlgorithmPicker);
     const panel = wrapper.get('[data-testid="pqc-signature-cards"]');
     expect(panel.findAll('.family-toggle')).toHaveLength(4);
+    expect(panel.text()).toContain('OpenSSL 3.5.9');
+    expect(panel.text()).toContain('TLS 库原生实现');
+    expect(panel.text()).toContain('FIPS 204');
     const query = panel.get('input[type="search"]');
     await query.setValue('NOTICE');
     expect(panel.findAll('.parameter-label')).toHaveLength(1);

@@ -8,26 +8,36 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tarfile
 import tempfile
+from functools import partial
 from pathlib import Path
 
 import yaml
 
 from native.ngcc import build as bridge
 from native.ngcc import registry as ngcc
+from native.ngcc.modules import reference_modules
 from native.nist import catalog as nist
+from profiles.tls.backends.provider import ProviderRuntime
 
-from .build import PREFIX, ROOT, RUNTIME, digest, patch_provider
+from .build import ROOT, RUNTIME, build_lock, digest, oqs_versions, patch_provider
+from .nist_runtime import NATIVE_FAMILIES, NATIVE_POLICY, native_algorithm
 
 
-def export_dependency(name: str, stage: Path) -> Path:
+def export_dependency(name: str, stage: Path, runtime: Path = RUNTIME) -> Path:
     lock = json.loads((ROOT / ".plan/environment.lock.json").read_text())
     dependency = next(row for row in lock["dependencies"] if row["id"] == name)
-    archive = RUNTIME / (name + "-source.tar")
+    archive = runtime / (name + "-source.tar")
     if not archive.is_file() or digest(archive) != dependency["source_archive_sha256"]:
-        bridge.run(["git", "-c", "core.autocrlf=false", "archive", "--format=tar", "--output=" + str(archive), dependency["commit"]], name + "-archive", cwd=ROOT / dependency["source_directory"])
+        bridge.run(
+            ["git", "-c", "core.autocrlf=false", "archive", "--format=tar", "--output=" + str(archive), dependency["commit"]],
+            name + "-archive",
+            cwd=ROOT / dependency["source_directory"],
+            runtime=runtime,
+        )
     if digest(archive) != dependency["source_archive_sha256"]:
         raise RuntimeError("Locked source checksum mismatch: " + name)
     source = stage / "sources" / name
@@ -38,18 +48,7 @@ def export_dependency(name: str, stage: Path) -> Path:
 
 
 def selected_algorithms(nist_only: bool = False) -> list[dict]:
-    rows = []
-    for row in [*([] if nist_only else ngcc.algorithms()), *nist.algorithms()]:
-        adapted = row.get("allow_unverified_runtime") and row.get("adaptation_status") == "pass" and row.get("build_status") == "pass"
-        if (row.get("primitive_status") != "pass" and not adapted) or not (row.get("tls_eligible") or row.get("native_available")):
-            continue
-        if "reference" not in row.get("implementation", "").lower() or "optimized" in row.get("implementation", "").lower():
-            continue
-        module = ngcc.PILOT / row["module"]
-        if not module.is_file() or digest(module) != row["module_sha256"]:
-            raise RuntimeError("Reference module checksum mismatch: " + row["id"])
-        rows.append({**row, "module": str(module)})
-    return rows
+    return reference_modules([*([] if nist_only else ngcc.algorithms()), *nist.algorithms()])
 
 
 def patch_existing_oids(source: Path, rows: list[dict]) -> None:
@@ -98,7 +97,7 @@ def patch_existing_oids(source: Path, rows: list[dict]) -> None:
         path.write_text(content)
 
 
-def configure_provider(source: Path, oqs: Path, rows: list[dict]) -> None:
+def configure_provider(source: Path, oqs: Path, rows: list[dict], runtime: Path = RUNTIME) -> None:
     path = source / "oqs-template/generate.yml"
     original = yaml.safe_load(path.read_text())
     original_kems = {row["name_group"]: row for row in original["kems"]}
@@ -166,29 +165,50 @@ def configure_provider(source: Path, oqs: Path, rows: list[dict]) -> None:
         "        if variant['security'] == 128:", "        if variant.get('ngcc_native_strength'):\n            claimed_nist_level = ''\n        elif variant['security'] == 128:"
     )
     oid_table.write_text(content)
-    bridge.run([sys.executable, "oqs-template/generate.py"], "provider-generate", cwd=source, env=dict(os.environ, LIBOQS_SRC_DIR=str(oqs)))
+    bridge.run([sys.executable, "oqs-template/generate.py"], "provider-generate", cwd=source, env=dict(os.environ, LIBOQS_SRC_DIR=str(oqs)), runtime=runtime)
     patch_provider(source)
     patch_existing_oids(source, rows)
 
 
-def build(nist_only: bool = False) -> dict:
-    if sys.platform != "linux":
-        raise RuntimeError("Build C code in WSL/Linux")
-    if not (RUNTIME / "build-report.json").is_file():
-        raise RuntimeError("Build the portable OpenSSL runtime first")
-    rows = selected_algorithms(nist_only)
+def build(nist_only: bool = False, *, runtime: Path = RUNTIME, backend_id: str = "oqs-reference") -> dict:
+    with build_lock(runtime):
+        stage = Path(tempfile.mkdtemp(prefix=f"ngcc-{backend_id}-provider-"))
+        try:
+            return _build(nist_only, runtime, backend_id, stage)
+        except BaseException:
+            shutil.rmtree(stage)
+            raise
+
+
+def _build(nist_only: bool, runtime: Path, backend_id: str, stage: Path) -> dict:
+    prefix = runtime / "install"
+    build_report = runtime / "build-report.json"
+    if not build_report.is_file() or json.loads(build_report.read_text()).get("backend_id") != backend_id:
+        raise RuntimeError(f"Build the {backend_id} TLS runtime first")
+    build_info = json.loads(build_report.read_bytes())
+    mixed = build_info["pqc_implementation_policy"] == NATIVE_POLICY
+    native = []
+    if mixed:
+        candidates = [*([] if nist_only else ngcc.algorithms()), *(row for row in nist.algorithms() if row["family"] not in NATIVE_FAMILIES)]
+        rows = reference_modules(candidates)
+        missing = {row["id"] for row in nist.declarations() if row["family"] not in NATIVE_FAMILIES} - {row["id"] for row in rows}
+        if missing:
+            raise RuntimeError("Build the NIST shared modules before the native provider: " + ", ".join(sorted(missing)))
+        version = build_info["version"].splitlines()[0].split(" (")[0].removeprefix("Tongsuo: ")
+        native = [native_algorithm(row, version) for row in nist.declarations() if row["family"] in NATIVE_FAMILIES]
+    else:
+        rows = selected_algorithms(nist_only)
     if not rows:
         raise RuntimeError("No verified official Reference C modules")
-    bridge.RUNTIME = RUNTIME
-    stage = Path(tempfile.mkdtemp(prefix="ngcc-tls-reference-provider-"))
-    oqs, provider = export_dependency("liboqs", stage), export_dependency("oqs-provider", stage)
+    run = partial(bridge.run, runtime=runtime)
+    oqs, provider = export_dependency("liboqs", stage, runtime), export_dependency("oqs-provider", stage, runtime)
     bridge.extend_liboqs(oqs, rows)
-    configure_provider(provider, oqs, rows)
+    configure_provider(provider, oqs, rows, runtime)
     flags = [
         "-DCMAKE_BUILD_TYPE=Release",
-        "-DCMAKE_INSTALL_PREFIX=" + str(PREFIX),
+        "-DCMAKE_INSTALL_PREFIX=" + str(prefix),
         "-DCMAKE_INSTALL_LIBDIR=lib",
-        "-DOPENSSL_ROOT_DIR=" + str(PREFIX),
+        "-DOPENSSL_ROOT_DIR=" + str(prefix),
         "-DOQS_USE_OPENSSL=ON",
         "-DOQS_USE_AES_OPENSSL=ON",
         "-DOQS_USE_SHA2_OPENSSL=ON",
@@ -199,12 +219,11 @@ def build(nist_only: bool = False) -> dict:
         "-DOQS_DIST_BUILD=OFF",
         "-DOQS_OPT_TARGET=generic",
         "-DOQS_ENABLE_SHA3_xkcp_low=OFF",
-        "-DCMAKE_INSTALL_RPATH=" + str(PREFIX / "lib"),
+        "-DCMAKE_INSTALL_RPATH=" + str(prefix / "lib"),
         "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
     ]
-    bridge.run(["cmake", "-S", str(oqs), "-B", str(stage / "build/liboqs"), "-G", "Ninja", *flags], "liboqs-configure")
-    bridge.run(["cmake", "--build", str(stage / "build/liboqs"), "-j4"], "liboqs-build")
-    bridge.run(["cmake", "--install", str(stage / "build/liboqs")], "liboqs-install")
+    run(["cmake", "-S", str(oqs), "-B", str(stage / "build/liboqs"), "-G", "Ninja", *flags], "liboqs-configure")
+    run(["cmake", "--build", str(stage / "build/liboqs"), "-j4"], "liboqs-build")
     commands = json.loads((stage / "build/liboqs/compile_commands.json").read_text())
     for entry in commands:
         command, file = entry["command"], entry["file"]
@@ -212,9 +231,11 @@ def build(nist_only: bool = False) -> dict:
             raise RuntimeError("Optimized source unexpectedly entered Reference liboqs")
         if any(part in file for part in ("/src/kem/", "/src/sig/")) and Path(file).name not in {"kem.c", "sig.c"}:
             raise RuntimeError("Bundled algorithm implementation unexpectedly entered Reference liboqs")
+    (runtime / "provider-build-report.json").unlink(missing_ok=True)
+    run(["cmake", "--install", str(stage / "build/liboqs")], "liboqs-install")
     cmake = provider / "CMakeLists.txt"
-    cmake.write_text(cmake.read_text() + f'\ntarget_include_directories(oqsprovider BEFORE PRIVATE "{PREFIX}/include")\nset_property(TARGET oqsprovider PROPERTY NO_SYSTEM_FROM_IMPORTED TRUE)\n')
-    bridge.run(
+    cmake.write_text(cmake.read_text() + f'\ntarget_include_directories(oqsprovider BEFORE PRIVATE "{prefix}/include")\nset_property(TARGET oqsprovider PROPERTY NO_SYSTEM_FROM_IMPORTED TRUE)\n')
+    run(
         [
             "cmake",
             "-S",
@@ -224,43 +245,58 @@ def build(nist_only: bool = False) -> dict:
             "-G",
             "Ninja",
             "-DCMAKE_BUILD_TYPE=Release",
-            "-DCMAKE_INSTALL_PREFIX=" + str(PREFIX),
-            "-DOPENSSL_ROOT_DIR=" + str(PREFIX),
-            "-Dliboqs_DIR=" + str(PREFIX / "lib/cmake/liboqs"),
-            "-DCMAKE_PREFIX_PATH=" + str(PREFIX),
-            "-DCMAKE_INSTALL_RPATH=" + str(PREFIX / "lib"),
+            "-DCMAKE_INSTALL_PREFIX=" + str(prefix),
+            "-DOPENSSL_ROOT_DIR=" + str(prefix),
+            "-Dliboqs_DIR=" + str(prefix / "lib/cmake/liboqs"),
+            "-DCMAKE_PREFIX_PATH=" + str(prefix),
+            "-DCMAKE_INSTALL_RPATH=" + str(prefix / "lib"),
             "-DBUILD_TESTING=OFF",
             "-DOQS_KEM_ENCODERS=ON",
         ],
         "provider-configure",
     )
-    bridge.run(["cmake", "--build", str(stage / "build/provider"), "-j4"], "provider-build")
-    modules = PREFIX / "lib/ossl-modules"
+    run(["cmake", "--build", str(stage / "build/provider"), "-j4"], "provider-build")
+    modules = prefix / "lib/ossl-modules"
     modules.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(stage / "build/provider/lib/oqsprovider.so", modules / "oqsprovider.so")
-    conf = PREFIX / "ssl/oqs-provider.cnf"
+    provider_so = stage / "build/provider/lib/oqsprovider.so"
+    linkage = subprocess.check_output(["ldd", str(provider_so)], text=True, env={"PATH": os.defpath, "LD_LIBRARY_PATH": str(prefix / "lib")})
+    for library in ("liboqs.so", "libcrypto.so.3"):
+        if f"=> {prefix}/lib/{library}" not in linkage:
+            raise RuntimeError(f"{backend_id} provider does not use its own {library}")
+    # Replacing the inode allows an existing provider mapping to remain readable.
+    temporary_module = modules / "oqsprovider.so.tmp"
+    try:
+        shutil.copy2(provider_so, temporary_module)
+        temporary_module.replace(modules / "oqsprovider.so")
+    finally:
+        temporary_module.unlink(missing_ok=True)
+    conf = prefix / "ssl/oqs-provider.cnf"
     conf.parent.mkdir(parents=True, exist_ok=True)
     conf.write_text(
         "openssl_conf = openssl_init\n[openssl_init]\nproviders = providers\n[providers]\n"
         "default = default_section\noqsprovider = oqs_section\n[default_section]\nactivate = 1\n"
         "[oqs_section]\nactivate = 1\nmodule = " + str(modules / "oqsprovider.so") + "\n"
     )
-    paths = [conf, modules / "oqsprovider.so", PREFIX / "lib/liboqs.so", *[Path(row["module"]) for row in rows]]
+    paths = [conf, modules / "oqsprovider.so", prefix / "lib/liboqs.so", *[Path(row["module"]) for row in rows]]
+    implementations = [{**row, "implementation_source": "shared-module", "implementation_version": row.get("source_commit") or "archive " + row["archive_sha256"][:12]} for row in rows] + native
     report = {
         "schema": "tls-reference-provider-1",
-        "backend_id": "oqs-reference",
-        "pqc_implementation_policy": "official-reference-c-only",
+        "backend_id": backend_id,
+        **oqs_versions(ProviderRuntime(backend_id, prefix)),
+        "tls_build_report_sha256": digest(build_report),
+        "linkage": linkage,
+        "pqc_implementation_policy": build_info["pqc_implementation_policy"],
         "bundled_pqc_algorithms": False,
         "liboqs_flags": flags,
         "build_directory": str(stage),
         "compile_commands_sha256": digest(stage / "build/liboqs/compile_commands.json"),
-        "algorithm_ids": [row["id"] for row in rows],
+        "algorithm_ids": [row["id"] for row in implementations],
         "tls_available_ids": [],
         "tls_failures": [],
-        "algorithms": rows,
+        "algorithms": implementations,
         "artifacts": {str(path.relative_to(ROOT)): digest(path) for path in paths},
     }
-    (RUNTIME / "provider-build-report.json").write_text(json.dumps(report, indent=2) + "\n")
+    (runtime / "provider-build-report.json").write_text(json.dumps(report, indent=2) + "\n")
     return report
 
 

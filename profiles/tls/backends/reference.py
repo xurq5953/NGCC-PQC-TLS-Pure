@@ -8,11 +8,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+from .provider import NATIVE_POLICY, ROOT, build_identity, provider_environment, selected_prefix, verified_report
+
 BACKEND_ID = "oqs-reference"
+PORT_BASE = 28000
 RFC10024 = "https://www.rfc-editor.org/rfc/rfc10024.html"
 RFC8998 = "https://www.rfc-editor.org/rfc/rfc8998.html"
 SM2_UNAVAILABLE_REASON = "当前 OpenSSL/OQS 未实现 RFC 8998 的 SM2 TLS 1.3 身份认证"
@@ -32,21 +33,12 @@ HYBRID_GROUPS = {
 
 
 def prefix() -> Path:
-    return ROOT / ".runtime/tls-reference/install"
+    return selected_prefix(ROOT / ".runtime/tls-reference", BACKEND_ID)
 
 
 def environment(base: dict[str, str] | None = None) -> dict[str, str]:
     """Pin processes to the same portable-C OpenSSL/provider prefix."""
-    env = dict(os.environ if base is None else base)
-    for key in tuple(env):
-        if key.startswith(("OPENSSL_", "OQS_")) or key in {"LD_PRELOAD", "LD_LIBRARY_PATH"}:
-            env.pop(key, None)
-    env.update({
-        "OPENSSL_CONF": str(prefix() / "ssl/oqs-provider.cnf"),
-        "OPENSSL_MODULES": str(prefix() / "lib/ossl-modules"),
-        "LD_LIBRARY_PATH": str(prefix() / "lib"),
-    })
-    return env
+    return provider_environment(prefix(), base)
 
 
 def backend() -> dict:
@@ -54,7 +46,7 @@ def backend() -> dict:
         "id": BACKEND_ID,
         "label": "OpenSSL + OQS",
         "protocol": "TLS 1.3",
-        "implementation": "reference-c",
+        **build_identity(prefix()),
         "modes": ["pure_pqc", "hybrid"],
         "hybrid_standard": "RFC 10024",
         "hybrid_standard_url": RFC10024,
@@ -72,7 +64,7 @@ def resolve_group(kem_id: str, tls_mode: str, classical_group: str | None, *, tl
     if tls_mode == "pure_pqc":
         if classical_group is not None:
             raise ValueError("纯 PQC 模式不能包含经典密钥交换")
-        group = PURE_GROUPS.get(kem_id, tls_name)
+        group = tls_name or PURE_GROUPS.get(kem_id)
         if not group:
             raise ValueError("该 KEM 尚无 Reference TLS NamedGroup")
         return group
@@ -97,9 +89,9 @@ def require_pqc_chain(tls_mode: str, leaf_is_pqc: bool, ca_is_pqc: bool) -> None
         raise ValueError("纯 PQC 模式需要 PQC 身份认证签名和 PQC CA 证书链")
 
 
-def runtime_facts() -> dict:
+def runtime_facts(runtime: Path | None = None) -> dict:
     """Explicit post-start verification; never called from backend catalog."""
-    runtime = prefix().parent
+    runtime = runtime or prefix().parent
     reports = {}
     artifacts = {}
     for name in ("build-report.json", "provider-build-report.json", "transport-build-report.json"):
@@ -107,7 +99,7 @@ def runtime_facts() -> dict:
         if not path.is_file():
             raise ValueError("Reference TLS 运行时尚未构建完成")
         value = json.loads(path.read_text())
-        if name != "transport-build-report.json" and value.get("pqc_implementation_policy") != "official-reference-c-only":
+        if name != "transport-build-report.json" and value.get("pqc_implementation_policy") not in {"official-reference-c-only", NATIVE_POLICY}:
             raise ValueError("TLS 运行时未满足 Reference C 实现策略")
         reports[name] = hashlib.sha256(path.read_bytes()).hexdigest()
         artifacts.update(value.get("artifacts", {}))
@@ -119,10 +111,13 @@ def runtime_facts() -> dict:
     if not validation_path.is_file():
         raise ValueError("Reference TLS 握手及应用验证尚未完成")
     validation = json.loads(validation_path.read_text())
+    native = validation.get("pqc_implementation_policy") == NATIVE_POLICY
+    if native and not verified_report(runtime, BACKEND_ID):
+        raise ValueError("OpenSSL 原生 NIST 验证记录与当前运行时不匹配")
     for name in ("provider-build-report.json", "handshake-report.json", "application-report.json"):
         path = runtime / name
         if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != validation.get("reports", {}).get(name):
             raise ValueError("Reference TLS 验证记录与当前运行时不匹配")
         reports[name] = hashlib.sha256(path.read_bytes()).hexdigest()
     reports[validation_path.name] = hashlib.sha256(validation_path.read_bytes()).hexdigest()
-    return {"backend_id": BACKEND_ID, "reports": reports, "artifacts": artifacts, "implementation": "reference-c"}
+    return {"backend_id": BACKEND_ID, "reports": reports, "artifacts": artifacts, "implementation": NATIVE_POLICY if native else "reference-c"}

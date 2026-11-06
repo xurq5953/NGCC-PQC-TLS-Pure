@@ -50,7 +50,7 @@ def create(owner: str, client_request_id: str, value: dict) -> dict:
         return accepted
     cases = menu.plan(draft)
     environment = {
-        "method": "tls-curl-v1",
+        "method": draft.method,
         "validation": "pending",
     }
     return Store().submit(owner, client_request_id, draft, cases, environment)

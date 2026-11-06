@@ -101,15 +101,15 @@ class Recorder:
     def finish(self, sequence: int, started: float, **values: object) -> None:
         self.event({"event": "end", "sequence": sequence, "elapsed_seconds": round(time.monotonic() - started, 6), **values})
 
-    def run(self, args: list[str], data: bytes | None = None, *, timeout: int = 300) -> subprocess.CompletedProcess:
-        command = [str(reference.prefix() / "bin/openssl"), *args]
+    def run(self, args: list[str], data: bytes | None = None, *, timeout: int = 300, backend: handshake.Backend = handshake.LEGACY_OPENSSL) -> subprocess.CompletedProcess:
+        command = [str(backend.prefix() / "bin/openssl"), *args]
         budget = max(0.01, min(float(timeout), self.deadline - time.monotonic()))
         sequence, started = self.start(command, "openssl", timeout_seconds=round(budget, 6))
         stdout = self.folder / f"command-{sequence:02d}.stdout.log"
         stderr = self.folder / f"command-{sequence:02d}.stderr.log"
         try:
             with stdout.open("wb") as out, stderr.open("wb") as err:
-                result = subprocess.run(command, input=data, env=reference.environment(), stdout=out, stderr=err, timeout=budget, umask=0o077)
+                result = subprocess.run(command, input=data, env=backend.environment(), stdout=out, stderr=err, timeout=budget, umask=0o077)
         except subprocess.TimeoutExpired:
             self.finish(sequence, started, exit_code=None, timed_out=True, status="timeout", stdout_log=str(stdout), stderr_log=str(stderr))
             raise CommandFailure("OpenSSL " + args[0] + " exceeded its time budget", timed_out=True) from None

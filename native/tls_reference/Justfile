@@ -4,6 +4,10 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 build:
     @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m native.tls_reference.build
 
+# Side-by-side native NIST runtime (build, provider, transport, verify).
+nist action *args:
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project --with PyYAML==6.0.2 --with Jinja2==3.1.6 --with tabulate==0.9.0 python -m native.tls_reference.nist_runtime oqs-reference {{action}} {{args}}
+
 probe:
     @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m native.tls_reference.probe
 

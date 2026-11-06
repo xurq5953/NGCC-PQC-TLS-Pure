@@ -4,28 +4,34 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import socket
 import subprocess
 import tempfile
 import time
 from pathlib import Path
+from types import ModuleType
 
 from profiles.tls.backends import reference
+from profiles.tls.backends.provider import ProviderRuntime
 
 from .build import RUNTIME, digest
 
+LEGACY_OPENSSL = ProviderRuntime(reference.BACKEND_ID, RUNTIME / "install")
+Backend = ModuleType | ProviderRuntime
 
-def run(args: list[str], data: bytes | None = None, *, timeout: int = 300) -> subprocess.CompletedProcess:
-    result = subprocess.run([str(reference.prefix() / "bin/openssl"), *args], input=data, env=reference.environment(), capture_output=True, timeout=timeout, umask=0o077)
+
+def run(args: list[str], data: bytes | None = None, *, timeout: int = 300, backend: Backend = LEGACY_OPENSSL) -> subprocess.CompletedProcess:
+    result = subprocess.run([str(backend.prefix() / "bin/openssl"), *args], input=data, env=backend.environment(), capture_output=True, timeout=timeout, umask=0o077)
     if result.returncode:
         raise RuntimeError(result.stderr.decode(errors="replace")[-1500:])
     return result
 
 
-def certificate(row: dict, folder: Path, reuse: Path | None = None) -> tuple[Path, Path, Path]:
+def certificate(row: dict, folder: Path, reuse: Path | None = None, *, backend: Backend = LEGACY_OPENSSL) -> tuple[Path, Path, Path]:
     def issue(args: list[str]) -> subprocess.CompletedProcess:
-        return run(args, timeout=30 if row.get("uses_iccs") else 300)
+        return run(args, timeout=30 if row.get("uses_iccs") else 300, backend=backend)
 
     name = row["tls_name"]
     directory = folder / name
@@ -37,7 +43,11 @@ def certificate(row: dict, folder: Path, reuse: Path | None = None) -> tuple[Pat
         issue(["verify", "-CAfile", str(ca), "-verify_hostname", "localhost", str(cert)])
         return ca, cert, key
     extensions.write_text("basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:localhost,IP:127.0.0.1\n")
-    issue(["genpkey", "-algorithm", name, "-out", str(ca_key)])
+    keygen_name = row.get("openssl_name", name)
+    keygen = ["genpkey", "-algorithm", keygen_name]
+    if row.get("curve"):
+        keygen += ["-pkeyopt", "ec_paramgen_curve:" + row["curve"]]
+    issue([*keygen, "-out", str(ca_key)])
     issue([
         "req",
         "-new",
@@ -55,20 +65,22 @@ def certificate(row: dict, folder: Path, reuse: Path | None = None) -> tuple[Pat
         "-out",
         str(ca),
     ])
-    issue(["genpkey", "-algorithm", name, "-out", str(key)])
+    issue([*keygen, "-out", str(key)])
     issue(["req", "-new", "-key", str(key), "-subj", "/CN=localhost", "-out", str(csr)])
     issue(["x509", "-req", "-in", str(csr), "-CA", str(ca), "-CAkey", str(ca_key), "-set_serial", "1", "-days", "2", "-extfile", str(extensions), "-out", str(cert)])
     issue(["verify", "-CAfile", str(ca), "-verify_hostname", "localhost", str(cert)])
     return ca, cert, key
 
 
-def pair(group: str, signature: dict, certs: tuple[Path, Path, Path], *, timeout: int = 120) -> dict:
+def pair(
+    group: str, signature: dict, certs: tuple[Path, Path, Path], *, timeout: int = 120, client_backend: Backend = LEGACY_OPENSSL, server_backend: Backend = LEGACY_OPENSSL, trace_scheme: bool = False
+) -> dict:
     ca, cert, key = certs
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
     args = [
-        str(reference.prefix() / "bin/openssl"),
+        str(server_backend.prefix() / "bin/openssl"),
         "s_server",
         "-accept",
         f"127.0.0.1:{port}",
@@ -87,7 +99,7 @@ def pair(group: str, signature: dict, certs: tuple[Path, Path, Path], *, timeout
     ]
     server_log = cert.parent / ("server-" + group + ".log")
     error_stream = server_log.open("wb")
-    server = subprocess.Popen(args, env=reference.environment(), stdout=subprocess.DEVNULL, stderr=error_stream)
+    server = subprocess.Popen(args, env=server_backend.environment(), stdout=subprocess.DEVNULL, stderr=error_stream)
     try:
         for _ in range(100):
             if server.poll() is not None:
@@ -117,16 +129,22 @@ def pair(group: str, signature: dict, certs: tuple[Path, Path, Path], *, timeout
                 signature["tls_name"],
                 "-no_ticket",
                 "-brief",
+                *(["-trace"] if trace_scheme else []),
                 "-ign_eof",
             ],
             b"GET / HTTP/1.0\r\nHost: localhost\r\n\r\n",
             timeout=timeout,
+            backend=client_backend,
         )
         text = (result.stdout + result.stderr).decode(errors="replace")
         if "Verification: OK" not in text or "HTTP/1.0 200" not in text or "TLSv1.3" not in text:
             raise RuntimeError("TLS verification or HTTP response missing: " + text[-1500:])
-        if "Negotiated TLS1.3 group: " + group not in text:
+        if not re.search(r"^Negotiated TLS1\.3 group: " + re.escape(group) + r"\s*$", text, re.MULTILINE):
             raise RuntimeError("Negotiated TLS group differs from the selected group")
+        code = signature.get("code_point")
+        verify = re.search(r"CertificateVerify,\s*Length=\d+\s+Signature Algorithm:[^\n]*?\((0x[0-9a-fA-F]+|[0-9]+)\)", text)
+        if trace_scheme and (verify is None or int(verify[1], 0) != code):
+            raise RuntimeError("CertificateVerify SignatureScheme differs from the selected signature")
         return {
             "status": "pass",
             "group": group,
@@ -135,11 +153,12 @@ def pair(group: str, signature: dict, certs: tuple[Path, Path, Path], *, timeout
             ],
             "signature_id": signature["id"],
             "ca_hostname_verified": True,
-            "pqc_leaf": True,
-            "pqc_ca": True,
+            "pqc_leaf": not bool(signature.get("curve")),
+            "pqc_ca": not bool(signature.get("curve")),
             "application_data": True,
             "session_reuse": False,
             "signature_scheme": signature["tls_name"],
+            **({"signature_code_point": code} if trace_scheme else {}),
         }
     finally:
         server.terminate()

@@ -11,7 +11,7 @@ from tools.contracts.errors import ContractError
 
 from .dataset import decode_item
 from .encoding import check_context
-from .types import exact, uuid_text
+from .types import TLS_METHODS, exact, uuid_text
 
 VerifyBatch = Callable[[list[bytes], list[bytes]], tuple[list[bool], str | None, str | None]]
 
@@ -21,7 +21,7 @@ def confirm_tls_packet(packet: dict, context: dict, trusted_profile_id: str) -> 
     packet = exact(packet, {"group_id", "case_id", "repeat_index", "request_id", "records"}, "packet")
     for key in ("group_id", "case_id", "request_id"):
         uuid_text(packet[key])
-    if context.get("method") != "tls-curl-v1" or trusted_profile_id != context["tls_profile_id"]:
+    if context.get("method") not in TLS_METHODS or trusted_profile_id != context["tls_profile_id"]:
         raise ContractError("PROFILE_MISMATCH", "TLS receiver profile or experiment method differs")
     if any(type(packet[key]) is not type(context[key]) or packet[key] != context[key] for key in ("group_id", "case_id", "repeat_index", "request_id")):
         raise ContractError("RUN_CONTEXT_MISMATCH", "Packet is outside its registered repeat")

@@ -35,12 +35,24 @@ export interface Choice {
   uses_iccs?: boolean;
   hash_backend?: string;
   validation_status?: 'experimental' | 'verified' | 'unavailable';
+  implementation_source?: 'native' | 'shared-module';
+  implementation_version?: string;
+  algorithm_standard?: string | null;
 }
 export type AdaptationStatus = 'pass' | 'fail' | 'blocked' | 'not_run';
 export interface NetworkProfileChoice extends Choice {
   delay_ms_per_direction?: number;
   rate_mbit_per_direction?: number | null;
   loss_percent_per_direction?: number;
+}
+export interface TlsBackendChoice extends Choice {
+  backend_version?: string;
+  liboqs_version?: string;
+  oqs_provider_version?: string;
+  key_establishments?: Choice[];
+  tls_authentications?: Choice[];
+  verified_pairs?: { key_establishment_id: string; tls_authentication_id: string }[];
+  network_profile_ids?: string[];
 }
 export interface NgccAlgorithm {
   id: string;
@@ -55,7 +67,7 @@ export interface NgccAlgorithm {
   blocked_reason: string | null;
 }
 export interface Options {
-  tls_backends?: Choice[];
+  tls_backends?: TlsBackendChoice[];
   signatures: Choice[];
   key_establishments: Choice[];
   tls_authentications: Choice[];

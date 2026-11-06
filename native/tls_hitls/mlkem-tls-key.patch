@@ -1,0 +1,24 @@
+--- a/crypto/mlkem/src/ml_kem.c
++++ b/crypto/mlkem/src/ml_kem.c
+@@ -424,7 +424,9 @@ int32_t CRYPT_ML_KEM_SetEncapsKeyEx(CRYPT_ML_KEM_Ctx *ctx, const BSL_Param *para)
+         return CRYPT_NULL_INPUT;
+     }
+     CRYPT_KemEncapsKey pub = {0};
+-    (void)GetConstParamValue(para, CRYPT_PARAM_ML_KEM_PUBKEY, &pub.data, &pub.len);
++    int32_t tag = BSL_PARAM_FindConstParam(para, CRYPT_PARAM_PKEY_ENCODE_PUBKEY) == NULL ?
++        CRYPT_PARAM_ML_KEM_PUBKEY : CRYPT_PARAM_PKEY_ENCODE_PUBKEY;
++    (void)GetConstParamValue(para, tag, &pub.data, &pub.len);
+     return CRYPT_ML_KEM_SetEncapsKey(ctx, &pub);
+ }
+ 
+@@ -435,7 +437,9 @@ int32_t CRYPT_ML_KEM_GetEncapsKeyEx(const CRYPT_ML_KEM_Ctx *ctx, BSL_Param *para)
+         return CRYPT_NULL_INPUT;
+     }
+     CRYPT_KemEncapsKey pub = {0};
+-    BSL_Param *paramPub = GetParamValue(para, CRYPT_PARAM_ML_KEM_PUBKEY, &pub.data, &(pub.len));
++    int32_t tag = BSL_PARAM_FindParam(para, CRYPT_PARAM_PKEY_ENCODE_PUBKEY) == NULL ?
++        CRYPT_PARAM_ML_KEM_PUBKEY : CRYPT_PARAM_PKEY_ENCODE_PUBKEY;
++    BSL_Param *paramPub = GetParamValue(para, tag, &pub.data, &(pub.len));
+     int32_t ret = CRYPT_ML_KEM_GetEncapsKey(ctx, &pub);
+     if (ret != CRYPT_SUCCESS) {
+         return ret;

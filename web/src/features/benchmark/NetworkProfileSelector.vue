@@ -6,7 +6,7 @@ function toggle(id: string): void {
   if (store.starting || store.optionsLoading) return;
   if (store.selectedNetworkIds.includes(id))
     store.selectedNetworkIds = store.selectedNetworkIds.filter(value => value !== id);
-  else if (store.options?.network_profiles.find(item => item.id === id)?.available) store.selectedNetworkIds.push(id);
+  else if (store.networkChoices.find(item => item.id === id)?.available) store.selectedNetworkIds.push(id);
 }
 </script>
 
@@ -23,7 +23,7 @@ function toggle(id: string): void {
     </div>
     <div class="network-cards">
       <label
-        v-for="item in store.options?.network_profiles ?? []"
+        v-for="item in store.networkChoices"
         :key="item.id"
         class="network-card"
         :class="{ selected: store.selectedNetworkIds.includes(item.id) }"
@@ -60,7 +60,7 @@ function toggle(id: string): void {
     </div>
     <button
       v-for="id in store.selectedNetworkIds.filter(
-        id => store.options && !store.options.network_profiles.some(item => item.id === id)
+        id => store.options && !store.networkChoices.some(item => item.id === id)
       )"
       :key="id"
       type="button"

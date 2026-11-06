@@ -17,6 +17,8 @@ Windows PowerShell 对应使用 `./experiment.ps1 start`（其余动作相同）
 
 **[详细实验使用说明](docs/phase1/USAGE.md)**：环境前置、首次准备、账号获取、工作台与驾驶舱操作、结果对比、取消任务、日志及故障恢复。
 
+同一套 NGCC Reference C 算法可用于 **OpenSSL + OQS、铜锁和 openHiTLS**。实验页可选择 TLS 库，查看库版本、算法实现来源和源码版本。三个后端均接入项目 NIST 目录中的 23 个参数集。ML-KEM、ML-DSA 和 SLH-DSA 使用所选库的原生实现，Falcon 和 HQC 复用共享参考模块。[OpenSSL 构建与验证](native/tls_reference/README.md) · [铜锁接入](native/tls_tongsuo/README.md) · [openHiTLS 接入与跨库验证](native/tls_hitls/README.md)
+
 `19527` 是下方原框架开发基线入口；后量子付款实验使用 `19528`。以下保留所复用 FastSoyAdmin 模板的介绍与开发资料。
 
 <p align="center">

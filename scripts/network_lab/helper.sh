@@ -35,6 +35,7 @@ if [[ "$OP" == exec-server || "$OP" == exec-curl || "$OP" == exec-probe ]]; then
     [[ ${#command[@]} -gt 0 ]] || fail INVALID_COMMAND
     if [[ "$OP" == exec-probe ]]; then [[ "${command[1]:-}" == s_client ]] || fail INVALID_COMMAND; fi
     case "${command[0]}" in
+        "$REPO/.runtime/tls-reference-native/install/$binary") prefix="$REPO/.runtime/tls-reference-native/install" ;;
         "$REPO/.runtime/tls-reference/install/$binary") prefix="$REPO/.runtime/tls-reference/install" ;;
         "$REPO/.runtime/crypto/install/$binary") prefix="$REPO/.runtime/crypto/install" ;;
         *) fail INVALID_TLS_RUNTIME ;;
@@ -55,15 +56,15 @@ if [[ "$OP" == prepare-runtime && $# == 1 ]]; then
     [[ ! -L "$STATE" ]] || fail STATE_UNAVAILABLE
     if [[ ! -e "$STATE" ]]; then /usr/bin/install -d -o root -g root -m 0700 "$STATE"; fi
     [[ -d "$STATE" && "$(stat -c '%u:%a' "$STATE")" == 0:700 ]] || fail STATE_UNAVAILABLE
-    printf '{"available":true,"topology":"namespaces-v1","helper_version":"network-lab-3"}\n'
+    printf '{"available":true,"topology":"namespaces-v1","helper_version":"network-lab-3","tls_reference_native":true}\n'
     exit 0
 fi
 [[ -d "$STATE" && ! -L "$STATE" && "$(stat -c '%u:%a' "$STATE")" == 0:700 ]] || fail STATE_UNAVAILABLE
 if [[ "$OP" == capabilities && $# == 1 ]]; then
     if [[ -d /sys/module/sch_netem ]]; then
-        printf '{"available":true,"topology":"namespaces-v1","helper_version":"network-lab-3"}\n'
+        printf '{"available":true,"topology":"namespaces-v1","helper_version":"network-lab-3","tls_reference_native":true}\n'
     else
-        printf '{"available":false,"reason":"NETEM_KERNEL_MODULE_UNAVAILABLE","helper_version":"network-lab-3"}\n'
+        printf '{"available":false,"reason":"NETEM_KERNEL_MODULE_UNAVAILABLE","helper_version":"network-lab-3","tls_reference_native":true}\n'
     fi
     exit 0
 fi

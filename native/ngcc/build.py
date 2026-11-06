@@ -17,11 +17,12 @@ from pathlib import Path
 
 import yaml
 
+from .modules import module_spec
 from .registry import PILOT, ROOT, RUNTIME, digest, enabled
 
 
-def run(args: list[str], log: str, *, cwd: Path = ROOT, env: dict | None = None) -> None:
-    logs = RUNTIME / "logs"
+def run(args: list[str], log: str, *, cwd: Path = ROOT, env: dict | None = None, runtime: Path | None = None) -> None:
+    logs = (RUNTIME if runtime is None else runtime) / "logs"
     logs.mkdir(parents=True, exist_ok=True)
     with (logs / (log + ".log")).open("w") as stream:
         result = subprocess.run(args, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=1800)
@@ -46,37 +47,29 @@ def export(name: str) -> Path:
 
 def bridge(row: dict) -> str:
     name = row["tls_name"]
-    size = row["sizes"]
     sig = row["kind"] == "signature"
     typ = "SIG" if sig else "KEM"
-    identity = row["descriptor_identity"]
-    checks = " || ".join(f"a->{key} != {int(value)}" for key, value in size.items())
-    checks += " || " + " || ".join(f"strcmp(a->{key}, {json.dumps(value)})" for key, value in identity.items())
-    code = f'''
-static const ngcc_algorithm_v1 *{name}_a;
+    code = f"""
+static const ngcc_module_spec {name}_spec = {module_spec(row)};
+static ngcc_module {name}_module;
 static pthread_once_t {name}_once = PTHREAD_ONCE_INIT;
 static void {name}_load(void) {{
-    void *handle = dlopen({json.dumps(str(PILOT / row["module"]))}, RTLD_NOW | RTLD_LOCAL);
-    if (!handle) return;
-    ngcc_get_v1_fn get = (ngcc_get_v1_fn)dlsym(handle, "{row["getter"]}");
-    const ngcc_algorithm_v1 *a = get ? get() : NULL;
-    if (!a || a->abi_version != 1 || a->kind != {1 if sig else 2} || {checks}) {{ dlclose(handle); return; }}
-    /* Retain handle for the process lifetime: OQS objects contain callbacks. */
-    {name}_a = a;
+    /* OQS objects retain callbacks, so the module lives for the process lifetime. */
+    ngcc_module_open(&{name}_spec, &{name}_module);
 }}
 static OQS_STATUS {name}_keypair(uint8_t *pk, uint8_t *sk) {{
-    const ngcc_algorithm_v1 *a = {name}_a;
+    const ngcc_algorithm_v1 *a = {name}_module.algorithm;
     return a && a->keypair(pk, a->public_key_bytes, sk, a->secret_key_bytes) == NGCC_OK ? OQS_SUCCESS : OQS_ERROR;
 }}
-'''
+"""
     if sig:
         code += f"""
 static OQS_STATUS {name}_sign(uint8_t *s, size_t *n, const uint8_t *m, size_t ml, const uint8_t *sk) {{
-    const ngcc_algorithm_v1 *a = {name}_a;
+    const ngcc_algorithm_v1 *a = {name}_module.algorithm;
     return a && a->sign(s, a->signature_bytes_max, n, m, ml, sk, a->secret_key_bytes) == NGCC_OK ? OQS_SUCCESS : OQS_ERROR;
 }}
 static OQS_STATUS {name}_verify(const uint8_t *m, size_t ml, const uint8_t *s, size_t n, const uint8_t *pk) {{
-    const ngcc_algorithm_v1 *a = {name}_a;
+    const ngcc_algorithm_v1 *a = {name}_module.algorithm;
     return a && a->verify(s, n, m, ml, pk, a->public_key_bytes) == NGCC_OK ? OQS_SUCCESS : OQS_ERROR;
 }}
 static OQS_STATUS {name}_sign_ctx(uint8_t *s, size_t *n, const uint8_t *m, size_t ml, const uint8_t *ctx, size_t cl, const uint8_t *sk) {{
@@ -97,11 +90,11 @@ static OQS_STATUS {name}_verify_ctx(const uint8_t *m, size_t ml, const uint8_t *
     else:
         code += f"""
 static OQS_STATUS {name}_encaps(uint8_t *ct, uint8_t *ss, const uint8_t *pk) {{
-    const ngcc_algorithm_v1 *a = {name}_a;
+    const ngcc_algorithm_v1 *a = {name}_module.algorithm;
     return a && a->encaps(ct, a->ciphertext_bytes, ss, a->shared_secret_bytes, pk, a->public_key_bytes) == NGCC_OK ? OQS_SUCCESS : OQS_ERROR;
 }}
 static OQS_STATUS {name}_decaps(uint8_t *ss, const uint8_t *ct, const uint8_t *sk) {{
-    const ngcc_algorithm_v1 *a = {name}_a;
+    const ngcc_algorithm_v1 *a = {name}_module.algorithm;
     return a && a->decaps(ss, a->shared_secret_bytes, ct, a->ciphertext_bytes, sk, a->secret_key_bytes) == NGCC_OK ? OQS_SUCCESS : OQS_ERROR;
 }}
 """
@@ -112,7 +105,7 @@ static OQS_STATUS {name}_decaps(uint8_t *ss, const uint8_t *ct, const uint8_t *s
     code += f'''
 static OQS_{typ} *{name}_new(void) {{
     pthread_once(&{name}_once, {name}_load);
-    const ngcc_algorithm_v1 *a = {name}_a;
+    const ngcc_algorithm_v1 *a = {name}_module.algorithm;
     if (!a) return NULL;
     OQS_{typ} *o = calloc(1, sizeof(*o));
     if (!o) return NULL;
@@ -133,7 +126,7 @@ def extend_liboqs(source: Path, rows: list[dict]) -> None:
         stem = typ.lower()
         path = source / "src" / stem / (stem + ".c")
         text = path.read_text()
-        code = "#include <dlfcn.h>\n#include <pthread.h>\n#include <string.h>\n" + f'#include "{PILOT / "include/ngcc_adapter.h"}"\n'
+        code = "#include <pthread.h>\n" + f'#include "{PILOT / "include/ngcc_module.h"}"\n'
         code += "\n".join(bridge(row) for row in chosen)
         text = text.replace("#include <oqs/oqs.h>", "#include <oqs/oqs.h>\n" + code)
         array = f"const char *a[OQS_{typ}_algs_length] = {{"

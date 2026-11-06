@@ -14,6 +14,7 @@ TRIPLE = ("algorithm_id", "parameter_set_id", "implementation_id")
 KEY_ESTABLISHMENTS = ("ke-x25519", "ke-x25519-mlkem768")
 AUTHENTICATIONS = ("auth-ecdsa-p256", "auth-mldsa65")
 NETWORKS = ("local", "delay20", "limited")
+TLS_METHODS = frozenset({"tls-curl-v1", "tls-openhitls-v1"})
 TERMINAL = frozenset({"completed", "completed_with_failures", "failed", "cancelled", "interrupted"})
 FIXED_POLICY = {
     "item_count": 100,
@@ -96,6 +97,12 @@ class Draft:
     security_level: int = 0
     classical_group: str | None = "x25519"
 
+    @property
+    def method(self) -> str:
+        if self.spec_version == "bench-1":
+            return "fullchain-curl-v1"
+        return "tls-openhitls-v1" if self.tls_backend_id == "openhitls" else "tls-curl-v1"
+
     def to_dict(self) -> dict:
         return {
             "spec_version": self.spec_version,
@@ -148,8 +155,12 @@ def parse_draft(value: Any) -> Draft:
     if reference:
         from profiles.tls.backends import registered
 
-        if value["tls_mode"] not in {"pure_pqc", "hybrid"} or value["tls_backend_id"] not in registered():
-            raise ContractError("INVALID_EXPERIMENT_SELECTION", "Unknown TLS mode or backend", "tls_mode")
+        backends = registered()
+        backend_id = value["tls_backend_id"]
+        if not isinstance(backend_id, str) or backend_id not in backends:
+            raise ContractError("INVALID_EXPERIMENT_SELECTION", "Unknown TLS backend", "tls_backend_id")
+        if value["tls_mode"] not in backends[backend_id].backend()["modes"]:
+            raise ContractError("INVALID_EXPERIMENT_SELECTION", "Unsupported mode for this TLS backend", "tls_mode")
         if type(value["security_level"]) is not int or value["security_level"] not in range(6):
             raise ContractError("INVALID_EXPERIMENT_SELECTION", "NIST minimum security category must be 0 through 5", "security_level")
         if value["classical_group"] not in ({None} if value["tls_mode"] == "pure_pqc" else {"x25519", "p256", "p384"}):

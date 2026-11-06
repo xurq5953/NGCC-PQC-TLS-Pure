@@ -8,7 +8,7 @@ import io
 from tools.contracts.errors import ContractError
 
 from .results import summarize
-from .types import canonical
+from .types import TLS_METHODS, canonical
 
 COLUMNS = (
     "group_id",
@@ -93,7 +93,9 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
         "verify_compute_reason",
         "signature_lengths_bytes",
     }
-    columns = [name for name in COLUMNS if config.get("method") != "tls-curl-v1" or name not in legacy_fields]
+    columns = [name for name in COLUMNS if config.get("method") not in TLS_METHODS or name not in legacy_fields]
+    client_columns = {"curl_num_connects": "http_num_connects", "curl_exit_code": "http_exit_code"} if config.get("method") == "tls-openhitls-v1" else {}
+    columns = [client_columns.get(name, name) for name in columns]
     writer = csv.DictWriter(target, fieldnames=columns, extrasaction="ignore", lineterminator="\r\n")
     writer.writeheader()
     for sample in samples:
@@ -132,5 +134,7 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
             probe_certificate_verify_scheme=profile.get("probe", {}).get("probe_certificate_verify_scheme"),
             signature_lengths_bytes=";".join(str(value) for value in sample.get("signature_lengths", [])),
         )
+        for original, target in client_columns.items():
+            row[target] = row.pop(original)
         writer.writerow(row)
     return {"filename": filename + ".csv", "content_type": "text/csv;charset=utf-8", "content": target.getvalue()}

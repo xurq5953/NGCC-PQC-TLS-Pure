@@ -44,7 +44,7 @@ const rows = computed(() => {
       index: index + 1,
       auth: choice(auth, store.signatureChoices),
       kem: choice(kem, store.kemChoices),
-      network: choice(network, store.options?.network_profiles ?? [])
+      network: choice(network, store.networkChoices)
     };
   });
 });

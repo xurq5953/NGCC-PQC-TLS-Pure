@@ -1,228 +1,212 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useResizeObserver } from '@vueuse/core';
 import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
 import AlgorithmPicker from './AlgorithmPicker.vue';
-
 import ExperimentSummary from './ExperimentSummary.vue';
+import NetworkProfileSelector from './NetworkProfileSelector.vue';
+import TlsWorkspaceShell from './TlsWorkspaceShell.vue';
+import TlsIcon from './TlsIcon.vue';
 const store = usePqcExperimentStore();
-
 const emit = defineEmits<{ submitted: [id: string]; back: [] }>();
-
 const container = ref<HTMLElement | null>(null);
-const compact = ref(false);
+const width = ref(1200);
+const preset = ref('default');
 useResizeObserver(container, entries => {
-  compact.value = (entries[0]?.contentRect.width ?? 1000) < 1000;
+  width.value = entries[0]?.contentRect.width ?? 1200;
 });
+const frozen = computed(() => store.starting || store.optionsLoading);
+const backends = computed(() => store.options?.tls_backends ?? []);
+const backend = computed(() => backends.value.find(item => item.id === store.tlsBackendId));
+function locate(dimension: string): void {
+  if (dimension === 'dataset') {
+    emit('back');
+    return;
+  }
+  const target = container.value?.querySelector<HTMLElement>(
+    `#${dimension === 'limit' ? 'signature' : dimension}-title`
+  );
+  target?.scrollIntoView({ block: 'center' });
+  target?.focus({ preventScroll: true });
+}
+function applyPreset(): void {
+  store.tlsMode = preset.value === 'compare' ? 'pure_pqc' : 'hybrid';
+  store.securityLevel = 0;
+  store.classicalGroup = 'x25519';
+  store.repetitions = 5;
+  const signatures = store.options?.signatures.filter(item => item.available && item.family === 'ML-DSA') ?? [];
+  const kems = store.options?.key_establishments.filter(item => item.available && item.family === 'ML-KEM') ?? [];
+  store.selectedAuthenticationIds = (
+    preset.value === 'compare' ? signatures.slice(0, 2) : signatures.filter(item => item.parameter_set === '65')
+  ).map(item => item.id);
+  store.selectedKeyEstablishmentIds = (
+    preset.value === 'compare' ? kems.slice(0, 2) : kems.filter(item => item.parameter_set === '768')
+  ).map(item => item.id);
+  store.selectedNetworkIds = (
+    store.options?.network_profiles.filter(
+      item => item.available && (item.id === 'local' || (preset.value === 'compare' && item.id === 'delay20'))
+    ) ?? []
+  ).map(item => item.id);
+}
 </script>
 
 <template>
-  <main ref="container" class="benchmark-settings" data-testid="pqc-experiment-settings">
-    <header class="lab-page-heading">
-      <div>
-        <h2>配置一组可比较的实验</h2>
-        <p class="mt-2 text-gray-500">选择 TLS 签名算法、KEM 与网络环境，自动展开全部组合。</p>
+  <TlsWorkspaceShell :compact="width <= 1000">
+    <main ref="container" class="page benchmark-settings-v2" data-testid="pqc-experiment-settings">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">TLS EXPERIMENT</div>
+          <h1>TLS 实验配置</h1>
+          <p>选择算法与网络条件，组合规模随选择实时更新。</p>
+        </div>
+        <div class="header-actions">
+          <label class="demo-select">
+            配置方案
+            <select
+              v-model="preset"
+              :disabled="frozen || !store.options"
+              aria-label="切换配置方案"
+              @change="applyPreset"
+            >
+              <option value="default">默认混合配置</option>
+              <option value="compare">纯 PQC · 8 组对比</option>
+            </select>
+          </label>
+          <button class="btn" type="button" :disabled="frozen" @click="store.initializeSettings(true)">
+            <TlsIcon name="refresh" class="icon-sm" :class="{ spinning: store.optionsLoading }" />
+            <span class="refresh-word">{{ store.optionsLoading ? '刷新中' : '刷新' }}</span>
+            目录
+          </button>
+        </div>
       </div>
-      <NButton :loading="store.optionsLoading" :disabled="store.starting" @click="store.initializeSettings(true)">
-        刷新算法列表
-      </NButton>
-    </header>
-    <div class="settings-grid">
-      <div class="min-w-0 space-y-6">
-        <section class="lab-panel protocol-settings" aria-label="TLS 协议设置">
-          <header class="lab-section-heading">
-            <span class="lab-number">01</span>
-            <div>
-              <h3>TLS 协议</h3>
-              <p>TLS 1.3 · Reference C 实现</p>
+      <div class="business-context">
+        <span class="context-icon"><TlsIcon name="db" class="icon-sm" /></span>
+        <span class="context-data" :title="store.datasetDescription">
+          <span class="context-label">业务数据　</span>
+          <strong>{{ store.datasetSource === 'auto' ? '自动生成 · 100 条' : store.datasetDescription }}</strong>
+          <span v-if="store.datasetSource === 'auto'" class="context-hint">提交时生成</span>
+        </span>
+        <span class="context-divider"></span>
+        <span>
+          每组合
+          <span class="context-count">{{ store.repetitions }}</span>
+          次 TLS 调用
+        </span>
+        <button class="text-button context-actions" type="button" :disabled="store.starting" @click="emit('back')">
+          查看业务设置
+          <TlsIcon name="chevron" style="width: 12px; height: 12px" />
+        </button>
+      </div>
+      <div v-if="store.optionsError" role="alert" class="dialog-callout error settings-error tls-catalog-alert">
+        <strong>算法目录读取失败</strong>
+        {{ store.options ? '刷新失败，当前为上次目录。' : '目录尚未加载。' }} {{ store.optionsError }}
+        <button class="btn btn-small" :disabled="frozen" @click="store.initializeSettings(true)">重新读取</button>
+      </div>
+      <div class="layout">
+        <div class="config">
+          <section class="panel protocol-panel" aria-labelledby="protocol-title">
+            <div class="section-head">
+              <h2 id="protocol-title" class="section-title" tabindex="-1">
+                <TlsIcon name="sliders" />
+                连接策略
+              </h2>
+              <span class="section-extra reference-label">TLS 1.3 / Reference C</span>
             </div>
-          </header>
-          <div class="protocol-modes" role="group" aria-label="TLS 协议模式">
-            <button
-              type="button"
-              :aria-pressed="store.tlsMode === 'pure_pqc'"
-              :disabled="store.starting"
-              @click="store.tlsMode = 'pure_pqc'"
-            >
-              <strong>纯 PQC TLS</strong>
-              <span>PQC 密钥建立与身份认证</span>
-            </button>
-            <button
-              type="button"
-              :aria-pressed="store.tlsMode === 'hybrid'"
-              :disabled="store.starting"
-              @click="store.tlsMode = 'hybrid'"
-            >
-              <strong>混合 TLS</strong>
-              <span>经典 + PQC 混合密钥建立</span>
-            </button>
-          </div>
-          <div class="protocol-fields">
-            <label>
-              TLS 库
-              <select v-model="store.tlsBackendId" :disabled="store.starting">
-                <option
-                  v-for="item in store.options?.tls_backends ?? [
-                    { id: 'oqs-reference', label: 'OpenSSL + OQS', available: true }
-                  ]"
-                  :key="item.id"
-                  :value="item.id"
-                  :disabled="!item.available"
-                >
-                  {{ item.label }}
-                </option>
-              </select>
-            </label>
-            <label>
-              最低 PQC 安全类别
-              <select v-model.number="store.securityLevel" :disabled="store.starting">
-                <option :value="0">全部安全强度</option>
-                <option v-for="level in [1, 2, 3, 4, 5]" :key="level" :value="level">
-                  NIST 类别 {{ level }} 及以上
-                </option>
-              </select>
-            </label>
-            <label v-if="store.tlsMode === 'hybrid'">
-              经典密钥交换
-              <select v-model="store.classicalGroup" :disabled="store.starting">
-                <option value="x25519">X25519</option>
-                <option value="p256">ECDH P-256</option>
-                <option value="p384">ECDH P-384</option>
-              </select>
-            </label>
-          </div>
-          <p class="lab-muted mt-3 text-xs">
-            {{
-              store.tlsMode === 'hybrid'
-                ? '按 RFC 10024 选择标准混合组；签名算法在下方独立选择。'
-                : '证书链和握手认证均使用 PQC 签名。'
-            }}
-          </p>
-          <p v-if="store.securityLevel" class="lab-muted mt-2 text-xs">
-            NGCC 按官方声明强度保守映射筛选，映射不代表 NIST 认证。
-          </p>
-        </section>
-        <NSpin :show="store.optionsLoading"><AlgorithmPicker /></NSpin>
-        <section class="lab-panel">
-          <header class="lab-section-heading">
-            <span class="lab-number">04</span>
-            <div>
-              <h3>网络环境</h3>
-              <p>在相同网络条件下比较算法，或固定算法观察网络影响。</p>
-            </div>
-          </header>
-          <div>
-            <div class="lab-choice-grid">
-              <div
-                v-for="item in store.options?.network_profiles ?? []"
-                :key="item.id"
-                class="lab-choice"
-                :class="{ selected: store.selectedNetworkIds.includes(item.id) }"
-              >
-                <NCheckbox
-                  :checked="store.selectedNetworkIds.includes(item.id)"
-                  :disabled="store.starting || (!item.available && !store.selectedNetworkIds.includes(item.id))"
-                  @update:checked="
-                    checked => {
-                      store.selectedNetworkIds = store.selectedNetworkIds.filter(id => id !== item.id);
-                      if (checked) store.selectedNetworkIds.push(item.id);
-                    }
-                  "
-                >
-                  {{ item.label }}
-                </NCheckbox>
-                <p class="mt-1 text-xs text-gray-500">
-                  {{
-                    item.id === 'local'
-                      ? '每方向附加0 ms · 不限速 · 丢包0%'
-                      : item.id === 'delay20'
-                        ? '每方向附加20 ms · 不限速 · 丢包0%'
-                        : '每方向50 ms · 10 Mbit/s · 随机丢包1%'
-                  }}
-                </p>
-                <p v-if="!item.available" class="text-xs text-gray-500">{{ item.reason }}</p>
+            <div class="protocol-body">
+              <div class="mode-options" role="radiogroup" aria-label="TLS 协议模式">
+                <label class="mode-card" :class="{ selected: store.tlsMode === 'pure_pqc' }">
+                  <input v-model="store.tlsMode" type="radio" name="tls-mode" value="pure_pqc" :disabled="frozen" />
+                  <span>
+                    <span class="mode-name">纯 PQC TLS</span>
+                    <span class="mode-subtitle">PQC 密钥建立与认证</span>
+                  </span>
+                </label>
+                <label class="mode-card" :class="{ selected: store.tlsMode === 'hybrid' }">
+                  <input v-model="store.tlsMode" type="radio" name="tls-mode" value="hybrid" :disabled="frozen" />
+                  <span>
+                    <span class="mode-name">混合 TLS</span>
+                    <span class="mode-subtitle">经典 + PQC 密钥建立</span>
+                  </span>
+                </label>
+              </div>
+              <div class="protocol-fields" :class="{ pure: store.tlsMode === 'pure_pqc' }">
+                <div class="field">
+                  <span id="backend-label" class="field-label">TLS 库</span>
+                  <select
+                    v-if="
+                      backends.filter(item => item.available).length > 1 ||
+                      (!backend?.available && backends.some(item => item.available))
+                    "
+                    v-model="store.tlsBackendId"
+                    aria-labelledby="backend-label"
+                    :disabled="frozen"
+                  >
+                    <option v-for="item in backends" :key="item.id" :value="item.id" :disabled="!item.available">
+                      {{ item.label }}
+                    </option>
+                  </select>
+                  <div v-else class="field-readonly" aria-labelledby="backend-label">
+                    <span>{{ backend?.label ?? (store.optionsLoading ? '读取中…' : '所选库未提供') }}</span>
+                    <TlsIcon name="lock" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="security-level">最低 NIST 安全类别</label>
+                  <select id="security-level" v-model.number="store.securityLevel" :disabled="frozen">
+                    <option :value="0">全部类别</option>
+                    <option v-for="level in [1, 2, 3, 4, 5]" :key="level" :value="level">
+                      类别 {{ level }} 及以上
+                    </option>
+                  </select>
+                </div>
+                <div v-if="store.tlsMode === 'hybrid'" class="field">
+                  <label for="classical-group">经典密钥交换</label>
+                  <select id="classical-group" v-model="store.classicalGroup" :disabled="frozen">
+                    <option value="x25519">X25519</option>
+                    <option value="p256">ECDH P-256</option>
+                    <option value="p384">ECDH P-384</option>
+                  </select>
+                </div>
               </div>
             </div>
-            <NTag
-              v-for="id in store.selectedNetworkIds.filter(
-                id => !store.options?.network_profiles.some(item => item.id === id)
-              )"
-              :key="id"
-              :closable="!store.starting"
-              @close="store.selectedNetworkIds = store.selectedNetworkIds.filter(value => value !== id)"
-            >
-              {{ id }} · 已失效
-            </NTag>
+            <div class="protocol-foot">
+              <TlsIcon name="info" />
+              <p>
+                {{
+                  store.tlsMode === 'hybrid'
+                    ? '混合模式仅支持目录中的兼容组合；签名算法独立选择。'
+                    : '密钥建立与认证均采用 PQC；经典密钥交换不计入本组配置。'
+                }}
+              </p>
+            </div>
+          </section>
+          <AlgorithmPicker />
+          <NetworkProfileSelector />
+        </div>
+        <aside class="summary-column" aria-label="实验概览">
+          <ExperimentSummary :compact="width <= 1000" @submitted="id => emit('submitted', id)" @locate="locate" />
+          <div class="summary-secondary-note">
+            <strong>同一数据，逐项比较</strong>
+            本组固定 TLS 模式和业务数据；分别遍历所选签名、KEM 与网络条件。
           </div>
-        </section>
-        <NButton :disabled="store.starting" @click="emit('back')">编辑业务设置</NButton>
+        </aside>
       </div>
-      <aside class="min-w-0 lab-sticky">
-        <ExperimentSummary :compact="compact" @submitted="id => emit('submitted', id)" />
-      </aside>
-    </div>
-  </main>
+      <label class="demo-select mobile-demo" style="margin-top: 20px; justify-content: space-between">
+        配置方案
+        <select
+          v-model="preset"
+          :disabled="frozen || !store.options"
+          aria-label="移动端切换配置方案"
+          @change="applyPreset"
+        >
+          <option value="default">默认混合配置</option>
+          <option value="compare">纯 PQC · 8 组对比</option>
+        </select>
+      </label>
+      <div class="footer-note">
+        <span>NGCC-PQC-TLS</span>
+        <span>TLS SETTINGS</span>
+      </div>
+    </main>
+  </TlsWorkspaceShell>
 </template>
-
-<style scoped>
-.benchmark-settings {
-  container-type: inline-size;
-  font-size: 14px;
-  min-width: 0;
-}
-.settings-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 24px;
-  align-items: start;
-}
-.protocol-modes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.protocol-modes button {
-  text-align: left;
-  padding: 14px;
-  border: 1px solid var(--lab-border);
-  border-radius: 8px;
-}
-.protocol-modes button[aria-pressed='true'] {
-  border-color: var(--lab-primary);
-  background: color-mix(in srgb, var(--lab-primary) 5%, var(--lab-surface));
-}
-.protocol-modes strong,
-.protocol-modes span {
-  display: block;
-}
-.protocol-modes span {
-  font-size: 12px;
-  color: var(--lab-muted);
-  margin-top: 5px;
-}
-.protocol-fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 14px;
-  margin-top: 18px;
-}
-.protocol-fields label {
-  display: grid;
-  gap: 7px;
-  font-size: 13px;
-}
-.protocol-fields select {
-  width: 100%;
-  background: var(--lab-surface);
-  color: inherit;
-  padding: 9px;
-  border: 1px solid var(--lab-border);
-  border-radius: 6px;
-}
-@container (max-width: 999px) {
-  .settings-grid {
-    grid-template-columns: minmax(0, 1fr);
-    padding-bottom: 80px;
-  }
-}
-</style>

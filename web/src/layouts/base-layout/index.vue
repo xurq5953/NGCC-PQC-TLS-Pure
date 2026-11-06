@@ -5,6 +5,8 @@ import { AdminLayout, LAYOUT_SCROLL_EL_ID } from '@sa/materials';
 import type { LayoutMode } from '@sa/materials';
 import { useAppStore } from '@/store/modules/app';
 import { useThemeStore } from '@/store/modules/theme';
+import TlsWorkspaceShell from '@/features/benchmark/TlsWorkspaceShell.vue';
+import { workspacePageForRoute } from '@/features/benchmark/workspace-shell';
 import GlobalHeader from '../modules/global-header/index.vue';
 import GlobalSider from '../modules/global-sider/index.vue';
 import GlobalTab from '../modules/global-tab/index.vue';
@@ -20,6 +22,7 @@ defineOptions({
 const appStore = useAppStore();
 const themeStore = useThemeStore();
 const route = useRoute();
+const workspacePage = computed(() => workspacePageForRoute(route));
 // Experiment pages use the application menu as their only page navigation.
 const tabVisible = computed(() => themeStore.tab.visible && !route.path.startsWith('/pqc/'));
 const { secondLevelMenus, childLevelMenus, isActiveFirstLevelMenuHasChildren } = provideMixMenuContext();
@@ -121,7 +124,11 @@ function getSiderAndCollapsedWidth(isCollapsed: boolean) {
 </script>
 
 <template>
+  <TlsWorkspaceShell v-if="workspacePage" :page="workspacePage">
+    <GlobalContent :show-padding="false" />
+  </TlsWorkspaceShell>
   <AdminLayout
+    v-else
     v-model:sider-collapse="appStore.siderCollapse"
     :mode="layoutMode"
     :scroll-el-id="LAYOUT_SCROLL_EL_ID"

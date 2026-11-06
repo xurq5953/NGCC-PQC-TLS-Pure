@@ -166,11 +166,14 @@ describe('bench-1 adaptation of the GitHub UI', () => {
       global: { stubs: { NInput: true, NSelect: true, NCheckbox: true, NButton: true, NTag: true, NEmpty: true } }
     });
     const signatureMenu = wrapper.get('[data-testid="pqc-signature-cards"]');
-    expect(signatureMenu.findAll('.algorithm-options button')).toHaveLength(4);
-    await signatureMenu.findAll('.algorithm-categories button')[0].trigger('click');
-    await signatureMenu.findAll('.algorithm-options button')[0].trigger('click');
+    expect(signatureMenu.findAll('.family-toggle')).toHaveLength(8);
+    await signatureMenu.findAll('.algorithm-categories button')[2].trigger('click');
+    await signatureMenu.findAll('.family-toggle')[0].trigger('click');
+    expect(store.selectedAuthenticationIds).toHaveLength(1);
+    await signatureMenu.findAll('.family-toggle')[0].trigger('click');
+    await signatureMenu.findAll('.parameter-label input')[0].setValue(true);
     expect(store.selectedAuthenticationIds).toHaveLength(2);
-    await wrapper.get('[data-testid="pqc-kem-menu"] .algorithm-options button').trigger('click');
+    await wrapper.get('[data-testid="pqc-kem-menu"] .parameter-label input').setValue(true);
     expect(store.selectedKeyEstablishmentIds).toEqual(['kem']);
     expect(store.selectedAuthenticationIds).toHaveLength(2);
     await signatureMenu.findAll('.algorithm-selected button')[1].trigger('click');

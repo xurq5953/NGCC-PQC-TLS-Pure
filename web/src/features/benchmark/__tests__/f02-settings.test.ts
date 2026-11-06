@@ -20,6 +20,7 @@ vi.mock('@/service/pqc/benchmark-api', () => ({
 vi.mock('@/service/pqc/control-api', () => ({ PqcControlError: class extends Error {} }));
 const ID = '11111111-1111-4111-8111-111111111111';
 const options = {
+  tls_backends: [{ id: 'oqs-reference', label: 'OpenSSL + OQS', available: true }],
   signatures: [{ id: 'auth-nist-mldsa65', available: true, label: 'ML-DSA 65', collection: 'NIST' }],
   key_establishments: [
     { id: 'ke-x25519', available: true },

@@ -1,0 +1,788 @@
+[
+  {
+    "id": "aigis-sig-plus-i-sha3",
+    "parameter_set": "I-sha3",
+    "base_id": "aigis-sig-plus-i-sha3",
+    "family": "Aigis-Sig+",
+    "kind": "signature",
+    "reference_path": "Implementations/Implementations/Reference_Implementation/Aigis-Sig+-I",
+    "archive": "downloads/Aigis-Sig+.zip",
+    "archive_sha256": "88242576a3ae8f9d090b0c9045020f04ee9b5ae828e01b839f25267959e9c7ea",
+    "makefile": "CC = /usr/bin/cc\nCFLAGS = -Wall -Wextra -march=native -mtune=native -fomit-frame-pointer -O3 -Wno-incompatible-pointer-types\nSOURCES = sign.c polyvec.c packing.c poly.c reduce.c ntt.c rounding.c fips202.c hashkdf.c \\\n\tauxfunc.c SIG_AlgorithmInstance.c drng.c pspm.c\nHEADERS = api.h params.h polyvec.h packing.h poly.h reduce.h ntt.h pspm.h\\\n  rounding.h fips202.h hashkdf.h auxfunc.h SIG_AlgorithmInstance.h drng.h randombytes.h \n\nRANDOM = randombytes.c\n\nDRANDOM = rng.c\n\nSPEED_TARGETS = speed128_sha3\nKAT_TARGETS = PQCgenKAT_sign128_iccs\n\nall: $(SPEED_TARGETS) $(KAT_TARGETS)\n\nspeed128_sha3: $(SOURCES) $(RANDOM) aigis_sig.c \\\n  speed.c cpucycles.c $(HEADERS) speed.h \\\n  cpucycles.h\n\t$(CC) $(CFLAGS) -DPARAMS=1 -DUSE_SHA3 $(SOURCES) $(RANDOM)  aigis_sig.c \\\n\t  speed.c cpucycles.c -o $@\n\nspeed256_sha3: $(SOURCES) $(RANDOM) aigis_sig.c \\\n  speed.c cpucycles.c $(HEADERS) speed.h \\\n  cpucycles.h\n\t$(CC) $(CFLAGS) -DPARAMS=2 -DUSE_SHA3 $(SOURCES) $(RANDOM)  aigis_sig.c \\\n\t  speed.c cpucycles.c -o $@\n\t  \nspeed512_sha3: $(SOURCES) $(RANDOM) aigis_sig.c \\\n  speed.c cpucycles.c $(HEADERS) speed.h \\\n  cpucycles.h\n\t$(CC) $(CFLAGS) -DPARAMS=3 -DUSE_SHA3 $(SOURCES) $(RANDOM)  aigis_sig.c \\\n\t  speed.c cpucycles.c -o $@\n\nPQCgenKAT_sign128_iccs: KAT_SIG.c $(SOURCES) $(HEADERS) $(DRANDOM)  \n\t$(CC) $(CFLAGS) -DPARAMS=1 -DUSE_ICCS $(SOURCES) $(DRANDOM) KAT_SIG.c -o $@\n\nPQCgenKAT_sign256_iccs: KAT_SIG.c $(SOURCES) $(HEADERS) $(DRANDOM) \n\t$(CC) $(CFLAGS) -DPARAMS=2 -DUSE_ICCS $(SOURCES) $(DRANDOM) KAT_SIG.c -o $@ \n\nPQCgenKAT_sign512_iccs: KAT_SIG.c $(SOURCES) $(HEADERS) $(DRANDOM) \n\t$(CC) $(CFLAGS) -DPARAMS=3 -DUSE_ICCS $(SOURCES) $(DRANDOM) KAT_SIG.c -o $@ \n\nSPEED: $(SPEED_TARGETS)\n\t@echo \"test speed...\"\n\t./$(SPEED_TARGETS)\n\nKAT: $(KAT_TARGETS)\n\t@echo \"generate kat files...\"\n\t./$(KAT_TARGETS)\n\n.PHONY: clean SPEED KAT all\n\t\nclean:\n\t-rm $(SPEED_TARGETS)\n\t-rm $(KAT_TARGETS)\n\t-rm -rf output\n"
+  },
+  {
+    "id": "aigis-sig-aigis-sig-ii",
+    "parameter_set": "Aigis-Sig+-II",
+    "base_id": "aigis-sig-plus-i-sha3",
+    "family": "Aigis-Sig+",
+    "kind": "signature",
+    "reference_path": "Implementations/Implementations/Reference_Implementation/Aigis-Sig+-II",
+    "archive": "downloads/Aigis-Sig+.zip",
+    "archive_sha256": "88242576a3ae8f9d090b0c9045020f04ee9b5ae828e01b839f25267959e9c7ea",
+    "makefile": "CC = /usr/bin/cc\nCFLAGS = -Wall -Wextra -march=native -mtune=native -fomit-frame-pointer -O3 -Wno-incompatible-pointer-types\nSOURCES = sign.c polyvec.c packing.c poly.c reduce.c ntt.c rounding.c fips202.c hashkdf.c \\\n\tauxfunc.c SIG_AlgorithmInstance.c drng.c pspm.c\nHEADERS = api.h params.h polyvec.h packing.h poly.h reduce.h ntt.h pspm.h\\\n  rounding.h fips202.h hashkdf.h auxfunc.h SIG_AlgorithmInstance.h drng.h randombytes.h \n\nRANDOM = randombytes.c\n\nDRANDOM = rng.c\n\nSPEED_TARGETS = speed256_sha3\nKAT_TARGETS = PQCgenKAT_sign256_iccs\n\nall: $(SPEED_TARGETS) $(KAT_TARGETS)\n\nspeed128_sha3: $(SOURCES) $(RANDOM) aigis_sig.c \\\n  speed.c cpucycles.c $(HEADERS) speed.h \\\n  cpucycles.h\n\t$(CC) $(CFLAGS) -DPARAMS=1 -DUSE_SHA3 $(SOURCES) $(RANDOM)  aigis_sig.c \\\n\t  speed.c cpucycles.c -o $@\n\nspeed256_sha3: $(SOURCES) $(RANDOM) aigis_sig.c \\\n  speed.c cpucycles.c $(HEADERS) speed.h \\\n  cpucycles.h\n\t$(CC) $(CFLAGS) -DPARAMS=2 -DUSE_SHA3 $(SOURCES) $(RANDOM)  aigis_sig.c \\\n\t  speed.c cpucycles.c -o $@\n\t  \nspeed512_sha3: $(SOURCES) $(RANDOM) aigis_sig.c \\\n  speed.c cpucycles.c $(HEADERS) speed.h \\\n  cpucycles.h\n\t$(CC) $(CFLAGS) -DPARAMS=3 -DUSE_SHA3 $(SOURCES) $(RANDOM)  aigis_sig.c \\\n\t  speed.c cpucycles.c -o $@\n\nPQCgenKAT_sign128_iccs: KAT_SIG.c $(SOURCES) $(HEADERS) $(DRANDOM)  \n\t$(CC) $(CFLAGS) -DPARAMS=1 -DUSE_ICCS $(SOURCES) $(DRANDOM) KAT_SIG.c -o $@\n\nPQCgenKAT_sign256_iccs: KAT_SIG.c $(SOURCES) $(HEADERS) $(DRANDOM) \n\t$(CC) $(CFLAGS) -DPARAMS=2 -DUSE_ICCS $(SOURCES) $(DRANDOM) KAT_SIG.c -o $@ \n\nPQCgenKAT_sign512_iccs: KAT_SIG.c $(SOURCES) $(HEADERS) $(DRANDOM) \n\t$(CC) $(CFLAGS) -DPARAMS=3 -DUSE_ICCS $(SOURCES) $(DRANDOM) KAT_SIG.c -o $@ \n\nSPEED: $(SPEED_TARGETS)\n\t@echo \"test speed...\"\n\t./$(SPEED_TARGETS)\n\nKAT: $(KAT_TARGETS)\n\t@echo \"generate kat files...\"\n\t./$(KAT_TARGETS)\n\n.PHONY: clean SPEED KAT all\n\t\nclean:\n\t-rm $(SPEED_TARGETS)\n\t-rm $(KAT_TARGETS)\n\t-rm -rf output\n"
+  },
+  {
+    "id": "aigis-sig-aigis-sig-iii",
+    "parameter_set": "Aigis-Sig+-III",
+    "base_id": "aigis-sig-plus-i-sha3",
+    "family": "Aigis-Sig+",
+    "kind": "signature",
+    "reference_path": "Implementations/Implementations/Reference_Implementation/Aigis-Sig+-III",
+    "archive": "downloads/Aigis-Sig+.zip",
+    "archive_sha256": "88242576a3ae8f9d090b0c9045020f04ee9b5ae828e01b839f25267959e9c7ea",
+    "makefile": "CC = /usr/bin/cc\nCFLAGS = -Wall -Wextra -march=native -mtune=native -fomit-frame-pointer -O3 -Wno-incompatible-pointer-types\nSOURCES = sign.c polyvec.c packing.c poly.c reduce.c ntt.c rounding.c fips202.c hashkdf.c \\\n\tauxfunc.c SIG_AlgorithmInstance.c drng.c pspm.c\nHEADERS = api.h params.h polyvec.h packing.h poly.h reduce.h ntt.h pspm.h\\\n  rounding.h fips202.h hashkdf.h auxfunc.h SIG_AlgorithmInstance.h drng.h randombytes.h \n\nRANDOM = randombytes.c\n\nDRANDOM = rng.c\n\nSPEED_TARGETS = speed512_sha3\nKAT_TARGETS = PQCgenKAT_sign512_iccs\n\nall: $(SPEED_TARGETS) $(KAT_TARGETS)\n\nspeed128_sha3: $(SOURCES) $(RANDOM) aigis_sig.c \\\n  speed.c cpucycles.c $(HEADERS) speed.h \\\n  cpucycles.h\n\t$(CC) $(CFLAGS) -DPARAMS=1 -DUSE_SHA3 $(SOURCES) $(RANDOM)  aigis_sig.c \\\n\t  speed.c cpucycles.c -o $@\n\nspeed256_sha3: $(SOURCES) $(RANDOM) aigis_sig.c \\\n  speed.c cpucycles.c $(HEADERS) speed.h \\\n  cpucycles.h\n\t$(CC) $(CFLAGS) -DPARAMS=2 -DUSE_SHA3 $(SOURCES) $(RANDOM)  aigis_sig.c \\\n\t  speed.c cpucycles.c -o $@\n\t  \nspeed512_sha3: $(SOURCES) $(RANDOM) aigis_sig.c \\\n  speed.c cpucycles.c $(HEADERS) speed.h \\\n  cpucycles.h\n\t$(CC) $(CFLAGS) -DPARAMS=3 -DUSE_SHA3 $(SOURCES) $(RANDOM)  aigis_sig.c \\\n\t  speed.c cpucycles.c -o $@\n\nPQCgenKAT_sign128_iccs: KAT_SIG.c $(SOURCES) $(HEADERS) $(DRANDOM)  \n\t$(CC) $(CFLAGS) -DPARAMS=1 -DUSE_ICCS $(SOURCES) $(DRANDOM) KAT_SIG.c -o $@\n\nPQCgenKAT_sign256_iccs: KAT_SIG.c $(SOURCES) $(HEADERS) $(DRANDOM) \n\t$(CC) $(CFLAGS) -DPARAMS=2 -DUSE_ICCS $(SOURCES) $(DRANDOM) KAT_SIG.c -o $@ \n\nPQCgenKAT_sign512_iccs: KAT_SIG.c $(SOURCES) $(HEADERS) $(DRANDOM) \n\t$(CC) $(CFLAGS) -DPARAMS=3 -DUSE_ICCS $(SOURCES) $(DRANDOM) KAT_SIG.c -o $@ \n\nSPEED: $(SPEED_TARGETS)\n\t@echo \"test speed...\"\n\t./$(SPEED_TARGETS)\n\nKAT: $(KAT_TARGETS)\n\t@echo \"generate kat files...\"\n\t./$(KAT_TARGETS)\n\n.PHONY: clean SPEED KAT all\n\t\nclean:\n\t-rm $(SPEED_TARGETS)\n\t-rm $(KAT_TARGETS)\n\t-rm -rf output\n"
+  },
+  {
+    "id": "bit-128-shake",
+    "parameter_set": "128-shake",
+    "base_id": "bit-128-shake",
+    "family": "BiT",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/BiT-128",
+    "archive": "downloads/BiT.zip",
+    "archive_sha256": "698fbe834279a4100a66c20f3e0b634c738e1150936acf74b55efc6db6975e8d",
+    "makefile": "# BiT reference implementation — x86 evaluation guide §3.2 (Table 1)\nCC       = gcc\nCFLAGS  ?= -std=c99 -Wpedantic -Wall -Wextra -O2\nCPPFLAGS ?= -I.\n\nTARGET   = KAT_SIG\n\n# All .c files except KAT_SIG.c (which owns main()); packing.c ordered last\n# so its overrides take precedence.\nSRCS = $(filter-out KAT_SIG.c, $(wildcard *.c))\nSRCS := $(filter-out packing.c, $(SRCS)) packing.c\nOBJS = $(SRCS:.c=.o)\n\n.PHONY: all correctness speed clean\n\nall: $(TARGET)\n\n$(TARGET): KAT_SIG.c $(OBJS)\n\t$(CC) $(CFLAGS) $(CPPFLAGS) $^ -o $@\n\ncorrectness: $(OBJS) test/test_correctness.c test/test_common.h\n\t$(CC) $(CFLAGS) $(CPPFLAGS) test/test_correctness.c $(OBJS) -o $@\n\t./$@\n\n# Unity build: all sources in one gcc invocation → aggressive cross-file inlining\n# for the tiny helpers (NTT butterflies, Barrett reductions) that dominate cycles.\nspeed: test/test_speed.c test/cpucycles.c test/speed_print.c test/test_common.h\n\t$(CC) $(CFLAGS) $(CPPFLAGS) -DNTESTS=1000 \\\n\t  test/test_speed.c test/cpucycles.c test/speed_print.c \\\n\t  $(SRCS) -o $@ -lm\n\t./$@\n\n%.o: %.c\n\t$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@\n\nclean:\n\trm -f $(TARGET) $(OBJS) correctness speed\n"
+  },
+  {
+    "id": "bit-bit-256",
+    "parameter_set": "BiT-256",
+    "base_id": "bit-128-shake",
+    "family": "BiT",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/BiT-256",
+    "archive": "downloads/BiT.zip",
+    "archive_sha256": "698fbe834279a4100a66c20f3e0b634c738e1150936acf74b55efc6db6975e8d",
+    "makefile": "# BiT reference implementation — x86 evaluation guide §3.2 (Table 1)\nCC       = gcc\nCFLAGS  ?= -std=c99 -Wpedantic -Wall -Wextra -O2\nCPPFLAGS ?= -I.\n\nTARGET   = KAT_SIG\n\n# All .c files except KAT_SIG.c (which owns main()); packing.c ordered last\n# so its overrides take precedence.\nSRCS = $(filter-out KAT_SIG.c, $(wildcard *.c))\nSRCS := $(filter-out packing.c, $(SRCS)) packing.c\nOBJS = $(SRCS:.c=.o)\n\n.PHONY: all correctness speed clean\n\nall: $(TARGET)\n\n$(TARGET): KAT_SIG.c $(OBJS)\n\t$(CC) $(CFLAGS) $(CPPFLAGS) $^ -o $@\n\ncorrectness: $(OBJS) test/test_correctness.c test/test_common.h\n\t$(CC) $(CFLAGS) $(CPPFLAGS) test/test_correctness.c $(OBJS) -o $@\n\t./$@\n\n# Unity build: all sources in one gcc invocation → aggressive cross-file inlining\n# for the tiny helpers (NTT butterflies, Barrett reductions) that dominate cycles.\nspeed: test/test_speed.c test/cpucycles.c test/speed_print.c test/test_common.h\n\t$(CC) $(CFLAGS) $(CPPFLAGS) -DNTESTS=1000 \\\n\t  test/test_speed.c test/cpucycles.c test/speed_print.c \\\n\t  $(SRCS) -o $@ -lm\n\t./$@\n\n%.o: %.c\n\t$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@\n\nclean:\n\trm -f $(TARGET) $(OBJS) correctness speed\n"
+  },
+  {
+    "id": "bit-bit-512",
+    "parameter_set": "BiT-512",
+    "base_id": "bit-128-shake",
+    "family": "BiT",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/BiT-512",
+    "archive": "downloads/BiT.zip",
+    "archive_sha256": "698fbe834279a4100a66c20f3e0b634c738e1150936acf74b55efc6db6975e8d",
+    "makefile": "# BiT reference implementation — x86 evaluation guide §3.2 (Table 1)\nCC       = gcc\nCFLAGS  ?= -std=c99 -Wpedantic -Wall -Wextra -O2\nCPPFLAGS ?= -I.\n\nTARGET   = KAT_SIG\n\n# All .c files except KAT_SIG.c (which owns main()); packing.c ordered last\n# so its overrides take precedence.\nSRCS = $(filter-out KAT_SIG.c, $(wildcard *.c))\nSRCS := $(filter-out packing.c, $(SRCS)) packing.c\nOBJS = $(SRCS:.c=.o)\n\n.PHONY: all correctness speed clean\n\nall: $(TARGET)\n\n$(TARGET): KAT_SIG.c $(OBJS)\n\t$(CC) $(CFLAGS) $(CPPFLAGS) $^ -o $@\n\ncorrectness: $(OBJS) test/test_correctness.c test/test_common.h\n\t$(CC) $(CFLAGS) $(CPPFLAGS) test/test_correctness.c $(OBJS) -o $@\n\t./$@\n\n# Unity build: all sources in one gcc invocation → aggressive cross-file inlining\n# for the tiny helpers (NTT butterflies, Barrett reductions) that dominate cycles.\nspeed: test/test_speed.c test/cpucycles.c test/speed_print.c test/test_common.h\n\t$(CC) $(CFLAGS) $(CPPFLAGS) -DNTESTS=1000 \\\n\t  test/test_speed.c test/cpucycles.c test/speed_print.c \\\n\t  $(SRCS) -o $@ -lm\n\t./$@\n\n%.o: %.c\n\t$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@\n\nclean:\n\trm -f $(TARGET) $(OBJS) correctness speed\n"
+  },
+  {
+    "id": "compass-sig-128-shake",
+    "base_id": "compass-sig-128-shake",
+    "family": "COMPASS-SIG",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation",
+    "parameter_set": "COMPASS-SIG-128",
+    "parameter_defines": {
+      "COMPASS_SIG_MODE": "128"
+    },
+    "source_parameter_evidence": {
+      "archive_member": "Implementations/Reference_Implementation/config.h",
+      "parameter_definition": "COMPASS_SIG_MODE=128"
+    },
+    "archive": "downloads/COMPASS-SIG.zip",
+    "archive_sha256": "ce88066506fe9b58c300b3ca51462c7a8350484d88ad5b8a9c9f17b5152ca820",
+    "makefile": "CC ?= /usr/bin/cc\nCFLAGS += -Wall -Wextra -Wpedantic -Wmissing-prototypes -Wredundant-decls \\\n  -Wshadow -Wvla -Wpointer-arith -O3 -fomit-frame-pointer\n\n# KATFLAGS 替代了原来的 NISTFLAGS，不需要再链接 -lcrypto (OpenSSL)\nKATFLAGS += -Wno-unused-result -O3 -fomit-frame-pointer\n\n# 1. 更新底层源文件：加入了 drng.c 和 auxfunc.c，保留了你包装好的 symmetric-shake.c\nSOURCES = sign.c packing.c polyvec.c poly.c ntt.c reduce.c rounding.c \\\n          symmetric-shake.c drng.c auxfunc.c fips202.c randombytes.c\nHEADERS = config.h params.h api.h sign.h packing.h polyvec.h poly.h ntt.h \\\n          reduce.h rounding.h symmetric.h drng.h auxfunc.h fips202.h randombytes.h\n\n# 2. 官方 KAT 测试代码源文件\nKAT_SOURCES = KAT_SIG.c SIG_AlgorithmInstance.c\nKAT_HEADERS = SIG_AlgorithmInstance.h\n\n.PHONY: all speed shared clean kat\n\nall: \\\n  test/test_COMPASS_SIG_128 \\\n  test/test_COMPASS_SIG_256 \\\n  test/test_COMPASS_SIG_384 \\\n  test/test_COMPASS_SIG_512\n\n# 3. 将 nistkat 替换为国密要求的 kat\nkat: \\\n  test/test_kat128 \\\n  test/test_kat256 \\\n  test/test_kat384 \\\n  test/test_kat512\n\nspeed: \\\n  test/test_mul \\\n  test/test_speed128 \\\n  test/test_speed256 \\\n  test/test_speed384 \\\n  test/test_speed512 \\\n\nshared: \\\n  libpqcrystals_COMPASS_SIG128_ref.so \\\n  libpqcrystals_COMPASS_SIG256_ref.so \\\n  libpqcrystals_COMPASS_SIG384_ref.so \\\n  libpqcrystals_COMPASS_SIG512_ref.so \\\n\n# ==========================================\n# 动态库编译 (移除了旧的 fips202)\n# ==========================================\nlibpqcrystals_COMPASS_SIG128_ref.so: $(SOURCES) $(HEADERS)\n\t$(CC) -shared -fPIC $(CFLAGS) -DCOMPASS_SIG_MODE=128 -o $@ $(SOURCES)\n\nlibpqcrystals_COMPASS_SIG256_ref.so: $(SOURCES) $(HEADERS)\n\t$(CC) -shared -fPIC $(CFLAGS) -DCOMPASS_SIG_MODE=256 -o $@ $(SOURCES)\n\nlibpqcrystals_COMPASS_SIG384_ref.so: $(SOURCES) $(HEADERS)\n\t$(CC) -shared -fPIC $(CFLAGS) -DCOMPASS_SIG_MODE=384 -o $@ $(SOURCES)\n\nlibpqcrystals_COMPASS_SIG512_ref.so: $(SOURCES) $(HEADERS)\n\t$(CC) -shared -fPIC $(CFLAGS) -DCOMPASS_SIG_MODE=512 -o $@ $(SOURCES)\n\n# ==========================================\n# 普通正确性测试编译\n# ==========================================\ntest/test_COMPASS_SIG_128: test/test_COMPASS_SIG.c  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=128 -o $@ $<  $(SOURCES)\n\ntest/test_COMPASS_SIG_256: test/test_COMPASS_SIG.c  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=256 -o $@ $<  $(SOURCES)\n\ntest/test_COMPASS_SIG_384: test/test_COMPASS_SIG.c  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=384 -o $@ $<  $(SOURCES)\n\ntest/test_COMPASS_SIG_512: test/test_COMPASS_SIG.c $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=512 -o $@ $<  $(SOURCES)\n\n# ==========================================\n# 速度测试编译\n# ==========================================\ntest/test_speed128: test/test_speed.c test/speed_print.c test/speed_print.h \\\n  test/cpucycles.c test/cpucycles.h  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=128 \\\n\t  -o $@ $< test/speed_print.c test/cpucycles.c  $(SOURCES)\n\ntest/test_speed256: test/test_speed.c test/speed_print.c test/speed_print.h \\\n  test/cpucycles.c test/cpucycles.h  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=256 \\\n\t  -o $@ $< test/speed_print.c test/cpucycles.c  $(SOURCES)\n\ntest/test_speed384: test/test_speed.c test/speed_print.c test/speed_print.h \\\n  test/cpucycles.c test/cpucycles.h $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=384 \\\n\t  -o $@ $< test/speed_print.c test/cpucycles.c $(SOURCES)\n\ntest/test_speed512: test/test_speed.c test/speed_print.c test/speed_print.h \\\n  test/cpucycles.c test/cpucycles.h  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=512 \\\n\t  -o $@ $< test/speed_print.c test/cpucycles.c  $(SOURCES)\n\ntest/test_mul: test/test_mul.c  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -UDBENCH -o $@ $<  $(SOURCES)\n\n# ==========================================\n# 国密 NGCC KAT 生成测试编译\n# ==========================================\ntest/test_kat128: $(KAT_SOURCES) $(KAT_HEADERS) $(SOURCES) $(HEADERS)\n\t$(CC) $(KATFLAGS) -DCOMPASS_SIG_MODE=128 -o $@ $(KAT_SOURCES) $(SOURCES)\n\ntest/test_kat256: $(KAT_SOURCES) $(KAT_HEADERS) $(SOURCES) $(HEADERS)\n\t$(CC) $(KATFLAGS) -DCOMPASS_SIG_MODE=256 -o $@ $(KAT_SOURCES) $(SOURCES)\n\ntest/test_kat384: $(KAT_SOURCES) $(KAT_HEADERS) $(SOURCES) $(HEADERS)\n\t$(CC) $(KATFLAGS) -DCOMPASS_SIG_MODE=384 -o $@ $(KAT_SOURCES) $(SOURCES)\n\ntest/test_kat512: $(KAT_SOURCES) $(KAT_HEADERS) $(SOURCES) $(HEADERS)\n\t$(CC) $(KATFLAGS) -DCOMPASS_SIG_MODE=512 -o $@ $(KAT_SOURCES) $(SOURCES)\n\nclean:\n\trm -f *~ test/*~ *.gcno *.gcda *.lcov\n\trm -f libpqcrystals_COMPASS_SIG128_ref.so\n\trm -f libpqcrystals_COMPASS_SIG256_ref.so\n\trm -f libpqcrystals_COMPASS_SIG384_ref.so\n\trm -f libpqcrystals_COMPASS_SIG512_ref.so\n\trm -f test/test_COMPASS_SIG_*\n\trm -f test/test_speed*\n\trm -f test/test_mul\n\trm -f test/test_kat*\n\trm -rf output/"
+  },
+  {
+    "id": "compass-sig-256-shake",
+    "base_id": "compass-sig-128-shake",
+    "family": "COMPASS-SIG",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation",
+    "parameter_set": "COMPASS-SIG-256",
+    "parameter_defines": {
+      "COMPASS_SIG_MODE": "256"
+    },
+    "source_parameter_evidence": {
+      "archive_member": "Implementations/Reference_Implementation/config.h",
+      "parameter_definition": "COMPASS_SIG_MODE=256"
+    },
+    "archive": "downloads/COMPASS-SIG.zip",
+    "archive_sha256": "ce88066506fe9b58c300b3ca51462c7a8350484d88ad5b8a9c9f17b5152ca820",
+    "makefile": "CC ?= /usr/bin/cc\nCFLAGS += -Wall -Wextra -Wpedantic -Wmissing-prototypes -Wredundant-decls \\\n  -Wshadow -Wvla -Wpointer-arith -O3 -fomit-frame-pointer\n\n# KATFLAGS 替代了原来的 NISTFLAGS，不需要再链接 -lcrypto (OpenSSL)\nKATFLAGS += -Wno-unused-result -O3 -fomit-frame-pointer\n\n# 1. 更新底层源文件：加入了 drng.c 和 auxfunc.c，保留了你包装好的 symmetric-shake.c\nSOURCES = sign.c packing.c polyvec.c poly.c ntt.c reduce.c rounding.c \\\n          symmetric-shake.c drng.c auxfunc.c fips202.c randombytes.c\nHEADERS = config.h params.h api.h sign.h packing.h polyvec.h poly.h ntt.h \\\n          reduce.h rounding.h symmetric.h drng.h auxfunc.h fips202.h randombytes.h\n\n# 2. 官方 KAT 测试代码源文件\nKAT_SOURCES = KAT_SIG.c SIG_AlgorithmInstance.c\nKAT_HEADERS = SIG_AlgorithmInstance.h\n\n.PHONY: all speed shared clean kat\n\nall: \\\n  test/test_COMPASS_SIG_128 \\\n  test/test_COMPASS_SIG_256 \\\n  test/test_COMPASS_SIG_384 \\\n  test/test_COMPASS_SIG_512\n\n# 3. 将 nistkat 替换为国密要求的 kat\nkat: \\\n  test/test_kat128 \\\n  test/test_kat256 \\\n  test/test_kat384 \\\n  test/test_kat512\n\nspeed: \\\n  test/test_mul \\\n  test/test_speed128 \\\n  test/test_speed256 \\\n  test/test_speed384 \\\n  test/test_speed512 \\\n\nshared: \\\n  libpqcrystals_COMPASS_SIG128_ref.so \\\n  libpqcrystals_COMPASS_SIG256_ref.so \\\n  libpqcrystals_COMPASS_SIG384_ref.so \\\n  libpqcrystals_COMPASS_SIG512_ref.so \\\n\n# ==========================================\n# 动态库编译 (移除了旧的 fips202)\n# ==========================================\nlibpqcrystals_COMPASS_SIG128_ref.so: $(SOURCES) $(HEADERS)\n\t$(CC) -shared -fPIC $(CFLAGS) -DCOMPASS_SIG_MODE=128 -o $@ $(SOURCES)\n\nlibpqcrystals_COMPASS_SIG256_ref.so: $(SOURCES) $(HEADERS)\n\t$(CC) -shared -fPIC $(CFLAGS) -DCOMPASS_SIG_MODE=256 -o $@ $(SOURCES)\n\nlibpqcrystals_COMPASS_SIG384_ref.so: $(SOURCES) $(HEADERS)\n\t$(CC) -shared -fPIC $(CFLAGS) -DCOMPASS_SIG_MODE=384 -o $@ $(SOURCES)\n\nlibpqcrystals_COMPASS_SIG512_ref.so: $(SOURCES) $(HEADERS)\n\t$(CC) -shared -fPIC $(CFLAGS) -DCOMPASS_SIG_MODE=512 -o $@ $(SOURCES)\n\n# ==========================================\n# 普通正确性测试编译\n# ==========================================\ntest/test_COMPASS_SIG_128: test/test_COMPASS_SIG.c  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=128 -o $@ $<  $(SOURCES)\n\ntest/test_COMPASS_SIG_256: test/test_COMPASS_SIG.c  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=256 -o $@ $<  $(SOURCES)\n\ntest/test_COMPASS_SIG_384: test/test_COMPASS_SIG.c  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=384 -o $@ $<  $(SOURCES)\n\ntest/test_COMPASS_SIG_512: test/test_COMPASS_SIG.c $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=512 -o $@ $<  $(SOURCES)\n\n# ==========================================\n# 速度测试编译\n# ==========================================\ntest/test_speed128: test/test_speed.c test/speed_print.c test/speed_print.h \\\n  test/cpucycles.c test/cpucycles.h  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=128 \\\n\t  -o $@ $< test/speed_print.c test/cpucycles.c  $(SOURCES)\n\ntest/test_speed256: test/test_speed.c test/speed_print.c test/speed_print.h \\\n  test/cpucycles.c test/cpucycles.h  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=256 \\\n\t  -o $@ $< test/speed_print.c test/cpucycles.c  $(SOURCES)\n\ntest/test_speed384: test/test_speed.c test/speed_print.c test/speed_print.h \\\n  test/cpucycles.c test/cpucycles.h $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=384 \\\n\t  -o $@ $< test/speed_print.c test/cpucycles.c $(SOURCES)\n\ntest/test_speed512: test/test_speed.c test/speed_print.c test/speed_print.h \\\n  test/cpucycles.c test/cpucycles.h  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=512 \\\n\t  -o $@ $< test/speed_print.c test/cpucycles.c  $(SOURCES)\n\ntest/test_mul: test/test_mul.c  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -UDBENCH -o $@ $<  $(SOURCES)\n\n# ==========================================\n# 国密 NGCC KAT 生成测试编译\n# ==========================================\ntest/test_kat128: $(KAT_SOURCES) $(KAT_HEADERS) $(SOURCES) $(HEADERS)\n\t$(CC) $(KATFLAGS) -DCOMPASS_SIG_MODE=128 -o $@ $(KAT_SOURCES) $(SOURCES)\n\ntest/test_kat256: $(KAT_SOURCES) $(KAT_HEADERS) $(SOURCES) $(HEADERS)\n\t$(CC) $(KATFLAGS) -DCOMPASS_SIG_MODE=256 -o $@ $(KAT_SOURCES) $(SOURCES)\n\ntest/test_kat384: $(KAT_SOURCES) $(KAT_HEADERS) $(SOURCES) $(HEADERS)\n\t$(CC) $(KATFLAGS) -DCOMPASS_SIG_MODE=384 -o $@ $(KAT_SOURCES) $(SOURCES)\n\ntest/test_kat512: $(KAT_SOURCES) $(KAT_HEADERS) $(SOURCES) $(HEADERS)\n\t$(CC) $(KATFLAGS) -DCOMPASS_SIG_MODE=512 -o $@ $(KAT_SOURCES) $(SOURCES)\n\nclean:\n\trm -f *~ test/*~ *.gcno *.gcda *.lcov\n\trm -f libpqcrystals_COMPASS_SIG128_ref.so\n\trm -f libpqcrystals_COMPASS_SIG256_ref.so\n\trm -f libpqcrystals_COMPASS_SIG384_ref.so\n\trm -f libpqcrystals_COMPASS_SIG512_ref.so\n\trm -f test/test_COMPASS_SIG_*\n\trm -f test/test_speed*\n\trm -f test/test_mul\n\trm -f test/test_kat*\n\trm -rf output/"
+  },
+  {
+    "id": "compass-sig-384-shake",
+    "base_id": "compass-sig-128-shake",
+    "family": "COMPASS-SIG",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation",
+    "parameter_set": "COMPASS-SIG-384",
+    "parameter_defines": {
+      "COMPASS_SIG_MODE": "384"
+    },
+    "source_parameter_evidence": {
+      "archive_member": "Implementations/Reference_Implementation/config.h",
+      "parameter_definition": "COMPASS_SIG_MODE=384"
+    },
+    "archive": "downloads/COMPASS-SIG.zip",
+    "archive_sha256": "ce88066506fe9b58c300b3ca51462c7a8350484d88ad5b8a9c9f17b5152ca820",
+    "makefile": "CC ?= /usr/bin/cc\nCFLAGS += -Wall -Wextra -Wpedantic -Wmissing-prototypes -Wredundant-decls \\\n  -Wshadow -Wvla -Wpointer-arith -O3 -fomit-frame-pointer\n\n# KATFLAGS 替代了原来的 NISTFLAGS，不需要再链接 -lcrypto (OpenSSL)\nKATFLAGS += -Wno-unused-result -O3 -fomit-frame-pointer\n\n# 1. 更新底层源文件：加入了 drng.c 和 auxfunc.c，保留了你包装好的 symmetric-shake.c\nSOURCES = sign.c packing.c polyvec.c poly.c ntt.c reduce.c rounding.c \\\n          symmetric-shake.c drng.c auxfunc.c fips202.c randombytes.c\nHEADERS = config.h params.h api.h sign.h packing.h polyvec.h poly.h ntt.h \\\n          reduce.h rounding.h symmetric.h drng.h auxfunc.h fips202.h randombytes.h\n\n# 2. 官方 KAT 测试代码源文件\nKAT_SOURCES = KAT_SIG.c SIG_AlgorithmInstance.c\nKAT_HEADERS = SIG_AlgorithmInstance.h\n\n.PHONY: all speed shared clean kat\n\nall: \\\n  test/test_COMPASS_SIG_128 \\\n  test/test_COMPASS_SIG_256 \\\n  test/test_COMPASS_SIG_384 \\\n  test/test_COMPASS_SIG_512\n\n# 3. 将 nistkat 替换为国密要求的 kat\nkat: \\\n  test/test_kat128 \\\n  test/test_kat256 \\\n  test/test_kat384 \\\n  test/test_kat512\n\nspeed: \\\n  test/test_mul \\\n  test/test_speed128 \\\n  test/test_speed256 \\\n  test/test_speed384 \\\n  test/test_speed512 \\\n\nshared: \\\n  libpqcrystals_COMPASS_SIG128_ref.so \\\n  libpqcrystals_COMPASS_SIG256_ref.so \\\n  libpqcrystals_COMPASS_SIG384_ref.so \\\n  libpqcrystals_COMPASS_SIG512_ref.so \\\n\n# ==========================================\n# 动态库编译 (移除了旧的 fips202)\n# ==========================================\nlibpqcrystals_COMPASS_SIG128_ref.so: $(SOURCES) $(HEADERS)\n\t$(CC) -shared -fPIC $(CFLAGS) -DCOMPASS_SIG_MODE=128 -o $@ $(SOURCES)\n\nlibpqcrystals_COMPASS_SIG256_ref.so: $(SOURCES) $(HEADERS)\n\t$(CC) -shared -fPIC $(CFLAGS) -DCOMPASS_SIG_MODE=256 -o $@ $(SOURCES)\n\nlibpqcrystals_COMPASS_SIG384_ref.so: $(SOURCES) $(HEADERS)\n\t$(CC) -shared -fPIC $(CFLAGS) -DCOMPASS_SIG_MODE=384 -o $@ $(SOURCES)\n\nlibpqcrystals_COMPASS_SIG512_ref.so: $(SOURCES) $(HEADERS)\n\t$(CC) -shared -fPIC $(CFLAGS) -DCOMPASS_SIG_MODE=512 -o $@ $(SOURCES)\n\n# ==========================================\n# 普通正确性测试编译\n# ==========================================\ntest/test_COMPASS_SIG_128: test/test_COMPASS_SIG.c  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=128 -o $@ $<  $(SOURCES)\n\ntest/test_COMPASS_SIG_256: test/test_COMPASS_SIG.c  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=256 -o $@ $<  $(SOURCES)\n\ntest/test_COMPASS_SIG_384: test/test_COMPASS_SIG.c  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=384 -o $@ $<  $(SOURCES)\n\ntest/test_COMPASS_SIG_512: test/test_COMPASS_SIG.c $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=512 -o $@ $<  $(SOURCES)\n\n# ==========================================\n# 速度测试编译\n# ==========================================\ntest/test_speed128: test/test_speed.c test/speed_print.c test/speed_print.h \\\n  test/cpucycles.c test/cpucycles.h  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=128 \\\n\t  -o $@ $< test/speed_print.c test/cpucycles.c  $(SOURCES)\n\ntest/test_speed256: test/test_speed.c test/speed_print.c test/speed_print.h \\\n  test/cpucycles.c test/cpucycles.h  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=256 \\\n\t  -o $@ $< test/speed_print.c test/cpucycles.c  $(SOURCES)\n\ntest/test_speed384: test/test_speed.c test/speed_print.c test/speed_print.h \\\n  test/cpucycles.c test/cpucycles.h $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=384 \\\n\t  -o $@ $< test/speed_print.c test/cpucycles.c $(SOURCES)\n\ntest/test_speed512: test/test_speed.c test/speed_print.c test/speed_print.h \\\n  test/cpucycles.c test/cpucycles.h  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=512 \\\n\t  -o $@ $< test/speed_print.c test/cpucycles.c  $(SOURCES)\n\ntest/test_mul: test/test_mul.c  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -UDBENCH -o $@ $<  $(SOURCES)\n\n# ==========================================\n# 国密 NGCC KAT 生成测试编译\n# ==========================================\ntest/test_kat128: $(KAT_SOURCES) $(KAT_HEADERS) $(SOURCES) $(HEADERS)\n\t$(CC) $(KATFLAGS) -DCOMPASS_SIG_MODE=128 -o $@ $(KAT_SOURCES) $(SOURCES)\n\ntest/test_kat256: $(KAT_SOURCES) $(KAT_HEADERS) $(SOURCES) $(HEADERS)\n\t$(CC) $(KATFLAGS) -DCOMPASS_SIG_MODE=256 -o $@ $(KAT_SOURCES) $(SOURCES)\n\ntest/test_kat384: $(KAT_SOURCES) $(KAT_HEADERS) $(SOURCES) $(HEADERS)\n\t$(CC) $(KATFLAGS) -DCOMPASS_SIG_MODE=384 -o $@ $(KAT_SOURCES) $(SOURCES)\n\ntest/test_kat512: $(KAT_SOURCES) $(KAT_HEADERS) $(SOURCES) $(HEADERS)\n\t$(CC) $(KATFLAGS) -DCOMPASS_SIG_MODE=512 -o $@ $(KAT_SOURCES) $(SOURCES)\n\nclean:\n\trm -f *~ test/*~ *.gcno *.gcda *.lcov\n\trm -f libpqcrystals_COMPASS_SIG128_ref.so\n\trm -f libpqcrystals_COMPASS_SIG256_ref.so\n\trm -f libpqcrystals_COMPASS_SIG384_ref.so\n\trm -f libpqcrystals_COMPASS_SIG512_ref.so\n\trm -f test/test_COMPASS_SIG_*\n\trm -f test/test_speed*\n\trm -f test/test_mul\n\trm -f test/test_kat*\n\trm -rf output/"
+  },
+  {
+    "id": "compass-sig-512-shake",
+    "base_id": "compass-sig-128-shake",
+    "family": "COMPASS-SIG",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation",
+    "parameter_set": "COMPASS-SIG-512",
+    "parameter_defines": {
+      "COMPASS_SIG_MODE": "512"
+    },
+    "source_parameter_evidence": {
+      "archive_member": "Implementations/Reference_Implementation/config.h",
+      "parameter_definition": "COMPASS_SIG_MODE=512"
+    },
+    "archive": "downloads/COMPASS-SIG.zip",
+    "archive_sha256": "ce88066506fe9b58c300b3ca51462c7a8350484d88ad5b8a9c9f17b5152ca820",
+    "makefile": "CC ?= /usr/bin/cc\nCFLAGS += -Wall -Wextra -Wpedantic -Wmissing-prototypes -Wredundant-decls \\\n  -Wshadow -Wvla -Wpointer-arith -O3 -fomit-frame-pointer\n\n# KATFLAGS 替代了原来的 NISTFLAGS，不需要再链接 -lcrypto (OpenSSL)\nKATFLAGS += -Wno-unused-result -O3 -fomit-frame-pointer\n\n# 1. 更新底层源文件：加入了 drng.c 和 auxfunc.c，保留了你包装好的 symmetric-shake.c\nSOURCES = sign.c packing.c polyvec.c poly.c ntt.c reduce.c rounding.c \\\n          symmetric-shake.c drng.c auxfunc.c fips202.c randombytes.c\nHEADERS = config.h params.h api.h sign.h packing.h polyvec.h poly.h ntt.h \\\n          reduce.h rounding.h symmetric.h drng.h auxfunc.h fips202.h randombytes.h\n\n# 2. 官方 KAT 测试代码源文件\nKAT_SOURCES = KAT_SIG.c SIG_AlgorithmInstance.c\nKAT_HEADERS = SIG_AlgorithmInstance.h\n\n.PHONY: all speed shared clean kat\n\nall: \\\n  test/test_COMPASS_SIG_128 \\\n  test/test_COMPASS_SIG_256 \\\n  test/test_COMPASS_SIG_384 \\\n  test/test_COMPASS_SIG_512\n\n# 3. 将 nistkat 替换为国密要求的 kat\nkat: \\\n  test/test_kat128 \\\n  test/test_kat256 \\\n  test/test_kat384 \\\n  test/test_kat512\n\nspeed: \\\n  test/test_mul \\\n  test/test_speed128 \\\n  test/test_speed256 \\\n  test/test_speed384 \\\n  test/test_speed512 \\\n\nshared: \\\n  libpqcrystals_COMPASS_SIG128_ref.so \\\n  libpqcrystals_COMPASS_SIG256_ref.so \\\n  libpqcrystals_COMPASS_SIG384_ref.so \\\n  libpqcrystals_COMPASS_SIG512_ref.so \\\n\n# ==========================================\n# 动态库编译 (移除了旧的 fips202)\n# ==========================================\nlibpqcrystals_COMPASS_SIG128_ref.so: $(SOURCES) $(HEADERS)\n\t$(CC) -shared -fPIC $(CFLAGS) -DCOMPASS_SIG_MODE=128 -o $@ $(SOURCES)\n\nlibpqcrystals_COMPASS_SIG256_ref.so: $(SOURCES) $(HEADERS)\n\t$(CC) -shared -fPIC $(CFLAGS) -DCOMPASS_SIG_MODE=256 -o $@ $(SOURCES)\n\nlibpqcrystals_COMPASS_SIG384_ref.so: $(SOURCES) $(HEADERS)\n\t$(CC) -shared -fPIC $(CFLAGS) -DCOMPASS_SIG_MODE=384 -o $@ $(SOURCES)\n\nlibpqcrystals_COMPASS_SIG512_ref.so: $(SOURCES) $(HEADERS)\n\t$(CC) -shared -fPIC $(CFLAGS) -DCOMPASS_SIG_MODE=512 -o $@ $(SOURCES)\n\n# ==========================================\n# 普通正确性测试编译\n# ==========================================\ntest/test_COMPASS_SIG_128: test/test_COMPASS_SIG.c  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=128 -o $@ $<  $(SOURCES)\n\ntest/test_COMPASS_SIG_256: test/test_COMPASS_SIG.c  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=256 -o $@ $<  $(SOURCES)\n\ntest/test_COMPASS_SIG_384: test/test_COMPASS_SIG.c  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=384 -o $@ $<  $(SOURCES)\n\ntest/test_COMPASS_SIG_512: test/test_COMPASS_SIG.c $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=512 -o $@ $<  $(SOURCES)\n\n# ==========================================\n# 速度测试编译\n# ==========================================\ntest/test_speed128: test/test_speed.c test/speed_print.c test/speed_print.h \\\n  test/cpucycles.c test/cpucycles.h  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=128 \\\n\t  -o $@ $< test/speed_print.c test/cpucycles.c  $(SOURCES)\n\ntest/test_speed256: test/test_speed.c test/speed_print.c test/speed_print.h \\\n  test/cpucycles.c test/cpucycles.h  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=256 \\\n\t  -o $@ $< test/speed_print.c test/cpucycles.c  $(SOURCES)\n\ntest/test_speed384: test/test_speed.c test/speed_print.c test/speed_print.h \\\n  test/cpucycles.c test/cpucycles.h $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=384 \\\n\t  -o $@ $< test/speed_print.c test/cpucycles.c $(SOURCES)\n\ntest/test_speed512: test/test_speed.c test/speed_print.c test/speed_print.h \\\n  test/cpucycles.c test/cpucycles.h  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -DCOMPASS_SIG_MODE=512 \\\n\t  -o $@ $< test/speed_print.c test/cpucycles.c  $(SOURCES)\n\ntest/test_mul: test/test_mul.c  $(SOURCES) $(HEADERS)\n\t$(CC) $(CFLAGS) -UDBENCH -o $@ $<  $(SOURCES)\n\n# ==========================================\n# 国密 NGCC KAT 生成测试编译\n# ==========================================\ntest/test_kat128: $(KAT_SOURCES) $(KAT_HEADERS) $(SOURCES) $(HEADERS)\n\t$(CC) $(KATFLAGS) -DCOMPASS_SIG_MODE=128 -o $@ $(KAT_SOURCES) $(SOURCES)\n\ntest/test_kat256: $(KAT_SOURCES) $(KAT_HEADERS) $(SOURCES) $(HEADERS)\n\t$(CC) $(KATFLAGS) -DCOMPASS_SIG_MODE=256 -o $@ $(KAT_SOURCES) $(SOURCES)\n\ntest/test_kat384: $(KAT_SOURCES) $(KAT_HEADERS) $(SOURCES) $(HEADERS)\n\t$(CC) $(KATFLAGS) -DCOMPASS_SIG_MODE=384 -o $@ $(KAT_SOURCES) $(SOURCES)\n\ntest/test_kat512: $(KAT_SOURCES) $(KAT_HEADERS) $(SOURCES) $(HEADERS)\n\t$(CC) $(KATFLAGS) -DCOMPASS_SIG_MODE=512 -o $@ $(KAT_SOURCES) $(SOURCES)\n\nclean:\n\trm -f *~ test/*~ *.gcno *.gcda *.lcov\n\trm -f libpqcrystals_COMPASS_SIG128_ref.so\n\trm -f libpqcrystals_COMPASS_SIG256_ref.so\n\trm -f libpqcrystals_COMPASS_SIG384_ref.so\n\trm -f libpqcrystals_COMPASS_SIG512_ref.so\n\trm -f test/test_COMPASS_SIG_*\n\trm -f test/test_speed*\n\trm -f test/test_mul\n\trm -f test/test_kat*\n\trm -rf output/"
+  },
+  {
+    "id": "darts-128-shake",
+    "parameter_set": "128-shake",
+    "base_id": "darts-128-shake",
+    "family": "DARTS",
+    "kind": "signature",
+    "reference_path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS128",
+    "archive": "downloads/DARTS.zip",
+    "archive_sha256": "1846cfe63f0cef83e2e0ca21f5dcadce3c4b16da33713957be6d156e2a9e6e95",
+    "makefile": "CC ?= /usr/bin/cc\n#CFLAGS += -Wall -Wextra -Wpedantic -Wmissing-prototypes -Wredundant-decls \\\n  -Wshadow -Wvla -Wpointer-arith -O3 -march=native -mtune=native -std=c99\n\nCFLAGS += -Wall -Wextra -Wpedantic -Wmissing-prototypes -Wredundant-decls \\\n  -Wshadow -Wvla -Wpointer-arith -O3 -march=native -mtune=native -std=gnu99\nNISTFLAGS += -Wno-unused-result -O3\n\nBIN_DIR = bin\n\n.PHONY: all speed test clean\n\n# Default target - KAT testing\nall: $(BIN_DIR)/PQCgenKAT_sign\n\n# Speed benchmark\nspeed: $(BIN_DIR)/test_speed\n\n# All tests (performance and correctness)\ntest: $(BIN_DIR)/test_speed $(BIN_DIR)/test_Sign $(BIN_DIR)/test_mul\n\n$(BIN_DIR):\n\tmkdir -p $@\n\n# KAT generation\n$(BIN_DIR)/PQCgenKAT_sign: PQCgenKAT_sign.c \\\n  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c | $(BIN_DIR)\n\t$(CC) $(CFLAGS) -o $@ PQCgenKAT_sign.c \\\n\t  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n\t  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c -lcrypto\n\n# Speed benchmarking test\n$(BIN_DIR)/test_speed: test/test_speed.c test/speed_print.c test/cpucycles.c \\\n  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c | $(BIN_DIR)\n\t$(CC) $(CFLAGS) -o $@ test/test_speed.c test/speed_print.c test/cpucycles.c \\\n\t  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n\t  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c -lcrypto\n\n# Signature verification test\n$(BIN_DIR)/test_Sign: test/test_Sign.c \\\n  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c | $(BIN_DIR)\n\t$(CC) $(CFLAGS) -o $@ test/test_Sign.c \\\n\t  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n\t  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c -lcrypto\n\n# Polynomial multiplication test\n$(BIN_DIR)/test_mul: test/test_mul.c \\\n  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c | $(BIN_DIR)\n\t$(CC) $(CFLAGS) -o $@ test/test_mul.c \\\n\t  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n\t  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c -lcrypto\n\n# Shared library\nshared: $(BIN_DIR)/libsign_ref.so\n\n$(BIN_DIR)/libsign_ref.so: sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c \\\n  encoding.c polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c | $(BIN_DIR)\n\t$(CC) -shared -fPIC $(CFLAGS) -o $@ sign.c packing.c polyvec.c poly.c ntt.c \\\n\t  reduce.c sampler.c encoding.c polyfix.c polymat.c fft.c fixpoint.c \\\n\t  fips202.c symmetric-shake.c -lcrypto\n\n# Clean build artifacts\nclean:\n\t-rm -rf $(BIN_DIR)\n\t-rm -f *.o test/*.o\n\t-rm -f PQCsignKAT_*.req PQCsignKAT_*.rsp"
+  },
+  {
+    "id": "darts-darts256-1c20c8b9",
+    "parameter_set": "DARTS256",
+    "base_id": "darts-128-shake",
+    "family": "DARTS",
+    "kind": "signature",
+    "reference_path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS256",
+    "archive": "downloads/DARTS.zip",
+    "archive_sha256": "1846cfe63f0cef83e2e0ca21f5dcadce3c4b16da33713957be6d156e2a9e6e95",
+    "makefile": "CC ?= /usr/bin/cc\nCFLAGS += -Wall -Wextra -Wpedantic -Wmissing-prototypes -Wredundant-decls \\\n  -Wshadow -Wvla -Wpointer-arith -O3 -march=native -mtune=native -std=gnu99\nNISTFLAGS += -Wno-unused-result -O3\n\nBIN_DIR = bin\n\n.PHONY: all speed test clean\n\n# Default target - KAT testing\nall: $(BIN_DIR)/PQCgenKAT_sign\n\n# Speed benchmark\nspeed: $(BIN_DIR)/test_speed\n\n# All tests (performance and correctness)\ntest: $(BIN_DIR)/test_speed $(BIN_DIR)/test_Sign $(BIN_DIR)/test_mul\n\n$(BIN_DIR):\n\tmkdir -p $@\n\n# KAT generation\n$(BIN_DIR)/PQCgenKAT_sign: PQCgenKAT_sign.c \\\n  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c | $(BIN_DIR)\n\t$(CC) $(CFLAGS) -o $@ PQCgenKAT_sign.c \\\n\t  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n\t  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c -lcrypto\n\n# Speed benchmarking test\n$(BIN_DIR)/test_speed: test/test_speed.c test/speed_print.c test/cpucycles.c \\\n  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c | $(BIN_DIR)\n\t$(CC) $(CFLAGS) -o $@ test/test_speed.c test/speed_print.c test/cpucycles.c \\\n\t  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n\t  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c -lcrypto\n\n# Signature verification test\n$(BIN_DIR)/test_Sign: test/test_Sign.c \\\n  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c | $(BIN_DIR)\n\t$(CC) $(CFLAGS) -o $@ test/test_Sign.c \\\n\t  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n\t  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c -lcrypto\n\n# Polynomial multiplication test\n$(BIN_DIR)/test_mul: test/test_mul.c \\\n  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c | $(BIN_DIR)\n\t$(CC) $(CFLAGS) -o $@ test/test_mul.c \\\n\t  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n\t  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c -lcrypto\n\n# Shared library\nshared: $(BIN_DIR)/libsign_ref.so\n\n$(BIN_DIR)/libsign_ref.so: sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c \\\n  encoding.c polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c | $(BIN_DIR)\n\t$(CC) -shared -fPIC $(CFLAGS) -o $@ sign.c packing.c polyvec.c poly.c ntt.c \\\n\t  reduce.c sampler.c encoding.c polyfix.c polymat.c fft.c fixpoint.c \\\n\t  fips202.c symmetric-shake.c -lcrypto\n\n# Clean build artifacts\nclean:\n\t-rm -rf $(BIN_DIR)\n\t-rm -f *.o test/*.o\n\t-rm -f PQCsignKAT_*.req PQCsignKAT_*.rsp"
+  },
+  {
+    "id": "darts-darts512-2b4ac31e",
+    "parameter_set": "DARTS512",
+    "base_id": "darts-128-shake",
+    "family": "DARTS",
+    "kind": "signature",
+    "reference_path": "Implementations/Additional_Implementation/DARTS_FIPS202/Implementations/Reference_Implementation/DARTS512",
+    "archive": "downloads/DARTS.zip",
+    "archive_sha256": "1846cfe63f0cef83e2e0ca21f5dcadce3c4b16da33713957be6d156e2a9e6e95",
+    "makefile": "CC ?= /usr/bin/cc\nCFLAGS += -Wall -Wextra -Wpedantic -Wmissing-prototypes -Wredundant-decls \\\n  -Wshadow -Wvla -Wpointer-arith -O3 -march=native -mtune=native -std=gnu99#c99\nNISTFLAGS += -Wno-unused-result -O3\n\nBIN_DIR = bin\n\n.PHONY: all speed test clean\n\n# Default target - KAT testing\nall: $(BIN_DIR)/PQCgenKAT_sign\n\n# Speed benchmark\nspeed: $(BIN_DIR)/test_speed\n\n# All tests (performance and correctness)\ntest: $(BIN_DIR)/test_speed $(BIN_DIR)/test_Sign $(BIN_DIR)/test_mul\n\n$(BIN_DIR):\n\tmkdir -p $@\n\n# KAT generation\n$(BIN_DIR)/PQCgenKAT_sign: PQCgenKAT_sign.c \\\n  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c | $(BIN_DIR)\n\t$(CC) $(CFLAGS) -o $@ PQCgenKAT_sign.c \\\n\t  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n\t  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c -lcrypto\n\n# Speed benchmarking test\n$(BIN_DIR)/test_speed: test/test_speed.c test/speed_print.c test/cpucycles.c \\\n  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c | $(BIN_DIR)\n\t$(CC) $(CFLAGS) -o $@ test/test_speed.c test/speed_print.c test/cpucycles.c \\\n\t  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n\t  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c -lcrypto\n\n# Signature verification test\n$(BIN_DIR)/test_Sign: test/test_Sign.c \\\n  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c | $(BIN_DIR)\n\t$(CC) $(CFLAGS) -o $@ test/test_Sign.c \\\n\t  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n\t  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c -lcrypto\n\n# Polynomial multiplication test\n$(BIN_DIR)/test_mul: test/test_mul.c \\\n  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c | $(BIN_DIR)\n\t$(CC) $(CFLAGS) -o $@ test/test_mul.c \\\n\t  sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c encoding.c \\\n\t  polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c randombytes.c -lcrypto\n\n# Shared library\nshared: $(BIN_DIR)/libsign_ref.so\n\n$(BIN_DIR)/libsign_ref.so: sign.c packing.c polyvec.c poly.c ntt.c reduce.c sampler.c \\\n  encoding.c polyfix.c polymat.c fft.c fixpoint.c fips202.c symmetric-shake.c | $(BIN_DIR)\n\t$(CC) -shared -fPIC $(CFLAGS) -o $@ sign.c packing.c polyvec.c poly.c ntt.c \\\n\t  reduce.c sampler.c encoding.c polyfix.c polymat.c fft.c fixpoint.c \\\n\t  fips202.c symmetric-shake.c -lcrypto\n\n# Clean build artifacts\nclean:\n\t-rm -rf $(BIN_DIR)\n\t-rm -f *.o test/*.o\n\t-rm -f PQCsignKAT_*.req PQCsignKAT_*.rsp"
+  },
+  {
+    "id": "greatwall-128f-sha3",
+    "parameter_set": "greatwall-128f-sha3",
+    "base_id": "greatwall-128f-sha3",
+    "family": "GreatWall",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/GreatWall128f",
+    "archive": "downloads/GreatWall.zip",
+    "archive_sha256": "814cd3b977ddc0cc59828861c145580473b1a62a66da852b078edbaf689f5a8d",
+    "makefile": "CC ?= gcc\n\nCFLAGS ?= -O2 -march=x86-64 -std=c11 -Wpedantic -Wall -Wextra -Wno-missing-braces -MMD -MP -I.\nLDFLAGS ?= -O2 -march=x86-64 -lcrypto\n\nTARGET := KAT_SIG\n\nSRCS := \\\n\tKAT_SIG.c \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tapi.c \\\n\taes.c \\\n\taes_impl.c \\\n\tblock.c \\\n\tblock_impl.c \\\n\tfaest.c \\\n\tgreatwall.c \\\n\tgreatwall-128-matrix.c \\\n\tgreatwall_impl.c \\\n\thash.c \\\n\tKeccakHash.c \\\n\tKeccakP-1600-reference.c \\\n\tKeccakSponge.c \\\n\towf_proof.c \\\n\tpolynomials.c \\\n\tpolynomials_impl.c \\\n\tprgs.c \\\n\tquicksilver.c \\\n\trandomness_randombytes.c \\\n\tsmall_vole.c \\\n\ttranspose.c \\\n\tuniversal_hash.c \\\n\tutil.c \\\n\tvector_com.c \\\n\tvole_check.c \\\n\tvole_commit.c\n\nOBJS := $(SRCS:.c=.o)\nDEPS := $(SRCS:.c=.d)\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) -o $@ $^ $(LDFLAGS)\n\n%.o: %.c Makefile\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nclean:\n\trm -f *.o *.d $(TARGET) bench_sig\n\trm -rf output\n\n-include $(DEPS)\n\n.PHONY: all clean\n"
+  },
+  {
+    "id": "greatwall-greatwall128s",
+    "parameter_set": "GreatWall128s",
+    "base_id": "greatwall-128f-sha3",
+    "family": "GreatWall",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/GreatWall128s",
+    "archive": "downloads/GreatWall.zip",
+    "archive_sha256": "814cd3b977ddc0cc59828861c145580473b1a62a66da852b078edbaf689f5a8d",
+    "makefile": "CC ?= gcc\n\nCFLAGS ?= -O2 -march=x86-64 -std=c11 -Wpedantic -Wall -Wextra -Wno-missing-braces -MMD -MP -I.\nLDFLAGS ?= -O2 -march=x86-64 -lcrypto\n\nTARGET := KAT_SIG\n\nSRCS := \\\n\tKAT_SIG.c \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tapi.c \\\n\taes.c \\\n\taes_impl.c \\\n\tblock.c \\\n\tblock_impl.c \\\n\tfaest.c \\\n\tgreatwall.c \\\n\tgreatwall-128-matrix.c \\\n\tgreatwall_impl.c \\\n\thash.c \\\n\tKeccakHash.c \\\n\tKeccakP-1600-reference.c \\\n\tKeccakSponge.c \\\n\towf_proof.c \\\n\tpolynomials.c \\\n\tpolynomials_impl.c \\\n\tprgs.c \\\n\tquicksilver.c \\\n\trandomness_randombytes.c \\\n\tsmall_vole.c \\\n\ttranspose.c \\\n\tuniversal_hash.c \\\n\tutil.c \\\n\tvector_com.c \\\n\tvole_check.c \\\n\tvole_commit.c\n\nOBJS := $(SRCS:.c=.o)\nDEPS := $(SRCS:.c=.d)\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) -o $@ $^ $(LDFLAGS)\n\n%.o: %.c Makefile\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nclean:\n\trm -f *.o *.d $(TARGET) bench_sig\n\trm -rf output\n\n-include $(DEPS)\n\n.PHONY: all clean\n"
+  },
+  {
+    "id": "greatwall-greatwall192f",
+    "parameter_set": "GreatWall192f",
+    "base_id": "greatwall-128f-sha3",
+    "family": "GreatWall",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/GreatWall192f",
+    "archive": "downloads/GreatWall.zip",
+    "archive_sha256": "814cd3b977ddc0cc59828861c145580473b1a62a66da852b078edbaf689f5a8d",
+    "makefile": "CC ?= gcc\n\nCFLAGS ?= -O2 -march=x86-64 -std=c11 -Wpedantic -Wall -Wextra -Wno-missing-braces -MMD -MP -I.\nLDFLAGS ?= -O2 -march=x86-64 -lcrypto\n\nTARGET := KAT_SIG\n\nSRCS := \\\n\tKAT_SIG.c \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tapi.c \\\n\taes.c \\\n\taes_impl.c \\\n\tblock.c \\\n\tblock_impl.c \\\n\tfaest.c \\\n\tgreatwall.c \\\n\tgreatwall-192-matrix.c \\\n\tgreatwall_impl.c \\\n\thash.c \\\n\tKeccakHash.c \\\n\tKeccakP-1600-reference.c \\\n\tKeccakSponge.c \\\n\towf_proof.c \\\n\tpolynomials.c \\\n\tpolynomials_impl.c \\\n\tprgs.c \\\n\tquicksilver.c \\\n\trandomness_randombytes.c \\\n\tsmall_vole.c \\\n\ttranspose.c \\\n\tuniversal_hash.c \\\n\tutil.c \\\n\tvector_com.c \\\n\tvole_check.c \\\n\tvole_commit.c\n\nOBJS := $(SRCS:.c=.o)\nDEPS := $(SRCS:.c=.d)\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) -o $@ $^ $(LDFLAGS)\n\n%.o: %.c Makefile\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nclean:\n\trm -f *.o *.d $(TARGET) bench_sig\n\trm -rf output\n\n-include $(DEPS)\n\n.PHONY: all clean\n"
+  },
+  {
+    "id": "greatwall-greatwall192s",
+    "parameter_set": "GreatWall192s",
+    "base_id": "greatwall-128f-sha3",
+    "family": "GreatWall",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/GreatWall192s",
+    "archive": "downloads/GreatWall.zip",
+    "archive_sha256": "814cd3b977ddc0cc59828861c145580473b1a62a66da852b078edbaf689f5a8d",
+    "makefile": "CC ?= gcc\n\nCFLAGS ?= -O2 -march=x86-64 -std=c11 -Wpedantic -Wall -Wextra -Wno-missing-braces -MMD -MP -I.\nLDFLAGS ?= -O2 -march=x86-64 -lcrypto\n\nTARGET := KAT_SIG\n\nSRCS := \\\n\tKAT_SIG.c \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tapi.c \\\n\taes.c \\\n\taes_impl.c \\\n\tblock.c \\\n\tblock_impl.c \\\n\tfaest.c \\\n\tgreatwall.c \\\n\tgreatwall-192-matrix.c \\\n\tgreatwall_impl.c \\\n\thash.c \\\n\tKeccakHash.c \\\n\tKeccakP-1600-reference.c \\\n\tKeccakSponge.c \\\n\towf_proof.c \\\n\tpolynomials.c \\\n\tpolynomials_impl.c \\\n\tprgs.c \\\n\tquicksilver.c \\\n\trandomness_randombytes.c \\\n\tsmall_vole.c \\\n\ttranspose.c \\\n\tuniversal_hash.c \\\n\tutil.c \\\n\tvector_com.c \\\n\tvole_check.c \\\n\tvole_commit.c\n\nOBJS := $(SRCS:.c=.o)\nDEPS := $(SRCS:.c=.d)\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) -o $@ $^ $(LDFLAGS)\n\n%.o: %.c Makefile\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nclean:\n\trm -f *.o *.d $(TARGET) bench_sig\n\trm -rf output\n\n-include $(DEPS)\n\n.PHONY: all clean\n"
+  },
+  {
+    "id": "greatwall-greatwall256f",
+    "parameter_set": "GreatWall256f",
+    "base_id": "greatwall-128f-sha3",
+    "family": "GreatWall",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/GreatWall256f",
+    "archive": "downloads/GreatWall.zip",
+    "archive_sha256": "814cd3b977ddc0cc59828861c145580473b1a62a66da852b078edbaf689f5a8d",
+    "makefile": "CC ?= gcc\n\nCFLAGS ?= -O2 -march=x86-64 -std=c11 -Wpedantic -Wall -Wextra -Wno-missing-braces -MMD -MP -I.\nLDFLAGS ?= -O2 -march=x86-64 -lcrypto\n\nTARGET := KAT_SIG\n\nSRCS := \\\n\tKAT_SIG.c \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tapi.c \\\n\taes.c \\\n\taes_impl.c \\\n\tblock.c \\\n\tblock_impl.c \\\n\tfaest.c \\\n\tgreatwall.c \\\n\tgreatwall-256-matrix.c \\\n\tgreatwall_impl.c \\\n\thash.c \\\n\tKeccakHash.c \\\n\tKeccakP-1600-reference.c \\\n\tKeccakSponge.c \\\n\towf_proof.c \\\n\tpolynomials.c \\\n\tpolynomials_impl.c \\\n\tprgs.c \\\n\tquicksilver.c \\\n\trandomness_randombytes.c \\\n\tsmall_vole.c \\\n\ttranspose.c \\\n\tuniversal_hash.c \\\n\tutil.c \\\n\tvector_com.c \\\n\tvole_check.c \\\n\tvole_commit.c\n\nOBJS := $(SRCS:.c=.o)\nDEPS := $(SRCS:.c=.d)\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) -o $@ $^ $(LDFLAGS)\n\n%.o: %.c Makefile\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nclean:\n\trm -f *.o *.d $(TARGET) bench_sig\n\trm -rf output\n\n-include $(DEPS)\n\n.PHONY: all clean\n"
+  },
+  {
+    "id": "greatwall-greatwall256s",
+    "parameter_set": "GreatWall256s",
+    "base_id": "greatwall-128f-sha3",
+    "family": "GreatWall",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/GreatWall256s",
+    "archive": "downloads/GreatWall.zip",
+    "archive_sha256": "814cd3b977ddc0cc59828861c145580473b1a62a66da852b078edbaf689f5a8d",
+    "makefile": "CC ?= gcc\n\nCFLAGS ?= -O2 -march=x86-64 -std=c11 -Wpedantic -Wall -Wextra -Wno-missing-braces -MMD -MP -I.\nLDFLAGS ?= -O2 -march=x86-64 -lcrypto\n\nTARGET := KAT_SIG\n\nSRCS := \\\n\tKAT_SIG.c \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tapi.c \\\n\taes.c \\\n\taes_impl.c \\\n\tblock.c \\\n\tblock_impl.c \\\n\tfaest.c \\\n\tgreatwall.c \\\n\tgreatwall-256-matrix.c \\\n\tgreatwall_impl.c \\\n\thash.c \\\n\tKeccakHash.c \\\n\tKeccakP-1600-reference.c \\\n\tKeccakSponge.c \\\n\towf_proof.c \\\n\tpolynomials.c \\\n\tpolynomials_impl.c \\\n\tprgs.c \\\n\tquicksilver.c \\\n\trandomness_randombytes.c \\\n\tsmall_vole.c \\\n\ttranspose.c \\\n\tuniversal_hash.c \\\n\tutil.c \\\n\tvector_com.c \\\n\tvole_check.c \\\n\tvole_commit.c\n\nOBJS := $(SRCS:.c=.o)\nDEPS := $(SRCS:.c=.d)\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) -o $@ $^ $(LDFLAGS)\n\n%.o: %.c Makefile\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nclean:\n\trm -f *.o *.d $(TARGET) bench_sig\n\trm -rf output\n\n-include $(DEPS)\n\n.PHONY: all clean\n"
+  },
+  {
+    "id": "greatwall-greatwall512f",
+    "parameter_set": "GreatWall512f",
+    "base_id": "greatwall-128f-sha3",
+    "family": "GreatWall",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/GreatWall512f",
+    "archive": "downloads/GreatWall.zip",
+    "archive_sha256": "814cd3b977ddc0cc59828861c145580473b1a62a66da852b078edbaf689f5a8d",
+    "makefile": "CC ?= gcc\n\nCFLAGS ?= -O2 -march=x86-64 -std=c11 -Wpedantic -Wall -Wextra -Wno-missing-braces -MMD -MP -I.\nLDFLAGS ?= -O2 -march=x86-64 -lcrypto\n\nTARGET := KAT_SIG\n\nSRCS := \\\n\tKAT_SIG.c \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tapi.c \\\n\taes.c \\\n\taes_impl.c \\\n\tblock.c \\\n\tblock_impl.c \\\n\tfaest.c \\\n\tgreatwall.c \\\n\tgreatwall-512-matrix.c \\\n\tgreatwall_impl.c \\\n\thash.c \\\n\tKeccakHash.c \\\n\tKeccakP-1600-reference.c \\\n\tKeccakSponge.c \\\n\towf_proof.c \\\n\tpolynomials.c \\\n\tpolynomials_impl.c \\\n\tprgs.c \\\n\tquicksilver.c \\\n\trandomness_randombytes.c \\\n\tsmall_vole.c \\\n\ttranspose.c \\\n\tuniversal_hash.c \\\n\tutil.c \\\n\tvector_com.c \\\n\tvole_check.c \\\n\tvole_commit.c\n\nOBJS := $(SRCS:.c=.o)\nDEPS := $(SRCS:.c=.d)\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) -o $@ $^ $(LDFLAGS)\n\n%.o: %.c Makefile\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nclean:\n\trm -f *.o *.d $(TARGET) bench_sig\n\trm -rf output\n\n-include $(DEPS)\n\n.PHONY: all clean\n"
+  },
+  {
+    "id": "greatwall-greatwall512s",
+    "parameter_set": "GreatWall512s",
+    "base_id": "greatwall-128f-sha3",
+    "family": "GreatWall",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/GreatWall512s",
+    "archive": "downloads/GreatWall.zip",
+    "archive_sha256": "814cd3b977ddc0cc59828861c145580473b1a62a66da852b078edbaf689f5a8d",
+    "makefile": "CC ?= gcc\n\nCFLAGS ?= -O2 -march=x86-64 -std=c11 -Wpedantic -Wall -Wextra -Wno-missing-braces -MMD -MP -I.\nLDFLAGS ?= -O2 -march=x86-64 -lcrypto\n\nTARGET := KAT_SIG\n\nSRCS := \\\n\tKAT_SIG.c \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tapi.c \\\n\taes.c \\\n\taes_impl.c \\\n\tblock.c \\\n\tblock_impl.c \\\n\tfaest.c \\\n\tgreatwall.c \\\n\tgreatwall-512-matrix.c \\\n\tgreatwall_impl.c \\\n\thash.c \\\n\tKeccakHash.c \\\n\tKeccakP-1600-reference.c \\\n\tKeccakSponge.c \\\n\towf_proof.c \\\n\tpolynomials.c \\\n\tpolynomials_impl.c \\\n\tprgs.c \\\n\tquicksilver.c \\\n\trandomness_randombytes.c \\\n\tsmall_vole.c \\\n\ttranspose.c \\\n\tuniversal_hash.c \\\n\tutil.c \\\n\tvector_com.c \\\n\tvole_check.c \\\n\tvole_commit.c\n\nOBJS := $(SRCS:.c=.o)\nDEPS := $(SRCS:.c=.d)\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) -o $@ $^ $(LDFLAGS)\n\n%.o: %.c Makefile\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nclean:\n\trm -f *.o *.d $(TARGET) bench_sig\n\trm -rf output\n\n-include $(DEPS)\n\n.PHONY: all clean\n"
+  },
+  {
+    "id": "lynxer-160f-shake",
+    "parameter_set": "lynxer-160f-shake",
+    "base_id": "lynxer-160f-shake",
+    "family": "Lynxer",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/Lynxer-160f",
+    "archive": "downloads/Lynxer.zip",
+    "archive_sha256": "34d863f7df8979c4a5e27fcfe657ed54e81905115c0afc8ef749f50af432f928",
+    "makefile": "# Makefile for Lynxer-160f\n# NGCC Reference Implementation\n#\n# XOF selection:\n#   make           — SM3-based pseudoXOF (default, NGCC auxiliary function)\n#   make XOF=SHAKE  — SHAKE/Keccak\n\nCC ?= cc\nCFLAGS ?= -O3 -march=native\nCFLAGS += -std=c99 -Wall -Wextra -Wpedantic\n\n# XOF backend selection\nXOF ?= PSEUDO\nifeq ($(XOF),PSEUDO)\n  CFLAGS += -DXOF_PSEUDO\nelse\n  CFLAGS += -DWITH_KECCAK_X4\n  CFLAGS += -Isha3 -Isha3/opt64\n  SHA3_SRCS = \\\n    sha3/KeccakHash.c \\\n  sha3/KeccakHashtimes4.c \\\n  sha3/KeccakSponge.c \\\n  sha3/KeccakSpongetimes4.c \\\n  sha3/opt64/KeccakP-1600-opt64.c \\\n  sha3/opt64/KeccakP-1600-times4-on1.c\nendif\n\nCFLAGS += -I.\n\nSRCS = \\\n  bavc.c \\\n  drng.c \\\n  enc.c \\\n  prg.c \\\n  fields.c \\\n  instances.c \\\n  lynx_matrices.c \\\n  quicksilver.c \\\n  owf.c \\\n  random_oracle.c \\\n  tccr.c \\\n  universal_hashing.c \\\n  utils.c \\\n  voleith_impl.c \\\n  vole.c \\\n  auxfunc.c \\\n  $(SHA3_SRCS) \\\n  SIG_AlgorithmInstance.c \\\n  KAT_SIG.c\n\nOBJS = $(SRCS:.c=.o)\n\nTARGET = KAT_SIG\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(CFLAGS) -o $@ $^\n\n%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nkat: $(TARGET)\n\t./$(TARGET)\n\nclean:\n\trm -f $(OBJS) $(TARGET)\n\trm -rf output\n\n.PHONY: all kat clean\n"
+  },
+  {
+    "id": "lynxer-lynxer-160s",
+    "parameter_set": "Lynxer-160s",
+    "base_id": "lynxer-160f-shake",
+    "family": "Lynxer",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/Lynxer-160s",
+    "archive": "downloads/Lynxer.zip",
+    "archive_sha256": "34d863f7df8979c4a5e27fcfe657ed54e81905115c0afc8ef749f50af432f928",
+    "makefile": "# Makefile for Lynxer-160s\n# NGCC Reference Implementation\n#\n# XOF selection:\n#   make           — SM3-based pseudoXOF (default, NGCC auxiliary function)\n#   make XOF=SHAKE  — SHAKE/Keccak\n\nCC ?= cc\nCFLAGS ?= -O3 -march=native\nCFLAGS += -std=c99 -Wall -Wextra -Wpedantic\n\n# XOF backend selection\nXOF ?= PSEUDO\nifeq ($(XOF),PSEUDO)\n  CFLAGS += -DXOF_PSEUDO\nelse\n  CFLAGS += -DWITH_KECCAK_X4\n  CFLAGS += -Isha3 -Isha3/opt64\n  SHA3_SRCS = \\\n    sha3/KeccakHash.c \\\n  sha3/KeccakHashtimes4.c \\\n  sha3/KeccakSponge.c \\\n  sha3/KeccakSpongetimes4.c \\\n  sha3/opt64/KeccakP-1600-opt64.c \\\n  sha3/opt64/KeccakP-1600-times4-on1.c\nendif\n\nCFLAGS += -I.\n\nSRCS = \\\n  bavc.c \\\n  drng.c \\\n  enc.c \\\n  prg.c \\\n  fields.c \\\n  instances.c \\\n  lynx_matrices.c \\\n  quicksilver.c \\\n  owf.c \\\n  random_oracle.c \\\n  tccr.c \\\n  universal_hashing.c \\\n  utils.c \\\n  voleith_impl.c \\\n  vole.c \\\n  auxfunc.c \\\n  $(SHA3_SRCS) \\\n  SIG_AlgorithmInstance.c \\\n  KAT_SIG.c\n\nOBJS = $(SRCS:.c=.o)\n\nTARGET = KAT_SIG\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(CFLAGS) -o $@ $^\n\n%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nkat: $(TARGET)\n\t./$(TARGET)\n\nclean:\n\trm -f $(OBJS) $(TARGET)\n\trm -rf output\n\n.PHONY: all kat clean\n"
+  },
+  {
+    "id": "lynxer-lynxer-256f",
+    "parameter_set": "Lynxer-256f",
+    "base_id": "lynxer-160f-shake",
+    "family": "Lynxer",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/Lynxer-256f",
+    "archive": "downloads/Lynxer.zip",
+    "archive_sha256": "34d863f7df8979c4a5e27fcfe657ed54e81905115c0afc8ef749f50af432f928",
+    "makefile": "# Makefile for Lynxer-256f\n# NGCC Reference Implementation\n#\n# XOF selection:\n#   make           — SM3-based pseudoXOF (default, NGCC auxiliary function)\n#   make XOF=SHAKE  — SHAKE/Keccak\n\nCC ?= cc\nCFLAGS ?= -O3 -march=native\nCFLAGS += -std=c99 -Wall -Wextra -Wpedantic\n\n# XOF backend selection\nXOF ?= PSEUDO\nifeq ($(XOF),PSEUDO)\n  CFLAGS += -DXOF_PSEUDO\nelse\n  CFLAGS += -DWITH_KECCAK_X4\n  CFLAGS += -Isha3 -Isha3/opt64\n  SHA3_SRCS = \\\n    sha3/KeccakHash.c \\\n  sha3/KeccakHashtimes4.c \\\n  sha3/KeccakSponge.c \\\n  sha3/KeccakSpongetimes4.c \\\n  sha3/opt64/KeccakP-1600-opt64.c \\\n  sha3/opt64/KeccakP-1600-times4-on1.c\nendif\n\nCFLAGS += -I.\n\nSRCS = \\\n  bavc.c \\\n  drng.c \\\n  enc.c \\\n  prg.c \\\n  fields.c \\\n  instances.c \\\n  lynx_matrices.c \\\n  quicksilver.c \\\n  owf.c \\\n  random_oracle.c \\\n  tccr.c \\\n  universal_hashing.c \\\n  utils.c \\\n  voleith_impl.c \\\n  vole.c \\\n  auxfunc.c \\\n  $(SHA3_SRCS) \\\n  SIG_AlgorithmInstance.c \\\n  KAT_SIG.c\n\nOBJS = $(SRCS:.c=.o)\n\nTARGET = KAT_SIG\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(CFLAGS) -o $@ $^\n\n%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nkat: $(TARGET)\n\t./$(TARGET)\n\nclean:\n\trm -f $(OBJS) $(TARGET)\n\trm -rf output\n\n.PHONY: all kat clean\n"
+  },
+  {
+    "id": "lynxer-lynxer-256s",
+    "parameter_set": "Lynxer-256s",
+    "base_id": "lynxer-160f-shake",
+    "family": "Lynxer",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/Lynxer-256s",
+    "archive": "downloads/Lynxer.zip",
+    "archive_sha256": "34d863f7df8979c4a5e27fcfe657ed54e81905115c0afc8ef749f50af432f928",
+    "makefile": "# Makefile for Lynxer-256s\n# NGCC Reference Implementation\n#\n# XOF selection:\n#   make           — SM3-based pseudoXOF (default, NGCC auxiliary function)\n#   make XOF=SHAKE  — SHAKE/Keccak\n\nCC ?= cc\nCFLAGS ?= -O3 -march=native\nCFLAGS += -std=c99 -Wall -Wextra -Wpedantic\n\n# XOF backend selection\nXOF ?= PSEUDO\nifeq ($(XOF),PSEUDO)\n  CFLAGS += -DXOF_PSEUDO\nelse\n  CFLAGS += -DWITH_KECCAK_X4\n  CFLAGS += -Isha3 -Isha3/opt64\n  SHA3_SRCS = \\\n    sha3/KeccakHash.c \\\n  sha3/KeccakHashtimes4.c \\\n  sha3/KeccakSponge.c \\\n  sha3/KeccakSpongetimes4.c \\\n  sha3/opt64/KeccakP-1600-opt64.c \\\n  sha3/opt64/KeccakP-1600-times4-on1.c\nendif\n\nCFLAGS += -I.\n\nSRCS = \\\n  bavc.c \\\n  drng.c \\\n  enc.c \\\n  prg.c \\\n  fields.c \\\n  instances.c \\\n  lynx_matrices.c \\\n  quicksilver.c \\\n  owf.c \\\n  random_oracle.c \\\n  tccr.c \\\n  universal_hashing.c \\\n  utils.c \\\n  voleith_impl.c \\\n  vole.c \\\n  auxfunc.c \\\n  $(SHA3_SRCS) \\\n  SIG_AlgorithmInstance.c \\\n  KAT_SIG.c\n\nOBJS = $(SRCS:.c=.o)\n\nTARGET = KAT_SIG\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(CFLAGS) -o $@ $^\n\n%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nkat: $(TARGET)\n\t./$(TARGET)\n\nclean:\n\trm -f $(OBJS) $(TARGET)\n\trm -rf output\n\n.PHONY: all kat clean\n"
+  },
+  {
+    "id": "lynxer-lynxer-384f",
+    "parameter_set": "Lynxer-384f",
+    "base_id": "lynxer-160f-shake",
+    "family": "Lynxer",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/Lynxer-384f",
+    "archive": "downloads/Lynxer.zip",
+    "archive_sha256": "34d863f7df8979c4a5e27fcfe657ed54e81905115c0afc8ef749f50af432f928",
+    "makefile": "# Makefile for Lynxer-384f\n# NGCC Reference Implementation\n#\n# XOF selection:\n#   make           — SM3-based pseudoXOF (default, NGCC auxiliary function)\n#   make XOF=SHAKE  — SHAKE/Keccak\n\nCC ?= cc\nCFLAGS ?= -O3 -march=native\nCFLAGS += -std=c99 -Wall -Wextra -Wpedantic\n\n# XOF backend selection\nXOF ?= PSEUDO\nifeq ($(XOF),PSEUDO)\n  CFLAGS += -DXOF_PSEUDO\nelse\n  CFLAGS += -DWITH_KECCAK_X4\n  CFLAGS += -Isha3 -Isha3/opt64\n  SHA3_SRCS = \\\n    sha3/KeccakHash.c \\\n  sha3/KeccakHashtimes4.c \\\n  sha3/KeccakSponge.c \\\n  sha3/KeccakSpongetimes4.c \\\n  sha3/opt64/KeccakP-1600-opt64.c \\\n  sha3/opt64/KeccakP-1600-times4-on1.c\nendif\n\nCFLAGS += -I.\n\nSRCS = \\\n  bavc.c \\\n  drng.c \\\n  enc.c \\\n  prg.c \\\n  fields.c \\\n  instances.c \\\n  lynx_matrices.c \\\n  quicksilver.c \\\n  owf.c \\\n  random_oracle.c \\\n  tccr.c \\\n  universal_hashing.c \\\n  utils.c \\\n  voleith_impl.c \\\n  vole.c \\\n  auxfunc.c \\\n  $(SHA3_SRCS) \\\n  SIG_AlgorithmInstance.c \\\n  KAT_SIG.c\n\nOBJS = $(SRCS:.c=.o)\n\nTARGET = KAT_SIG\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(CFLAGS) -o $@ $^\n\n%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nkat: $(TARGET)\n\t./$(TARGET)\n\nclean:\n\trm -f $(OBJS) $(TARGET)\n\trm -rf output\n\n.PHONY: all kat clean\n"
+  },
+  {
+    "id": "lynxer-lynxer-384s",
+    "parameter_set": "Lynxer-384s",
+    "base_id": "lynxer-160f-shake",
+    "family": "Lynxer",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/Lynxer-384s",
+    "archive": "downloads/Lynxer.zip",
+    "archive_sha256": "34d863f7df8979c4a5e27fcfe657ed54e81905115c0afc8ef749f50af432f928",
+    "makefile": "# Makefile for Lynxer-384s\n# NGCC Reference Implementation\n#\n# XOF selection:\n#   make           — SM3-based pseudoXOF (default, NGCC auxiliary function)\n#   make XOF=SHAKE  — SHAKE/Keccak\n\nCC ?= cc\nCFLAGS ?= -O3 -march=native\nCFLAGS += -std=c99 -Wall -Wextra -Wpedantic\n\n# XOF backend selection\nXOF ?= PSEUDO\nifeq ($(XOF),PSEUDO)\n  CFLAGS += -DXOF_PSEUDO\nelse\n  CFLAGS += -DWITH_KECCAK_X4\n  CFLAGS += -Isha3 -Isha3/opt64\n  SHA3_SRCS = \\\n    sha3/KeccakHash.c \\\n  sha3/KeccakHashtimes4.c \\\n  sha3/KeccakSponge.c \\\n  sha3/KeccakSpongetimes4.c \\\n  sha3/opt64/KeccakP-1600-opt64.c \\\n  sha3/opt64/KeccakP-1600-times4-on1.c\nendif\n\nCFLAGS += -I.\n\nSRCS = \\\n  bavc.c \\\n  drng.c \\\n  enc.c \\\n  prg.c \\\n  fields.c \\\n  instances.c \\\n  lynx_matrices.c \\\n  quicksilver.c \\\n  owf.c \\\n  random_oracle.c \\\n  tccr.c \\\n  universal_hashing.c \\\n  utils.c \\\n  voleith_impl.c \\\n  vole.c \\\n  auxfunc.c \\\n  $(SHA3_SRCS) \\\n  SIG_AlgorithmInstance.c \\\n  KAT_SIG.c\n\nOBJS = $(SRCS:.c=.o)\n\nTARGET = KAT_SIG\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(CFLAGS) -o $@ $^\n\n%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nkat: $(TARGET)\n\t./$(TARGET)\n\nclean:\n\trm -f $(OBJS) $(TARGET)\n\trm -rf output\n\n.PHONY: all kat clean\n"
+  },
+  {
+    "id": "lynxer-lynxer-512f",
+    "parameter_set": "Lynxer-512f",
+    "base_id": "lynxer-160f-shake",
+    "family": "Lynxer",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/Lynxer-512f",
+    "archive": "downloads/Lynxer.zip",
+    "archive_sha256": "34d863f7df8979c4a5e27fcfe657ed54e81905115c0afc8ef749f50af432f928",
+    "makefile": "# Makefile for Lynxer-512f\n# NGCC Reference Implementation\n#\n# XOF selection:\n#   make           — SM3-based pseudoXOF (default, NGCC auxiliary function)\n#   make XOF=SHAKE  — SHAKE/Keccak\n\nCC ?= cc\nCFLAGS ?= -O3 -march=native\nCFLAGS += -std=c99 -Wall -Wextra -Wpedantic\n\n# XOF backend selection\nXOF ?= PSEUDO\nifeq ($(XOF),PSEUDO)\n  CFLAGS += -DXOF_PSEUDO\nelse\n  CFLAGS += -DWITH_KECCAK_X4\n  CFLAGS += -Isha3 -Isha3/opt64\n  SHA3_SRCS = \\\n    sha3/KeccakHash.c \\\n  sha3/KeccakHashtimes4.c \\\n  sha3/KeccakSponge.c \\\n  sha3/KeccakSpongetimes4.c \\\n  sha3/opt64/KeccakP-1600-opt64.c \\\n  sha3/opt64/KeccakP-1600-times4-on1.c\nendif\n\nCFLAGS += -I.\n\nSRCS = \\\n  bavc.c \\\n  drng.c \\\n  enc.c \\\n  prg.c \\\n  fields.c \\\n  instances.c \\\n  lynx_matrices.c \\\n  quicksilver.c \\\n  owf.c \\\n  random_oracle.c \\\n  tccr.c \\\n  universal_hashing.c \\\n  utils.c \\\n  voleith_impl.c \\\n  vole.c \\\n  auxfunc.c \\\n  $(SHA3_SRCS) \\\n  SIG_AlgorithmInstance.c \\\n  KAT_SIG.c\n\nOBJS = $(SRCS:.c=.o)\n\nTARGET = KAT_SIG\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(CFLAGS) -o $@ $^\n\n%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nkat: $(TARGET)\n\t./$(TARGET)\n\nclean:\n\trm -f $(OBJS) $(TARGET)\n\trm -rf output\n\n.PHONY: all kat clean\n"
+  },
+  {
+    "id": "lynxer-lynxer-512s",
+    "parameter_set": "Lynxer-512s",
+    "base_id": "lynxer-160f-shake",
+    "family": "Lynxer",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/Lynxer-512s",
+    "archive": "downloads/Lynxer.zip",
+    "archive_sha256": "34d863f7df8979c4a5e27fcfe657ed54e81905115c0afc8ef749f50af432f928",
+    "makefile": "# Makefile for Lynxer-512s\n# NGCC Reference Implementation\n#\n# XOF selection:\n#   make           — SM3-based pseudoXOF (default, NGCC auxiliary function)\n#   make XOF=SHAKE  — SHAKE/Keccak\n\nCC ?= cc\nCFLAGS ?= -O3 -march=native\nCFLAGS += -std=c99 -Wall -Wextra -Wpedantic\n\n# XOF backend selection\nXOF ?= PSEUDO\nifeq ($(XOF),PSEUDO)\n  CFLAGS += -DXOF_PSEUDO\nelse\n  CFLAGS += -DWITH_KECCAK_X4\n  CFLAGS += -Isha3 -Isha3/opt64\n  SHA3_SRCS = \\\n    sha3/KeccakHash.c \\\n  sha3/KeccakHashtimes4.c \\\n  sha3/KeccakSponge.c \\\n  sha3/KeccakSpongetimes4.c \\\n  sha3/opt64/KeccakP-1600-opt64.c \\\n  sha3/opt64/KeccakP-1600-times4-on1.c\nendif\n\nCFLAGS += -I.\n\nSRCS = \\\n  bavc.c \\\n  drng.c \\\n  enc.c \\\n  prg.c \\\n  fields.c \\\n  instances.c \\\n  lynx_matrices.c \\\n  quicksilver.c \\\n  owf.c \\\n  random_oracle.c \\\n  tccr.c \\\n  universal_hashing.c \\\n  utils.c \\\n  voleith_impl.c \\\n  vole.c \\\n  auxfunc.c \\\n  $(SHA3_SRCS) \\\n  SIG_AlgorithmInstance.c \\\n  KAT_SIG.c\n\nOBJS = $(SRCS:.c=.o)\n\nTARGET = KAT_SIG\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(CFLAGS) -o $@ $^\n\n%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nkat: $(TARGET)\n\t./$(TARGET)\n\nclean:\n\trm -f $(OBJS) $(TARGET)\n\trm -rf output\n\n.PHONY: all kat clean\n"
+  },
+  {
+    "id": "phoenix-shake-128f",
+    "parameter_set": "phoenix-shake-128f",
+    "base_id": "phoenix-shake-128f",
+    "family": "Phoenix",
+    "kind": "signature",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-128f",
+    "archive": "downloads/Phoenix.zip",
+    "archive_sha256": "ec801791976a10baffa852c479afd12362af3b5fb6420104254fb48814d99918",
+    "makefile": "ALGORITHM_INSTANCE = Phoenix-SHAKE-128f\nPARAMS = phoenix-shake-128f\n\nCC ?= gcc\nCFLAGS ?= -O3 -std=c99\nCFLAGS += -DPARAMS=$(PARAMS) -I. -DALLOW_DEEP_TREES -DSUBMISSION_DRNG\n\nCORE_SOURCES = \\\n\taddress.c \\\n\tcounter.c \\\n\thash_shake.c fips202.c \\\n\tmerkle.c \\\n\toctopus.c \\\n\trandombytes.c \\\n\tsign.c \\\n\ttfors.c \\\n\tthash_shake_simple.c \\\n\tutils.c \\\n\tutilsx1.c \\\n\tgwots.c \\\n\tgwotsx1.c\n\nSUBMISSION_SOURCES = \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tKAT_SIG.c\n\n.PHONY: all clean kat benchmark\n\nall: KAT_SIG\n\nkat: KAT_SIG\n\t./KAT_SIG\n\nKAT_SIG: $(CORE_SOURCES) $(SUBMISSION_SOURCES) SIG_AlgorithmInstance.h drng.h\n\t$(CC) $(CFLAGS) -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) $(SUBMISSION_SOURCES)\n\nbenchmark: $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\t$(CC) $(CFLAGS) -U SUBMISSION_DRNG -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\nclean:\n\t$(RM) KAT_SIG\n\t$(RM) benchmark\n\t$(RM) -r output"
+  },
+  {
+    "id": "phoenix-phoenix-shake-128s",
+    "parameter_set": "Phoenix-SHAKE-128s",
+    "base_id": "phoenix-shake-128f",
+    "family": "Phoenix",
+    "kind": "signature",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-128s",
+    "archive": "downloads/Phoenix.zip",
+    "archive_sha256": "ec801791976a10baffa852c479afd12362af3b5fb6420104254fb48814d99918",
+    "makefile": "ALGORITHM_INSTANCE = Phoenix-SHAKE-128s\nPARAMS = phoenix-shake-128s\n\nCC ?= gcc\nCFLAGS ?= -O3 -std=c99\nCFLAGS += -DPARAMS=$(PARAMS) -I. -DALLOW_DEEP_TREES -DSUBMISSION_DRNG\n\nCORE_SOURCES = \\\n\taddress.c \\\n\tcounter.c \\\n\thash_shake.c fips202.c \\\n\tmerkle.c \\\n\toctopus.c \\\n\trandombytes.c \\\n\tsign.c \\\n\ttfors.c \\\n\tthash_shake_simple.c \\\n\tutils.c \\\n\tutilsx1.c \\\n\tgwots.c \\\n\tgwotsx1.c\n\nSUBMISSION_SOURCES = \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tKAT_SIG.c\n\n.PHONY: all clean kat benchmark\n\nall: KAT_SIG\n\nkat: KAT_SIG\n\t./KAT_SIG\n\nKAT_SIG: $(CORE_SOURCES) $(SUBMISSION_SOURCES) SIG_AlgorithmInstance.h drng.h\n\t$(CC) $(CFLAGS) -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) $(SUBMISSION_SOURCES)\n\nbenchmark: $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\t$(CC) $(CFLAGS) -U SUBMISSION_DRNG -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\nclean:\n\t$(RM) KAT_SIG\n\t$(RM) benchmark\n\t$(RM) -r output"
+  },
+  {
+    "id": "phoenix-phoenix-shake-192f",
+    "parameter_set": "Phoenix-SHAKE-192f",
+    "base_id": "phoenix-shake-128f",
+    "family": "Phoenix",
+    "kind": "signature",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-192f",
+    "archive": "downloads/Phoenix.zip",
+    "archive_sha256": "ec801791976a10baffa852c479afd12362af3b5fb6420104254fb48814d99918",
+    "makefile": "ALGORITHM_INSTANCE = Phoenix-SHAKE-192f\nPARAMS = phoenix-shake-192f\n\nCC ?= gcc\nCFLAGS ?= -O3 -std=c99\nCFLAGS += -DPARAMS=$(PARAMS) -I. -DALLOW_DEEP_TREES -DSUBMISSION_DRNG\n\nCORE_SOURCES = \\\n\taddress.c \\\n\tcounter.c \\\n\thash_shake.c fips202.c \\\n\tmerkle.c \\\n\toctopus.c \\\n\trandombytes.c \\\n\tsign.c \\\n\ttfors.c \\\n\tthash_shake_simple.c \\\n\tutils.c \\\n\tutilsx1.c \\\n\tgwots.c \\\n\tgwotsx1.c\n\nSUBMISSION_SOURCES = \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tKAT_SIG.c\n\n.PHONY: all clean kat benchmark\n\nall: KAT_SIG\n\nkat: KAT_SIG\n\t./KAT_SIG\n\nKAT_SIG: $(CORE_SOURCES) $(SUBMISSION_SOURCES) SIG_AlgorithmInstance.h drng.h\n\t$(CC) $(CFLAGS) -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) $(SUBMISSION_SOURCES)\n\nbenchmark: $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\t$(CC) $(CFLAGS) -U SUBMISSION_DRNG -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\nclean:\n\t$(RM) KAT_SIG\n\t$(RM) benchmark\n\t$(RM) -r output"
+  },
+  {
+    "id": "phoenix-phoenix-shake-192s",
+    "parameter_set": "Phoenix-SHAKE-192s",
+    "base_id": "phoenix-shake-128f",
+    "family": "Phoenix",
+    "kind": "signature",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-192s",
+    "archive": "downloads/Phoenix.zip",
+    "archive_sha256": "ec801791976a10baffa852c479afd12362af3b5fb6420104254fb48814d99918",
+    "makefile": "ALGORITHM_INSTANCE = Phoenix-SHAKE-192s\nPARAMS = phoenix-shake-192s\n\nCC ?= gcc\nCFLAGS ?= -O3 -std=c99\nCFLAGS += -DPARAMS=$(PARAMS) -I. -DALLOW_DEEP_TREES -DSUBMISSION_DRNG\n\nCORE_SOURCES = \\\n\taddress.c \\\n\tcounter.c \\\n\thash_shake.c fips202.c \\\n\tmerkle.c \\\n\toctopus.c \\\n\trandombytes.c \\\n\tsign.c \\\n\ttfors.c \\\n\tthash_shake_simple.c \\\n\tutils.c \\\n\tutilsx1.c \\\n\tgwots.c \\\n\tgwotsx1.c\n\nSUBMISSION_SOURCES = \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tKAT_SIG.c\n\n.PHONY: all clean kat benchmark\n\nall: KAT_SIG\n\nkat: KAT_SIG\n\t./KAT_SIG\n\nKAT_SIG: $(CORE_SOURCES) $(SUBMISSION_SOURCES) SIG_AlgorithmInstance.h drng.h\n\t$(CC) $(CFLAGS) -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) $(SUBMISSION_SOURCES)\n\nbenchmark: $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\t$(CC) $(CFLAGS) -U SUBMISSION_DRNG -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\nclean:\n\t$(RM) KAT_SIG\n\t$(RM) benchmark\n\t$(RM) -r output"
+  },
+  {
+    "id": "phoenix-phoenix-shake-256f",
+    "parameter_set": "Phoenix-SHAKE-256f",
+    "base_id": "phoenix-shake-128f",
+    "family": "Phoenix",
+    "kind": "signature",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-256f",
+    "archive": "downloads/Phoenix.zip",
+    "archive_sha256": "ec801791976a10baffa852c479afd12362af3b5fb6420104254fb48814d99918",
+    "makefile": "ALGORITHM_INSTANCE = Phoenix-SHAKE-256f\nPARAMS = phoenix-shake-256f\n\nCC ?= gcc\nCFLAGS ?= -O3 -std=c99\nCFLAGS += -DPARAMS=$(PARAMS) -I. -DALLOW_DEEP_TREES -DSUBMISSION_DRNG\n\nCORE_SOURCES = \\\n\taddress.c \\\n\tcounter.c \\\n\thash_shake.c fips202.c \\\n\tmerkle.c \\\n\toctopus.c \\\n\trandombytes.c \\\n\tsign.c \\\n\ttfors.c \\\n\tthash_shake_simple.c \\\n\tutils.c \\\n\tutilsx1.c \\\n\tgwots.c \\\n\tgwotsx1.c\n\nSUBMISSION_SOURCES = \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tKAT_SIG.c\n\n.PHONY: all clean kat benchmark\n\nall: KAT_SIG\n\nkat: KAT_SIG\n\t./KAT_SIG\n\nKAT_SIG: $(CORE_SOURCES) $(SUBMISSION_SOURCES) SIG_AlgorithmInstance.h drng.h\n\t$(CC) $(CFLAGS) -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) $(SUBMISSION_SOURCES)\n\nbenchmark: $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\t$(CC) $(CFLAGS) -U SUBMISSION_DRNG -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\nclean:\n\t$(RM) KAT_SIG\n\t$(RM) benchmark\n\t$(RM) -r output"
+  },
+  {
+    "id": "phoenix-phoenix-shake-256s",
+    "parameter_set": "Phoenix-SHAKE-256s",
+    "base_id": "phoenix-shake-128f",
+    "family": "Phoenix",
+    "kind": "signature",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-256s",
+    "archive": "downloads/Phoenix.zip",
+    "archive_sha256": "ec801791976a10baffa852c479afd12362af3b5fb6420104254fb48814d99918",
+    "makefile": "ALGORITHM_INSTANCE = Phoenix-SHAKE-256s\nPARAMS = phoenix-shake-256s\n\nCC ?= gcc\nCFLAGS ?= -O3 -std=c99\nCFLAGS += -DPARAMS=$(PARAMS) -I. -DALLOW_DEEP_TREES -DSUBMISSION_DRNG\n\nCORE_SOURCES = \\\n\taddress.c \\\n\tcounter.c \\\n\thash_shake.c fips202.c \\\n\tmerkle.c \\\n\toctopus.c \\\n\trandombytes.c \\\n\tsign.c \\\n\ttfors.c \\\n\tthash_shake_simple.c \\\n\tutils.c \\\n\tutilsx1.c \\\n\tgwots.c \\\n\tgwotsx1.c\n\nSUBMISSION_SOURCES = \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tKAT_SIG.c\n\n.PHONY: all clean kat benchmark\n\nall: KAT_SIG\n\nkat: KAT_SIG\n\t./KAT_SIG\n\nKAT_SIG: $(CORE_SOURCES) $(SUBMISSION_SOURCES) SIG_AlgorithmInstance.h drng.h\n\t$(CC) $(CFLAGS) -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) $(SUBMISSION_SOURCES)\n\nbenchmark: $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\t$(CC) $(CFLAGS) -U SUBMISSION_DRNG -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\nclean:\n\t$(RM) KAT_SIG\n\t$(RM) benchmark\n\t$(RM) -r output"
+  },
+  {
+    "id": "phoenix-phoenix-shake-384f",
+    "parameter_set": "Phoenix-SHAKE-384f",
+    "base_id": "phoenix-shake-128f",
+    "family": "Phoenix",
+    "kind": "signature",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-384f",
+    "archive": "downloads/Phoenix.zip",
+    "archive_sha256": "ec801791976a10baffa852c479afd12362af3b5fb6420104254fb48814d99918",
+    "makefile": "ALGORITHM_INSTANCE = Phoenix-SHAKE-384f\nPARAMS = phoenix-shake-384f\n\nCC ?= gcc\nCFLAGS ?= -O3 -std=c99\nCFLAGS += -DPARAMS=$(PARAMS) -I. -DALLOW_DEEP_TREES -DSUBMISSION_DRNG\n\nCORE_SOURCES = \\\n\taddress.c \\\n\tcounter.c \\\n\thash_shake.c fips202.c \\\n\tmerkle.c \\\n\toctopus.c \\\n\trandombytes.c \\\n\tsign.c \\\n\ttfors.c \\\n\tthash_shake_simple.c \\\n\tutils.c \\\n\tutilsx1.c \\\n\tgwots.c \\\n\tgwotsx1.c\n\nSUBMISSION_SOURCES = \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tKAT_SIG.c\n\n.PHONY: all clean kat benchmark\n\nall: KAT_SIG\n\nkat: KAT_SIG\n\t./KAT_SIG\n\nKAT_SIG: $(CORE_SOURCES) $(SUBMISSION_SOURCES) SIG_AlgorithmInstance.h drng.h\n\t$(CC) $(CFLAGS) -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) $(SUBMISSION_SOURCES)\n\nbenchmark: $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\t$(CC) $(CFLAGS) -U SUBMISSION_DRNG -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\nclean:\n\t$(RM) KAT_SIG\n\t$(RM) benchmark\n\t$(RM) -r output"
+  },
+  {
+    "id": "phoenix-phoenix-shake-384s",
+    "parameter_set": "Phoenix-SHAKE-384s",
+    "base_id": "phoenix-shake-128f",
+    "family": "Phoenix",
+    "kind": "signature",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-384s",
+    "archive": "downloads/Phoenix.zip",
+    "archive_sha256": "ec801791976a10baffa852c479afd12362af3b5fb6420104254fb48814d99918",
+    "makefile": "ALGORITHM_INSTANCE = Phoenix-SHAKE-384s\nPARAMS = phoenix-shake-384s\n\nCC ?= gcc\nCFLAGS ?= -O3 -std=c99\nCFLAGS += -DPARAMS=$(PARAMS) -I. -DALLOW_DEEP_TREES -DSUBMISSION_DRNG\n\nCORE_SOURCES = \\\n\taddress.c \\\n\tcounter.c \\\n\thash_shake.c fips202.c \\\n\tmerkle.c \\\n\toctopus.c \\\n\trandombytes.c \\\n\tsign.c \\\n\ttfors.c \\\n\tthash_shake_simple.c \\\n\tutils.c \\\n\tutilsx1.c \\\n\tgwots.c \\\n\tgwotsx1.c\n\nSUBMISSION_SOURCES = \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tKAT_SIG.c\n\n.PHONY: all clean kat benchmark\n\nall: KAT_SIG\n\nkat: KAT_SIG\n\t./KAT_SIG\n\nKAT_SIG: $(CORE_SOURCES) $(SUBMISSION_SOURCES) SIG_AlgorithmInstance.h drng.h\n\t$(CC) $(CFLAGS) -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) $(SUBMISSION_SOURCES)\n\nbenchmark: $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\t$(CC) $(CFLAGS) -U SUBMISSION_DRNG -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\nclean:\n\t$(RM) KAT_SIG\n\t$(RM) benchmark\n\t$(RM) -r output"
+  },
+  {
+    "id": "phoenix-phoenix-shake-512f",
+    "parameter_set": "Phoenix-SHAKE-512f",
+    "base_id": "phoenix-shake-128f",
+    "family": "Phoenix",
+    "kind": "signature",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-512f",
+    "archive": "downloads/Phoenix.zip",
+    "archive_sha256": "ec801791976a10baffa852c479afd12362af3b5fb6420104254fb48814d99918",
+    "makefile": "ALGORITHM_INSTANCE = Phoenix-SHAKE-512f\nPARAMS = phoenix-shake-512f\n\nCC ?= gcc\nCFLAGS ?= -O3 -std=c99\nCFLAGS += -DPARAMS=$(PARAMS) -I. -DALLOW_DEEP_TREES -DSUBMISSION_DRNG\n\nCORE_SOURCES = \\\n\taddress.c \\\n\tcounter.c \\\n\thash_shake.c fips202.c \\\n\tmerkle.c \\\n\toctopus.c \\\n\trandombytes.c \\\n\tsign.c \\\n\ttfors.c \\\n\tthash_shake_simple.c \\\n\tutils.c \\\n\tutilsx1.c \\\n\tgwots.c \\\n\tgwotsx1.c\n\nSUBMISSION_SOURCES = \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tKAT_SIG.c\n\n.PHONY: all clean kat benchmark\n\nall: KAT_SIG\n\nkat: KAT_SIG\n\t./KAT_SIG\n\nKAT_SIG: $(CORE_SOURCES) $(SUBMISSION_SOURCES) SIG_AlgorithmInstance.h drng.h\n\t$(CC) $(CFLAGS) -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) $(SUBMISSION_SOURCES)\n\nbenchmark: $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\t$(CC) $(CFLAGS) -U SUBMISSION_DRNG -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\nclean:\n\t$(RM) KAT_SIG\n\t$(RM) benchmark\n\t$(RM) -r output"
+  },
+  {
+    "id": "phoenix-phoenix-shake-512s",
+    "parameter_set": "Phoenix-SHAKE-512s",
+    "base_id": "phoenix-shake-128f",
+    "family": "Phoenix",
+    "kind": "signature",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Phoenix-SHAKE-512s",
+    "archive": "downloads/Phoenix.zip",
+    "archive_sha256": "ec801791976a10baffa852c479afd12362af3b5fb6420104254fb48814d99918",
+    "makefile": "ALGORITHM_INSTANCE = Phoenix-SHAKE-512s\nPARAMS = phoenix-shake-512s\n\nCC ?= gcc\nCFLAGS ?= -O3 -std=c99\nCFLAGS += -DPARAMS=$(PARAMS) -I. -DALLOW_DEEP_TREES -DSUBMISSION_DRNG\n\nCORE_SOURCES = \\\n\taddress.c \\\n\tcounter.c \\\n\thash_shake.c fips202.c \\\n\tmerkle.c \\\n\toctopus.c \\\n\trandombytes.c \\\n\tsign.c \\\n\ttfors.c \\\n\tthash_shake_simple.c \\\n\tutils.c \\\n\tutilsx1.c \\\n\tgwots.c \\\n\tgwotsx1.c\n\nSUBMISSION_SOURCES = \\\n\tSIG_AlgorithmInstance.c \\\n\tdrng.c \\\n\tKAT_SIG.c\n\n.PHONY: all clean kat benchmark\n\nall: KAT_SIG\n\nkat: KAT_SIG\n\t./KAT_SIG\n\nKAT_SIG: $(CORE_SOURCES) $(SUBMISSION_SOURCES) SIG_AlgorithmInstance.h drng.h\n\t$(CC) $(CFLAGS) -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) $(SUBMISSION_SOURCES)\n\nbenchmark: $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\t$(CC) $(CFLAGS) -U SUBMISSION_DRNG -DPARAMNAME=\\\"$(ALGORITHM_INSTANCE)\\\" -o $@ $(CORE_SOURCES) test/benchmark.c test/cycles.c\n\nclean:\n\t$(RM) KAT_SIG\n\t$(RM) benchmark\n\t$(RM) -r output"
+  },
+  {
+    "id": "resolved-alpha-160f-shake",
+    "parameter_set": "resolved-alpha-160f-shake",
+    "base_id": "resolved-alpha-160f-shake",
+    "family": "ReSolveD-alpha",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/ReSolveD-alpha-160f",
+    "archive": "downloads/ReSolveD-alpha.zip",
+    "archive_sha256": "499821538d7f79464cc1ee1468254b0e49f750794a591ffe038938c4cfa11914",
+    "makefile": "# Makefile for ReSolveD-alpha-160f\n# NGCC Reference Implementation\n#\n# XOF selection:\n#   make           — SM3-based pseudoXOF (default, NGCC auxiliary function)\n#   make XOF=SHAKE  — SHAKE/Keccak\n\nCC ?= cc\nCFLAGS ?= -O3 -march=native\nCFLAGS += -std=c99 -Wall -Wextra -Wpedantic\n\n# XOF backend selection\nXOF ?= PSEUDO\nifeq ($(XOF),PSEUDO)\n  CFLAGS += -DXOF_PSEUDO\nelse\n  CFLAGS += -DWITH_KECCAK_X4\n  CFLAGS += -Isha3 -Isha3/opt64\n  SHA3_SRCS = \\\n    sha3/KeccakHash.c \\\n  sha3/KeccakHashtimes4.c \\\n  sha3/KeccakSponge.c \\\n  sha3/KeccakSpongetimes4.c \\\n  sha3/opt64/KeccakP-1600-opt64.c \\\n  sha3/opt64/KeccakP-1600-times4-on1.c\nendif\n\nCFLAGS += -I.\n\nSRCS = \\\n  bavc.c \\\n  drng.c \\\n  enc.c \\\n  prg.c \\\n  fields.c \\\n  instances.c \\\n  quicksilver.c \\\n  rsd.c \\\n  random_oracle.c \\\n  tccr.c \\\n  universal_hashing.c \\\n  utils.c \\\n  voleith_impl.c \\\n  vole.c \\\n  auxfunc.c \\\n  $(SHA3_SRCS) \\\n  SIG_AlgorithmInstance.c \\\n  KAT_SIG.c\n\nOBJS = $(SRCS:.c=.o)\n\nTARGET = KAT_SIG\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(CFLAGS) -o $@ $^\n\n%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nkat: $(TARGET)\n\t./$(TARGET)\n\nclean:\n\trm -f $(OBJS) $(TARGET)\n\trm -rf output\n\n.PHONY: all kat clean\n"
+  },
+  {
+    "id": "resolved-alpha-resolved-alpha-160s",
+    "parameter_set": "ReSolveD-alpha-160s",
+    "base_id": "resolved-alpha-160f-shake",
+    "family": "ReSolveD-alpha",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/ReSolveD-alpha-160s",
+    "archive": "downloads/ReSolveD-alpha.zip",
+    "archive_sha256": "499821538d7f79464cc1ee1468254b0e49f750794a591ffe038938c4cfa11914",
+    "makefile": "# Makefile for ReSolveD-alpha-160s\n# NGCC Reference Implementation\n#\n# XOF selection:\n#   make           — SM3-based pseudoXOF (default, NGCC auxiliary function)\n#   make XOF=SHAKE  — SHAKE/Keccak\n\nCC ?= cc\nCFLAGS ?= -O3 -march=native\nCFLAGS += -std=c99 -Wall -Wextra -Wpedantic\n\n# XOF backend selection\nXOF ?= PSEUDO\nifeq ($(XOF),PSEUDO)\n  CFLAGS += -DXOF_PSEUDO\nelse\n  CFLAGS += -DWITH_KECCAK_X4\n  CFLAGS += -Isha3 -Isha3/opt64\n  SHA3_SRCS = \\\n    sha3/KeccakHash.c \\\n  sha3/KeccakHashtimes4.c \\\n  sha3/KeccakSponge.c \\\n  sha3/KeccakSpongetimes4.c \\\n  sha3/opt64/KeccakP-1600-opt64.c \\\n  sha3/opt64/KeccakP-1600-times4-on1.c\nendif\n\nCFLAGS += -I.\n\nSRCS = \\\n  bavc.c \\\n  drng.c \\\n  enc.c \\\n  prg.c \\\n  fields.c \\\n  instances.c \\\n  quicksilver.c \\\n  rsd.c \\\n  random_oracle.c \\\n  tccr.c \\\n  universal_hashing.c \\\n  utils.c \\\n  voleith_impl.c \\\n  vole.c \\\n  auxfunc.c \\\n  $(SHA3_SRCS) \\\n  SIG_AlgorithmInstance.c \\\n  KAT_SIG.c\n\nOBJS = $(SRCS:.c=.o)\n\nTARGET = KAT_SIG\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(CFLAGS) -o $@ $^\n\n%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nkat: $(TARGET)\n\t./$(TARGET)\n\nclean:\n\trm -f $(OBJS) $(TARGET)\n\trm -rf output\n\n.PHONY: all kat clean\n"
+  },
+  {
+    "id": "resolved-alpha-resolved-alpha-256f",
+    "parameter_set": "ReSolveD-alpha-256f",
+    "base_id": "resolved-alpha-160f-shake",
+    "family": "ReSolveD-alpha",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/ReSolveD-alpha-256f",
+    "archive": "downloads/ReSolveD-alpha.zip",
+    "archive_sha256": "499821538d7f79464cc1ee1468254b0e49f750794a591ffe038938c4cfa11914",
+    "makefile": "# Makefile for ReSolveD-alpha-256f\n# NGCC Reference Implementation\n#\n# XOF selection:\n#   make           — SM3-based pseudoXOF (default, NGCC auxiliary function)\n#   make XOF=SHAKE  — SHAKE/Keccak\n\nCC ?= cc\nCFLAGS ?= -O3 -march=native\nCFLAGS += -std=c99 -Wall -Wextra -Wpedantic\n\n# XOF backend selection\nXOF ?= PSEUDO\nifeq ($(XOF),PSEUDO)\n  CFLAGS += -DXOF_PSEUDO\nelse\n  CFLAGS += -DWITH_KECCAK_X4\n  CFLAGS += -Isha3 -Isha3/opt64\n  SHA3_SRCS = \\\n    sha3/KeccakHash.c \\\n  sha3/KeccakHashtimes4.c \\\n  sha3/KeccakSponge.c \\\n  sha3/KeccakSpongetimes4.c \\\n  sha3/opt64/KeccakP-1600-opt64.c \\\n  sha3/opt64/KeccakP-1600-times4-on1.c\nendif\n\nCFLAGS += -I.\n\nSRCS = \\\n  bavc.c \\\n  drng.c \\\n  enc.c \\\n  prg.c \\\n  fields.c \\\n  instances.c \\\n  quicksilver.c \\\n  rsd.c \\\n  random_oracle.c \\\n  tccr.c \\\n  universal_hashing.c \\\n  utils.c \\\n  voleith_impl.c \\\n  vole.c \\\n  auxfunc.c \\\n  $(SHA3_SRCS) \\\n  SIG_AlgorithmInstance.c \\\n  KAT_SIG.c\n\nOBJS = $(SRCS:.c=.o)\n\nTARGET = KAT_SIG\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(CFLAGS) -o $@ $^\n\n%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nkat: $(TARGET)\n\t./$(TARGET)\n\nclean:\n\trm -f $(OBJS) $(TARGET)\n\trm -rf output\n\n.PHONY: all kat clean\n"
+  },
+  {
+    "id": "resolved-alpha-resolved-alpha-256s",
+    "parameter_set": "ReSolveD-alpha-256s",
+    "base_id": "resolved-alpha-160f-shake",
+    "family": "ReSolveD-alpha",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/ReSolveD-alpha-256s",
+    "archive": "downloads/ReSolveD-alpha.zip",
+    "archive_sha256": "499821538d7f79464cc1ee1468254b0e49f750794a591ffe038938c4cfa11914",
+    "makefile": "# Makefile for ReSolveD-alpha-256s\n# NGCC Reference Implementation\n#\n# XOF selection:\n#   make           — SM3-based pseudoXOF (default, NGCC auxiliary function)\n#   make XOF=SHAKE  — SHAKE/Keccak\n\nCC ?= cc\nCFLAGS ?= -O3 -march=native\nCFLAGS += -std=c99 -Wall -Wextra -Wpedantic\n\n# XOF backend selection\nXOF ?= PSEUDO\nifeq ($(XOF),PSEUDO)\n  CFLAGS += -DXOF_PSEUDO\nelse\n  CFLAGS += -DWITH_KECCAK_X4\n  CFLAGS += -Isha3 -Isha3/opt64\n  SHA3_SRCS = \\\n    sha3/KeccakHash.c \\\n  sha3/KeccakHashtimes4.c \\\n  sha3/KeccakSponge.c \\\n  sha3/KeccakSpongetimes4.c \\\n  sha3/opt64/KeccakP-1600-opt64.c \\\n  sha3/opt64/KeccakP-1600-times4-on1.c\nendif\n\nCFLAGS += -I.\n\nSRCS = \\\n  bavc.c \\\n  drng.c \\\n  enc.c \\\n  prg.c \\\n  fields.c \\\n  instances.c \\\n  quicksilver.c \\\n  rsd.c \\\n  random_oracle.c \\\n  tccr.c \\\n  universal_hashing.c \\\n  utils.c \\\n  voleith_impl.c \\\n  vole.c \\\n  auxfunc.c \\\n  $(SHA3_SRCS) \\\n  SIG_AlgorithmInstance.c \\\n  KAT_SIG.c\n\nOBJS = $(SRCS:.c=.o)\n\nTARGET = KAT_SIG\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(CFLAGS) -o $@ $^\n\n%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nkat: $(TARGET)\n\t./$(TARGET)\n\nclean:\n\trm -f $(OBJS) $(TARGET)\n\trm -rf output\n\n.PHONY: all kat clean\n"
+  },
+  {
+    "id": "resolved-alpha-resolved-alpha-384f",
+    "parameter_set": "ReSolveD-alpha-384f",
+    "base_id": "resolved-alpha-160f-shake",
+    "family": "ReSolveD-alpha",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/ReSolveD-alpha-384f",
+    "archive": "downloads/ReSolveD-alpha.zip",
+    "archive_sha256": "499821538d7f79464cc1ee1468254b0e49f750794a591ffe038938c4cfa11914",
+    "makefile": "# Makefile for ReSolveD-alpha-384f\n# NGCC Reference Implementation\n#\n# XOF selection:\n#   make           — SM3-based pseudoXOF (default, NGCC auxiliary function)\n#   make XOF=SHAKE  — SHAKE/Keccak\n\nCC ?= cc\nCFLAGS ?= -O3 -march=native\nCFLAGS += -std=c99 -Wall -Wextra -Wpedantic\n\n# XOF backend selection\nXOF ?= PSEUDO\nifeq ($(XOF),PSEUDO)\n  CFLAGS += -DXOF_PSEUDO\nelse\n  CFLAGS += -DWITH_KECCAK_X4\n  CFLAGS += -Isha3 -Isha3/opt64\n  SHA3_SRCS = \\\n    sha3/KeccakHash.c \\\n  sha3/KeccakHashtimes4.c \\\n  sha3/KeccakSponge.c \\\n  sha3/KeccakSpongetimes4.c \\\n  sha3/opt64/KeccakP-1600-opt64.c \\\n  sha3/opt64/KeccakP-1600-times4-on1.c\nendif\n\nCFLAGS += -I.\n\nSRCS = \\\n  bavc.c \\\n  drng.c \\\n  enc.c \\\n  prg.c \\\n  fields.c \\\n  instances.c \\\n  quicksilver.c \\\n  rsd.c \\\n  random_oracle.c \\\n  tccr.c \\\n  universal_hashing.c \\\n  utils.c \\\n  voleith_impl.c \\\n  vole.c \\\n  auxfunc.c \\\n  $(SHA3_SRCS) \\\n  SIG_AlgorithmInstance.c \\\n  KAT_SIG.c\n\nOBJS = $(SRCS:.c=.o)\n\nTARGET = KAT_SIG\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(CFLAGS) -o $@ $^\n\n%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nkat: $(TARGET)\n\t./$(TARGET)\n\nclean:\n\trm -f $(OBJS) $(TARGET)\n\trm -rf output\n\n.PHONY: all kat clean\n"
+  },
+  {
+    "id": "resolved-alpha-resolved-alpha-384s",
+    "parameter_set": "ReSolveD-alpha-384s",
+    "base_id": "resolved-alpha-160f-shake",
+    "family": "ReSolveD-alpha",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/ReSolveD-alpha-384s",
+    "archive": "downloads/ReSolveD-alpha.zip",
+    "archive_sha256": "499821538d7f79464cc1ee1468254b0e49f750794a591ffe038938c4cfa11914",
+    "makefile": "# Makefile for ReSolveD-alpha-384s\n# NGCC Reference Implementation\n#\n# XOF selection:\n#   make           — SM3-based pseudoXOF (default, NGCC auxiliary function)\n#   make XOF=SHAKE  — SHAKE/Keccak\n\nCC ?= cc\nCFLAGS ?= -O3 -march=native\nCFLAGS += -std=c99 -Wall -Wextra -Wpedantic\n\n# XOF backend selection\nXOF ?= PSEUDO\nifeq ($(XOF),PSEUDO)\n  CFLAGS += -DXOF_PSEUDO\nelse\n  CFLAGS += -DWITH_KECCAK_X4\n  CFLAGS += -Isha3 -Isha3/opt64\n  SHA3_SRCS = \\\n    sha3/KeccakHash.c \\\n  sha3/KeccakHashtimes4.c \\\n  sha3/KeccakSponge.c \\\n  sha3/KeccakSpongetimes4.c \\\n  sha3/opt64/KeccakP-1600-opt64.c \\\n  sha3/opt64/KeccakP-1600-times4-on1.c\nendif\n\nCFLAGS += -I.\n\nSRCS = \\\n  bavc.c \\\n  drng.c \\\n  enc.c \\\n  prg.c \\\n  fields.c \\\n  instances.c \\\n  quicksilver.c \\\n  rsd.c \\\n  random_oracle.c \\\n  tccr.c \\\n  universal_hashing.c \\\n  utils.c \\\n  voleith_impl.c \\\n  vole.c \\\n  auxfunc.c \\\n  $(SHA3_SRCS) \\\n  SIG_AlgorithmInstance.c \\\n  KAT_SIG.c\n\nOBJS = $(SRCS:.c=.o)\n\nTARGET = KAT_SIG\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(CFLAGS) -o $@ $^\n\n%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nkat: $(TARGET)\n\t./$(TARGET)\n\nclean:\n\trm -f $(OBJS) $(TARGET)\n\trm -rf output\n\n.PHONY: all kat clean\n"
+  },
+  {
+    "id": "resolved-alpha-resolved-alpha-512f",
+    "parameter_set": "ReSolveD-alpha-512f",
+    "base_id": "resolved-alpha-160f-shake",
+    "family": "ReSolveD-alpha",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/ReSolveD-alpha-512f",
+    "archive": "downloads/ReSolveD-alpha.zip",
+    "archive_sha256": "499821538d7f79464cc1ee1468254b0e49f750794a591ffe038938c4cfa11914",
+    "makefile": "# Makefile for ReSolveD-alpha-512f\n# NGCC Reference Implementation\n#\n# XOF selection:\n#   make           — SM3-based pseudoXOF (default, NGCC auxiliary function)\n#   make XOF=SHAKE  — SHAKE/Keccak\n\nCC ?= cc\nCFLAGS ?= -O3 -march=native\nCFLAGS += -std=c99 -Wall -Wextra -Wpedantic\n\n# XOF backend selection\nXOF ?= PSEUDO\nifeq ($(XOF),PSEUDO)\n  CFLAGS += -DXOF_PSEUDO\nelse\n  CFLAGS += -DWITH_KECCAK_X4\n  CFLAGS += -Isha3 -Isha3/opt64\n  SHA3_SRCS = \\\n    sha3/KeccakHash.c \\\n  sha3/KeccakHashtimes4.c \\\n  sha3/KeccakSponge.c \\\n  sha3/KeccakSpongetimes4.c \\\n  sha3/opt64/KeccakP-1600-opt64.c \\\n  sha3/opt64/KeccakP-1600-times4-on1.c\nendif\n\nCFLAGS += -I.\n\nSRCS = \\\n  bavc.c \\\n  drng.c \\\n  enc.c \\\n  prg.c \\\n  fields.c \\\n  instances.c \\\n  quicksilver.c \\\n  rsd.c \\\n  random_oracle.c \\\n  tccr.c \\\n  universal_hashing.c \\\n  utils.c \\\n  voleith_impl.c \\\n  vole.c \\\n  auxfunc.c \\\n  $(SHA3_SRCS) \\\n  SIG_AlgorithmInstance.c \\\n  KAT_SIG.c\n\nOBJS = $(SRCS:.c=.o)\n\nTARGET = KAT_SIG\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(CFLAGS) -o $@ $^\n\n%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nkat: $(TARGET)\n\t./$(TARGET)\n\nclean:\n\trm -f $(OBJS) $(TARGET)\n\trm -rf output\n\n.PHONY: all kat clean\n"
+  },
+  {
+    "id": "resolved-alpha-resolved-alpha-512s",
+    "parameter_set": "ReSolveD-alpha-512s",
+    "base_id": "resolved-alpha-160f-shake",
+    "family": "ReSolveD-alpha",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/ReSolveD-alpha-512s",
+    "archive": "downloads/ReSolveD-alpha.zip",
+    "archive_sha256": "499821538d7f79464cc1ee1468254b0e49f750794a591ffe038938c4cfa11914",
+    "makefile": "# Makefile for ReSolveD-alpha-512s\n# NGCC Reference Implementation\n#\n# XOF selection:\n#   make           — SM3-based pseudoXOF (default, NGCC auxiliary function)\n#   make XOF=SHAKE  — SHAKE/Keccak\n\nCC ?= cc\nCFLAGS ?= -O3 -march=native\nCFLAGS += -std=c99 -Wall -Wextra -Wpedantic\n\n# XOF backend selection\nXOF ?= PSEUDO\nifeq ($(XOF),PSEUDO)\n  CFLAGS += -DXOF_PSEUDO\nelse\n  CFLAGS += -DWITH_KECCAK_X4\n  CFLAGS += -Isha3 -Isha3/opt64\n  SHA3_SRCS = \\\n    sha3/KeccakHash.c \\\n  sha3/KeccakHashtimes4.c \\\n  sha3/KeccakSponge.c \\\n  sha3/KeccakSpongetimes4.c \\\n  sha3/opt64/KeccakP-1600-opt64.c \\\n  sha3/opt64/KeccakP-1600-times4-on1.c\nendif\n\nCFLAGS += -I.\n\nSRCS = \\\n  bavc.c \\\n  drng.c \\\n  enc.c \\\n  prg.c \\\n  fields.c \\\n  instances.c \\\n  quicksilver.c \\\n  rsd.c \\\n  random_oracle.c \\\n  tccr.c \\\n  universal_hashing.c \\\n  utils.c \\\n  voleith_impl.c \\\n  vole.c \\\n  auxfunc.c \\\n  $(SHA3_SRCS) \\\n  SIG_AlgorithmInstance.c \\\n  KAT_SIG.c\n\nOBJS = $(SRCS:.c=.o)\n\nTARGET = KAT_SIG\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(CFLAGS) -o $@ $^\n\n%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\nkat: $(TARGET)\n\t./$(TARGET)\n\nclean:\n\trm -f $(OBJS) $(TARGET)\n\trm -rf output\n\n.PHONY: all kat clean\n"
+  },
+  {
+    "id": "rhyme-shake-128",
+    "parameter_set": "rhyme-shake-128",
+    "base_id": "rhyme-shake-128",
+    "family": "Rhyme",
+    "kind": "signature",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Rhyme-SHAKE/Rhyme-SHAKE-128",
+    "archive": "downloads/Rhyme.zip",
+    "archive_sha256": "7b509d21c6674bc23751b8743cb7c2a4a07ee295fafe04e2fa95c0613160bdfd",
+    "makefile": "# Rhyme Reference Implementation Makefile (portable SHAKE backend)\n# Instance: Rhyme-SHAKE-128\n\nCC      ?= gcc\nCFLAGS  ?= -O3 -std=c99 -Wall -Wextra -I. -Iinclude -Isrc/keygen \\\n           -DRHYME_NO_AES \\\n           -DRHYME_MODE=128 \\\n           -DOUTPUT_BLANK_TEST_VECTORS=0 \\\n           -DALGORITHM_INSTANCE=\\\"Rhyme-SHAKE-128\\\"\nLDLIBS   = -lm\n\n# Core Rhyme sources (no AES-NI: exclude aes256ctr.c)\nCORE = src/poly.c \\\n       src/ntt.c \\\n       src/ntt_tables.c \\\n       src/sampler.c \\\n       src/encoding.c \\\n       src/packing.c \\\n       src/sign.c \\\n       src/zpntt.c \\\n       src/symmetric-shake.c \\\n       src/fips202.c \\\n       rhyme_xof.c \\\n       src/keygen/kg_main.c \\\n       src/keygen/kg_solver.c \\\n       src/keygen/kg_zint.c \\\n       src/keygen/kg_ntt.c \\\n       src/keygen/kg_primes.c\n\n# KAT support files\nKAT_DEPS = randombytes.c \\\n           auxfunc.c \\\n           drng.c \\\n           SIG_AlgorithmInstance.c \\\n           KAT_SIG.c\n\nSRCS = $(CORE) $(KAT_DEPS)\n\nall: KAT_SIG\n\nKAT_SIG: $(SRCS)\n\t$(CC) $(CFLAGS) -o KAT_SIG $(SRCS) $(LDLIBS)\n\nclean:\n\trm -f KAT_SIG *.o src/*.o src/keygen/*.o\n"
+  },
+  {
+    "id": "rhyme-rhyme-shake-256",
+    "parameter_set": "Rhyme-SHAKE-256",
+    "base_id": "rhyme-shake-128",
+    "family": "Rhyme",
+    "kind": "signature",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Rhyme-SHAKE/Rhyme-SHAKE-256",
+    "archive": "downloads/Rhyme.zip",
+    "archive_sha256": "7b509d21c6674bc23751b8743cb7c2a4a07ee295fafe04e2fa95c0613160bdfd",
+    "makefile": "# Rhyme Reference Implementation Makefile (portable SHAKE backend)\n# Instance: Rhyme-SHAKE-256\n\nCC      ?= gcc\nCFLAGS  ?= -O3 -std=c99 -Wall -Wextra -I. -Iinclude -Isrc/keygen \\\n           -DRHYME_NO_AES \\\n           -DRHYME_MODE=256 \\\n           -DOUTPUT_BLANK_TEST_VECTORS=0 \\\n           -DALGORITHM_INSTANCE=\\\"Rhyme-SHAKE-256\\\"\nLDLIBS   = -lm\n\n# Core Rhyme sources (no AES-NI: exclude aes256ctr.c)\nCORE = src/poly.c \\\n       src/ntt.c \\\n       src/ntt_tables.c \\\n       src/sampler.c \\\n       src/encoding.c \\\n       src/packing.c \\\n       src/sign.c \\\n       src/zpntt.c \\\n       src/symmetric-shake.c \\\n       src/fips202.c \\\n       rhyme_xof.c \\\n       src/keygen/kg_main.c \\\n       src/keygen/kg_solver.c \\\n       src/keygen/kg_zint.c \\\n       src/keygen/kg_ntt.c \\\n       src/keygen/kg_primes.c\n\n# KAT support files\nKAT_DEPS = randombytes.c \\\n           auxfunc.c \\\n           drng.c \\\n           SIG_AlgorithmInstance.c \\\n           KAT_SIG.c\n\nSRCS = $(CORE) $(KAT_DEPS)\n\nall: KAT_SIG\n\nKAT_SIG: $(SRCS)\n\t$(CC) $(CFLAGS) -o KAT_SIG $(SRCS) $(LDLIBS)\n\nclean:\n\trm -f KAT_SIG *.o src/*.o src/keygen/*.o\n"
+  },
+  {
+    "id": "rhyme-rhyme-shake-384",
+    "parameter_set": "Rhyme-SHAKE-384",
+    "base_id": "rhyme-shake-128",
+    "family": "Rhyme",
+    "kind": "signature",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Rhyme-SHAKE/Rhyme-SHAKE-384",
+    "archive": "downloads/Rhyme.zip",
+    "archive_sha256": "7b509d21c6674bc23751b8743cb7c2a4a07ee295fafe04e2fa95c0613160bdfd",
+    "makefile": "# Rhyme Reference Implementation Makefile (portable SHAKE backend)\n# Instance: Rhyme-SHAKE-384\n\nCC      ?= gcc\nCFLAGS  ?= -O3 -std=c99 -Wall -Wextra -I. -Iinclude -Isrc/keygen \\\n           -DRHYME_NO_AES \\\n           -DRHYME_MODE=384 \\\n           -DOUTPUT_BLANK_TEST_VECTORS=0 \\\n           -DALGORITHM_INSTANCE=\\\"Rhyme-SHAKE-384\\\"\nLDLIBS   = -lm\n\n# Core Rhyme sources (no AES-NI: exclude aes256ctr.c)\nCORE = src/poly.c \\\n       src/ntt.c \\\n       src/ntt_tables.c \\\n       src/sampler.c \\\n       src/encoding.c \\\n       src/packing.c \\\n       src/sign.c \\\n       src/zpntt.c \\\n       src/symmetric-shake.c \\\n       src/fips202.c \\\n       rhyme_xof.c \\\n       src/keygen/kg_main.c \\\n       src/keygen/kg_solver.c \\\n       src/keygen/kg_zint.c \\\n       src/keygen/kg_ntt.c \\\n       src/keygen/kg_primes.c\n\n# KAT support files\nKAT_DEPS = randombytes.c \\\n           auxfunc.c \\\n           drng.c \\\n           SIG_AlgorithmInstance.c \\\n           KAT_SIG.c\n\nSRCS = $(CORE) $(KAT_DEPS)\n\nall: KAT_SIG\n\nKAT_SIG: $(SRCS)\n\t$(CC) $(CFLAGS) -o KAT_SIG $(SRCS) $(LDLIBS)\n\nclean:\n\trm -f KAT_SIG *.o src/*.o src/keygen/*.o\n"
+  },
+  {
+    "id": "rhyme-rhyme-shake-512",
+    "parameter_set": "Rhyme-SHAKE-512",
+    "base_id": "rhyme-shake-128",
+    "family": "Rhyme",
+    "kind": "signature",
+    "reference_path": "Implementations and Test_Vectors/Implementations/Reference_Implementation/Rhyme-SHAKE/Rhyme-SHAKE-512",
+    "archive": "downloads/Rhyme.zip",
+    "archive_sha256": "7b509d21c6674bc23751b8743cb7c2a4a07ee295fafe04e2fa95c0613160bdfd",
+    "makefile": "# Rhyme Reference Implementation Makefile (portable SHAKE backend)\n# Instance: Rhyme-SHAKE-512\n\nCC      ?= gcc\nCFLAGS  ?= -O3 -std=c99 -Wall -Wextra -I. -Iinclude -Isrc/keygen \\\n           -DRHYME_NO_AES \\\n           -DRHYME_MODE=512 \\\n           -DOUTPUT_BLANK_TEST_VECTORS=0 \\\n           -DALGORITHM_INSTANCE=\\\"Rhyme-SHAKE-512\\\"\nLDLIBS   = -lm\n\n# Core Rhyme sources (no AES-NI: exclude aes256ctr.c)\nCORE = src/poly.c \\\n       src/ntt.c \\\n       src/ntt_tables.c \\\n       src/sampler.c \\\n       src/encoding.c \\\n       src/packing.c \\\n       src/sign.c \\\n       src/zpntt.c \\\n       src/symmetric-shake.c \\\n       src/fips202.c \\\n       rhyme_xof.c \\\n       src/keygen/kg_main.c \\\n       src/keygen/kg_solver.c \\\n       src/keygen/kg_zint.c \\\n       src/keygen/kg_ntt.c \\\n       src/keygen/kg_primes.c\n\n# KAT support files\nKAT_DEPS = randombytes.c \\\n           auxfunc.c \\\n           drng.c \\\n           SIG_AlgorithmInstance.c \\\n           KAT_SIG.c\n\nSRCS = $(CORE) $(KAT_DEPS)\n\nall: KAT_SIG\n\nKAT_SIG: $(SRCS)\n\t$(CC) $(CFLAGS) -o KAT_SIG $(SRCS) $(LDLIBS)\n\nclean:\n\trm -f KAT_SIG *.o src/*.o src/keygen/*.o\n"
+  },
+  {
+    "id": "shuttle-128-sha3",
+    "parameter_set": "shuttle-128-sha3",
+    "base_id": "shuttle-128-sha3",
+    "family": "shuttle",
+    "kind": "signature",
+    "reference_path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-128",
+    "archive": "downloads/shuttle.zip",
+    "archive_sha256": "09253fd33c2215098177991db3375cb94e4e4a73a65b019783edabefa5bd8a62",
+    "makefile": "# Self-contained NGCC build for Reference Implementation of SHUTTLE-128.\n#\n#   make            build the KAT generator (kat_sig) -> ./kat_sig\n#   make vectors    build + run it; writes output/KAT_SIG_SHUTTLE-128.txt\n#   make clean\n#\n# This folder is self-contained: no symlinks, no include paths outside it.\n# The compile flags are the NGCC-mandated set for this implementation tier.\n\nCC      ?= gcc\nMODE     = 128\nQSET     = q15361n256\nINSTANCE = SHUTTLE-128\n\nCFLAGS  = -std=c99 -Wpedantic -Wall -Wextra -O2\nCPPFLAGS = -I. -Intt/$(QSET) -DSHUTTLE_MODE=$(MODE)\n\n# Scheme + ICCS-infra scalar sources (the SM3 Hash-DRBG XOF backend).\nSCHEME_SRCS = \\\n  SIG_AlgorithmInstance.c sign.c polyvec.c sampler.c sampler_u.c irs.c \\\n  rounding.c packing.c poly.c poly_ntt.c reduce.c rans.c approx_exp.c \\\n  approx_log.c symmetric.c drng.c auxfunc.c \\\n  ntt/$(QSET)/ntt_ref.c\n\nSIMD_SRCS =\n\nALL_SRCS = $(SCHEME_SRCS) $(SIMD_SRCS)\n\n.PHONY: all vectors clean\n\nall: kat_sig\n\nkat_sig: KAT_SIG.c $(ALL_SRCS)\n\t$(CC) $(CFLAGS) $(CPPFLAGS) KAT_SIG.c $(ALL_SRCS) -o $@\n\nvectors: kat_sig\n\t./kat_sig\n\t@echo \"wrote output/KAT_SIG_$(INSTANCE).txt\"\n\nclean:\n\trm -f kat_sig\n\trm -rf output\n"
+  },
+  {
+    "id": "shuttle-shuttle-256",
+    "parameter_set": "SHUTTLE-256",
+    "base_id": "shuttle-128-sha3",
+    "family": "shuttle",
+    "kind": "signature",
+    "reference_path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-256",
+    "archive": "downloads/shuttle.zip",
+    "archive_sha256": "09253fd33c2215098177991db3375cb94e4e4a73a65b019783edabefa5bd8a62",
+    "makefile": "# Self-contained NGCC build for Reference Implementation of SHUTTLE-256.\n#\n#   make            build the KAT generator (kat_sig) -> ./kat_sig\n#   make vectors    build + run it; writes output/KAT_SIG_SHUTTLE-256.txt\n#   make clean\n#\n# This folder is self-contained: no symlinks, no include paths outside it.\n# The compile flags are the NGCC-mandated set for this implementation tier.\n\nCC      ?= gcc\nMODE     = 256\nQSET     = q61441n512\nINSTANCE = SHUTTLE-256\n\nCFLAGS  = -std=c99 -Wpedantic -Wall -Wextra -O2\nCPPFLAGS = -I. -Intt/$(QSET) -DSHUTTLE_MODE=$(MODE)\n\n# Scheme + ICCS-infra scalar sources (the SM3 Hash-DRBG XOF backend).\nSCHEME_SRCS = \\\n  SIG_AlgorithmInstance.c sign.c polyvec.c sampler.c sampler_u.c irs.c \\\n  rounding.c packing.c poly.c poly_ntt.c reduce.c rans.c approx_exp.c \\\n  approx_log.c symmetric.c drng.c auxfunc.c \\\n  ntt/$(QSET)/ntt_ref.c\n\nSIMD_SRCS =\n\nALL_SRCS = $(SCHEME_SRCS) $(SIMD_SRCS)\n\n.PHONY: all vectors clean\n\nall: kat_sig\n\nkat_sig: KAT_SIG.c $(ALL_SRCS)\n\t$(CC) $(CFLAGS) $(CPPFLAGS) KAT_SIG.c $(ALL_SRCS) -o $@\n\nvectors: kat_sig\n\t./kat_sig\n\t@echo \"wrote output/KAT_SIG_$(INSTANCE).txt\"\n\nclean:\n\trm -f kat_sig\n\trm -rf output\n"
+  },
+  {
+    "id": "shuttle-shuttle-512",
+    "parameter_set": "SHUTTLE-512",
+    "base_id": "shuttle-128-sha3",
+    "family": "shuttle",
+    "kind": "signature",
+    "reference_path": "Implementation codes and test vectors/Shuttle 算法实现源代码及测试向量/Implementations/Reference_Implementation/SHUTTLE-512",
+    "archive": "downloads/shuttle.zip",
+    "archive_sha256": "09253fd33c2215098177991db3375cb94e4e4a73a65b019783edabefa5bd8a62",
+    "makefile": "# Self-contained NGCC build for Reference Implementation of SHUTTLE-512.\n#\n#   make            build the KAT generator (kat_sig) -> ./kat_sig\n#   make vectors    build + run it; writes output/KAT_SIG_SHUTTLE-512.txt\n#   make clean\n#\n# This folder is self-contained: no symlinks, no include paths outside it.\n# The compile flags are the NGCC-mandated set for this implementation tier.\n\nCC      ?= gcc\nMODE     = 512\nQSET     = q59393n1024\nINSTANCE = SHUTTLE-512\n\nCFLAGS  = -std=c99 -Wpedantic -Wall -Wextra -O2\nCPPFLAGS = -I. -Intt/$(QSET) -DSHUTTLE_MODE=$(MODE)\n\n# Scheme + ICCS-infra scalar sources (the SM3 Hash-DRBG XOF backend).\nSCHEME_SRCS = \\\n  SIG_AlgorithmInstance.c sign.c polyvec.c sampler.c sampler_u.c irs.c \\\n  rounding.c packing.c poly.c poly_ntt.c reduce.c rans.c approx_exp.c \\\n  approx_log.c symmetric.c drng.c auxfunc.c \\\n  ntt/$(QSET)/ntt_ref.c\n\nSIMD_SRCS =\n\nALL_SRCS = $(SCHEME_SRCS) $(SIMD_SRCS)\n\n.PHONY: all vectors clean\n\nall: kat_sig\n\nkat_sig: KAT_SIG.c $(ALL_SRCS)\n\t$(CC) $(CFLAGS) $(CPPFLAGS) KAT_SIG.c $(ALL_SRCS) -o $@\n\nvectors: kat_sig\n\t./kat_sig\n\t@echo \"wrote output/KAT_SIG_$(INSTANCE).txt\"\n\nclean:\n\trm -f kat_sig\n\trm -rf output\n"
+  },
+  {
+    "id": "sqisign2d-push12-lvl1-shake",
+    "base_id": "sqisign2d-push12-lvl1-shake",
+    "family": "SQIsign2D-push12",
+    "kind": "signature",
+    "reference_path": "Implementations/sqisign2d_lvl1",
+    "parameter_set": "lvl1",
+    "source_parameter_evidence": {
+      "archive_member": "Implementations/sqisign2d_lvl1/CMakeLists.txt"
+    },
+    "archive": "downloads/SQIsign2D-push12.zip",
+    "archive_sha256": "98b7e4ffddfe31b5fb0f448345b49228c8d8a7c87078688ba1656b28631448c5",
+    "makefile": ""
+  },
+  {
+    "id": "sqisign2d-push12-lvl2-shake",
+    "base_id": "sqisign2d-push12-lvl1-shake",
+    "family": "SQIsign2D-push12",
+    "kind": "signature",
+    "reference_path": "Implementations/sqisign2d_lvl2",
+    "parameter_set": "lvl2",
+    "source_parameter_evidence": {
+      "archive_member": "Implementations/sqisign2d_lvl2/CMakeLists.txt"
+    },
+    "archive": "downloads/SQIsign2D-push12.zip",
+    "archive_sha256": "98b7e4ffddfe31b5fb0f448345b49228c8d8a7c87078688ba1656b28631448c5",
+    "makefile": ""
+  },
+  {
+    "id": "sqisign2d-push12-lvl3-shake",
+    "base_id": "sqisign2d-push12-lvl1-shake",
+    "family": "SQIsign2D-push12",
+    "kind": "signature",
+    "reference_path": "Implementations/sqisign2d_lvl3",
+    "parameter_set": "lvl3",
+    "source_parameter_evidence": {
+      "archive_member": "Implementations/sqisign2d_lvl3/CMakeLists.txt"
+    },
+    "archive": "downloads/SQIsign2D-push12.zip",
+    "archive_sha256": "98b7e4ffddfe31b5fb0f448345b49228c8d8a7c87078688ba1656b28631448c5",
+    "makefile": ""
+  },
+  {
+    "id": "sqisign2d-push12-lvl4-shake",
+    "base_id": "sqisign2d-push12-lvl1-shake",
+    "family": "SQIsign2D-push12",
+    "kind": "signature",
+    "reference_path": "Implementations/sqisign2d_lvl4",
+    "parameter_set": "lvl4",
+    "source_parameter_evidence": {
+      "archive_member": "Implementations/sqisign2d_lvl4/CMakeLists.txt"
+    },
+    "archive": "downloads/SQIsign2D-push12.zip",
+    "archive_sha256": "98b7e4ffddfe31b5fb0f448345b49228c8d8a7c87078688ba1656b28631448c5",
+    "makefile": ""
+  },
+  {
+    "id": "trine-balanced-i-sha3",
+    "base_id": "trine-balanced-i-sha3",
+    "family": "TRINE",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/TRINE-128-balanced",
+    "parameter_set": "TRINE-Balanced-I",
+    "parameter_defines": {
+      "PARAMS": "1"
+    },
+    "source_parameter_evidence": {
+      "archive_member": "Implementations/Reference_Implementation/TRINE-128-balanced/CMakeLists.txt",
+      "declaration": "add_trine_parameter_set(balanced_i 1 \"TRINE-Balanced-I\")"
+    },
+    "archive": "downloads/TRINE.zip",
+    "archive_sha256": "4b22f54b07509833b08d32402ffe06d7566e4c87622f9931079e791c80f4765d",
+    "makefile": "SHELL := /bin/bash\n\nCC ?= gcc\nPARAMS ?= 1\nLIBS = -lssl -lcrypto\n\nifeq ($(PARAMS),1)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-I\nelse ifeq ($(PARAMS),2)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-III\nelse ifeq ($(PARAMS),3)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-V\nelse ifeq ($(PARAMS),4)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-I\nelse ifeq ($(PARAMS),5)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-III\nelse ifeq ($(PARAMS),6)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-V\nelse\n$(error PARAMS must be in the range 1..6)\nendif\n\nifdef DEBUG\nCOMMON_CFLAGS := -g -Wall -DDEBUG\nelse\nCOMMON_CFLAGS := -O3 -Wall\nendif\n\nifdef LOG\nCOMMON_CFLAGS += -DDEBUG\nendif\n\nCOMMON_CFLAGS += -DPARAMS=$(PARAMS) -I.\nNORMAL_CFLAGS := $(COMMON_CFLAGS) -DUSE_SHA3\nICCS_CFLAGS := $(COMMON_CFLAGS) -DUSE_ICCS -Iiccs \\\n\t-DTRINE_ALGORITHM_INSTANCE=\\\"$(TRINE_ALGORITHM_INSTANCE)\\\"\n\nNORMAL_OBJDIR := build/p$(PARAMS)/sha3\nICCS_OBJDIR := build/p$(PARAMS)/iccs\n\nCORE_OBJECT_NAMES := meds.o util.o osfreq.o field.o matrixmod.o matrixelim.o \\\n\ttriform.o canonical.o corank1.o trine_expand.o trine_codec.o bitstream.o \\\n\thashkdf.o\n\nNORMAL_OBJECTS := $(addprefix $(NORMAL_OBJDIR)/,$(CORE_OBJECT_NAMES) fips202.o randombytes.o)\nICCS_OBJECTS := $(addprefix $(ICCS_OBJDIR)/,$(CORE_OBJECT_NAMES) randombytes_iccs.o)\n\nSPEED_EXE := $(NORMAL_OBJDIR)/speed\nKAT_EXE := $(ICCS_OBJDIR)/KAT_SIG\n\n.PHONY: all clean KAT speed\n\nall:\n\tfor p in 1 2 3 4 5 6; do $(MAKE) KAT speed PARAMS=$$p || exit $$?; done\n\n$(NORMAL_OBJDIR) $(ICCS_OBJDIR):\n\tmkdir -p $@\n\n$(NORMAL_OBJDIR)/%.o: %.c $(wildcard *.h) | $(NORMAL_OBJDIR)\n\t$(CC) $(NORMAL_CFLAGS) -c $< -o $@\n\n$(ICCS_OBJDIR)/%.o: %.c $(wildcard *.h) $(wildcard iccs/*.h) | $(ICCS_OBJDIR)\n\t$(CC) $(ICCS_CFLAGS) -c $< -o $@\n\n$(SPEED_EXE): test_speed/test_speed.c test_speed/cpucycles.c test_speed/speed_print.c $(NORMAL_OBJECTS)\n\t$(CC) test_speed/test_speed.c test_speed/cpucycles.c test_speed/speed_print.c \\\n\t\t$(NORMAL_OBJECTS) $(NORMAL_CFLAGS) -Itest_speed $(LIBS) -o $@\n\n$(KAT_EXE): $(ICCS_OBJECTS) iccs/KAT_SIG.c iccs/SIG_AlgorithmInstance.c iccs/drng.c iccs/auxfunc.c | $(ICCS_OBJDIR)\n\t$(CC) iccs/KAT_SIG.c iccs/SIG_AlgorithmInstance.c iccs/drng.c iccs/auxfunc.c \\\n\t\t$(ICCS_OBJECTS) $(ICCS_CFLAGS) -o $@\n\nKAT: $(KAT_EXE)\n\nspeed: $(SPEED_EXE)\n\nclean:\n\trm -rf build debug\n"
+  },
+  {
+    "id": "trine-trine-balanced-iii-sha3",
+    "base_id": "trine-balanced-i-sha3",
+    "family": "TRINE",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/TRINE-128-balanced",
+    "parameter_set": "TRINE-Balanced-III",
+    "parameter_defines": {
+      "PARAMS": "2"
+    },
+    "source_parameter_evidence": {
+      "archive_member": "Implementations/Reference_Implementation/TRINE-128-balanced/CMakeLists.txt",
+      "declaration": "add_trine_parameter_set(balanced_iii 2 \"TRINE-Balanced-III\")"
+    },
+    "archive": "downloads/TRINE.zip",
+    "archive_sha256": "4b22f54b07509833b08d32402ffe06d7566e4c87622f9931079e791c80f4765d",
+    "makefile": "SHELL := /bin/bash\n\nCC ?= gcc\nPARAMS ?= 1\nLIBS = -lssl -lcrypto\n\nifeq ($(PARAMS),1)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-I\nelse ifeq ($(PARAMS),2)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-III\nelse ifeq ($(PARAMS),3)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-V\nelse ifeq ($(PARAMS),4)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-I\nelse ifeq ($(PARAMS),5)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-III\nelse ifeq ($(PARAMS),6)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-V\nelse\n$(error PARAMS must be in the range 1..6)\nendif\n\nifdef DEBUG\nCOMMON_CFLAGS := -g -Wall -DDEBUG\nelse\nCOMMON_CFLAGS := -O3 -Wall\nendif\n\nifdef LOG\nCOMMON_CFLAGS += -DDEBUG\nendif\n\nCOMMON_CFLAGS += -DPARAMS=$(PARAMS) -I.\nNORMAL_CFLAGS := $(COMMON_CFLAGS) -DUSE_SHA3\nICCS_CFLAGS := $(COMMON_CFLAGS) -DUSE_ICCS -Iiccs \\\n\t-DTRINE_ALGORITHM_INSTANCE=\\\"$(TRINE_ALGORITHM_INSTANCE)\\\"\n\nNORMAL_OBJDIR := build/p$(PARAMS)/sha3\nICCS_OBJDIR := build/p$(PARAMS)/iccs\n\nCORE_OBJECT_NAMES := meds.o util.o osfreq.o field.o matrixmod.o matrixelim.o \\\n\ttriform.o canonical.o corank1.o trine_expand.o trine_codec.o bitstream.o \\\n\thashkdf.o\n\nNORMAL_OBJECTS := $(addprefix $(NORMAL_OBJDIR)/,$(CORE_OBJECT_NAMES) fips202.o randombytes.o)\nICCS_OBJECTS := $(addprefix $(ICCS_OBJDIR)/,$(CORE_OBJECT_NAMES) randombytes_iccs.o)\n\nSPEED_EXE := $(NORMAL_OBJDIR)/speed\nKAT_EXE := $(ICCS_OBJDIR)/KAT_SIG\n\n.PHONY: all clean KAT speed\n\nall:\n\tfor p in 1 2 3 4 5 6; do $(MAKE) KAT speed PARAMS=$$p || exit $$?; done\n\n$(NORMAL_OBJDIR) $(ICCS_OBJDIR):\n\tmkdir -p $@\n\n$(NORMAL_OBJDIR)/%.o: %.c $(wildcard *.h) | $(NORMAL_OBJDIR)\n\t$(CC) $(NORMAL_CFLAGS) -c $< -o $@\n\n$(ICCS_OBJDIR)/%.o: %.c $(wildcard *.h) $(wildcard iccs/*.h) | $(ICCS_OBJDIR)\n\t$(CC) $(ICCS_CFLAGS) -c $< -o $@\n\n$(SPEED_EXE): test_speed/test_speed.c test_speed/cpucycles.c test_speed/speed_print.c $(NORMAL_OBJECTS)\n\t$(CC) test_speed/test_speed.c test_speed/cpucycles.c test_speed/speed_print.c \\\n\t\t$(NORMAL_OBJECTS) $(NORMAL_CFLAGS) -Itest_speed $(LIBS) -o $@\n\n$(KAT_EXE): $(ICCS_OBJECTS) iccs/KAT_SIG.c iccs/SIG_AlgorithmInstance.c iccs/drng.c iccs/auxfunc.c | $(ICCS_OBJDIR)\n\t$(CC) iccs/KAT_SIG.c iccs/SIG_AlgorithmInstance.c iccs/drng.c iccs/auxfunc.c \\\n\t\t$(ICCS_OBJECTS) $(ICCS_CFLAGS) -o $@\n\nKAT: $(KAT_EXE)\n\nspeed: $(SPEED_EXE)\n\nclean:\n\trm -rf build debug\n"
+  },
+  {
+    "id": "trine-trine-balanced-v-sha3",
+    "base_id": "trine-balanced-i-sha3",
+    "family": "TRINE",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/TRINE-128-balanced",
+    "parameter_set": "TRINE-Balanced-V",
+    "parameter_defines": {
+      "PARAMS": "3"
+    },
+    "source_parameter_evidence": {
+      "archive_member": "Implementations/Reference_Implementation/TRINE-128-balanced/CMakeLists.txt",
+      "declaration": "add_trine_parameter_set(balanced_v 3 \"TRINE-Balanced-V\")"
+    },
+    "archive": "downloads/TRINE.zip",
+    "archive_sha256": "4b22f54b07509833b08d32402ffe06d7566e4c87622f9931079e791c80f4765d",
+    "makefile": "SHELL := /bin/bash\n\nCC ?= gcc\nPARAMS ?= 1\nLIBS = -lssl -lcrypto\n\nifeq ($(PARAMS),1)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-I\nelse ifeq ($(PARAMS),2)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-III\nelse ifeq ($(PARAMS),3)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-V\nelse ifeq ($(PARAMS),4)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-I\nelse ifeq ($(PARAMS),5)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-III\nelse ifeq ($(PARAMS),6)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-V\nelse\n$(error PARAMS must be in the range 1..6)\nendif\n\nifdef DEBUG\nCOMMON_CFLAGS := -g -Wall -DDEBUG\nelse\nCOMMON_CFLAGS := -O3 -Wall\nendif\n\nifdef LOG\nCOMMON_CFLAGS += -DDEBUG\nendif\n\nCOMMON_CFLAGS += -DPARAMS=$(PARAMS) -I.\nNORMAL_CFLAGS := $(COMMON_CFLAGS) -DUSE_SHA3\nICCS_CFLAGS := $(COMMON_CFLAGS) -DUSE_ICCS -Iiccs \\\n\t-DTRINE_ALGORITHM_INSTANCE=\\\"$(TRINE_ALGORITHM_INSTANCE)\\\"\n\nNORMAL_OBJDIR := build/p$(PARAMS)/sha3\nICCS_OBJDIR := build/p$(PARAMS)/iccs\n\nCORE_OBJECT_NAMES := meds.o util.o osfreq.o field.o matrixmod.o matrixelim.o \\\n\ttriform.o canonical.o corank1.o trine_expand.o trine_codec.o bitstream.o \\\n\thashkdf.o\n\nNORMAL_OBJECTS := $(addprefix $(NORMAL_OBJDIR)/,$(CORE_OBJECT_NAMES) fips202.o randombytes.o)\nICCS_OBJECTS := $(addprefix $(ICCS_OBJDIR)/,$(CORE_OBJECT_NAMES) randombytes_iccs.o)\n\nSPEED_EXE := $(NORMAL_OBJDIR)/speed\nKAT_EXE := $(ICCS_OBJDIR)/KAT_SIG\n\n.PHONY: all clean KAT speed\n\nall:\n\tfor p in 1 2 3 4 5 6; do $(MAKE) KAT speed PARAMS=$$p || exit $$?; done\n\n$(NORMAL_OBJDIR) $(ICCS_OBJDIR):\n\tmkdir -p $@\n\n$(NORMAL_OBJDIR)/%.o: %.c $(wildcard *.h) | $(NORMAL_OBJDIR)\n\t$(CC) $(NORMAL_CFLAGS) -c $< -o $@\n\n$(ICCS_OBJDIR)/%.o: %.c $(wildcard *.h) $(wildcard iccs/*.h) | $(ICCS_OBJDIR)\n\t$(CC) $(ICCS_CFLAGS) -c $< -o $@\n\n$(SPEED_EXE): test_speed/test_speed.c test_speed/cpucycles.c test_speed/speed_print.c $(NORMAL_OBJECTS)\n\t$(CC) test_speed/test_speed.c test_speed/cpucycles.c test_speed/speed_print.c \\\n\t\t$(NORMAL_OBJECTS) $(NORMAL_CFLAGS) -Itest_speed $(LIBS) -o $@\n\n$(KAT_EXE): $(ICCS_OBJECTS) iccs/KAT_SIG.c iccs/SIG_AlgorithmInstance.c iccs/drng.c iccs/auxfunc.c | $(ICCS_OBJDIR)\n\t$(CC) iccs/KAT_SIG.c iccs/SIG_AlgorithmInstance.c iccs/drng.c iccs/auxfunc.c \\\n\t\t$(ICCS_OBJECTS) $(ICCS_CFLAGS) -o $@\n\nKAT: $(KAT_EXE)\n\nspeed: $(SPEED_EXE)\n\nclean:\n\trm -rf build debug\n"
+  },
+  {
+    "id": "trine-trine-shortsig-i-sha3",
+    "base_id": "trine-balanced-i-sha3",
+    "family": "TRINE",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/TRINE-128-balanced",
+    "parameter_set": "TRINE-ShortSig-I",
+    "parameter_defines": {
+      "PARAMS": "4"
+    },
+    "source_parameter_evidence": {
+      "archive_member": "Implementations/Reference_Implementation/TRINE-128-balanced/CMakeLists.txt",
+      "declaration": "add_trine_parameter_set(shortsig_i 4 \"TRINE-ShortSig-I\")"
+    },
+    "archive": "downloads/TRINE.zip",
+    "archive_sha256": "4b22f54b07509833b08d32402ffe06d7566e4c87622f9931079e791c80f4765d",
+    "makefile": "SHELL := /bin/bash\n\nCC ?= gcc\nPARAMS ?= 1\nLIBS = -lssl -lcrypto\n\nifeq ($(PARAMS),1)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-I\nelse ifeq ($(PARAMS),2)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-III\nelse ifeq ($(PARAMS),3)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-V\nelse ifeq ($(PARAMS),4)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-I\nelse ifeq ($(PARAMS),5)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-III\nelse ifeq ($(PARAMS),6)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-V\nelse\n$(error PARAMS must be in the range 1..6)\nendif\n\nifdef DEBUG\nCOMMON_CFLAGS := -g -Wall -DDEBUG\nelse\nCOMMON_CFLAGS := -O3 -Wall\nendif\n\nifdef LOG\nCOMMON_CFLAGS += -DDEBUG\nendif\n\nCOMMON_CFLAGS += -DPARAMS=$(PARAMS) -I.\nNORMAL_CFLAGS := $(COMMON_CFLAGS) -DUSE_SHA3\nICCS_CFLAGS := $(COMMON_CFLAGS) -DUSE_ICCS -Iiccs \\\n\t-DTRINE_ALGORITHM_INSTANCE=\\\"$(TRINE_ALGORITHM_INSTANCE)\\\"\n\nNORMAL_OBJDIR := build/p$(PARAMS)/sha3\nICCS_OBJDIR := build/p$(PARAMS)/iccs\n\nCORE_OBJECT_NAMES := meds.o util.o osfreq.o field.o matrixmod.o matrixelim.o \\\n\ttriform.o canonical.o corank1.o trine_expand.o trine_codec.o bitstream.o \\\n\thashkdf.o\n\nNORMAL_OBJECTS := $(addprefix $(NORMAL_OBJDIR)/,$(CORE_OBJECT_NAMES) fips202.o randombytes.o)\nICCS_OBJECTS := $(addprefix $(ICCS_OBJDIR)/,$(CORE_OBJECT_NAMES) randombytes_iccs.o)\n\nSPEED_EXE := $(NORMAL_OBJDIR)/speed\nKAT_EXE := $(ICCS_OBJDIR)/KAT_SIG\n\n.PHONY: all clean KAT speed\n\nall:\n\tfor p in 1 2 3 4 5 6; do $(MAKE) KAT speed PARAMS=$$p || exit $$?; done\n\n$(NORMAL_OBJDIR) $(ICCS_OBJDIR):\n\tmkdir -p $@\n\n$(NORMAL_OBJDIR)/%.o: %.c $(wildcard *.h) | $(NORMAL_OBJDIR)\n\t$(CC) $(NORMAL_CFLAGS) -c $< -o $@\n\n$(ICCS_OBJDIR)/%.o: %.c $(wildcard *.h) $(wildcard iccs/*.h) | $(ICCS_OBJDIR)\n\t$(CC) $(ICCS_CFLAGS) -c $< -o $@\n\n$(SPEED_EXE): test_speed/test_speed.c test_speed/cpucycles.c test_speed/speed_print.c $(NORMAL_OBJECTS)\n\t$(CC) test_speed/test_speed.c test_speed/cpucycles.c test_speed/speed_print.c \\\n\t\t$(NORMAL_OBJECTS) $(NORMAL_CFLAGS) -Itest_speed $(LIBS) -o $@\n\n$(KAT_EXE): $(ICCS_OBJECTS) iccs/KAT_SIG.c iccs/SIG_AlgorithmInstance.c iccs/drng.c iccs/auxfunc.c | $(ICCS_OBJDIR)\n\t$(CC) iccs/KAT_SIG.c iccs/SIG_AlgorithmInstance.c iccs/drng.c iccs/auxfunc.c \\\n\t\t$(ICCS_OBJECTS) $(ICCS_CFLAGS) -o $@\n\nKAT: $(KAT_EXE)\n\nspeed: $(SPEED_EXE)\n\nclean:\n\trm -rf build debug\n"
+  },
+  {
+    "id": "trine-trine-shortsig-iii-sha3",
+    "base_id": "trine-balanced-i-sha3",
+    "family": "TRINE",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/TRINE-128-balanced",
+    "parameter_set": "TRINE-ShortSig-III",
+    "parameter_defines": {
+      "PARAMS": "5"
+    },
+    "source_parameter_evidence": {
+      "archive_member": "Implementations/Reference_Implementation/TRINE-128-balanced/CMakeLists.txt",
+      "declaration": "add_trine_parameter_set(shortsig_iii 5 \"TRINE-ShortSig-III\")"
+    },
+    "archive": "downloads/TRINE.zip",
+    "archive_sha256": "4b22f54b07509833b08d32402ffe06d7566e4c87622f9931079e791c80f4765d",
+    "makefile": "SHELL := /bin/bash\n\nCC ?= gcc\nPARAMS ?= 1\nLIBS = -lssl -lcrypto\n\nifeq ($(PARAMS),1)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-I\nelse ifeq ($(PARAMS),2)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-III\nelse ifeq ($(PARAMS),3)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-V\nelse ifeq ($(PARAMS),4)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-I\nelse ifeq ($(PARAMS),5)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-III\nelse ifeq ($(PARAMS),6)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-V\nelse\n$(error PARAMS must be in the range 1..6)\nendif\n\nifdef DEBUG\nCOMMON_CFLAGS := -g -Wall -DDEBUG\nelse\nCOMMON_CFLAGS := -O3 -Wall\nendif\n\nifdef LOG\nCOMMON_CFLAGS += -DDEBUG\nendif\n\nCOMMON_CFLAGS += -DPARAMS=$(PARAMS) -I.\nNORMAL_CFLAGS := $(COMMON_CFLAGS) -DUSE_SHA3\nICCS_CFLAGS := $(COMMON_CFLAGS) -DUSE_ICCS -Iiccs \\\n\t-DTRINE_ALGORITHM_INSTANCE=\\\"$(TRINE_ALGORITHM_INSTANCE)\\\"\n\nNORMAL_OBJDIR := build/p$(PARAMS)/sha3\nICCS_OBJDIR := build/p$(PARAMS)/iccs\n\nCORE_OBJECT_NAMES := meds.o util.o osfreq.o field.o matrixmod.o matrixelim.o \\\n\ttriform.o canonical.o corank1.o trine_expand.o trine_codec.o bitstream.o \\\n\thashkdf.o\n\nNORMAL_OBJECTS := $(addprefix $(NORMAL_OBJDIR)/,$(CORE_OBJECT_NAMES) fips202.o randombytes.o)\nICCS_OBJECTS := $(addprefix $(ICCS_OBJDIR)/,$(CORE_OBJECT_NAMES) randombytes_iccs.o)\n\nSPEED_EXE := $(NORMAL_OBJDIR)/speed\nKAT_EXE := $(ICCS_OBJDIR)/KAT_SIG\n\n.PHONY: all clean KAT speed\n\nall:\n\tfor p in 1 2 3 4 5 6; do $(MAKE) KAT speed PARAMS=$$p || exit $$?; done\n\n$(NORMAL_OBJDIR) $(ICCS_OBJDIR):\n\tmkdir -p $@\n\n$(NORMAL_OBJDIR)/%.o: %.c $(wildcard *.h) | $(NORMAL_OBJDIR)\n\t$(CC) $(NORMAL_CFLAGS) -c $< -o $@\n\n$(ICCS_OBJDIR)/%.o: %.c $(wildcard *.h) $(wildcard iccs/*.h) | $(ICCS_OBJDIR)\n\t$(CC) $(ICCS_CFLAGS) -c $< -o $@\n\n$(SPEED_EXE): test_speed/test_speed.c test_speed/cpucycles.c test_speed/speed_print.c $(NORMAL_OBJECTS)\n\t$(CC) test_speed/test_speed.c test_speed/cpucycles.c test_speed/speed_print.c \\\n\t\t$(NORMAL_OBJECTS) $(NORMAL_CFLAGS) -Itest_speed $(LIBS) -o $@\n\n$(KAT_EXE): $(ICCS_OBJECTS) iccs/KAT_SIG.c iccs/SIG_AlgorithmInstance.c iccs/drng.c iccs/auxfunc.c | $(ICCS_OBJDIR)\n\t$(CC) iccs/KAT_SIG.c iccs/SIG_AlgorithmInstance.c iccs/drng.c iccs/auxfunc.c \\\n\t\t$(ICCS_OBJECTS) $(ICCS_CFLAGS) -o $@\n\nKAT: $(KAT_EXE)\n\nspeed: $(SPEED_EXE)\n\nclean:\n\trm -rf build debug\n"
+  },
+  {
+    "id": "trine-trine-shortsig-v-sha3",
+    "base_id": "trine-balanced-i-sha3",
+    "family": "TRINE",
+    "kind": "signature",
+    "reference_path": "Implementations/Reference_Implementation/TRINE-128-balanced",
+    "parameter_set": "TRINE-ShortSig-V",
+    "parameter_defines": {
+      "PARAMS": "6"
+    },
+    "source_parameter_evidence": {
+      "archive_member": "Implementations/Reference_Implementation/TRINE-128-balanced/CMakeLists.txt",
+      "declaration": "add_trine_parameter_set(shortsig_v 6 \"TRINE-ShortSig-V\")"
+    },
+    "archive": "downloads/TRINE.zip",
+    "archive_sha256": "4b22f54b07509833b08d32402ffe06d7566e4c87622f9931079e791c80f4765d",
+    "makefile": "SHELL := /bin/bash\n\nCC ?= gcc\nPARAMS ?= 1\nLIBS = -lssl -lcrypto\n\nifeq ($(PARAMS),1)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-I\nelse ifeq ($(PARAMS),2)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-III\nelse ifeq ($(PARAMS),3)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-Balanced-V\nelse ifeq ($(PARAMS),4)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-I\nelse ifeq ($(PARAMS),5)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-III\nelse ifeq ($(PARAMS),6)\nTRINE_ALGORITHM_INSTANCE := MEDS2endGen-ShortSig-V\nelse\n$(error PARAMS must be in the range 1..6)\nendif\n\nifdef DEBUG\nCOMMON_CFLAGS := -g -Wall -DDEBUG\nelse\nCOMMON_CFLAGS := -O3 -Wall\nendif\n\nifdef LOG\nCOMMON_CFLAGS += -DDEBUG\nendif\n\nCOMMON_CFLAGS += -DPARAMS=$(PARAMS) -I.\nNORMAL_CFLAGS := $(COMMON_CFLAGS) -DUSE_SHA3\nICCS_CFLAGS := $(COMMON_CFLAGS) -DUSE_ICCS -Iiccs \\\n\t-DTRINE_ALGORITHM_INSTANCE=\\\"$(TRINE_ALGORITHM_INSTANCE)\\\"\n\nNORMAL_OBJDIR := build/p$(PARAMS)/sha3\nICCS_OBJDIR := build/p$(PARAMS)/iccs\n\nCORE_OBJECT_NAMES := meds.o util.o osfreq.o field.o matrixmod.o matrixelim.o \\\n\ttriform.o canonical.o corank1.o trine_expand.o trine_codec.o bitstream.o \\\n\thashkdf.o\n\nNORMAL_OBJECTS := $(addprefix $(NORMAL_OBJDIR)/,$(CORE_OBJECT_NAMES) fips202.o randombytes.o)\nICCS_OBJECTS := $(addprefix $(ICCS_OBJDIR)/,$(CORE_OBJECT_NAMES) randombytes_iccs.o)\n\nSPEED_EXE := $(NORMAL_OBJDIR)/speed\nKAT_EXE := $(ICCS_OBJDIR)/KAT_SIG\n\n.PHONY: all clean KAT speed\n\nall:\n\tfor p in 1 2 3 4 5 6; do $(MAKE) KAT speed PARAMS=$$p || exit $$?; done\n\n$(NORMAL_OBJDIR) $(ICCS_OBJDIR):\n\tmkdir -p $@\n\n$(NORMAL_OBJDIR)/%.o: %.c $(wildcard *.h) | $(NORMAL_OBJDIR)\n\t$(CC) $(NORMAL_CFLAGS) -c $< -o $@\n\n$(ICCS_OBJDIR)/%.o: %.c $(wildcard *.h) $(wildcard iccs/*.h) | $(ICCS_OBJDIR)\n\t$(CC) $(ICCS_CFLAGS) -c $< -o $@\n\n$(SPEED_EXE): test_speed/test_speed.c test_speed/cpucycles.c test_speed/speed_print.c $(NORMAL_OBJECTS)\n\t$(CC) test_speed/test_speed.c test_speed/cpucycles.c test_speed/speed_print.c \\\n\t\t$(NORMAL_OBJECTS) $(NORMAL_CFLAGS) -Itest_speed $(LIBS) -o $@\n\n$(KAT_EXE): $(ICCS_OBJECTS) iccs/KAT_SIG.c iccs/SIG_AlgorithmInstance.c iccs/drng.c iccs/auxfunc.c | $(ICCS_OBJDIR)\n\t$(CC) iccs/KAT_SIG.c iccs/SIG_AlgorithmInstance.c iccs/drng.c iccs/auxfunc.c \\\n\t\t$(ICCS_OBJECTS) $(ICCS_CFLAGS) -o $@\n\nKAT: $(KAT_EXE)\n\nspeed: $(SPEED_EXE)\n\nclean:\n\trm -rf build debug\n"
+  }
+]

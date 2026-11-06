@@ -4,6 +4,8 @@ import { defineStore } from 'pinia';
 import type { AlgorithmSelection } from './generated/contracts';
 import * as api from './benchmark-api';
 import { PqcControlError } from './control-api';
+import { contextualChoices, selectionIssues } from './tls-settings-state';
+import type { SelectionIssue } from './tls-settings-state';
 
 export const signatureKey = (value: AlgorithmSelection): string =>
   `${value.algorithm_id} / ${value.parameter_set_id} / ${value.implementation_id}`;
@@ -34,6 +36,7 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   const starting = ref(false);
   const startPhase = ref('开始实验');
   const settingsError = ref<string | null>(null);
+  const optionsError = ref<string | null>(null);
   const datasetError = ref<string | null>(null);
   const preview = ref<api.Preview | null>(null);
   const previewLoading = ref(false);
@@ -83,59 +86,81 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
       selectedAuthenticationIds.value.length *
       selectedNetworkIds.value.length
   );
-  function contextualChoices(items: api.Choice[]): api.Choice[] {
-    return items
-      .filter(item => tlsMode.value === 'hybrid' || item.collection !== '经典')
-      .map(item => {
-        const reason = !item.available
-          ? item.reason || '当前实现不可用'
-          : item.modes && !item.modes.includes(tlsMode.value)
-            ? '当前 TLS 模式不支持'
-            : tlsMode.value === 'hybrid' &&
-                item.classical_groups &&
-                !item.classical_groups.includes(classicalGroup.value)
-              ? '无对应标准混合组'
-              : securityLevel.value &&
-                  item.collection !== '经典' &&
-                  (!item.security_level || item.security_level < securityLevel.value)
-                ? '未达到所选安全类别'
-                : null;
-        return { ...item, available: !reason, reason };
-      });
-  }
-  const signatureChoices = computed(() => contextualChoices(options.value?.signatures ?? []));
-  const kemChoices = computed(() => contextualChoices(options.value?.key_establishments ?? []));
-  watch(tlsMode, mode => {
-    if (mode === 'pure_pqc') {
-      selectedAuthenticationIds.value = selectedAuthenticationIds.value.filter(
-        id => !options.value?.signatures.some(item => item.id === id && item.collection === '经典')
-      );
-    }
+  const signatureChoices = computed(() =>
+    contextualChoices(options.value?.signatures ?? [], tlsMode.value, classicalGroup.value, securityLevel.value)
+  );
+  const kemChoices = computed(() =>
+    contextualChoices(options.value?.key_establishments ?? [], tlsMode.value, classicalGroup.value, securityLevel.value)
+  );
+  const datasetDescription = computed(() => {
+    if (datasetSource.value === 'auto') return '提交时自动生成 · 100条消息';
+    const item = knownDatasets.value[selectedDatasetIds.value[0] ?? ''];
+    if (!item) return selectedDatasetIds.value.length ? '上次选择的数据 · 开始时检查' : '尚未选择业务数据';
+    return `${item.display_name} · ${item.item_count}条${item.deleted_at ? ' · 已删除' : ''}`;
   });
-  const submitReason = computed(() => {
-    if (!options.value) return '正在加载算法列表';
-    if (!Number.isInteger(repetitions.value) || repetitions.value < 1 || repetitions.value > 100)
-      return '重复次数须为1至100的整数';
-    if (!caseCount.value) return '请选择签名算法、KEM 和网络';
-    if (
-      caseCount.value > options.value.limits.cases ||
-      caseCount.value * repetitions.value > options.value.limits.repeats
-    )
-      return '组合或总轮数超过当前环境上限';
+  const invalidSelections = computed(() => [
+    ...selectionIssues(selectedAuthenticationIds.value, signatureChoices.value, 'signature'),
+    ...selectionIssues(selectedKeyEstablishmentIds.value, kemChoices.value, 'kem'),
+    ...selectionIssues(selectedNetworkIds.value, options.value?.network_profiles ?? [], 'network')
+  ]);
+  const blockingIssues = computed<SelectionIssue[]>(() => {
+    const issues: SelectionIssue[] = [];
+    const add = (dimension: SelectionIssue['dimension'], text: string): void => {
+      issues.push({ dimension, label: '', message: text });
+    };
+    if (optionsLoading.value) add('protocol', '正在读取算法目录，请稍候');
+    else if (optionsError.value)
+      add('protocol', options.value ? '刷新失败，当前为上次目录，请重新读取' : '算法目录加载失败，请重试');
+    else if (!options.value) add('protocol', '正在加载算法目录');
+    if (!options.value) return issues;
+    const limits = options.value.limits;
+    const validLimits =
+      limits && [limits.cases, limits.repeats, limits.repetitions].every(value => Number.isInteger(value) && value > 0);
+    if (!validLimits) add('protocol', '目录未提供有效实验限额，请刷新算法目录');
+    const maxRepetitions = validLimits ? Math.min(100, limits.repetitions) : 100;
+    if (!Number.isInteger(repetitions.value) || repetitions.value < 1 || repetitions.value > maxRepetitions)
+      add('dataset', `重复次数须为1至${maxRepetitions}的整数，请编辑业务设置`);
+    if (!selectedAuthenticationIds.value.length) add('signature', '请选择至少一个签名参数集');
+    if (!selectedKeyEstablishmentIds.value.length) add('kem', '请选择至少一个 KEM 参数集');
+    if (!selectedNetworkIds.value.length) add('network', '请选择至少一种网络条件');
+    if (validLimits && caseCount.value > limits.cases)
+      add('limit', `候选组合超出${caseCount.value - limits.cases}组（上限${limits.cases}），请减少参数集或网络`);
+    const calls = caseCount.value * repetitions.value;
+    if (validLimits && calls > limits.repeats)
+      add(
+        'limit',
+        `总调用数超出${calls - limits.repeats}次（上限${limits.repeats}），减少参数集/网络或在业务设置降低重复次数`
+      );
+    const dataset = knownDatasets.value[selectedDatasetIds.value[0] ?? ''];
     if (
       datasetSource.value === 'existing' &&
-      (selectedDatasetIds.value.length !== 1 || knownDatasets.value[selectedDatasetIds.value[0]!]?.deleted_at)
+      (selectedDatasetIds.value.length !== 1 || dataset?.deleted_at || (dataset && dataset.item_count !== 100))
     )
-      return '请选择一份可访问的100条数据';
-    for (const [ids, choices] of [
-      [selectedKeyEstablishmentIds.value, kemChoices.value],
-      [selectedAuthenticationIds.value, signatureChoices.value],
-      [selectedNetworkIds.value, options.value.network_profiles]
-    ] as [string[], api.Choice[]][]) {
-      if (ids.some(id => !choices.find(item => item.id === id)?.available)) return '已选配置暂不可用，请修正选择';
-    }
-    return null;
+      add('dataset', '请选择一份有效的100条业务数据');
+    const backend = options.value.tls_backends?.find(item => item.id === tlsBackendId.value);
+    if (!backend?.available) add('protocol', backend?.reason || '所选 TLS 库不在可用目录中');
+    issues.push(...invalidSelections.value);
+    return issues;
   });
+  const runtimeNotices = computed(() =>
+    [
+      ...signatureChoices.value.filter(item => selectedAuthenticationIds.value.includes(item.id)),
+      ...kemChoices.value.filter(item => selectedKeyEstablishmentIds.value.includes(item.id))
+    ].filter(item => item.available && item.runtime_issue)
+  );
+  const submitReason = computed(() => blockingIssues.value[0]?.message ?? null);
+  function removeInvalidSelections(): void {
+    if (starting.value || optionsLoading.value || !options.value) return;
+    selectedAuthenticationIds.value = selectedAuthenticationIds.value.filter(
+      id => !invalidSelections.value.some(item => item.dimension === 'signature' && item.id === id)
+    );
+    selectedKeyEstablishmentIds.value = selectedKeyEstablishmentIds.value.filter(
+      id => !invalidSelections.value.some(item => item.dimension === 'kem' && item.id === id)
+    );
+    selectedNetworkIds.value = selectedNetworkIds.value.filter(
+      id => !invalidSelections.value.some(item => item.dimension === 'network' && item.id === id)
+    );
+  }
   async function makePreview(): Promise<void> {
     // Counts are computed locally. Runtime validation starts only after submission.
     preview.value = null;
@@ -232,16 +257,18 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   }
   async function initializeSettings(refresh = false): Promise<void> {
     initializeBusiness();
-    if (optionsLoading.value || (options.value && !refresh)) return;
+    if (starting.value || optionsLoading.value || (options.value && !refresh)) return;
     optionsLoading.value = true;
-    settingsError.value = null;
+    optionsError.value = null;
     try {
+      const firstCatalog = !options.value;
       options.value = await api.options();
-      if (!restored && !selectedKeyEstablishmentIds.value.length)
+      if (firstCatalog && !restored && !selectedKeyEstablishmentIds.value.length)
         selectedKeyEstablishmentIds.value = ['ke-nist-mlkem768'];
-      if (!restored && !selectedAuthenticationIds.value.length) selectedAuthenticationIds.value = ['auth-nist-mldsa65'];
+      if (firstCatalog && !restored && !selectedAuthenticationIds.value.length)
+        selectedAuthenticationIds.value = ['auth-nist-mldsa65'];
     } catch (error) {
-      settingsError.value = message(error);
+      optionsError.value = message(error);
     } finally {
       optionsLoading.value = false;
     }
@@ -393,6 +420,12 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     starting,
     startPhase,
     settingsError,
+    optionsError,
+    datasetDescription,
+    invalidSelections,
+    blockingIssues,
+    runtimeNotices,
+    removeInvalidSelections,
     datasetError,
     preview,
     previewLoading,

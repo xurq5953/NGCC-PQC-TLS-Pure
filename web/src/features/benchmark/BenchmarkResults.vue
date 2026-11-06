@@ -134,7 +134,7 @@ async function selectComparison(value: string): Promise<void> {
     <div class="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <button
         type="button"
-        class="flex cursor-pointer items-center gap-2 text-left"
+        class="text-button flex items-center gap-2 text-left"
         :aria-expanded="filtersExpanded"
         aria-controls="pqc-result-filters"
         @click="filtersExpanded = !filtersExpanded"

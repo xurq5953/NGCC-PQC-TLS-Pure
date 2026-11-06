@@ -324,3 +324,31 @@ down:
 # Docker compose logs; usage: `just logs [svc] [tail]`.
 logs svc='' tail='100':
     docker compose logs -f --tail={{tail}} {{svc}}
+
+# Inspect and adapt every official Reference parameter set (WSL/Linux).
+ngcc-parameters action='inventory':
+    .runtime/tools/uv run --no-project --with PyYAML==6.0.2 --with Jinja2==3.1.5 --with MarkupSafe==2.1.3 --with tabulate==0.9.0 python -m native.ngcc.parameters {{action}}
+
+# Run an isolated parameter-adaptation owner in WSL/Linux.
+ngcc-parameter-adapt owner:
+    .runtime/tools/uv run --no-project python -m native.ngcc.parameter_{{owner}}
+
+# Focused catalogue merge invariants; no live business data.
+ngcc-parameter-unit:
+    .runtime/tools/uv run --no-project python -m unittest tests.ngcc.test_parameter_registry
+
+# Verify original NGCC strength survives locked provider source generation.
+ngcc-parameter-provider-unit:
+    .runtime/tools/uv run --no-project --with PyYAML==6.0.2 --with Jinja2==3.1.5 --with MarkupSafe==2.1.3 --with tabulate==0.9.0 python -m unittest tests.ngcc.test_parameter_provider
+
+# Isolated EVP and fresh TLS verification against the registered parameter modules.
+ngcc-parameter-runtime args='':
+    .runtime/tools/uv run --no-project python -m native.ngcc.parameter_runtime {{args}}
+
+# Publish complete runtime evidence and verify real curl/Nginx application data.
+ngcc-parameter-validation args='':
+    .runtime/tools/uv run --no-project python -m native.ngcc.parameter_validation {{args}}
+
+# Two real curl/Nginx groups must select distinct profiles on one isolated port.
+ngcc-shared-port args='':
+    .runtime/tools/uv run --no-project python -m tests.ngcc.test_shared_port {{args}}

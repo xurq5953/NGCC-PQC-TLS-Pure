@@ -1,0 +1,8 @@
+{
+  "scope": "Non-ICCS signature parameter modules, descriptor identities, source-manifest hashes and preserved legacy IDs",
+  "parameters": 64,
+  "unique_ids": 64,
+  "legacy_ids": 12,
+  "errors": [],
+  "passed": true
+}

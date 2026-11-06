@@ -76,14 +76,20 @@ def algorithms() -> list[dict]:
                 "id": key,
                 "source_id": source["id"],
                 "collection": collection,
-                "label": source["family"] + (" " + parameter if collection == "NIST" and parameter else ""),
+                "label": (
+                    f"{source['family']}-{parameter}"
+                    if collection == "NIST"
+                    else parameter
+                    if parameter and source["family"].casefold() in parameter.casefold()
+                    else source["family"] + (" " + parameter if parameter else "")
+                ),
                 "parameter_set": parameter,
                 "available": available,
                 "reason": reason or (None if available else "无可用的非 ICCS Reference C 实现"),
-                "runtime_issue": runtime_issue(source["id"], failures),
-                "security_level": None
-                if iccs or source.get("security_level_basis") == "unverified_provider_bucket"
-                else source.get("security_level") or source.get("claimed_nist_level") or source.get("oqs_level"),
+                "runtime_issue": source.get("runtime_issue") or runtime_issue(source["id"], failures),
+                "security_level": (source.get("security_level") or source.get("claimed_nist_level") or source.get("oqs_level")) if collection == "NIST" else None,
+                "security_bits": source.get("security_bits", source.get("claimed_security_bits")),
+                "quantum_security_bits": source.get("quantum_security_bits", source.get("claimed_quantum_security_bits")),
                 "validation_status": "experimental" if available and (iccs or source["id"] not in verified) else "verified" if available else "unavailable",
                 "modes": ["pure_pqc", "hybrid"] if sig or hybrids else ["pure_pqc"],
                 **({"classical_groups": [row["classical_group"] for row in hybrids]} if not sig else {}),
@@ -134,6 +140,11 @@ def choices(kind: str) -> list[dict]:
         "runtime_issue",
         "security_level",
         "claimed_security_bits",
+        "claimed_quantum_security_bits",
+        "security_bits",
+        "quantum_security_bits",
+        "security_strengths",
+        "native_available",
         "security_level_basis",
         "modes",
         "classical_groups",
@@ -154,7 +165,7 @@ def validate(draft: Draft) -> None:
             raise ContractError("PROFILE_UNVERIFIED", row["reason"] if row else "请重新选择 Reference C 算法")
         if draft.tls_mode not in row["modes"]:
             raise ContractError("PROFILE_UNVERIFIED", row["family"] + " 不支持所选 TLS 模式")
-        if draft.security_level and row["collection"] != "经典" and (row.get("security_level") or 0) < draft.security_level:
+        if draft.security_level and row["collection"] == "NIST" and (row.get("security_level") or 0) < draft.security_level:
             raise ContractError("PROFILE_UNVERIFIED", row["family"] + " 未达到所选最低安全类别")
         if row["kind"] == "kem":
             try:

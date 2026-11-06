@@ -10,13 +10,23 @@ const signatures = ['ML-DSA-44', 'ML-DSA-65', 'Aigis-Sig-I', 'TRINE-I'].flatMap(
 const options = {
   spec_version: 'bench-3',
   validation: 'on_start',
-  signatures: [44, 65, 87].map((parameter, index) => ({
+  tls_backends: [{ id: 'oqs-reference', label: 'OpenSSL + OQS', available: true }],
+  signatures: [...[44, 65, 87].map((parameter, index) => ({
     id: `auth-nist-mldsa${parameter}`, label: `ML-DSA-${parameter}`, family: 'ML-DSA', parameter_set: String(parameter), collection: 'NIST', available: true, security_level: [2, 3, 5][index], modes: ['pure_pqc', 'hybrid']
   })),
+    { id: 'auth-ngcc-aigis-sig-plus-i-sha3', label: 'Aigis-Sig+ I-sha3', family: 'Aigis-Sig+', parameter_set: 'I-sha3', collection: 'NGCC', available: true, security_level: 1, claimed_security_bits: 128, security_level_basis: '声明强度保守映射，非 NIST 认证', hash_backend: 'SHA3', modes: ['pure_pqc', 'hybrid'] },
+    { id: 'auth-ngcc-tins-reference-iccs', label: 'TINS Reference / ICCS', family: 'TINS', collection: 'NGCC', available: true, runtime_issue: '合成诊断：上次证书准备未完成', security_level: null, uses_iccs: true, modes: ['pure_pqc', 'hybrid'] },
+    { id: 'auth-classic-ecdsa-p256', label: 'ECDSA P-256', family: 'ECDSA', collection: '经典', available: true, security_level: null, modes: ['hybrid'] },
+    { id: 'auth-classic-sm2', label: 'SM2', family: 'SM2', collection: '经典', available: false, reason: '当前后端未实现 SM2 TLS 1.3 身份认证', modes: ['hybrid'] }
+  ],
   key_establishments: [512, 768].map((parameter, index) => ({
-    id: `ke-nist-mlkem${parameter}`, label: `ML-KEM-${parameter}`, family: 'ML-KEM', parameter_set: String(parameter), collection: 'NIST', available: true, security_level: [1, 3][index], modes: ['pure_pqc', 'hybrid'], classical_groups: ['x25519']
+    id: `ke-nist-mlkem${parameter}`, label: `ML-KEM-${parameter}`, family: 'ML-KEM', parameter_set: String(parameter), collection: 'NIST', available: true, security_level: [1, 3][index], modes: parameter === 512 ? ['pure_pqc'] : ['pure_pqc', 'hybrid'], classical_groups: parameter === 512 ? [] : ['x25519', 'p256']
   })),
-  network_profiles: [{ id: 'local', label: '本地基线', topology: 'netns', available: true }, { id: 'delay20', label: '附加延迟 20 ms', topology: 'netns', available: true }],
+  network_profiles: [
+    { id: 'local', label: '本地基线', topology: 'netns', available: true, delay_ms_per_direction: 0, rate_mbit_per_direction: null, loss_percent_per_direction: 0 },
+    { id: 'delay20', label: '附加延迟 20 ms', topology: 'netns', available: true, delay_ms_per_direction: 20, rate_mbit_per_direction: null, loss_percent_per_direction: 0 },
+    { id: 'limited', label: '受限网络', topology: 'netns', available: true, delay_ms_per_direction: 50, rate_mbit_per_direction: 10, loss_percent_per_direction: 1 }
+  ],
   limits: { cases: 200, repeats: 1000, repetitions: 100 }
 };
 const dataset = { dataset_id: datasetId, display_name: '算法对比 · 固定模拟付款批次', item_count: 100, raw_bytes: 25600, generator_version: 'synthetic', seed: 1, dataset_digest: 'synthetic-digest', created_at: '2026-10-22 01:00', deleted_at: null };
@@ -62,7 +72,10 @@ export async function control(config) {
   window.__reviewCalls ??= [];
   window.__reviewCalls.push({ url: config.url, method: config.method ?? 'get', params: config.params, data: config.data });
   const route = config.url.replace('/api/pqc/v1/bench', '');
-  if (route === '/options') return structuredClone(options);
+  if (route === '/options') {
+    if (window.__reviewOptionsFailure) throw new Error('合成目录读取失败');
+    return structuredClone(options);
+  }
   if (route === '/datasets') return config.method === 'post' ? structuredClone(dataset) : page([dataset]);
   if (route.startsWith('/datasets/')) return { ...page([]), metadata: structuredClone(dataset) };
   if (route === '/preview') { const d = config.data; const count = d.message_signatures.length * d.key_establishment_ids.length * d.tls_authentication_ids.length * d.network_profile_ids.length; return { can_execute: true, case_count: count, planned_repeats: count * d.repetitions, planned_messages: count * d.repetitions * 100 }; }

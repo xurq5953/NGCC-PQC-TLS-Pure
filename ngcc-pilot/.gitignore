@@ -13,3 +13,5 @@ reports/morning-atlas-menu-*.png
 reports/ops-menu-*.png
 reports/network-helper-update.json
 !reports/tls-evidence/**/*.log
+# Verbose compiler output is local evidence; retain compact result manifests in Git.
+adapters/parameters/iccs/evidence/cs-cs-*-build.json

@@ -1,0 +1,35 @@
+{
+  "parameters": 69,
+  "verified_native_modules": 69,
+  "primitive_pass": 61,
+  "build_fail_or_blocked": [],
+  "primitive_fail_or_blocked": [
+    "aigis-enc-i-sha3",
+    "aigis-enc-ii-sha3",
+    "aigis-enc-iii-sha3",
+    "qimen-pike-ngcc-1-shake",
+    "qimen-pike-ngcc-2-shake",
+    "qimen-pike-ngcc-3-shake",
+    "qctm-qctm256",
+    "qctm-qctm512"
+  ],
+  "legacy_aliases": {
+    "aigis-enc-plus-i-sha3": "aigis-enc-i-sha3",
+    "flit-128-fips202": "flit-flit128-fips202",
+    "lore-l1-shake": "lore-lore-l1-shake",
+    "mamba-frost-128-shake": "mamba-frost-mamba-frost-128-shake",
+    "mamba-viper-128-shake": "mamba-viper-mamba-viper-128",
+    "nev-c1-sha3": "nev-nev-c1",
+    "nss-hqc-128": "nss-hqc-hqc-128",
+    "polarlac-128-shake": "polarlac-polarlac-128",
+    "qimen-pike-1-shake": "qimen-pike-ngcc-1-shake",
+    "qctm-128": "qctm-qctm128",
+    "scloudplus-128-shake": "scloud-scloudplus-128-shake",
+    "weaver-128-shake": "weaver-weaverkem-128-shake"
+  },
+  "canonical_parameter_count": 69,
+  "legacy_defaults_covered_once": 12,
+  "aigis_functional_roundtrip_pass": 3,
+  "aigis_negative_ciphertext_fail": 3,
+  "passed": true
+}

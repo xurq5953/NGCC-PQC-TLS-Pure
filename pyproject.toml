@@ -39,6 +39,9 @@ dev = [
   "fakeredis>=2.35.0",
   "basedpyright>=1.39",
   "ruff>=0.15",
+  "pyyaml>=6.0.3",
+  "jinja2>=3.1.6",
+  "tabulate>=0.10.0",
 ]
 
 [tool.pytest.ini_options]

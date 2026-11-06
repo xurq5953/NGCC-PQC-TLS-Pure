@@ -1,72 +1,41 @@
-# NGCC Reference C 非 ICCS 接入
+# NGCC Reference C 参数接入
 
-> **当前策略已扩展（2026-10-23）**：按用户要求接入官方 ICCS 路径并标明，不以官方实现缺陷或运行失败作排除门槛。当前全部 34 项签名、41 项 KEM 均已构建并登记：51 项使用 ICCS，24 项使用此前的非 ICCS 路径。原语诊断为 66 项通过、9 项失败；失败不撤销实验接入。当前事实以 `registry.json`、[全量清单](../../ngcc-pilot/reports/full-reference-inventory.md) 和 [ICCS 适配说明](../../ngcc-pilot/adapters/iccs/README.md) 为准。下文的非 ICCS 排除统计保留为此前阶段记录。
+当前覆盖官方签名/KEM 目录中的 75 个算法族、376 个参数集。75 个旧标识保持兼容；DTRU、ZEN 的同参数参考目录已合并。9 个独立密钥交换协议仍保存在独立目录中，不混入 KEM。
 
-当前清单覆盖[官方目录](https://www.niccs.org.cn/niccs/Round1Additional/pc/list.html)全部 **34 个签名、41 个 KEM**。另外 9 个独立密钥交换协议也已下载，单独列于 `ngcc-pilot/catalogue-key-exchange.json`，不混入 KEM。
+`ngcc-pilot/registry.json` 保留原有参数基线；`ngcc-pilot/parameter-registry.json` 是扩展后的参数清单，锁定三个适配分组报告、官方原包摘要、模块摘要和稳定标识。三个分组位于 `ngcc-pilot/adapters/parameters/{signatures,kems,iccs}/`，分别记录来源路径、构建配方、原语结果和原始安全参数。
 
-84 份官方原始 ZIP 位于 `ngcc-pilot/downloads/`，清单锁定来源 URL、完整 SHA-256 和文件大小。`ngcc-pilot/registry.json` 是 75 项签名/KEM 的当前适配事实来源；`ngcc-pilot/reports/full-reference-inventory.md` 给出逐项结果。其他参数集不会自动获得可用状态。
+376 个参数集均完成原生模块构建。原语检查中 340 项通过、21 项失败、15 项超时；失败与超时保留原始证据。各参数自己的安全参数、经典/量子位数与模型数值按原包保留，NIST 最低类别筛选只作用于 NIST 目录。
 
-已通过正常原语功能检查的 22 项：
+## 构建与验证
 
-- 签名 11 项：Aigis-Sig+、BiT、COMPASS-SIG、DARTS、GreatWall、Lynxer、Phoenix、ReSolveD-alpha、Rhyme、SHUTTLE、TRINE。
-- KEM 11 项：Aigis-Enc+、FLIT、Lore、MAMBA-Frost、MAMBA-Viper、NEV、NSS-HQC、PolarLAC、QCTM、Scloud+、Weaver。QCTM 公钥为 167987 字节，超过 TLS 字段容量，保留原语结果但不注册为 TLS 可用。
-
-其余 53 项保留在页面目录并给出简短中文原因：47 项没有可选的非 ICCS Reference 路径；BIKE 的 Reference 仅 ICCS；Mithril/Octarine 的非 ICCS 版本依赖优化/汇编；DKEM 缺少官方 SHA3 分支依赖；QIMEN-PIKE 和 SQIsign2D-push12 在官方 Reference 原语检查中触发断言。失败证据保留，不修改算法参数、采样、哈希、编码或拒绝语义，也不关闭断言。
-
-Aigis-Sig+ 与 Aigis-Enc+ 使用原始 Reference I 参数的 `USE_SHA3` 分支，不应用历史 `local-fix1`。已知官方缺陷保存在 `upstream_known_issues` 和各自证据目录，不作为功能适配的排除条件；正常往返检查与安全诊断分别记录，失败的诊断不记为通过。对应桥接属性 `euf_cma` / `ind_cca` 为 false。
-
-**原有 BIKE 优化产物和 7 组合历史验收已不符合 Reference-only 策略。** 入口已禁用该构建和注册；旧报告只作历史记录。当前实验仅研究 TLS，不执行业务消息签名。
-
-## 构建与复现
-
-C 构建及原语运行均在 WSL/Linux 中完成；使用明确的官方 Reference C 源码清单、基线 x86-64 编译参数和系统随机数桥，不使用 AVX2/NEON/算法汇编版本。需要大整数依赖的失败候选也使用 `--disable-assembly` 构建的 GMP。
-
-在项目根目录执行：
+全部 C 构建、执行和测试在 WSL/Linux 中进行。在仓库根目录执行：
 
 ```sh
-.runtime/tools/just --justfile ngcc-pilot/Justfile catalogue fetch
-.runtime/tools/just --justfile ngcc-pilot/Justfile catalogue key-exchange
-.runtime/tools/just --justfile ngcc-pilot/Justfile reference-adapters
-.runtime/tools/just --justfile ngcc-pilot/Justfile more-reference
-.runtime/tools/just --justfile ngcc-pilot/adapters/more_signatures/Justfile build
-.runtime/tools/just --justfile ngcc-pilot/adapters/more_signatures/Justfile finalize
-.runtime/tools/just --justfile ngcc-pilot/adapters/aigis_reference_sig/Justfile build
-.runtime/tools/just --justfile ngcc-pilot/adapters/aigis_reference_sig/Justfile claims
-.runtime/tools/just --justfile ngcc-pilot/adapters/aigis_reference_kem/Justfile original
-.runtime/tools/just --justfile ngcc-pilot/adapters/aigis_reference_kem/Justfile check
-.runtime/tools/just --justfile ngcc-pilot/Justfile collect-reference --write
-.runtime/tools/just ngcc status
+just ngcc-parameters inventory        # 源码目录普查，仅列候选目录
+just ngcc-parameters build            # 三个适配分组构建及合并
+just ngcc-parameters merge            # 只合并已完成的分组证据
+just ngcc-parameters provider         # 构建统一 Reference Provider
+just ngcc-parameter-runtime           # 逐参数 EVP 与独立 TLS 验证
+just ngcc-parameter-validation        # 发布真实结果，再做 curl/Nginx 验证
 ```
 
-`native/ngcc/manage.py collect()` 已统一调用全量 collector，不再退回各前 10 项。collector 在发布前核对所有通过项的模块 SHA-256；所有 Agent 停止修改模块后再发布注册表。
+原生构建、EVP、TLS、应用请求结果分别记录。超出 TLS 长度限制的参数继续注册 EVP 原生接口，TLS 能力关闭；其他原实现失败保留简短原因并允许实验重试。不会修改算法核心、采样、哈希、编码或拒绝语义。
 
-统一 Reference TLS 环境的入口：
+完整运行报告位于 `.runtime/ngcc-parameters/runtime/report.json`，每项保留命令、退出状态、耗时与日志路径。验证进程最多 4 个并发，每项总预算 90 秒；独立测试监听器在结束后关闭。Provider、握手、curl/Nginx 三份报告在 `.runtime/tls-reference/` 下以摘要关联，只有真实通过的结果进入验证清单。
+
+构建与独立验证不会自动重启已有应用服务。重建前应检查是否有进程正在使用该 Provider 前缀。
+
+## 适配与回归
+
+`ngcc-pilot/include/ngcc_adapter.h` 是模块字节 ABI。适配层只处理系统随机数、容量、长度、返回值转换与符号隔离。变长签名保留真实长度。算法源码清单明确选择官方 Reference C 路径，不使用 AVX2/NEON/算法汇编版本。
+
+参数私用码点在签名与 KEM 各自命名空间分配，旧码点与 OID 保留。新参数分配记录保存在扩展清单中。
 
 ```sh
-.runtime/tools/just --justfile native/tls_reference/Justfile build
-.runtime/tools/just --justfile native/tls_reference/Justfile provider
-.runtime/tools/just --justfile native/tls_reference/Justfile handshake
-.runtime/tools/just --justfile native/tls_reference/Justfile application
+just ngcc-format
+just ngcc-parameter-unit
+just ngcc-parameter-provider-unit
+just --justfile tests/benchmark/Justfile reference-check
 ```
 
-上述独立构建/验证不自动重启业务服务。重建 provider 前应先停止正在使用该前缀的实验服务，避免覆盖进程已加载的动态库。页面能力需以相同注册表与模块哈希对应的实际 TLS 验收为准，原语通过不代表握手通过。
-
-## 中间层与来源
-
-`ngcc-pilot/include/ngcc_adapter.h` 是字节 ABI；每个模块只导出 descriptor getter。适配层负责系统随机数、容量检查、长度和返回值转换、符号隔离及 detached signature 接口，不截断、补齐或额外散列 KEM 共享秘密。变长签名保留真实长度。
-
-官方命名为 Reference 的 SHAKE 分支可能位于 `Additional_Implementation` 下，例如 DARTS 与 FLIT；判定基于实际官方实现及源码清单，不只依赖顶层目录名字。相反，仅包内存在 SHA3 文件不能证明运行路径可用。Rudraksh2 的附加 Cortex-M4 包仍直接调用 ICCS `pseudoXOF`。
-
-登记中的 `claimed_security_bits` 是对应参数的官方声明，来源保存在 `security_claim_evidence`。TLS provider 的 `oqs_level` 按已证实的声明向下映射到 128/192/256 位桶；Lynxer 的 160 位声明映射至最低桶。`nist_level` 留空，避免把工程映射表述为 NIST 对 NGCC 的认证。
-
-TLS 私用码点：KEM 为 `0xFE60 + 官网序号`，签名为 `0xFE80 + 官网序号`；二者是不同注册命名空间。OID 由稳定 UUIDv5 派生，不是正式分配值。超过 TLS 内部长度字段的配置不启用，不引入私有分片协议。
-
-## 证据与扩展
-
-- `full-catalogue.json`、`catalogue-key-exchange.json`：84 份原包来源及摘要。
-- `reports/full-reference-inventory.json/.md`：全 75 项状态与简短原因。
-- `reports/full-reference-assessment.json`、`reports/reference-audit.json`：源码调用路径及失败详情。
-- `adapters/full_reference/`、`adapters/more_signatures/`：可复现构建、ABI 包装和原语证据。
-- `reports/key-exchange-inventory.json`：9 个独立协议的会话接口审查；部分存在 SHAKE/SHA3 Reference 代码，但当前签名/KEM ABI 没有实现这些独立协议的 TLS 绑定，未把它们判定为算法缺陷。
-
-新增算法沿用 `ngcc-pilot/agent-harness/algorithm-task-template.md`。每个 Agent 独占 adapter 目录，集成者串行合并结果并固定哈希，然后由统一 TLS 验收接力。历史 pilot 的算法修复补丁和优化构建不得重新进入当前路径。
+历史单参数阶段的来源与报告仍位于 `ngcc-pilot/reports/` 和原适配目录；当前参数覆盖与运行状态以扩展清单及上述运行报告为准。

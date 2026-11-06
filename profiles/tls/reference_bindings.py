@@ -25,6 +25,8 @@ def bindings() -> list[dict]:
                     group = reference.resolve_group(kem["id"], mode, classic, tls_name=kem.get("tls_name"))
                 except ValueError:
                     continue
+                hybrid = reference.HYBRID_GROUPS.get((kem["id"], classic))
+                group_code = hybrid[1] if hybrid else kem.get("code_point")
                 rows.append({
                     "id": f"bench-ref-s{si}-k{ki}-v{variant}",
                     "key_establishment_id": kem["id"],
@@ -36,9 +38,10 @@ def bindings() -> list[dict]:
                     "ngcc": sig["collection"] == "NGCC" or kem["collection"] == "NGCC",
                     "uses_iccs": bool(sig.get("uses_iccs") or kem.get("uses_iccs")),
                     "experimental_signature": sig.get("validation_status") == "experimental",
-                    "port": 28000 + si * 256 + ki * 4 + variant,
+                    "port": 28000 + si * 2 + int(mode == "hybrid"),
                     "server_name": "localhost",
                     "expected_group": group,
+                    "group_aliases": [group, *([f"0x{group_code:04x}"] if group_code else [])],
                     "cipher": "TLS_AES_256_GCM_SHA384",
                     "signature_scheme": sig["tls_name"],
                     "signature_code_point": sig.get("code_point"),

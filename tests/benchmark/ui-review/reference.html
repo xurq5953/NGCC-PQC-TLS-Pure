@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>TLS 实验配置 · NGCC-PQC-TLS 交互设计稿</title>
+  <style>
+    :root{--nav:#111e35;--nav-muted:#94a4bf;--bg:#f3f5f9;--surface:#fff;--text:#21304a;--muted:#66758b;--subtle:#8a96a8;--border:#e2e8f1;--blue:#2859d1;--blue-strong:#1c46b2;--blue-soft:#edf3ff;--teal:#087f72;--teal-soft:#edf8f5;--amber:#9a6313;--amber-soft:#fff7e8;--red:#b13c39;--red-soft:#fff2f0;--radius:12px;--sidebar:188px;--topbar:56px;--shadow:0 4px 18px rgba(29,47,78,.025)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",Arial,sans-serif;font-size:13px;line-height:1.55;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button{cursor:pointer}button,select{touch-action:manipulation}button{color:inherit}button:disabled{cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #84a9ff;outline-offset:3px}input[type=checkbox],input[type=radio]{accent-color:var(--blue);width:16px;height:16px;flex-shrink:0;margin:0;cursor:pointer}input:disabled{cursor:not-allowed}h1,h2,h3,h4,p{margin:0}h1,h2,h3,h4{line-height:1.4}a{color:var(--blue)}[hidden]{display:none!important}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.icon{width:18px;height:18px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}.icon-sm{width:15px;height:15px}.icon-lg{width:22px;height:22px}.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}.muted{color:var(--muted)}.num{font-variant-numeric:tabular-nums}.nowrap{white-space:nowrap}
+    .sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:var(--nav);color:#fff;padding:27px 16px 20px;display:flex;flex-direction:column;z-index:35}.brand{display:flex;gap:10px;align-items:center;padding:0 4px}.brand-mark{width:34px;height:37px;display:grid;place-items:center;color:#bcd0ff}.brand-name{font-size:16px;letter-spacing:.04em;font-weight:700;line-height:1.3}.brand-desc{font-size:12px;letter-spacing:.13em;color:var(--nav-muted);margin-top:5px}.nav-heading{color:#7185a5;font-size:12px;letter-spacing:.11em;margin:45px 13px 13px}.nav-item{padding:12px 13px;display:flex;align-items:center;gap:11px;margin:5px 0;border-radius:8px;color:#afbdd2;font-size:13px}.nav-item.active{background:#263b61;color:#f6f8ff;box-shadow:inset 3px 0 0 #7a9df3}.nav-item .nav-dot{margin-left:auto;width:5px;height:5px;background:#92b3ff;border-radius:50%}.nav-item.inactive{color:#94a4bf}.sidebar-caption{font-size:12px;color:#7284a2;line-height:1.8;margin:15px 13px 0}.sidebar-bottom{margin-top:auto;border-top:1px solid #29364c;padding:19px 10px 0}.sidebar-bottom .side-mini{font-size:12px;color:#b4c1d7;margin-bottom:5px}.sidebar-bottom .side-version{font-size:12px;color:#7186a7}.sidebar-bottom .side-foot{font-size:12px;color:#7186a7;margin-top:17px;display:flex;gap:7px;align-items:center}
+    .app{margin-left:var(--sidebar);min-height:100vh}.topbar{height:var(--topbar);padding:0 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,255,255,.96);position:sticky;top:0;z-index:25}.breadcrumb{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}.breadcrumb .current{color:var(--text);font-weight:500}.breadcrumb .slash{color:#bdc6d3}.prototype-label{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:7px}.prototype-label .marker{width:6px;height:6px;border-radius:50%;background:#7b8ba9;flex-shrink:0}.mobile-brand{display:none;font-weight:700;letter-spacing:.04em;font-size:13px}.page{padding:25px 28px 30px;max-width:1650px;margin:0 auto;container:page/inline-size}.page-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px}.eyebrow{font-size:12px;letter-spacing:.12em;color:var(--muted);margin-bottom:4px;font-weight:600}.page-heading h1{font-size:27px;letter-spacing:-.045em;font-weight:700}.page-heading p{font-size:12px;color:var(--muted);margin-top:6px}.header-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--border);padding:8px 13px;min-height:36px;border-radius:7px;background:var(--surface);font-size:12px;font-weight:500;transition:background .15s,border-color .15s,transform .15s;white-space:nowrap}.btn:hover:not(:disabled){background:#f8faff;border-color:#bbcbe8}.btn:active:not(:disabled){transform:translateY(1px)}.btn:disabled{opacity:.5}.btn-primary{background:var(--blue);border-color:var(--blue);color:white;box-shadow:0 3px 7px rgba(40,89,209,.13)}.btn-primary:hover:not(:disabled){background:var(--blue-strong);border-color:var(--blue-strong)}.btn-primary:disabled{background:#b3bfd4;border-color:#b3bfd4;box-shadow:none;opacity:1}.btn-quiet{background:transparent;border-color:transparent;color:var(--muted)}.btn-quiet:hover:not(:disabled){background:var(--blue-soft);border-color:transparent;color:var(--blue)}.btn-small{padding:5px 9px;min-height:28px;font-size:12px}.icon-button{width:32px;height:32px;border:0;background:transparent;border-radius:7px;color:var(--muted);display:grid;place-items:center}.icon-button:hover{background:var(--blue-soft);color:var(--blue)}.text-button{border:0;padding:0;background:transparent;color:var(--blue);font-size:12px;font-weight:500}.text-button:hover{text-decoration:underline}.text-button:disabled{opacity:.4;text-decoration:none}.demo-select{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);white-space:nowrap}.demo-select select{border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--muted);padding:7px 26px 7px 10px;min-height:34px;font-size:12px;max-width:166px}.business-context{display:flex;align-items:center;gap:12px;padding:11px 15px;background:#eaf0f8;border:1px solid #e0e8f3;border-radius:9px;margin-bottom:18px;flex-wrap:wrap;color:#52647f;font-size:12px}.business-context .context-icon{color:#6c83a7;display:flex;align-items:center}.business-context strong{color:#3b5274;font-weight:600}.context-divider{width:1px;height:13px;background:#cdd8e7}.context-actions{margin-left:auto;display:flex;align-items:center;gap:6px}.context-hint{font-size:12px;color:#6d7e94}.context-count{font-weight:600;color:#354e73;font-variant-numeric:tabular-nums}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 276px;gap:20px;align-items:start}.config{display:grid;gap:18px;min-width:0}.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.section-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650}.section-title .icon{color:#617899}.section-extra{font-size:12px;letter-spacing:.02em;color:var(--subtle)}.protocol-panel{padding:18px 20px;container:protocol/inline-size}.protocol-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:18px;align-items:center}.mode-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}.mode-card{position:relative;display:flex;align-items:flex-start;gap:8px;border:1px solid var(--border);border-radius:8px;padding:11px 10px;min-height:68px;cursor:pointer;background:#fff;transition:background .15s,border-color .15s}.mode-card.selected{border-color:#789aed;background:var(--blue-soft);box-shadow:inset 0 0 0 .5px #789aed}.mode-card input{margin-top:3px;width:14px;height:14px}.mode-name{display:block;font-size:13px;font-weight:600}.mode-subtitle{display:block;font-size:12px;line-height:1.5;color:var(--muted);margin-top:4px}.protocol-fields{display:grid;grid-template-columns:.95fr 1.15fr 1fr;gap:10px}.protocol-fields.pure{grid-template-columns:1fr 1.3fr}.field label,.field-label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}.field select,.field-readonly{width:100%;min-height:35px;border:1px solid var(--border);border-radius:6px;background:#fff;padding:7px 8px;font-size:12px;min-width:0}.field select{padding-right:21px;color:var(--text)}.field-readonly{background:#f7f9fc;white-space:nowrap;color:#546581;display:flex;align-items:center;justify-content:space-between;gap:5px}.field-readonly .icon{color:#8d9db4;width:12px;height:12px}.protocol-foot{font-size:12px;color:var(--muted);margin-top:12px;display:flex;gap:6px;align-items:flex-start}.protocol-foot .icon{margin-top:1px;color:#8293aa;width:13px;height:13px}.protocol-foot p{flex:1}.protocol-foot strong{font-weight:500;color:#526c96}
+    .algorithm-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;min-width:0}.algorithm-panel{overflow:hidden;display:flex;flex-direction:column}.algorithm-head{padding:17px 18px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}.algorithm-title{display:flex;align-items:center;gap:9px}.type-icon{height:31px;width:31px;border-radius:8px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);flex-shrink:0}.kem .type-icon{background:var(--teal-soft);color:var(--teal)}.algorithm-title h2{font-size:15px;font-weight:650}.algorithm-title p{font-size:12px;color:var(--muted);margin-top:2px}.selection-count{font-size:12px;padding:3px 8px;border-radius:20px;background:var(--blue-soft);color:var(--blue);white-space:nowrap;font-variant-numeric:tabular-nums}.algorithm-tools{padding:14px 18px 0}.filter-tabs{display:flex;gap:4px;align-items:center;border-bottom:1px solid var(--border);margin-bottom:11px}.filter-tab{border:0;border-bottom:2px solid transparent;background:transparent;padding:5px 9px 8px;color:var(--muted);font-size:12px;margin-bottom:-1px;white-space:nowrap}.filter-tab[aria-pressed=true]{color:var(--blue);border-bottom-color:var(--blue);font-weight:650}.filter-tab:hover{color:var(--blue)}.search-row{display:flex;gap:10px;align-items:center}.search{display:flex;align-items:center;position:relative;flex:1;min-width:0}.search .icon{position:absolute;left:9px;color:#8d9bb0;width:14px;height:14px;pointer-events:none}.search input{border:1px solid var(--border);border-radius:6px;padding:8px 9px 8px 29px;width:100%;min-width:0;font-size:12px;background:#fbfcfe;color:var(--text);min-height:33px}.search input::placeholder{color:#8996a9}.only-selected{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);white-space:nowrap;cursor:pointer}.only-selected input{width:13px;height:13px}.selection-tools{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:10px 0 9px;font-size:12px}.results-count{font-size:12px;color:var(--subtle)}.selection-tool-actions{display:flex;gap:10px}.selection-tool-actions .text-button{font-size:12px}.algorithm-list{margin:0 18px;min-height:206px;max-height:286px;overflow:auto;scrollbar-width:thin;scrollbar-color:#d1d9e5 transparent;border:1px solid var(--border);border-radius:8px;background:#fff;overscroll-behavior:contain}.algorithm-list::-webkit-scrollbar{width:5px}.algorithm-list::-webkit-scrollbar-thumb{background:#d1d9e5;border-radius:8px}.family+.family{border-top:1px solid var(--border)}.family-toggle{width:100%;border:0;display:flex;align-items:center;gap:7px;text-align:left;padding:9px 11px;background:#f7f9fc;min-height:35px}.family-toggle .chevron{width:13px;height:13px;color:#8191a7;transition:transform .18s}.family-toggle[aria-expanded=true] .chevron{transform:rotate(90deg)}.family-name{font-size:13px;font-weight:650;letter-spacing:.01em}.family-origin{font-size:12px;color:#8190a5;margin-left:auto;letter-spacing:.03em}.family-selected{font-size:12px;font-weight:500;border-radius:4px;padding:1px 4px;color:var(--blue);background:#e9f0ff;white-space:nowrap}.parameter{border-top:1px solid #f0f3f8;padding:0 11px;position:relative}.parameter.selected{background:#f4f7ff}.parameter.invalid{background:#fff7f4}.parameter-label{display:flex;gap:9px;align-items:center;padding:11px 0;cursor:pointer;min-height:42px}.parameter-label input{width:15px;height:15px}.parameter-name{font-size:13px;font-weight:550;overflow-wrap:anywhere;flex:1;min-width:0}.level{font-size:12px;color:#687a94;background:#f1f4f8;border:1px solid #e6ebf3;padding:2px 5px;border-radius:4px;white-space:nowrap;flex-shrink:0}.parameter.selected .level{color:#4e6caa;border-color:#dae5fc;background:#ebf1ff}.parameter.unavailable:not(.selected) .parameter-name{color:#8491a5}.parameter.unavailable:not(.selected) .parameter-label{cursor:not-allowed}.parameter.unavailable:not(.selected) .level{opacity:.75}.parameter-help{font-size:12px;line-height:1.5;color:#8993a3;margin:-5px 0 9px 24px;display:flex;align-items:flex-start;gap:4px}.parameter-help .icon{width:11px;height:11px;margin-top:2px}.parameter-help.warning{color:var(--amber)}.parameter-help.error{color:var(--red)}.state-tag{border-radius:4px;background:var(--amber-soft);color:var(--amber);padding:1px 4px;font-size:12px;white-space:nowrap}.empty-results{padding:35px 14px;text-align:center;color:var(--muted);font-size:12px}.empty-results .icon{width:25px;height:25px;color:#acb9cb;margin-bottom:9px}.empty-results button{margin-top:9px}.selected-area{margin-top:auto;padding:12px 18px 15px;min-height:75px}.selected-area-title{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--subtle);margin-bottom:7px}.selected-area-title .invalid-count{color:var(--red);font-weight:500}.selection-chips{display:flex;gap:5px;flex-wrap:wrap;min-height:25px}.chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;border:1px solid #dbe5f7;color:#466397;background:#f3f7ff;border-radius:5px;padding:3px 6px;font-size:12px;line-height:1.5}.chip .chip-text{overflow-wrap:anywhere;min-width:0;text-align:left}.chip .icon{width:11px;height:11px}.chip:hover{border-color:#95b2e6;background:#eaf1ff}.chip.invalid{border-color:#edc8c0;background:#fff4f0;color:var(--red)}.empty-selected{font-size:12px;color:#8d99aa;padding:4px 0}.catalog-foot{padding:9px 18px;background:#fafbfd;border-top:1px solid #edf1f7;color:#8592a5;font-size:12px}
+    .network-panel{padding:17px 20px 18px}.network-head-copy{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.network-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.network-card{position:relative;border:1px solid var(--border);border-radius:8px;padding:11px 12px;cursor:pointer;background:#fff;display:block;transition:background .15s,border-color .15s}.network-card.selected{border-color:#7397ea;background:#f2f6ff}.network-card-head{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:12px;font-weight:600}.network-card input{width:14px;height:14px}.network-card-body{display:flex;align-items:baseline;gap:5px;margin-top:9px}.network-value{font-size:19px;letter-spacing:-.02em;font-weight:650;line-height:1.2;font-variant-numeric:tabular-nums;color:#3f567b}.network-unit{font-size:12px;color:var(--muted)}.network-caption{font-size:12px;color:var(--muted);margin-top:5px;white-space:normal}.network-foot{font-size:12px;color:#8996a8;margin-top:10px;display:flex;align-items:center;gap:5px}.network-foot .icon{width:12px;height:12px}
+    .summary-column{position:sticky;top:76px;display:grid;gap:12px}.summary{padding:19px 20px 18px;overflow:hidden}.summary-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.summary-heading h2{font-size:15px;font-weight:650}.live-label{font-size:12px;display:flex;align-items:center;gap:5px;color:#7c8ca5}.live-label::before{content:"";width:4px;height:4px;border-radius:50%;background:#98a6bb}.summary-main{margin-top:22px;display:flex;align-items:baseline;gap:9px}.summary-number{font-size:48px;line-height:1;letter-spacing:-.055em;font-weight:650;color:var(--blue)}.summary-number.invalid{color:var(--red)}.summary-main .summary-unit{font-size:12px;color:var(--muted)}.summary-formula{display:grid;grid-template-columns:1fr 14px 1fr 14px 1fr;align-items:center;margin-top:18px;margin-bottom:19px}.formula-part{text-align:center;padding:8px 2px;border-radius:6px;background:#f5f7fb}.formula-part strong{display:block;font-size:17px;font-weight:600;line-height:1.2;color:#3c557d}.formula-part span{display:block;font-size:12px;margin-top:4px;color:var(--muted)}.formula-times{text-align:center;color:#9babbe;font-size:12px}.summary-rows{margin:0;border-top:1px solid var(--border);padding-top:16px;display:grid;gap:11px}.summary-rows>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12px}.summary-rows dt{color:var(--muted)}.summary-rows dd{margin:0;text-align:right;font-weight:550;color:#334d74;font-variant-numeric:tabular-nums}.summary-rows .big-total{font-size:15px;color:var(--text)}.summary-rows dd small{font-size:12px;font-weight:400;color:var(--muted);margin-left:3px}.summary-limit{height:3px;background:#e8edf5;border-radius:10px;margin:13px 0 5px;overflow:hidden}.summary-limit-fill{height:100%;background:#b4c9ee;border-radius:10px;max-width:100%;transition:width .15s;min-width:2px}.summary-limit-fill.error{background:#d67b70}.summary-limit-label{font-size:12px;display:flex;justify-content:space-between;color:#8996aa;margin-bottom:16px}.summary-configuration{display:grid;gap:7px;padding:11px 12px;background:#f7f9fc;border-radius:7px;font-size:12px;color:#647994}.summary-configuration .mini-row{display:flex;gap:7px;align-items:center}.summary-configuration .icon{width:13px;height:13px;color:#8ba0bd}.summary-configuration strong{font-weight:550;color:#526d96}.compatibility{display:flex;align-items:flex-start;gap:7px;color:var(--muted);font-size:12px;line-height:1.7;margin-top:14px}.compatibility .icon{width:14px;height:14px;margin-top:2px;color:#8293aa}.compatibility.error{color:var(--red)}.compatibility.error .icon{color:var(--red)}.compatibility.warning{color:var(--amber)}.compatibility.warning .icon{color:var(--amber)}.invalid-list{font-size:12px;margin-top:9px;padding-left:13px;color:var(--red);max-height:120px;overflow:auto}.invalid-list li{padding:3px 0}.fix-invalid{margin-top:10px;font-size:12px}.summary-actions{display:grid;gap:8px;margin-top:17px}.summary-actions .btn{width:100%;min-height:39px}.summary-primary .icon{width:15px;height:15px}.summary-notice{font-size:12px;line-height:1.6;text-align:center;color:#8a97aa;margin-top:9px}.summary-secondary-note{border:1px dashed #d9e1ed;border-radius:9px;padding:13px 15px;color:#7a8ba4;font-size:12px;line-height:1.8}.summary-secondary-note strong{display:block;color:#566d90;font-weight:500;margin-bottom:3px}.footer-note{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:12px;color:#91a0b4;margin-top:20px}.footer-note span:last-child{font-family:Consolas,monospace;letter-spacing:.02em}.mobile-action{display:none;position:fixed;bottom:0;left:var(--sidebar);right:0;background:rgba(255,255,255,.98);border-top:1px solid var(--border);padding:11px 24px calc(11px + env(safe-area-inset-bottom));z-index:30;align-items:center;justify-content:space-between;gap:15px;box-shadow:0 -5px 20px rgba(23,44,80,.04)}.mobile-action .compact-count{font-size:12px;line-height:1.4;color:var(--text)}.mobile-action .compact-count strong{font-size:18px;color:var(--blue);font-variant-numeric:tabular-nums}.mobile-action .compact-count small{display:block;font-size:12px;color:var(--muted);margin-top:3px}.mobile-action .compact-count.invalid strong{color:var(--red)}.mobile-action .btn{min-height:40px;padding:10px 18px}.mobile-action-summary{border:0;background:transparent;padding:0;text-align:left;cursor:pointer}.mobile-action-summary:hover{text-decoration:none}.mobile-action-summary .icon{width:12px;height:12px;color:var(--muted);margin-left:5px}.toast{position:fixed;bottom:26px;left:calc(50% + var(--sidebar)/2);transform:translate(-50%,16px);max-width:min(520px,calc(100vw - 32px));padding:11px 16px;background:#203657;color:white;border-radius:8px;box-shadow:0 6px 25px #20365725;z-index:100;display:flex;align-items:flex-start;gap:8px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.toast.show{opacity:1;transform:translate(-50%,0)}.toast .icon{width:16px;height:16px;margin-top:1px}
+    dialog{border:1px solid var(--border);border-radius:14px;padding:0;width:min(780px,calc(100vw - 32px));max-height:calc(100dvh - 48px);background:#fff;color:var(--text);box-shadow:0 24px 90px #172b4d30;overflow:hidden}dialog::backdrop{background:rgba(17,30,53,.4);backdrop-filter:blur(3px)}.dialog-head{padding:20px 24px 17px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:18px}.dialog-head h2{font-size:17px}.dialog-head p{font-size:12px;color:var(--muted);margin-top:5px}.dialog-head .icon-button{margin-top:-3px;margin-right:-6px}.dialog-body{padding:20px 24px;max-height:calc(100dvh - 218px);overflow:auto;overscroll-behavior:contain}.dialog-footer{padding:14px 24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fbfcfe;font-size:12px;color:var(--muted)}.dialog-pill{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:#526f9e;border-radius:5px;background:var(--blue-soft);padding:4px 8px;margin-bottom:12px}.dialog-callout{padding:12px 14px;border:1px solid #dce6f6;border-radius:8px;background:#f4f8ff;color:#597399;font-size:12px;line-height:1.8;margin-bottom:17px}.dialog-callout.warning{border-color:#efdcbd;background:#fff9ee;color:var(--amber)}.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:8px}table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}th{background:#f5f7fb;color:#6c7e98;font-weight:500;white-space:nowrap;padding:9px 12px}td{padding:10px 12px;border-top:1px solid #edf1f6;overflow-wrap:anywhere}td:first-child{color:#8d99ac;font-variant-numeric:tabular-nums;width:36px}tbody tr:hover{background:#f9fbfe}.table-empty{padding:30px;text-align:center;color:var(--muted)}.table-status{color:var(--red);font-size:12px}.pagination{display:flex;align-items:center;gap:10px}.pagination .btn{font-size:12px;min-height:28px}.json-view{margin:0;border:1px solid #e2e8f1;background:#f7f9fc;padding:15px;border-radius:8px;font-size:12px;line-height:1.7;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#4e6384}.dialog-dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;font-size:12px;margin:0}.dialog-dl dt{color:var(--muted)}.dialog-dl dd{margin:0}.dialog-small-note{font-size:12px;color:#8292a9;line-height:1.8;margin-top:15px}.details-button{margin-top:15px}.spinning{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+    @container page (max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}.summary-column{position:static}.summary{display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:25px}.summary-heading{grid-column:1}.summary-main{grid-column:1;margin-top:17px}.summary-formula{grid-column:1;margin-top:15px;margin-bottom:0}.summary-rows{grid-column:2;grid-row:1/4;border:0;padding:0}.summary-limit,.summary-limit-label,.summary-configuration,.compatibility,.invalid-list,.fix-invalid,.summary-actions,.summary-notice{grid-column:1/-1}.summary-configuration{grid-template-columns:1fr 1fr}.summary-actions{grid-template-columns:1fr}.summary-notice{display:none}.summary-secondary-note{display:none}.page-heading{align-items:flex-start}.header-actions{flex-wrap:wrap;justify-content:flex-end;max-width:245px}.footer-note{margin-top:14px}.toast{bottom:88px}}
+    @container protocol (max-width:760px){.protocol-body{grid-template-columns:1fr}.protocol-fields{grid-template-columns:1fr 1fr 1fr}.mode-card{min-height:60px}.protocol-body{gap:14px}}
+    @container page (max-width:650px){.algorithm-grid{grid-template-columns:minmax(0,1fr)}.algorithm-list{min-height:0;max-height:350px}.summary{display:block}.summary-rows{margin-top:18px;border-top:1px solid var(--border);padding-top:14px}.summary-formula{margin-bottom:18px}.summary-configuration{display:grid;grid-template-columns:1fr}.page-heading h1{font-size:25px}.header-actions .demo-select{display:none}.network-cards{gap:8px}.network-card{padding:10px}.network-caption{white-space:normal}.network-card-head{font-size:12px;gap:3px}.network-value{font-size:19px}.network-head-copy{display:block}.network-head-copy .section-extra{margin-top:4px;display:block}.section-extra.reference-label{display:none}.context-divider{display:none}.business-context{gap:7px 13px}.business-context .context-label{display:none}.context-hint{font-size:12px}.business-context .context-actions{margin-left:auto}.footer-note{align-items:flex-start;flex-direction:column;gap:4px}.mobile-action{padding-left:17px;padding-right:17px}.mobile-action .btn{font-size:12px}.algorithm-tools .search input{font-size:12px}.parameter-name{font-size:13px}.parameter-label{padding:12px 0}.level{font-size:12px}.family-toggle{padding:11px 12px}.family-name{font-size:13px}.selection-count{font-size:12px}.selected-area,.algorithm-head,.algorithm-tools{padding-left:16px;padding-right:16px}.algorithm-list{margin-left:16px;margin-right:16px}.catalog-foot{padding-left:16px;padding-right:16px}}
+    @media(max-width:1050px){:root{--sidebar:168px}.sidebar{padding-left:12px;padding-right:12px}.brand-name{font-size:14px}.brand-desc{font-size:12px}.page{padding-left:22px;padding-right:22px}.topbar{padding-left:22px;padding-right:22px}.prototype-label{font-size:12px}}
+    @media(max-width:760px){:root{--sidebar:0px;--topbar:52px}.sidebar{display:none}.topbar{padding:0 16px;gap:16px}.breadcrumb{display:none}.mobile-brand{display:block;flex-shrink:0}.prototype-label{font-size:12px;text-align:right;line-height:1.55;max-width:245px}.prototype-label .marker{display:none}.page{padding:21px 16px 110px}.page-heading{gap:10px;margin-bottom:16px}.page-heading p{max-width:240px;font-size:12px;line-height:1.7}.header-actions{margin-top:13px}.header-actions .btn{padding:7px 9px;min-height:32px;font-size:12px}.header-actions .btn .refresh-word{display:none}.business-context{padding:11px 12px}.context-icon{display:none!important}.protocol-panel{padding:16px}.protocol-fields{grid-template-columns:1fr 1fr}.protocol-fields .field:first-child{grid-column:1/-1}.protocol-fields.pure{grid-template-columns:1fr 1fr}.protocol-fields.pure .field:first-child{grid-column:auto}.field label,.field-label{font-size:12px}.field select,.field-readonly{font-size:12px;min-height:37px}.mode-name{font-size:13px}.mode-subtitle{font-size:12px}.mode-card{padding:12px 9px;min-height:69px}.protocol-foot{font-size:12px;line-height:1.7}.network-panel{padding:16px}.network-cards{grid-template-columns:1fr}.network-card{padding:12px 13px;display:grid;grid-template-columns:1fr 60px;gap:3px 8px}.network-card-head{font-size:12px;grid-column:1;justify-content:flex-start;flex-direction:row-reverse;gap:9px}.network-card-body{grid-column:2;grid-row:1/3;margin:0;justify-content:flex-end;align-items:center}.network-card .network-value{font-size:20px}.network-caption{grid-column:1;font-size:12px;margin-top:3px;margin-left:23px}.network-card .network-unit{font-size:12px}.network-foot{font-size:12px}.summary{padding:18px}.summary-rows>div{font-size:12px}.summary-notice{font-size:12px}.dialog-head{padding:18px}.dialog-body{padding:16px 18px;max-height:calc(100dvh - 215px)}.dialog-footer{padding:13px 18px}.dialog-head h2{font-size:16px}.dialog-head p{font-size:12px}.dialog-dl{grid-template-columns:90px 1fr;font-size:12px}.dialog-callout{font-size:12px}th,td{padding:9px 8px}.dialog-footer .btn{font-size:12px}.toast{left:50%;bottom:94px;font-size:12px;width:max-content}.footer-note span:last-child{font-size:12px}.compact-count small{max-width:200px}.mobile-demo{display:flex!important}}
+    @media(min-width:761px){.mobile-demo{display:none!important}}
+    @media(max-width:862px){.mobile-demo{display:flex!important}}
+    @media print{.sidebar,.topbar,.mobile-action,.header-actions,.footer-note,.toast{display:none!important}.app{margin:0}.page{padding:0;max-width:none}.layout{grid-template-columns:minmax(0,1fr) 240px;gap:16px}.summary-column{position:static}.algorithm-list{max-height:none;overflow:visible}.btn,.text-button{display:none}.panel{box-shadow:none;break-inside:avoid}.prototype-print{display:block!important}.page-heading{margin-top:0}.summary{display:block}.algorithm-grid{grid-template-columns:1fr 1fr}}
+    .selection-chips.collapsed{max-height:57px;overflow:hidden}.chip-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.selected-more{margin-top:7px;font-size:12px}.parameter-meta{margin:-4px 0 10px 24px;font-size:12px;line-height:1.6;color:var(--muted)}.parameter-meta+.parameter-help{margin-top:-3px}.eyebrow,.brand-desc,.nav-heading,.side-version,.side-foot,.sidebar-caption,.footer-note,.footer-note span:last-child,.catalog-foot,.summary-notice{font-size:11px}.parameter-name{font-size:13px}.network-caption{white-space:normal}.prototype-label{font-size:11px}.family-name{font-size:13px}.section-extra{font-size:11px}.algorithm-title p{font-size:12px}.summary-configuration{font-size:12px}.family-origin{font-size:11px}.network-card-head{font-size:12px}.section-title,.algorithm-title h2,.summary-heading h2{font-size:15px}
+    /* One measured content-width flag owns both action surfaces, including scrollbar and sidebar changes. */
+    body.compact-layout .mobile-action{display:flex}body.compact-layout .summary-desktop-start{display:none}body.compact-layout .page{padding-bottom:105px}body.compact-layout .toast{bottom:88px}.field{min-width:0}
+    dialog[open]{display:flex;flex-direction:column}.dialog-head,.dialog-footer{flex-shrink:0}.dialog-body{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}#copy-feedback{max-width:100%;overflow-wrap:anywhere}
+  </style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h5m5 0h6M4 17h11m5 0h0"/><circle cx="11.5" cy="7" r="2.5"/><circle cx="17.5" cy="17" r="2.5"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 3v17h17M8 15v-4m5 4V6m5 9V9"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 4.2-5 7.6-8 9-3-1.4-8-4.8-8-9V6l8-3Z"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+  <symbol id="i-sign" viewBox="0 0 24 24"><path d="m14 5 5 5M3 21l5-1 13-13a2 2 0 0 0-5-5L3 15v6ZM4 15l5 5M14 20h7"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="8" r="5"/><path d="m11.5 11.5 9 9M16 16l3-3m0 6 3-3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 8a8 8 0 0 0-13.5-3L3 8m0-5v5h5M4 16a8 8 0 0 0 13.5 3L21 16m0 5v-5h-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8V4Z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3Zm0 6v5m0 3h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6M17 6l5 6-5 6M14 3l-4 18"/></symbol>
+</svg>
+
+<aside class="sidebar" aria-label="应用导航，仅为原型视觉上下文">
+  <div class="brand">
+    <div class="brand-mark"><svg width="34" height="38" viewBox="0 0 34 38" fill="none" aria-hidden="true"><path d="M17 2 31 10v18l-14 8L3 28V10L17 2Z" stroke="currentColor" stroke-width="1.5"/><path d="m10 15 7-4 7 4v8l-7 4-7-4v-8Z" stroke="currentColor" stroke-width="1.5"/><path d="m17 11 0-9M10 15 3 10m21 5 7-5M17 27v9" stroke="currentColor" stroke-width="1.5"/></svg></div>
+    <div><div class="brand-name">NGCC · PQC</div><div class="brand-desc">密码实验工作台</div></div>
+  </div>
+  <div class="nav-heading">实验工作区</div>
+  <div class="nav-item inactive"><svg class="icon"><use href="#i-db"/></svg><span>业务设置</span></div>
+  <div class="nav-item active" aria-current="page"><svg class="icon"><use href="#i-sliders"/></svg><span>TLS 设置</span><span class="nav-dot"></span></div>
+  <div class="nav-item inactive"><svg class="icon"><use href="#i-chart"/></svg><span>实验结果</span></div>
+  <p class="sidebar-caption">导航为布局示意<br>本文件仅展示 TLS 设置页</p>
+  <div class="sidebar-bottom"><div class="side-mini">NGCC-PQC-TLS</div><div class="side-version">研究与演示 · 本地实验</div><div class="side-foot"><svg class="icon icon-sm"><use href="#i-code"/></svg>UI DESIGN / 2026.11</div></div>
+</aside>
+
+<div class="app">
+  <header class="topbar"><div class="breadcrumb"><span>实验工作区</span><span class="slash">/</span><span class="current">TLS 设置</span></div><div class="mobile-brand">NGCC · PQC</div><div class="prototype-label"><span class="marker"></span><span>交互设计稿 · 示例目录 · 不连接实验环境</span></div></header>
+  <main class="page" id="main">
+    <div class="page-heading"><div><div class="eyebrow">TLS EXPERIMENT</div><h1>TLS 实验配置</h1><p>选择算法与网络条件，组合规模随选择实时更新。</p></div><div class="header-actions"><label class="demo-select">演示方案<select id="demo-select" aria-label="切换演示方案"><option value="default">默认混合配置</option><option value="compare">纯 PQC · 8 组对比</option><option value="conflict">不兼容配置示例</option><option value="limit">调用量超限示例</option></select></label><button class="btn" id="refresh-btn" type="button"><svg class="icon icon-sm" id="refresh-icon"><use href="#i-refresh"/></svg><span class="refresh-word">刷新</span>目录</button></div></div>
+    <div class="business-context"><span class="context-icon"><svg class="icon icon-sm"><use href="#i-db"/></svg></span><span><span class="context-label">业务数据　</span><strong>自动生成 · 100 条</strong> <span class="context-hint">提交时生成</span></span><span class="context-divider"></span><span>每组合 <span class="context-count" id="context-repetitions">5</span> 次 TLS 调用</span><button class="text-button context-actions" id="business-btn" type="button">查看业务设置<svg class="icon" style="width:12px;height:12px"><use href="#i-chevron"/></svg></button></div>
+    <div class="layout">
+      <div class="config">
+        <section class="panel protocol-panel" aria-labelledby="protocol-title">
+          <div class="section-head"><h2 class="section-title" id="protocol-title"><svg class="icon"><use href="#i-sliders"/></svg>连接策略</h2><span class="section-extra reference-label">TLS 1.3 / Reference C</span></div>
+          <div class="protocol-body">
+            <div class="mode-options" role="radiogroup" aria-label="TLS 协议模式"><label class="mode-card" id="mode-pure-card"><input type="radio" name="tls-mode" value="pure_pqc"><span><span class="mode-name">纯 PQC TLS</span><span class="mode-subtitle">PQC 密钥建立与认证</span></span></label><label class="mode-card selected" id="mode-hybrid-card"><input type="radio" name="tls-mode" value="hybrid" checked><span><span class="mode-name">混合 TLS</span><span class="mode-subtitle">经典 + PQC 密钥建立</span></span></label></div>
+            <div class="protocol-fields" id="protocol-fields">
+              <div class="field"><span class="field-label" id="backend-label">TLS 库</span><div class="field-readonly" aria-labelledby="backend-label"><span>OpenSSL + OQS</span><svg class="icon" aria-label="当前唯一实现"><use href="#i-lock"/></svg></div></div>
+              <div class="field"><label for="security-level">最低 PQC 安全类别</label><select id="security-level"><option value="0">全部类别</option><option value="1">类别 1 及以上</option><option value="2">类别 2 及以上</option><option value="3">类别 3 及以上</option><option value="4">类别 4 及以上</option><option value="5">类别 5</option></select></div>
+              <div class="field" id="classical-field"><label for="classical-group">经典密钥交换</label><select id="classical-group"><option value="x25519">X25519</option><option value="p256">ECDH P-256</option><option value="p384">ECDH P-384</option></select></div>
+            </div>
+          </div>
+          <div class="protocol-foot"><svg class="icon"><use href="#i-info"/></svg><p id="protocol-note">混合模式仅支持目录中的兼容组合；签名算法独立选择。</p></div>
+        </section>
+
+        <div class="algorithm-grid">
+          <section class="panel algorithm-panel signature" id="signature-panel" aria-labelledby="signature-title">
+            <div class="algorithm-head"><div class="algorithm-title"><span class="type-icon"><svg class="icon"><use href="#i-sign"/></svg></span><div><h2 id="signature-title">签名算法</h2><p>服务器身份认证 · 参数可多选</p></div></div><span class="selection-count" id="signature-count">已选 1</span></div>
+            <div class="algorithm-tools"><div class="filter-tabs" id="signature-tabs" role="group" aria-label="签名算法分类"></div><div class="search-row"><label class="search"><span class="sr-only">搜索签名算法或参数集（当前分类）</span><svg class="icon"><use href="#i-search"/></svg><input id="signature-search" type="search" placeholder="搜索当前分类的算法或参数集" autocomplete="off"></label><label class="only-selected"><input id="signature-only-selected" type="checkbox">仅看已选</label></div><div class="selection-tools"><span class="results-count" id="signature-results-count"></span><div class="selection-tool-actions"><button class="text-button" type="button" data-bulk="signature">全选当前可选项</button><button class="text-button" type="button" data-clear="signature">清空</button></div></div></div>
+            <div class="algorithm-list" id="signature-list" aria-label="签名算法参数选择"></div>
+            <div class="selected-area"><div class="selected-area-title"><span>已选参数 · 跨分类保留</span><span class="invalid-count" id="signature-invalid"></span></div><div class="selection-chips collapsed" id="signature-chips"></div><button class="text-button selected-more" type="button" id="signature-selected-more" data-expand-selected="signature" aria-expanded="false" hidden>展开其余选择</button></div><div class="catalog-foot">类别来自目录；NGCC 声明强度映射不代表 NIST 认证。</div>
+          </section>
+          <section class="panel algorithm-panel kem" id="kem-panel" aria-labelledby="kem-title">
+            <div class="algorithm-head"><div class="algorithm-title"><span class="type-icon"><svg class="icon"><use href="#i-key"/></svg></span><div><h2 id="kem-title">KEM 算法</h2><p>TLS 密钥建立 · 参数可多选</p></div></div><span class="selection-count" id="kem-count">已选 1</span></div>
+            <div class="algorithm-tools"><div class="filter-tabs" id="kem-tabs" role="group" aria-label="KEM 算法分类"></div><div class="search-row"><label class="search"><span class="sr-only">搜索 KEM 算法或参数集（当前分类）</span><svg class="icon"><use href="#i-search"/></svg><input id="kem-search" type="search" placeholder="搜索当前分类的算法或参数集" autocomplete="off"></label><label class="only-selected"><input id="kem-only-selected" type="checkbox">仅看已选</label></div><div class="selection-tools"><span class="results-count" id="kem-results-count"></span><div class="selection-tool-actions"><button class="text-button" type="button" data-bulk="kem">全选当前可选项</button><button class="text-button" type="button" data-clear="kem">清空</button></div></div></div>
+            <div class="algorithm-list" id="kem-list" aria-label="KEM 算法参数选择"></div>
+            <div class="selected-area"><div class="selected-area-title"><span>已选参数 · 跨分类保留</span><span class="invalid-count" id="kem-invalid"></span></div><div class="selection-chips collapsed" id="kem-chips"></div><button class="text-button selected-more" type="button" id="kem-selected-more" data-expand-selected="kem" aria-expanded="false" hidden>展开其余选择</button></div><div class="catalog-foot" id="kem-catalog-foot">混合组由目录约束；当前选择 X25519。</div>
+          </section>
+        </div>
+
+        <section class="panel network-panel" aria-labelledby="network-title"><div class="section-head"><div class="network-head-copy"><h2 class="section-title" id="network-title"><svg class="icon"><use href="#i-network"/></svg>网络条件</h2><span class="section-extra">可多选 · 每种网络分别执行全部算法组合</span></div></div><div class="network-cards" id="network-cards"></div><div class="network-foot"><svg class="icon"><use href="#i-info"/></svg>延迟为每方向附加值，不是端到端 RTT。</div></section>
+      </div>
+
+      <aside class="summary-column" aria-label="实验概览">
+        <section class="panel summary" id="experiment-summary" tabindex="-1">
+          <div class="summary-heading"><h2>实验概览</h2><span class="live-label">随选择更新</span></div>
+          <div class="summary-main"><span class="summary-number num" id="case-count">1</span><span class="summary-unit">个候选组合</span></div>
+          <div class="summary-formula" aria-label="签名参数数乘以 KEM 参数数乘以网络数"><div class="formula-part"><strong class="num" id="formula-signatures">1</strong><span>签名参数</span></div><span class="formula-times">×</span><div class="formula-part"><strong class="num" id="formula-kems">1</strong><span>KEM 参数</span></div><span class="formula-times">×</span><div class="formula-part"><strong class="num" id="formula-networks">1</strong><span>网络条件</span></div></div>
+          <dl class="summary-rows"><div><dt>每组合 TLS 调用</dt><dd><span id="summary-repetitions">5</span><small>次</small></dd></div><div><dt>计划 TLS 调用</dt><dd class="big-total"><span id="total-calls">5</span><small>次</small></dd></div><div><dt>计划处理消息</dt><dd><span id="total-messages">500</span><small>条</small></dd></div></dl>
+          <div class="summary-limit" aria-hidden="true"><div class="summary-limit-fill" id="limit-fill" style="width:.5%"></div></div><div class="summary-limit-label"><span>计划调用量</span><span><span id="calls-limit">5</span> / 1,000 次</span></div>
+          <div class="summary-configuration"><div class="mini-row"><svg class="icon"><use href="#i-shield"/></svg><strong id="summary-mode">混合 TLS</strong><span id="summary-classical">· X25519</span></div><div class="mini-row"><svg class="icon"><use href="#i-clock"/></svg><span>TLS 1.3 · 每次新连接 · 串行执行</span></div></div>
+          <div class="compatibility" id="compatibility" role="status"><svg class="icon"><use href="#i-info"/></svg><span id="compatibility-text">配置完整。实际提交后检查运行环境并准备实验。</span></div>
+          <ul class="invalid-list" id="invalid-list" hidden></ul><button class="text-button fix-invalid" id="fix-invalid" hidden type="button">移除不兼容选择</button>
+          <div class="summary-actions"><button class="btn" type="button" data-open-combinations><svg class="icon icon-sm"><use href="#i-list"/></svg>查看全部组合</button><div class="summary-desktop-start"><button class="btn btn-primary summary-primary" type="button" data-start><svg class="icon icon-sm"><use href="#i-play"/></svg>开始实验</button></div></div>
+          <p class="summary-notice">原型按钮仅演示提交交互，不发送请求。</p>
+        </section>
+        <div class="summary-secondary-note"><strong>同一数据，逐项比较</strong>本组固定 TLS 模式和业务数据；分别遍历所选签名、KEM 与网络条件。</div>
+      </aside>
+    </div>
+    <label class="demo-select mobile-demo" style="margin-top:20px;justify-content:space-between">设计稿演示方案<select id="mobile-demo-select" aria-label="移动端切换演示方案"><option value="default">默认混合配置</option><option value="compare">纯 PQC · 8 组对比</option><option value="conflict">不兼容配置示例</option><option value="limit">调用量超限示例</option></select></label>
+    <div class="footer-note"><span>原型中的目录与可用状态仅为界面示例，实际以项目接口返回值为准。</span><span>NGCC-PQC-TLS / SETTINGS DESIGN v1.0</span></div>
+  </main>
+</div>
+
+<div class="mobile-action" aria-label="实验操作"><button class="mobile-action-summary" type="button" id="mobile-summary-btn" aria-label="查看实验概览与配置问题"><span class="compact-count" id="compact-count"><strong id="mobile-case-count">1</strong> 个组合<svg class="icon"><use href="#i-chevron"/></svg><small id="mobile-call-count">计划 5 次 TLS 调用</small></span></button><button class="btn btn-primary" type="button" data-start><svg class="icon icon-sm"><use href="#i-play"/></svg>开始实验</button></div>
+<div id="toast" class="toast" role="status" aria-live="polite"><svg class="icon"><use href="#i-info"/></svg><span id="toast-text"></span></div>
+<div class="sr-only" id="counts-announcement" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<dialog id="combinations-dialog" aria-labelledby="combinations-title"><div class="dialog-head"><div><h2 id="combinations-title">全部候选组合</h2><p id="combination-subtitle">同一业务数据，逐一执行所选组合。</p></div><button class="icon-button" type="button" data-close aria-label="关闭组合预览"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="dialog-body"><div class="dialog-callout" id="combination-callout"></div><div class="table-wrap"><table><thead><tr><th scope="col">#</th><th scope="col">TLS 签名</th><th scope="col">KEM / 密钥建立</th><th scope="col">网络条件</th></tr></thead><tbody id="combination-rows"></tbody></table></div></div><div class="dialog-footer"><span id="combination-total"></span><div class="pagination"><button class="btn btn-small" id="combination-prev" type="button">上一页</button><span id="combination-page"></span><button class="btn btn-small" id="combination-next" type="button">下一页</button></div></div></dialog>
+
+<dialog id="submit-dialog" aria-labelledby="submit-title"><div class="dialog-head"><div><h2 id="submit-title">提交交互演示</h2><p>未发送请求 · 不创建真实实验 · 不检查运行环境</p></div><button class="icon-button" type="button" data-close aria-label="关闭提交演示"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="dialog-body"><div class="dialog-callout">实际接入后：提交当前配置，服务器返回实验组 ID，再进入实验结果页显示准备与执行进度。本设计稿仅展示将要提交的配置草案。</div><div class="dialog-pill" id="submit-counts"></div><pre class="json-view" id="draft-json"></pre><p class="dialog-small-note">该草案对应现有 bench-3 字段。真实请求由服务层追加 client_request_id，用于保持重试的幂等性。</p></div><div class="dialog-footer"><span id="copy-feedback" role="status" aria-live="polite">当前目录为静态示例。</span><div style="display:flex;gap:8px"><button class="btn" id="copy-draft" type="button"><svg class="icon icon-sm"><use href="#i-copy"/></svg>复制草案</button><button class="btn btn-primary" type="button" data-close>返回配置</button></div></div></dialog>
+
+<dialog id="business-dialog" aria-labelledby="business-title"><div class="dialog-head"><div><h2 id="business-title">业务设置摘要</h2><p>此处展示上一页配置；本原型聚焦 TLS 设置。</p></div><button class="icon-button" type="button" data-close aria-label="关闭业务设置摘要"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="dialog-body"><dl class="dialog-dl"><dt>数据来源</dt><dd>自动生成，实际提交时创建数据</dd><dt>每次消息数</dt><dd>100 条</dd><dt>每组合重复</dt><dd><span id="business-repetitions">5</span> 次 TLS 调用</dd><dt>数据复用</dt><dd>本组所有组合使用同一份数据</dd><dt>配置入口</dt><dd>实际项目由“编辑业务设置”返回业务页调整。本原型不实现该路由。</dd></dl><p class="dialog-small-note">“调用量超限”演示方案引用 100 次重复，其余方案为 5 次。修改演示方案可恢复默认配置。</p></div><div class="dialog-footer"><span>没有创建或修改业务数据。</span><button class="btn btn-primary" type="button" data-close>返回 TLS 配置</button></div></dialog>
+
+<script>
+(() => {
+  'use strict';
+  // Standalone UI prototype. No fetch(), backend connection, real measurement or runtime probing.
+  // Identifiers/constraints follow commit 30731f93d36551d48b589e452dd9f6441c3f8d08.
+  // available/runtime_issue are synthetic states for interface review, not machine capability claims.
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const icon = (name,cls='') => `<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const format = value => new Intl.NumberFormat('zh-CN').format(value);
+  const catalog = {
+    signature: [
+      {id:'auth-nist-mldsa44',label:'ML-DSA-44',family:'ML-DSA',parameter:'44',collection:'NIST',level:2,available:true,modes:['pure_pqc','hybrid']},
+      {id:'auth-nist-mldsa65',label:'ML-DSA-65',family:'ML-DSA',parameter:'65',collection:'NIST',level:3,available:true,modes:['pure_pqc','hybrid']},
+      {id:'auth-nist-mldsa87',label:'ML-DSA-87',family:'ML-DSA',parameter:'87',collection:'NIST',level:5,available:true,modes:['pure_pqc','hybrid']},
+      {id:'auth-ngcc-aigis-sig-plus-i-sha3',label:'Aigis-Sig+ I-sha3',family:'Aigis-Sig+',parameter:'I-sha3',collection:'NGCC',level:1,bits:128,available:true,modes:['pure_pqc','hybrid']},
+      {id:'auth-ngcc-compass-sig-128-shake',label:'COMPASS-SIG 128-shake',family:'COMPASS-SIG',parameter:'128-shake',collection:'NGCC',level:1,bits:128,available:true,modes:['pure_pqc','hybrid']},
+      {id:'auth-ngcc-tins-reference-iccs',label:'TINS Reference / ICCS',family:'TINS',parameter:'Reference / ICCS',collection:'NGCC',level:null,iccs:true,available:true,modes:['pure_pqc','hybrid'],runtimeIssue:'最近一次证书准备未通过（状态示例），可保留选择重试'},
+      {id:'auth-classic-ecdsa-p256',label:'ECDSA P-256',family:'ECDSA',parameter:'P-256',collection:'经典',level:null,available:true,modes:['hybrid']},
+      {id:'auth-classic-ecdsa-p384',label:'ECDSA P-384',family:'ECDSA',parameter:'P-384',collection:'经典',level:null,available:true,modes:['hybrid']},
+      {id:'auth-classic-sm2',label:'SM2',family:'SM2',parameter:'SM2',collection:'经典',level:null,available:false,modes:['hybrid'],reason:'当前后端未实现 SM2 TLS 1.3 身份认证'}
+    ],
+    kem: [
+      {id:'ke-nist-mlkem512',label:'ML-KEM-512',family:'ML-KEM',parameter:'512',collection:'NIST',level:1,available:true,modes:['pure_pqc']},
+      {id:'ke-nist-mlkem768',label:'ML-KEM-768',family:'ML-KEM',parameter:'768',collection:'NIST',level:3,available:true,modes:['pure_pqc','hybrid'],groups:['x25519','p256']},
+      {id:'ke-nist-mlkem1024',label:'ML-KEM-1024',family:'ML-KEM',parameter:'1024',collection:'NIST',level:5,available:true,modes:['pure_pqc','hybrid'],groups:['p384']},
+      {id:'ke-ngcc-nev-c1-sha3',label:'NEV-C1 / SHA3',family:'NEV',parameter:'NEV-C1',collection:'NGCC',level:1,bits:128,available:true,modes:['pure_pqc']}
+    ]
+  };
+  const networks = [
+    {id:'local',label:'本地基线',delay:0,rate:null,loss:0},
+    {id:'delay20',label:'附加延迟',delay:20,rate:null,loss:0},
+    {id:'limited',label:'受限网络',delay:50,rate:10,loss:1}
+  ];
+  const groupLabels = {x25519:'X25519',p256:'ECDH P-256',p384:'ECDH P-384'};
+  const hybridNames = {
+    'ke-nist-mlkem768:x25519':'X25519MLKEM768',
+    'ke-nist-mlkem768:p256':'SecP256r1MLKEM768',
+    'ke-nist-mlkem1024:p384':'SecP384r1MLKEM1024'
+  };
+  const limits = {cases:200,repeats:1000,repetitions:100};
+  const state = {
+    mode:'hybrid',security:0,classical:'x25519',repetitions:5,
+    selected:{signature:['auth-nist-mldsa65'],kem:['ke-nist-mlkem768']},
+    networks:['local'],
+    filters:{signature:{category:'全部',query:'',only:false},kem:{category:'全部',query:'',only:false}},
+    expanded:{signature:new Set(['ML-DSA']),kem:new Set(['ML-KEM'])},
+    selectionExpanded:{signature:false,kem:false},
+    loading:false,combinationPage:1,demo:'default'
+  };
+  let toastTimer, announcementTimer;
+  const dialogTriggers = new WeakMap();
+  function toast(message){$('toast-text').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500);}
+  function findItem(kind,id){return catalog[kind].find(item=>item.id===id);}
+  function problem(item){
+    if(!item) return '目录中已不存在，请移除后重新选择';
+    if(!item.available) return item.reason||'当前实现不可用';
+    if(!item.modes.includes(state.mode)) return state.mode==='pure_pqc'?'纯 PQC 模式不包含经典认证':'仅支持纯 PQC 模式';
+    if(state.mode==='hybrid'&&item.groups&&!item.groups.includes(state.classical)) return `与 ${groupLabels[state.classical]} 无兼容混合组`;
+    if(state.security&&item.collection!=='经典'&&(!item.level||item.level<state.security)) return item.level?`低于所选类别 ${state.security}`:'安全类别尚未核验，无法通过当前筛选';
+    return '';
+  }
+  function issues(){return ['signature','kem'].flatMap(kind=>state.selected[kind].map(id=>({kind,id,item:findItem(kind,id),reason:problem(findItem(kind,id))})).filter(row=>row.reason));}
+  function currentCount(){return state.selected.signature.length*state.selected.kem.length*state.networks.length;}
+  function submitReason(){
+    if(state.loading) return '正在读取示例目录…';
+    if(!state.selected.signature.length||!state.selected.kem.length||!state.networks.length){const missing=[];if(!state.selected.signature.length)missing.push('签名参数');if(!state.selected.kem.length)missing.push('KEM 参数');if(!state.networks.length)missing.push('网络条件');return '请选择'+missing.join('、')+'。';}
+    if(!Number.isInteger(state.repetitions)||state.repetitions<1||state.repetitions>limits.repetitions)return '每组合重复次数须为 1 至 100 的整数。';
+    if(currentCount()>limits.cases)return `计划 ${format(currentCount())} 个组合，超过 ${limits.cases} 个上限。请减少参数或网络选择。`;
+    if(currentCount()*state.repetitions>limits.repeats)return `计划 ${format(currentCount()*state.repetitions)} 次调用，超过 ${format(limits.repeats)} 次上限。请减少选择，或在业务页降低重复次数。`;
+    const invalid=issues();
+    if(invalid.length)return `${invalid.length} 项已选配置不兼容。请移除或调整连接策略。`;
+    return '';
+  }
+  function rowsFor(kind){
+    const filter=state.filters[kind],query=filter.query.trim().toLocaleLowerCase();
+    return catalog[kind].filter(item=>
+      (state.mode==='hybrid'||item.collection!=='经典')&&
+      (filter.category==='全部'||item.collection===filter.category)&&
+      (!filter.only||state.selected[kind].includes(item.id))&&
+      (!query||`${item.family} ${item.label} ${item.parameter} ${item.id}`.toLocaleLowerCase().includes(query))
+    );
+  }
+  function levelText(item){if(item.collection==='经典')return '经典认证';if(item.iccs||item.level==null)return '类别未核验';if(item.collection==='NGCC')return `映射类别 ${item.level}`;return `NIST 类别 ${item.level}`;}
+  function labelFor(kind,id){return findItem(kind,id)?.label||'已失效配置';}
+  function renderPanel(kind){
+    const filter=state.filters[kind],selected=state.selected[kind];
+    const categories=kind==='signature'&&state.mode==='hybrid'?['全部','NIST','NGCC','经典']:['全部','NIST','NGCC'];
+    if(!categories.includes(filter.category))filter.category='全部';
+    $(kind+'-tabs').innerHTML=categories.map(category=>`<button class="filter-tab" type="button" data-kind="${kind}" data-category="${category}" aria-pressed="${filter.category===category}" ${state.loading?'disabled':''}>${category}</button>`).join('');
+    $(kind+'-search').placeholder=filter.category==='全部'?'搜索算法、参数或 ID':`在 ${filter.category} 中搜索`;
+    const rows=rowsFor(kind),families=[...new Set(rows.map(item=>item.family))];
+    $(kind+'-count').textContent=`已选 ${selected.length}`;
+    $(kind+'-results-count').textContent=`${families.length} 个算法 / ${rows.length} 个参数`;
+    const activeId=document.activeElement?.id;
+    $(kind+'-list').innerHTML=families.length?families.map(family=>{
+      const items=rows.filter(item=>item.family===family),expanded=state.expanded[kind].has(family),chosen=catalog[kind].filter(item=>item.family===family&&selected.includes(item.id)).length;
+      return `<div class="family"><button type="button" class="family-toggle" id="family-${kind}-${esc(family)}" data-kind="${kind}" data-family="${esc(family)}" aria-expanded="${expanded}" aria-controls="params-${kind}-${esc(family)}"><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg><span class="family-name">${esc(family)}</span>${chosen?`<span class="family-selected">已选 ${chosen}</span>`:''}<span class="family-origin">${esc(items[0].collection)}</span></button><div id="params-${kind}-${esc(family)}" ${expanded?'':'hidden'}>${items.map(item=>{
+        const isSelected=selected.includes(item.id),reason=problem(item),inputId=`pick-${item.id}`,helpId=`help-${item.id}`;
+        const help=reason||(item.runtimeIssue||'');
+        const metadata=[item.iccs?'ICCS 辅助函数 · 实验接入（状态示例）':'',item.bits?`官方声明 ${item.bits} bit · 保守映射，非 NIST 认证`:''].filter(Boolean).join('；');
+        return `<div class="parameter ${isSelected?'selected':''} ${reason?'unavailable':''} ${reason&&isSelected?'invalid':''}"><label class="parameter-label" for="${inputId}"><input type="checkbox" id="${inputId}" data-kind="${kind}" data-item="${item.id}" ${isSelected?'checked':''} ${(reason&&!isSelected)||state.loading?'disabled':''} ${help?`aria-describedby="${helpId}"`:''}><span class="parameter-name">${esc(item.label)}</span><span class="level">${esc(levelText(item))}</span></label>${metadata?`<p class="parameter-meta">${esc(metadata)}</p>`:''}${help?`<p class="parameter-help ${isSelected&&reason?'error':item.runtimeIssue&&!reason?'warning':''}" id="${helpId}">${icon(item.runtimeIssue&&!reason?'alert':'info')}<span>${esc(help)}</span></p>`:''}</div>`;
+      }).join('')}</div></div>`;
+    }).join(''):`<div class="empty-results">${icon('search')}<p>没有匹配的${filter.only?'已选参数':'算法或参数集'}</p><p style="font-size:12px;margin-top:4px">筛选不会清除已有选择。</p><button class="text-button" data-reset-filter="${kind}" type="button">重置筛选</button></div>`;
+    const displaySelected=[...selected].sort((a,b)=>Number(!!problem(findItem(kind,b)))-Number(!!problem(findItem(kind,a))));
+    $(kind+'-chips').classList.toggle('collapsed',!state.selectionExpanded[kind]);
+    $(kind+'-chips').innerHTML=displaySelected.length?displaySelected.map(id=>{const item=findItem(kind,id),reason=problem(item);return `<button class="chip ${reason?'invalid':''}" type="button" data-remove="${id}" data-kind="${kind}" aria-label="移除 ${esc(item?.label||id)}" ${reason?`title="${esc(reason)}"`:''}><span class="chip-text">${esc(item?.label||id)}${reason?' · 需调整':''}</span>${icon('close')}</button>`;}).join(''):'<span class="empty-selected">尚未选择参数，可勾选多项进行比较。</span>';
+    const invalid=selected.filter(id=>problem(findItem(kind,id))).length;
+    $(kind+'-invalid').textContent=invalid?`${invalid} 项需调整`:'';
+    document.querySelector(`[data-bulk="${kind}"]`).disabled=state.loading||!rows.some(item=>!problem(item)&&!selected.includes(item.id));
+    document.querySelector(`[data-clear="${kind}"]`).disabled=state.loading||!selected.length;
+    $(kind+'-search').disabled=state.loading;
+    $(kind+'-only-selected').disabled=state.loading;
+    requestAnimationFrame(()=>updateChipOverflow(kind));
+    if(activeId&&activeId.startsWith('pick-')){const input=$(activeId);if(input&&!input.disabled)input.focus({preventScroll:true});}
+  }
+  function updateChipOverflow(kind){
+    const wrap=$(kind+'-chips'),button=$(kind+'-selected-more'),expanded=state.selectionExpanded[kind];
+    const cap=57,overflows=wrap.scrollHeight>cap+1;
+    button.hidden=!overflows;button.setAttribute('aria-expanded',String(expanded));
+    const top=wrap.getBoundingClientRect().top;
+    let hiddenCount=0;
+    for(const chip of wrap.querySelectorAll('button')){
+      const box=chip.getBoundingClientRect();
+      const clipped=!expanded&&box.bottom-top>cap+1;
+      chip.style.visibility=clipped?'hidden':'';
+      if(clipped){hiddenCount++;chip.tabIndex=-1;chip.setAttribute('aria-hidden','true');}
+      else{chip.removeAttribute('tabindex');chip.removeAttribute('aria-hidden');}
+    }
+    button.textContent=expanded?'收起已选参数':hiddenCount?'展开其余 '+hiddenCount+' 项':'展开全部已选参数';
+  }
+  function renderNetworks(){
+    $('network-cards').innerHTML=networks.map(item=>`<label class="network-card ${state.networks.includes(item.id)?'selected':''}"><span class="network-card-head"><span>${item.label}</span><input type="checkbox" data-network="${item.id}" ${state.networks.includes(item.id)?'checked':''} aria-label="${item.label}，每方向附加 ${item.delay} 毫秒，${item.rate?item.rate+' Mbit/s':'不限速'}，丢包 ${item.loss}%"></span><span class="network-card-body"><span class="network-value">${item.delay}</span><span class="network-unit">ms</span></span><span class="network-caption">每方向 · ${item.rate?item.rate+' Mbit/s':'不限速'} · 丢包 ${item.loss}%</span></label>`).join('');
+  }
+  function renderSummary(){
+    const count=currentCount(),calls=count*state.repetitions,reason=submitReason(),invalid=issues();
+    const warnings=['signature','kem'].flatMap(kind=>state.selected[kind].map(id=>findItem(kind,id)).filter(item=>item?.runtimeIssue&&!problem(item)));
+    $('case-count').textContent=format(count);$('case-count').classList.toggle('invalid',!!reason);
+    $('formula-signatures').textContent=state.selected.signature.length;$('formula-kems').textContent=state.selected.kem.length;$('formula-networks').textContent=state.networks.length;
+    $('summary-repetitions').textContent=state.repetitions;$('context-repetitions').textContent=state.repetitions;
+    $('total-calls').textContent=format(calls);$('total-messages').textContent=format(calls*100);$('calls-limit').textContent=format(calls);
+    $('limit-fill').style.width=Math.min(100,calls/limits.repeats*100)+'%';$('limit-fill').classList.toggle('error',calls>limits.repeats);
+    $('summary-mode').textContent=state.mode==='hybrid'?'混合 TLS':'纯 PQC TLS';$('summary-classical').textContent=state.mode==='hybrid'?'· '+groupLabels[state.classical]:'';
+    $('compatibility').className='compatibility'+(reason?' error':warnings.length?' warning':'');
+    $('compatibility').querySelector('use').setAttribute('href',reason||warnings.length?'#i-alert':'#i-info');
+    $('compatibility-text').textContent=reason||(warnings.length?`${warnings.length} 项带运行诊断，可选择重试；实际执行仍可能失败。`:'配置完整。实际提交后检查运行环境并准备实验。');
+    $('invalid-list').hidden=!invalid.length;$('invalid-list').innerHTML=invalid.map(row=>`<li>${esc(row.item?.label||row.id)}：${esc(row.reason)}</li>`).join('');
+    $('fix-invalid').hidden=!invalid.length;
+    document.querySelectorAll('[data-start]').forEach(button=>{button.disabled=!!reason;button.setAttribute('aria-describedby','compatibility-text');});
+    $('mobile-case-count').textContent=format(count);$('mobile-call-count').textContent=reason?(invalid.length?`${invalid.length} 项需调整 · 点此查看`:calls>limits.repeats?'超出调用上限 · 点此查看':count>limits.cases?'超出组合上限 · 点此查看':state.loading?'正在读取示例目录…':'选择未完成 · 点此查看'):`计划 ${format(calls)} 次 TLS 调用`;
+    $('compact-count').classList.toggle('invalid',!!reason);
+    $('counts-announcement').textContent='';clearTimeout(announcementTimer);announcementTimer=setTimeout(()=>{$('counts-announcement').textContent=`${count} 个候选组合，${calls} 次 TLS 调用，${calls*100} 条消息。${reason}`;},180);
+  }
+  function renderAll(){
+    $('mode-pure-card').classList.toggle('selected',state.mode==='pure_pqc');$('mode-hybrid-card').classList.toggle('selected',state.mode==='hybrid');
+    document.querySelectorAll('[name="tls-mode"]').forEach(input=>{input.checked=input.value===state.mode;});
+    $('security-level').value=state.security;$('classical-group').value=state.classical;
+    $('classical-field').hidden=state.mode!=='hybrid';$('protocol-fields').classList.toggle('pure',state.mode==='pure_pqc');
+    $('protocol-note').textContent=(state.mode==='hybrid'?'混合模式仅支持目录中的兼容组合；签名算法独立选择。':'密钥建立与认证均采用 PQC；经典密钥交换不计入本组配置。')+(state.security?' NGCC 类别由声明强度映射，映射不代表 NIST 认证。':'');
+    $('kem-catalog-foot').textContent=state.mode==='hybrid'?`混合组由目录约束；当前选择 ${groupLabels[state.classical]}。`:'纯 PQC 模式允许选择目录支持的 PQC KEM。';
+    renderPanel('signature');renderPanel('kem');renderNetworks();renderSummary();
+  }
+  function resetFilters(){for(const kind of ['signature','kem']){state.filters[kind]={category:'全部',query:'',only:false};$(kind+'-search').value='';$(kind+'-only-selected').checked=false;}}
+  function applyDemo(name){
+    state.demo=name;state.security=0;state.classical='x25519';state.repetitions=5;resetFilters();
+    state.expanded.signature=new Set(['ML-DSA']);state.expanded.kem=new Set(['ML-KEM']);state.selectionExpanded={signature:false,kem:false};
+    if(name==='compare'){
+      state.mode='pure_pqc';state.selected.signature=['auth-nist-mldsa44','auth-nist-mldsa65'];state.selected.kem=['ke-nist-mlkem512','ke-nist-mlkem768'];state.networks=['local','delay20'];
+    }else if(name==='conflict'){
+      state.mode='hybrid';state.classical='p384';state.selected.signature=['auth-nist-mldsa65'];state.selected.kem=['ke-nist-mlkem768'];state.networks=['local'];
+    }else if(name==='limit'){
+      state.mode='pure_pqc';state.repetitions=100;state.selected.signature=['auth-nist-mldsa44','auth-nist-mldsa65','auth-nist-mldsa87','auth-ngcc-aigis-sig-plus-i-sha3','auth-ngcc-compass-sig-128-shake'];state.selected.kem=['ke-nist-mlkem512','ke-nist-mlkem768','ke-nist-mlkem1024'];state.networks=networks.map(item=>item.id);
+    }else{
+      state.mode='hybrid';state.selected.signature=['auth-nist-mldsa65'];state.selected.kem=['ke-nist-mlkem768'];state.networks=['local'];
+    }
+    $('demo-select').value=name;$('mobile-demo-select').value=name;renderAll();
+    toast(name==='compare'?'已载入 2 × 2 × 2 = 8 组对比示例。':name==='conflict'?'不兼容项已保留并标出；更改经典组或移除该参数可修正。':name==='limit'?'已载入调用量超限示例；开始按钮被禁用。':'已恢复项目默认配置示例。');
+  }
+  function openDialog(id){const dialog=$(id);dialogTriggers.set(dialog,document.activeElement);dialog.showModal();const focusable=dialog.querySelector('button:not(:disabled),[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]');focusable?.focus();}
+  function closeDialog(dialog){dialog.close();const trigger=dialogTriggers.get(dialog);if(trigger?.isConnected)trigger.focus({preventScroll:true});}
+  function combinationRows(){return state.selected.kem.flatMap(kem=>state.selected.signature.flatMap(signature=>state.networks.map(network=>({signature,kem,network}))));}
+  function renderCombinationPage(){
+    const rows=combinationRows(),size=12,totalPages=Math.max(1,Math.ceil(rows.length/size));state.combinationPage=Math.max(1,Math.min(totalPages,state.combinationPage));
+    const offset=(state.combinationPage-1)*size,selectedRows=rows.slice(offset,offset+size),reason=submitReason();
+    $('combination-subtitle').textContent=`${format(rows.length)} 个候选组合 · 每组合 ${state.repetitions} 次 · 共 ${format(rows.length*state.repetitions)} 次 TLS 调用`;
+    $('combination-callout').classList.toggle('warning',!!reason);
+    $('combination-callout').textContent=reason?`当前配置不能开始：${reason} 下面为待修正的候选组合。`:'按签名参数 × KEM 参数 × 网络条件展开；所有组合共用同一份 100 条业务数据。实际运行结果由后端返回。';
+    $('combination-rows').innerHTML=selectedRows.length?selectedRows.map((row,index)=>{
+      const sig=findItem('signature',row.signature),kem=findItem('kem',row.kem),network=networks.find(item=>item.id===row.network),invalid=problem(sig)||problem(kem),name=state.mode==='hybrid'?hybridNames[row.kem+':'+state.classical]:null;
+      return `<tr><td>${offset+index+1}</td><td>${esc(sig?.label||row.signature)}${problem(sig)?`<div class="table-status">${esc(problem(sig))}</div>`:''}</td><td>${esc(name||kem?.label||row.kem)}${problem(kem)?`<div class="table-status">${esc(problem(kem))}</div>`:''}</td><td>${esc(network?.label||row.network)}<div class="muted" style="font-size:12px">每方向 ${network?.delay??'—'} ms</div></td></tr>`;
+    }).join(''):'<tr><td colspan="4" class="table-empty">选择至少一个签名参数、一个 KEM 参数和一个网络后，可在此查看组合。</td></tr>';
+    $('combination-total').textContent=rows.length?`显示 ${offset+1}–${Math.min(offset+size,rows.length)} / ${format(rows.length)} 组`:'暂无组合';
+    $('combination-page').textContent=`${state.combinationPage} / ${totalPages}`;$('combination-prev').disabled=state.combinationPage<=1;$('combination-next').disabled=state.combinationPage>=totalPages;
+  }
+  function draft(){return {spec_version:'bench-3',tls_mode:state.mode,tls_backend_id:'oqs-reference',security_level:state.security,classical_group:state.mode==='hybrid'?state.classical:null,dataset:{source:'auto',dataset_id:null},key_establishment_ids:[...state.selected.kem],tls_authentication_ids:[...state.selected.signature],network_profile_ids:[...state.networks],repetitions:state.repetitions};}
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('button');if(!button||button.disabled)return;
+    if(button.hasAttribute('data-category')){const kind=button.dataset.kind;state.filters[kind].category=button.dataset.category;renderPanel(kind);document.querySelector(`[data-kind="${kind}"][data-category="${button.dataset.category}"]`)?.focus({preventScroll:true});}
+    if(button.hasAttribute('data-family')){const kind=button.dataset.kind,name=button.dataset.family;state.expanded[kind].has(name)?state.expanded[kind].delete(name):state.expanded[kind].add(name);renderPanel(kind);$(`family-${kind}-${name}`)?.focus({preventScroll:true});}
+    if(button.hasAttribute('data-expand-selected')){const kind=button.dataset.expandSelected;state.selectionExpanded[kind]=!state.selectionExpanded[kind];renderPanel(kind);$(kind+'-selected-more').focus({preventScroll:true});}
+    if(button.hasAttribute('data-remove')){const kind=button.dataset.kind;state.selected[kind]=state.selected[kind].filter(id=>id!==button.dataset.remove);renderPanel(kind);renderSummary();$(kind+'-chips').querySelector('button')?.focus({preventScroll:true});}
+    if(button.hasAttribute('data-clear')){const kind=button.dataset.clear;state.selected[kind]=[];renderPanel(kind);renderSummary();toast(`已清空${kind==='signature'?'签名':'KEM'}选择。`);}
+    if(button.hasAttribute('data-bulk')){const kind=button.dataset.bulk;state.selected[kind]=[...new Set([...state.selected[kind],...rowsFor(kind).filter(item=>!problem(item)).map(item=>item.id)])];renderPanel(kind);renderSummary();toast('已选中当前筛选结果中的所有可选参数；其他选择保持不变。');}
+    if(button.hasAttribute('data-reset-filter')){const kind=button.dataset.resetFilter;state.filters[kind]={category:'全部',query:'',only:false};$(kind+'-search').value='';$(kind+'-only-selected').checked=false;renderPanel(kind);$(kind+'-search').focus();}
+    if(button.hasAttribute('data-open-combinations')){state.combinationPage=1;renderCombinationPage();openDialog('combinations-dialog');}
+    if(button.hasAttribute('data-start')&&!submitReason()){$('copy-feedback').textContent='当前目录为静态示例。';$('draft-json').textContent=JSON.stringify(draft(),null,2);$('submit-counts').textContent=`${currentCount()} 个组合 · ${format(currentCount()*state.repetitions)} 次 TLS 调用 · ${state.mode==='hybrid'?'混合 TLS':'纯 PQC TLS'}`;openDialog('submit-dialog');}
+    if(button.hasAttribute('data-close'))closeDialog(button.closest('dialog'));
+  });
+  document.addEventListener('change',event=>{
+    const input=event.target;
+    if(input.matches('[name="tls-mode"]')){state.mode=input.value;renderAll();if(issues().length)toast('连接策略已改变，不兼容的已有选择已保留并标出。');}
+    if(input.hasAttribute('data-item')){const kind=input.dataset.kind,id=input.dataset.item;if(input.checked&&!problem(findItem(kind,id)))state.selected[kind]=[...new Set([...state.selected[kind],id])];else state.selected[kind]=state.selected[kind].filter(value=>value!==id);renderPanel(kind);renderSummary();}
+    if(input.hasAttribute('data-network')){const id=input.dataset.network;state.networks=input.checked?[...new Set([...state.networks,id])]:state.networks.filter(value=>value!==id);const label=input.closest('label');label.classList.toggle('selected',input.checked);renderSummary();}
+  });
+  for(const kind of ['signature','kem']){
+    $(kind+'-search').addEventListener('input',event=>{state.filters[kind].query=event.target.value;const query=state.filters[kind].query.trim();if(query)rowsFor(kind).forEach(item=>state.expanded[kind].add(item.family));renderPanel(kind);});
+    $(kind+'-only-selected').addEventListener('change',event=>{state.filters[kind].only=event.target.checked;renderPanel(kind);});
+  }
+  $('security-level').addEventListener('change',event=>{state.security=Number(event.target.value);renderAll();if(issues().length)toast('已有选择未被清除；低于最低类别或类别未核验的项目已标出。');});
+  $('classical-group').addEventListener('change',event=>{state.classical=event.target.value;renderAll();if(issues().length)toast('经典密钥交换已改变，请修正标出的不兼容 KEM。');});
+  $('fix-invalid').addEventListener('click',()=>{for(const kind of ['signature','kem'])state.selected[kind]=state.selected[kind].filter(id=>!problem(findItem(kind,id)));renderAll();toast('已移除当前不兼容的选择；可继续选择其他参数。');});
+  $('demo-select').addEventListener('change',event=>applyDemo(event.target.value));$('mobile-demo-select').addEventListener('change',event=>applyDemo(event.target.value));
+  $('refresh-btn').addEventListener('click',()=>{if(state.loading)return;state.loading=true;$('refresh-btn').disabled=true;$('refresh-icon').classList.add('spinning');renderAll();setTimeout(()=>{state.loading=false;$('refresh-btn').disabled=false;$('refresh-icon').classList.remove('spinning');renderAll();toast('示例目录已重新显示；未请求后端、未检查运行环境，已有选择保持不变。');},650);});
+  $('business-btn').addEventListener('click',()=>{$('business-repetitions').textContent=state.repetitions;openDialog('business-dialog');});
+  $('mobile-summary-btn').addEventListener('click',()=>{$('experiment-summary').scrollIntoView({behavior:'smooth',block:'center'});$('experiment-summary').focus({preventScroll:true});});
+  $('combination-prev').addEventListener('click',()=>{state.combinationPage--;renderCombinationPage();});$('combination-next').addEventListener('click',()=>{state.combinationPage++;renderCombinationPage();});
+  $('copy-draft').addEventListener('click',async()=>{
+    const text=$('draft-json').textContent;
+    try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);}else{const textarea=document.createElement('textarea');textarea.value=text;textarea.style.position='fixed';textarea.style.opacity='0';$('submit-dialog').append(textarea);textarea.select();if(!document.execCommand('copy'))throw new Error('Copy not available');textarea.remove();}$('copy-feedback').textContent='配置草案已复制。';}
+    catch(error){const selection=window.getSelection();const range=document.createRange();range.selectNodeContents($('draft-json'));selection.removeAllRanges();selection.addRange(range);$('copy-feedback').textContent='浏览器未开放剪贴板权限，已选中草案，请手动复制。';}
+  });
+  for(const dialog of document.querySelectorAll('dialog')){
+    dialog.addEventListener('cancel',event=>{event.preventDefault();closeDialog(dialog);});
+    dialog.addEventListener('click',event=>{if(event.target===dialog){const box=dialog.getBoundingClientRect();if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)closeDialog(dialog);}});
+    dialog.addEventListener('keydown',event=>{if(event.key!=='Tab')return;const focusable=[...dialog.querySelectorAll('button:not(:disabled),[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')].filter(el=>el.getClientRects().length);const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}});
+  }
+  const pageElement=document.querySelector('.page');
+  const applyLayout=width=>document.body.classList.toggle('compact-layout',width<=1000);
+  const measureLayout=()=>{const style=getComputedStyle(pageElement);applyLayout(pageElement.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight));};
+  measureLayout();
+  if(typeof ResizeObserver!=='undefined'){
+    const layoutObserver=new ResizeObserver(entries=>applyLayout(entries[0].contentRect.width));
+    layoutObserver.observe(pageElement);
+  }
+  window.addEventListener('resize',()=>{measureLayout();updateChipOverflow('signature');updateChipOverflow('kem');});
+  renderAll();
+})();
+</script>
+</body>
+</html>

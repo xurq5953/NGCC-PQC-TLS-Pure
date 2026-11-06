@@ -1,35 +1,8 @@
 <script setup lang="ts">
-import BenchmarkPage from '@/features/benchmark/BenchmarkPage.vue';
-import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
-import { createDataset } from '@/service/pqc/benchmark-api';
-import { encodePaymentDataset, describePaymentPayload } from '../../../../../applications/payment/frontend';
-import { ref } from 'vue';
-const store = usePqcExperimentStore();
-const preparing = ref(false);
-async function prepare(): Promise<boolean> {
-  if (preparing.value || store.starting) return false;
-  preparing.value = true;
-  try {
-    const encoded = encodePaymentDataset(crypto.getRandomValues(new Uint32Array(1))[0]!);
-    const value = await createDataset('模拟付款指令', encoded.items, encoded.metadata);
-    store.knownDatasets[value.dataset_id] = value;
-    store.selectDataset(value.dataset_id);
-    await store.loadDatasets(1);
-    return true;
-  } finally {
-    preparing.value = false;
-  }
-}
+import FinancialBusinessSettings from '@/features/financial-business/FinancialBusinessSettings.vue';
 defineOptions({ name: 'PqcPaymentWorkbench' });
 </script>
 
 <template>
-  <div>
-    <BenchmarkPage
-      page="business"
-      :prepare-dataset="prepare"
-      :format-payload="describePaymentPayload"
-      confirmation-label="已确认模拟指令"
-    />
-  </div>
+  <FinancialBusinessSettings />
 </template>

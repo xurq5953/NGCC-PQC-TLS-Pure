@@ -59,6 +59,8 @@ def discover() -> list[dict]:
 
 
 def source_root(row: dict, names: list[str]) -> str:
+    if row.get("variant_reference_path"):
+        return row["variant_reference_path"]
     rel = row.get("previous_reference_path") or ""
     overrides = {
         "Galas Signature": "Implementations/Reference_Implementation/Galas-160F",
@@ -119,15 +121,20 @@ def extract(row: dict) -> Path:
             }
             return source
         prefix = source_root(row, archive.namelist())
-        destination = HERE / "source" / row["id"] / hashlib.sha256(prefix.encode()).hexdigest()[:12]
+        destination = HERE / "source/parameters" / row["archive_sha256"] if row.get("variant_reference_path") else HERE / "source" / row["id"] / hashlib.sha256(prefix.encode()).hexdigest()[:12]
         destination.mkdir(parents=True, exist_ok=True)
+        manifest = destination / "source-manifest.json"
+        if row.get("variant_reference_path") and manifest.is_file():
+            row["reference_path"] = prefix
+            row["source_provenance"] = {"archive_sha256": row["archive_sha256"], "source_manifest": str(manifest), "source_manifest_sha256": harness.digest(manifest), "algorithm_modified": False}
+            return destination / prefix
         hashes = {}
         for info in archive.infolist():
-            if info.is_dir() or not info.filename.startswith(prefix + "/"):
+            if info.is_dir() or (not row.get("variant_reference_path") and not info.filename.startswith(prefix + "/")):
                 continue
-            if row["family"] == "ZEN" and not ("/ARM CortexM-4/ZEN_128/crypto_kem/ZEN-128/ref/" in info.filename or re.search(r"/ARM CortexM-3/ZEN_128/(auxfunc|drng)\.[ch]$", info.filename)):
+            if row["family"] == "ZEN" and not row.get("variant_reference_path") and not ("/ARM CortexM-4/ZEN_128/crypto_kem/ZEN-128/ref/" in info.filename or re.search(r"/ARM CortexM-3/ZEN_128/(auxfunc|drng)\.[ch]$", info.filename)):
                 continue
-            relative = Path(info.filename[len(prefix) + 1 :])
+            relative = Path(info.filename if row.get("variant_reference_path") else info.filename[len(prefix) + 1 :])
             if (relative.suffix.lower() in {".txt", ".pdf", ".exe", ".a", ".so", ".o", ".zip"} and relative.name != "CMakeLists.txt") or "test_vectors" in str(relative).lower():
                 continue
             target = destination / relative
@@ -139,7 +146,10 @@ def extract(row: dict) -> Path:
             hashes[relative.as_posix()] = hashlib.sha256(data).hexdigest()
         row["reference_path"] = prefix
         row["source_provenance"] = {"archive_sha256": row["archive_sha256"], "source_sha256": hashes, "algorithm_modified": False}
-        return destination
+        if row.get("variant_reference_path"):
+            save(manifest, row["source_provenance"])
+            row["source_provenance"] = {"archive_sha256": row["archive_sha256"], "source_manifest": str(manifest), "source_manifest_sha256": harness.digest(manifest), "algorithm_modified": False}
+        return destination / prefix if row.get("variant_reference_path") else destination
 
 
 def make_recipe(source: Path, row: dict) -> tuple[list[Path], list[str]]:
@@ -182,7 +192,7 @@ def make_recipe(source: Path, row: dict) -> tuple[list[Path], list[str]]:
     selected = []
     for path in dict.fromkeys(files):
         text = path.read_text(errors="replace")
-        rel = path.relative_to(source.resolve()).as_posix().lower()
+        rel = path.as_posix().lower()
         has_interface = bool(re.search(r"\b(?:sig|kem)_get_pk_len_bytes\s*\([^;]*\)\s*\{", text))
         required_rng = path.name in {"drng.c", "auxfunc.c"} and any(path.parent.glob("*AlgorithmInstance.c"))
         main_driver = path.name != "ntru_solver.c" and not has_interface and re.search(r"^\s*(?:int|void)\s+main\s*\(", text, re.M)
@@ -200,7 +210,7 @@ def make_recipe(source: Path, row: dict) -> tuple[list[Path], list[str]]:
 
 
 def build_one(source_row: dict) -> dict:
-    ident = re.sub(r"[^a-z0-9]+", "-", source_row["family"].lower()).strip("-") + "-reference-iccs"
+    ident = source_row.get("variant_id") or re.sub(r"[^a-z0-9]+", "-", source_row["family"].lower()).strip("-") + "-reference-iccs"
     row = {
         **source_row,
         "id": ident,
@@ -247,11 +257,11 @@ def build_one(source_row: dict) -> dict:
         if row["family"] == "Chinith":
             flags = [flag for flag in flags if flag not in {"-include", "fallbacks.h"}]
             flags.append("-D_GNU_SOURCE")
-        if row["family"] == "VDOO":
+        if row["family"] == "VDOO" and not any(flag.startswith("-DVDOO_") for flag in flags):
             flags.append("-DVDOO_128")
         if row["family"] == "UVW signature":
             flags.append("-DUSE_API_PKC")
-        if row["family"] == "QingLuan":
+        if row["family"] == "QingLuan" and not any(flag.startswith("-DQINGLUAN_") for flag in flags):
             flags.append("-DQINGLUAN_128")
         if row["family"] == "HARE":
             flags += ["-DHARE_BACKEND_KR=1", "-DHARE_SYMMETRIC_MODE_B=1"]
@@ -274,7 +284,7 @@ def build_one(source_row: dict) -> dict:
         if row["family"] in {"SQIsign2D2", "CTL"}:
             gmp = HERE.parent / "more_signatures/build/gmp-install"
             flags += ["-include", str(gmp / "include/gmp.h")]
-        row["parameter_set"] = {"HEP-QC": "hep-qc-1-ref-iccs", "HARE": "HARE-128-KR-ref-iccs", "ZEN": "ZEN-128-ref-iccs"}.get(row["family"], Path(row["reference_path"]).name)
+        row["parameter_set"] = row.get("variant_parameter_set") or {"HEP-QC": "hep-qc-1-ref-iccs", "HARE": "HARE-128-KR-ref-iccs", "ZEN": "ZEN-128-ref-iccs"}.get(row["family"], Path(row["reference_path"]).name)
         implementation = "official-" + row["archive_sha256"][:16] + "-reference-iccs-unmodified"
         export = output / "exports.map"
         export.write_text("{ global: " + row["getter"] + "; local: *; };\n")

@@ -2,6 +2,8 @@
 
 ## NGCC-PQC-TLS 实验启动
 
+**迁移到新电脑（含 Intel / Apple Silicon Mac）**：使用新的 [跨电脑部署指南](docs/portable-deployment.md)。入口为 `bash install.sh`，从 GitHub Release 校验并安装公开运行包；Mac 自动使用独立的 x86 Linux 虚拟机。以下 `experiment.sh` 命令保留给原有 WSL 实例。
+
 在本项目已配置的 WSL 仓库中，只需四个日常命令：
 
 ```bash

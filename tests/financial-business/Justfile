@@ -1,0 +1,9 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+# Isolated source snapshot; project quality targets cannot rewrite the TLS Agent's files.
+check:
+    @bash "{{justfile_directory()}}/check.sh"
+
+# Real Chromium rendering against a synthetic Dataset transport, without TLS execution.
+browser:
+    @cd "{{justfile_directory()}}/../.." && PATH="$PWD/.runtime/tools/node-v24.16.0-linux-x64/bin:$PATH" node tests/financial-business/browser.mjs

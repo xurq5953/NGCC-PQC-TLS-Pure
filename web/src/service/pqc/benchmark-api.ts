@@ -11,6 +11,7 @@ export interface Choice {
   id: string;
   label: string;
   available: boolean;
+  native_available?: boolean;
   collection?: string;
   reason?: string | null;
   runtime_issue?: string | null;
@@ -18,6 +19,16 @@ export interface Choice {
   parameter_set?: string;
   security_level?: number | null;
   claimed_security_bits?: number | null;
+  claimed_quantum_security_bits?: number | null;
+  security_bits?: number | null;
+  quantum_security_bits?: number | null;
+  security_strengths?: {
+    model: string;
+    classical_bits?: number;
+    quantum_bits?: number;
+    value?: number;
+    unit?: string;
+  }[];
   security_level_basis?: string | null;
   modes?: ('pure_pqc' | 'hybrid')[];
   classical_groups?: string[];
@@ -26,6 +37,11 @@ export interface Choice {
   validation_status?: 'experimental' | 'verified' | 'unavailable';
 }
 export type AdaptationStatus = 'pass' | 'fail' | 'blocked' | 'not_run';
+export interface NetworkProfileChoice extends Choice {
+  delay_ms_per_direction?: number;
+  rate_mbit_per_direction?: number | null;
+  loss_percent_per_direction?: number;
+}
 export interface NgccAlgorithm {
   id: string;
   family: string;
@@ -43,7 +59,7 @@ export interface Options {
   signatures: Choice[];
   key_establishments: Choice[];
   tls_authentications: Choice[];
-  network_profiles: Choice[];
+  network_profiles: NetworkProfileChoice[];
   ngcc_algorithms?: NgccAlgorithm[];
   limits: { cases: number; repeats: number; repetitions: number };
 }

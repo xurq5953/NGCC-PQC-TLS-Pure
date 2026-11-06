@@ -1,0 +1,5 @@
+/source/
+/build/
+/*.log
+/inspect.json
+/result-*.json

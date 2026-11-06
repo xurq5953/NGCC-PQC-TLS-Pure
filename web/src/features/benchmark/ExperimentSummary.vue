@@ -1,112 +1,178 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
-import ExperimentProgress from './ExperimentProgress.vue';
+import CombinationDrawer from './CombinationDrawer.vue';
+import TlsIcon from './TlsIcon.vue';
 const store = usePqcExperimentStore();
 defineProps<{ compact: boolean }>();
-const emit = defineEmits<{ submitted: [id: string] }>();
+const emit = defineEmits<{ submitted: [id: string]; locate: [dimension: string] }>();
 const combinations = ref(false);
-const count = computed(() => store.caseCount);
-const caseRows = computed(() =>
-  store.selectedKeyEstablishmentIds.flatMap(key =>
-    store.selectedAuthenticationIds.flatMap(auth => store.selectedNetworkIds.map(network => ({ key, auth, network })))
-  )
-);
+const summary = ref<HTMLElement | null>(null);
+const combinationTrigger = ref<HTMLElement | null>(null);
+const calls = computed(() => store.caseCount * store.repetitions);
+const disabled = computed(() => !!store.submitReason || store.starting || store.creating);
+const dimensionLabels: Record<string, string> = {
+  signature: '定位签名',
+  kem: '定位 KEM',
+  network: '定位网络',
+  protocol: '定位连接策略',
+  dataset: '编辑业务设置',
+  limit: '调整选择'
+};
 async function start(): Promise<void> {
   const id = await store.start();
   if (id) emit('submitted', id);
 }
+function showSummary(): void {
+  summary.value?.scrollIntoView({ block: 'center' });
+  summary.value?.focus({ preventScroll: true });
+}
 </script>
 
 <template>
-  <div>
-    <section class="lab-panel" data-testid="pqc-experiment-summary">
-      <h3 class="mb-6 font-medium">实验概览</h3>
-      <div class="lab-summary-number">{{ count }}</div>
-      <p class="lab-muted">待执行组合</p>
-      <dl class="lab-summary-rows">
-        <div>
-          <dt>TLS 协议</dt>
-          <dd>{{ store.tlsMode === 'pure_pqc' ? '纯 PQC TLS' : '混合 TLS' }}</dd>
-        </div>
-        <div>
-          <dt>签名配置</dt>
-          <dd>{{ store.selectedAuthenticationIds.length }}</dd>
-        </div>
-        <div>
-          <dt>KEM 算法</dt>
-          <dd>{{ store.selectedKeyEstablishmentIds.length }}</dd>
-        </div>
-        <div>
-          <dt>网络环境</dt>
-          <dd>{{ store.selectedNetworkIds.length }}</dd>
-        </div>
-        <div>
-          <dt>每组合 TLS 调用</dt>
-          <dd>{{ store.repetitions }}</dd>
-        </div>
-        <div>
-          <dt>计划 TLS 调用</dt>
-          <dd>{{ count * store.repetitions }}</dd>
-        </div>
-        <div>
-          <dt>计划处理消息</dt>
-          <dd>{{ count * store.repetitions * 100 }}</dd>
-        </div>
-      </dl>
-      <p class="lab-callout">TLS 1.3 · 每次新连接 · 串行执行</p>
-      <p v-if="!store.settingsError && !store.datasetError" class="lab-muted my-3" role="status">
-        {{ store.submitReason || '开始后检查算法与运行环境，准备过程将显示进度。' }}
-      </p>
-      <NButton class="mb-4" size="small" @click="combinations = true">查看全部组合</NButton>
-      <NAlert v-if="store.settingsError || store.datasetError" type="error" class="mb-3">
-        {{ store.settingsError ?? store.datasetError }}
-      </NAlert>
-      <Teleport to="body" :disabled="!compact">
-        <div :class="{ 'mobile-start': compact }">
-          <ExperimentProgress v-if="store.starting" status="submitting" />
-          <NButton
-            type="primary"
-            block
-            :disabled="!!store.submitReason || store.starting || store.creating"
-            :loading="store.starting"
+  <section ref="summary" class="panel summary experiment-summary" tabindex="-1" data-testid="pqc-experiment-summary">
+    <div class="summary-heading">
+      <h2>实验概览</h2>
+      <span class="live-label">随选择更新</span>
+    </div>
+    <div class="summary-main">
+      <span class="summary-number num" :class="{ invalid: !!store.submitReason }">
+        {{ store.caseCount.toLocaleString() }}
+      </span>
+      <span class="summary-unit">个候选组合</span>
+    </div>
+    <div class="summary-formula" aria-label="签名参数数乘以 KEM 参数数乘以网络数">
+      <div class="formula-part">
+        <strong>{{ store.selectedAuthenticationIds.length }}</strong>
+        <span>签名参数</span>
+      </div>
+      <span class="formula-times">×</span>
+      <div class="formula-part">
+        <strong>{{ store.selectedKeyEstablishmentIds.length }}</strong>
+        <span>KEM 参数</span>
+      </div>
+      <span class="formula-times">×</span>
+      <div class="formula-part">
+        <strong>{{ store.selectedNetworkIds.length }}</strong>
+        <span>网络条件</span>
+      </div>
+    </div>
+    <dl class="summary-rows">
+      <div>
+        <dt>每组合 TLS 调用</dt>
+        <dd>
+          {{ store.repetitions }}
+          <small>次</small>
+        </dd>
+      </div>
+      <div>
+        <dt>计划 TLS 调用</dt>
+        <dd class="big-total">
+          {{ calls.toLocaleString() }}
+          <small>次</small>
+        </dd>
+      </div>
+      <div>
+        <dt>计划处理消息</dt>
+        <dd>
+          {{ (calls * 100).toLocaleString() }}
+          <small>条</small>
+        </dd>
+      </div>
+    </dl>
+    <div v-if="store.options?.limits" class="summary-limit" aria-hidden="true">
+      <div
+        class="summary-limit-fill"
+        :class="{ error: calls > store.options.limits.repeats }"
+        :style="{ width: `${Math.min(100, (calls / store.options.limits.repeats) * 100)}%` }"
+      ></div>
+    </div>
+    <div v-if="store.options?.limits" class="summary-limit-label">
+      <span>计划调用量</span>
+      <span>{{ calls.toLocaleString() }} / {{ store.options.limits.repeats.toLocaleString() }} 次</span>
+    </div>
+    <div class="summary-configuration">
+      <div class="mini-row">
+        <TlsIcon name="shield" />
+        <strong>{{ store.tlsMode === 'hybrid' ? '混合 TLS' : '纯 PQC TLS' }}</strong>
+        <span v-if="store.tlsMode === 'hybrid'">· {{ store.classicalGroup.toUpperCase() }}</span>
+      </div>
+      <div class="mini-row">
+        <TlsIcon name="clock" />
+        <span>TLS 1.3 · 每次新连接 · 串行执行</span>
+      </div>
+    </div>
+    <div
+      id="tls-submit-status"
+      class="compatibility"
+      :class="{ error: !!store.submitReason, warning: !store.submitReason && store.runtimeNotices.length }"
+    >
+      <TlsIcon :name="store.submitReason || store.runtimeNotices.length ? 'alert' : 'info'" />
+      <span>
+        {{
+          store.submitReason ||
+          (store.runtimeNotices.length
+            ? `${store.runtimeNotices.length} 项带运行诊断，可选择重试；实际执行仍可能失败。`
+            : '配置完整。实际提交后检查运行环境并准备实验。')
+        }}
+      </span>
+    </div>
+    <ul v-if="store.blockingIssues.length > 1 || store.invalidSelections.length" class="invalid-list">
+      <li v-for="(issue, index) in store.blockingIssues" :key="index">
+        {{ issue.label ? `${issue.label}：` : '' }}{{ issue.message }}
+        <button class="text-button" type="button" @click="emit('locate', issue.dimension)">
+          {{ dimensionLabels[issue.dimension] }}
+        </button>
+      </li>
+    </ul>
+    <button
+      v-if="store.invalidSelections.length && store.options && !store.optionsLoading"
+      class="text-button fix-invalid"
+      type="button"
+      :disabled="store.starting"
+      @click="store.removeInvalidSelections()"
+    >
+      移除不兼容选择
+    </button>
+    <div v-if="store.settingsError" role="alert" class="dialog-callout error settings-error">
+      <strong>创建实验失败</strong>
+      {{ store.settingsError }}
+    </div>
+    <div class="summary-actions">
+      <button ref="combinationTrigger" class="btn" type="button" @click="combinations = true">
+        <TlsIcon name="list" class="icon-sm" />
+        查看全部组合
+      </button>
+      <Teleport defer to=".tls-design" :disabled="!compact">
+        <div :class="compact ? 'mobile-action tls-mobile-start' : 'summary-desktop-start'">
+          <button v-if="compact" class="mobile-action-summary tls-mobile-count" type="button" @click="showSummary">
+            <span class="compact-count" :class="{ invalid: !!store.submitReason }">
+              <strong>{{ store.caseCount }}</strong>
+              个组合
+              <TlsIcon name="chevron" />
+              <small>
+                {{ store.submitReason ? '配置需调整 · 点此查看' : `计划 ${calls.toLocaleString()} 次 TLS 调用` }}
+              </small>
+            </span>
+          </button>
+          <button
+            class="btn btn-primary summary-primary"
+            type="button"
+            :disabled="disabled"
+            aria-describedby="tls-submit-status"
             data-testid="pqc-experiment-start"
             @click="start"
           >
+            <TlsIcon name="play" class="icon-sm" />
             {{ store.startPhase }}
-          </NButton>
+          </button>
         </div>
       </Teleport>
-    </section>
-    <NDrawer v-model:show="combinations" :width="640" style="max-width: 100vw">
-      <NDrawerContent title="全部组合" closable>
-        <p class="mb-3">
-          {{
-            store.datasetSource === 'auto'
-              ? '待生成数据 · 100条'
-              : (store.knownDatasets[store.selectedDatasetIds[0] ?? '']?.display_name ?? '数据不可访问')
-          }}
-        </p>
-        <p v-for="(item, index) in caseRows" :key="index" class="mb-3 break-words">
-          {{ store.options?.signatures.find(choice => choice.id === item.auth)?.label ?? item.auth }} ·
-          {{ store.options?.key_establishments.find(choice => choice.id === item.key)?.label ?? item.key }} ·
-          {{ store.options?.network_profiles.find(choice => choice.id === item.network)?.label ?? item.network }}
-        </p>
-      </NDrawerContent>
-    </NDrawer>
-  </div>
+    </div>
+    <p class="summary-notice" aria-hidden="true">&nbsp;</p>
+    <span class="sr-only" aria-live="polite" aria-atomic="true">
+      {{ store.caseCount }} 个候选组合，{{ calls }} 次 TLS 调用。
+    </span>
+    <CombinationDrawer v-model:show="combinations" @closed="combinationTrigger?.focus()" />
+  </section>
 </template>
-
-<style scoped>
-.mobile-start {
-  position: fixed;
-  inset: auto 0 0;
-  padding: 12px 24px;
-  background: var(--card-color, #fff);
-  box-shadow: 0 -1px 6px #0001;
-  z-index: 1000;
-}
-:global(.dark) .mobile-start {
-  background: #18181c;
-}
-</style>

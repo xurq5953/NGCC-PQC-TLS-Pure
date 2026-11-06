@@ -281,7 +281,7 @@ def _template(token: str, network_root: Path | None = None, profile_ids: set[str
         from .benchmark_materials import algorithms
 
         scheme = row["signature_scheme"] if row.get("reference") else _signature_algorithms(algorithms()[row["tls_authentication_id"]][3])
-        listeners = "\n            ".join(f"listen {listen_ip}:{profile['port']} ssl;" for profile in profiles)
+        listeners = "\n            ".join(f"listen {listen_ip}:{port} ssl;" for port in dict.fromkeys(profile["port"] for profile in profiles))
         curves = ":".join(dict.fromkeys(profile["expected_group"] for profile in profiles))
         servers.append(f'''server {{
             {listeners}
@@ -342,7 +342,10 @@ def _template(token: str, network_root: Path | None = None, profile_ids: set[str
             }}
             location / {{ deny all; }}
         }}""")
-    mappings = "\n".join(f"{row['port']} {row['id']};" for row in selected)
+    mappings = "\n".join(
+        "\n".join(f'"{row["port"]}:{alias}" {row["id"]};' for alias in row.get("group_aliases", [row["expected_group"]])) if row.get("reference") else f"~^{row['port']}: {row['id']};"
+        for row in selected
+    )
     return template.replace("@RUNTIME@", str(target_root)).replace("@TLS_BASE@", str(base.RUNTIME.parent / "tls-base")).replace("@PROFILE_MAP@", mappings).replace("@SERVERS@", "\n".join(servers))
 
 

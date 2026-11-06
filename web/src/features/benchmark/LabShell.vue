@@ -1,20 +1,17 @@
 <script setup lang="ts">
-import { useThemeVars } from 'naive-ui';
 import './lab.css';
-
-const theme = useThemeVars();
 </script>
 
 <template>
   <main
     class="pqc-lab"
     :style="{
-      '--lab-surface': theme.cardColor,
-      '--lab-text': theme.textColor1,
-      '--lab-muted': theme.textColor3,
-      '--lab-border': theme.dividerColor,
-      '--lab-primary': theme.primaryColor,
-      '--lab-background': theme.bodyColor
+      '--lab-surface': 'var(--surface, #fff)',
+      '--lab-text': 'var(--text, #21304a)',
+      '--lab-muted': 'var(--muted, #66758b)',
+      '--lab-border': 'var(--border, #e2e8f1)',
+      '--lab-primary': 'var(--blue, #2859d1)',
+      '--lab-background': 'var(--bg, #f3f5f9)'
     }"
   >
     <slot />

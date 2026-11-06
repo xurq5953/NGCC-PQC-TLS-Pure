@@ -1,0 +1,71 @@
+name: Portable deployment
+
+on:
+  push:
+    branches: [master, main, dev]
+    paths: ['deploy/portable/**', 'tests/portable/**', 'install.sh', 'experiment-portable.sh', '.github/workflows/portable.yml']
+  pull_request:
+    paths: ['deploy/portable/**', 'tests/portable/**', 'install.sh', 'experiment-portable.sh', '.github/workflows/portable.yml']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Existing release containing the clean source-matched runtime bundle and SHA256SUMS'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6.0.2
+      - uses: astral-sh/setup-uv@v8.1.0
+      - uses: extractions/setup-just@v3
+      - run: just --justfile deploy/portable/Justfile check
+
+  image:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    needs: check
+    permissions:
+      contents: read
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          ref: ${{ inputs.release_tag }}
+      - uses: astral-sh/setup-uv@v8.1.0
+      - name: Verify source-matched public runtime
+        run: |
+          [[ "$RELEASE_TAG" =~ ^[A-Za-z0-9_.-]+$ ]]
+          mkdir -p .runtime/portable/release
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern ngcc-portable-linux-amd64.tar.gz --pattern SHA256SUMS --dir .runtime/portable/release
+          (cd .runtime/portable/release && sha256sum --strict --check SHA256SUMS)
+          uv run --no-project --python 3.12 python -m deploy.portable.bundle extract .runtime/portable/release/ngcc-portable-linux-amd64.tar.gz .runtime/portable/context
+          uv run --no-project --python 3.12 python -c 'import json,subprocess; m=json.load(open(".runtime/portable/context/manifest.json")); assert not m["dirty_source"]; assert m["source_commit"] == subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()'
+      - name: Build and exercise the Linux appliance
+        run: |
+          sudo modprobe sch_netem
+          docker compose --project-directory .runtime/portable/context build
+          docker compose --project-directory .runtime/portable/context up --detach --wait --wait-timeout 240
+          docker compose --project-directory .runtime/portable/context exec -T --user 1000 experiment /opt/venv/bin/python -m deploy.portable.smoke
+          docker compose --project-directory .runtime/portable/context restart
+          docker compose --project-directory .runtime/portable/context up --detach --wait --wait-timeout 240
+          docker compose --project-directory .runtime/portable/context exec -T --user 1000 experiment /opt/venv/bin/python -m deploy.portable.smoke --reuse-only
+      - name: Publish tested image
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$RELEASE_TAG"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker tag ngcc-portable:local "$image"
+          docker push "$image"
+      - name: Preserve failure diagnostics
+        if: failure()
+        run: docker compose --project-directory .runtime/portable/context logs --tail 150
+      - name: Stop the disposable runner instance
+        if: always()
+        run: docker compose --project-directory .runtime/portable/context down

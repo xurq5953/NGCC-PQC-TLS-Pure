@@ -1,0 +1,11 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+set working-directory := "../.."
+
+export output allow_dirty='':
+    uv run --frozen python -m deploy.portable.bundle export --output '{{output}}' {{allow_dirty}}
+
+check:
+    uv run --frozen ruff check deploy/portable tests/portable
+    uv run --frozen ruff format --check deploy/portable tests/portable
+    uv run --frozen pytest -q tests/portable
+    bash -n install.sh experiment-portable.sh deploy/portable/install.sh deploy/portable/control.sh deploy/portable/entrypoint.sh

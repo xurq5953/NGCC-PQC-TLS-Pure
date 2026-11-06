@@ -1,0 +1,32 @@
+# A complete x86 Linux kernel is required, including on Apple Silicon.
+# Do not replace this with ARM + userspace binary translation for experiments.
+vmType: qemu
+arch: x86_64
+cpus: 4
+memory: 8GiB
+disk: 60GiB
+images:
+  - location: https://cloud-images.ubuntu.com/releases/noble/release-20261017/ubuntu-24.04-server-cloudimg-amd64.img
+    arch: x86_64
+    digest: sha256:04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94
+mounts: []
+containerd:
+  system: false
+  user: false
+portForwards:
+  - guestPort: 19528
+    hostPort: 19528
+provision:
+  - mode: system
+    script: |
+      #!/bin/bash
+      set -Eeuo pipefail
+      export DEBIAN_FRONTEND=noninteractive
+      apt-get update
+      apt-get install -y docker.io docker-compose-v2 iproute2 kmod
+      if ! modprobe sch_netem; then
+        apt-get install -y "linux-modules-extra-$(uname -r)"
+        modprobe sch_netem
+      fi
+      printf 'sch_netem\n' > /etc/modules-load.d/ngcc-netem.conf
+      systemctl enable --now docker

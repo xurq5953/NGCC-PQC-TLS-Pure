@@ -61,14 +61,15 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   const shot = async name => {
-    await expect(page.getByRole('link', { name: '后量子密码实验台' })).toHaveCount(1);
+    if (await page.locator('.tls-design').count()) await expect(page.locator('.tls-design .brand')).toHaveCount(1);
+    else await expect(page.getByRole('link', { name: '后量子密码实验台' })).toHaveCount(1);
     await expect(page.locator('.pqc-lab .lab-header, .pqc-lab .lab-tabs, .pqc-lab nav')).toHaveCount(0);
     await expect(page.locator('.n-spin-body:visible')).toHaveCount(0);
     // Naive UI updates its tab wrapper height after the transition callback.
     await page.waitForTimeout(350);
     return page.screenshot({ path: path.join(output, `${name}.png`), fullPage: true, animations: 'disabled' });
   };
-  const noOverflow = async () => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const noOverflow = async () => expect.poll(() => page.evaluate(() => { const root=document.querySelector('.tls-design')??document.documentElement; return root.scrollWidth<=root.clientWidth; })).toBe(true);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`${origin}/pqc/dashboard/cockpit?group_id=33333333-3333-4333-8333-333333333333`);
   await expect(page.locator('.heatmap-cell')).toHaveCount(12);
@@ -84,6 +85,11 @@ try {
   await page.locator('[data-case-id="tls-2-1"]').click();
   await expect(cdf.getByRole('heading')).toHaveText('ML-DSA-65 / X25519MLKEM768');
   await expect(cdf.getByRole('heading')).toBeInViewport();
+  await expect.poll(async () => {
+    const headingBox = await cdf.getByRole('heading').boundingBox();
+    const navigationBox = await page.getByRole('navigation', { name: '实验工作区导航' }).boundingBox();
+    return headingBox.y >= navigationBox.y + navigationBox.height;
+  }).toBe(true);
   await expect(cdf).toContainText('5 个有效成功样本');
   await noOverflow();
   await shot('tls-results-mobile');
@@ -94,6 +100,7 @@ try {
     await expect(page.getByTestId('pqc-business-next')).toBeEnabled({ timeout: 60000 });
     await expect(page.getByRole('navigation', { name: '实验导航' })).toHaveCount(0);
     await expect(page.locator('.pqc-lab .lab-header, .pqc-lab .lab-tabs')).toHaveCount(0);
+    if (!await page.getByTestId('financial-business-settings').count()) {
     await expect(page.locator('.n-input-number input')).toHaveCount(0);
     await page.getByText('自定义', { exact: true }).click();
     await expect(page.locator('.n-input-number input')).toHaveCount(1);
@@ -112,20 +119,101 @@ try {
     await page.keyboard.press('Escape');
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.getByTestId('pqc-business-next').click();
+    } else { await page.goto(origin+'/pqc/benchmark?step=tls'); }
     await expect(page).toHaveURL(/\/pqc\/benchmark(?:\?step=tls)?$/);
     await expect(page.getByTestId('pqc-signature-cards')).toBeVisible();
-    await expect(page.getByRole('group', { name: '签名算法算法', exact: true }).getByRole('button', { name: 'ML-DSA', exact: true })).toBeVisible();
+    await expect(page.getByTestId('pqc-signature-cards').locator('.family-toggle').filter({ hasText: 'ML-DSA' })).toBeVisible();
     await expect(page.getByRole('button', { name: '移除 ML-DSA-65', exact: true })).toBeVisible();
     await expect(page.getByTestId('pqc-experiment-start')).toBeEnabled();
     await noOverflow();
+    await page.setViewportSize({ width: 1440, height: 900 });
     await shot('settings-desktop');
+    const referencePage = await context.newPage();
+    await referencePage.setViewportSize(page.viewportSize());
+    await referencePage.goto(origin + '/@fs/' + path.join(fixture, 'reference.html'));
+    await referencePage.screenshot({path:path.join(output,'reference-desktop.png'),animations:'disabled'});
+    const measure=async target=>target.evaluate(()=>Object.fromEntries(['.sidebar','.topbar','.page','.business-context','.protocol-panel','.algorithm-grid','.summary-column'].map(selector=>{const element=document.querySelector('.tls-design '+selector)??document.querySelector(selector);const rect=element.getBoundingClientRect(),style=getComputedStyle(element);return [selector,{x:rect.x,y:rect.y,width:rect.width,padding:style.padding,background:style.backgroundColor,color:style.color}]})));
+    const geometry={reference:await measure(referencePage),implementation:await measure(page)};
+    for(const selector of ['.sidebar','.topbar','.page','.business-context','.protocol-panel','.algorithm-grid','.summary-column']){for(const axis of ['x','y','width'])assert.ok(Math.abs(geometry.reference[selector][axis]-geometry.implementation[selector][axis])<=1,selector+' '+axis); for(const property of ['padding','background','color'])assert.equal(geometry.reference[selector][property],geometry.implementation[selector][property],selector+' '+property);}
+    await writeFile(path.join(output,'reference-geometry.json'),JSON.stringify(geometry,null,2));
+    await referencePage.close();
+    const signaturePanel = page.getByTestId('pqc-signature-cards');
+    const kemPanel = page.getByTestId('pqc-kem-menu');
+    const sigBox = await signaturePanel.boundingBox();
+    const kemBox = await kemPanel.boundingBox();
+    assert.equal(Math.round(sigBox.y), Math.round(kemBox.y));
+    // A family button only expands; it never changes the selected count.
+    await signaturePanel.locator('.family-toggle').first().click();
+    await expect(page.getByRole('button', { name: '移除 ML-DSA-65', exact: true })).toBeVisible();
+    await signaturePanel.locator('.family-toggle').first().click();
+    await page.getByRole('radio', { name: '纯 PQC TLS' }).check();
+    await signaturePanel.getByRole('checkbox', { name: 'ML-DSA-44', exact: false }).check();
+    await kemPanel.getByRole('checkbox', { name: 'ML-KEM-512', exact: false }).check();
+    await page.getByRole('checkbox', { name: '附加延迟 20 ms', exact: false }).check();
+    await expect(page.getByTestId('pqc-experiment-summary')).toContainText('40');
     await page.getByRole('button', { name: '查看全部组合' }).click();
+    await expect(page.locator('.tls-combination-table tbody tr')).toHaveCount(8);
+    await expect(page.locator('.n-drawer-content')).toContainText('8 个候选组合');
     await shot('combinations-desktop');
     await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: '查看全部组合' })).toBeFocused();
+    await page.getByRole('radio', { name: '混合 TLS' }).check();
+    await expect(page.getByTestId('pqc-experiment-start')).toBeDisabled();
+    await expect(kemPanel.getByRole('checkbox', { name: 'ML-KEM-512', exact: false })).toBeChecked();
+    await shot('settings-incompatible');
+    await kemPanel.getByRole('checkbox', { name: 'ML-KEM-512', exact: false }).uncheck();
+    await signaturePanel.getByRole('checkbox', { name: 'ML-DSA-44', exact: false }).uncheck();
+    await page.getByRole('checkbox', { name: '附加延迟 20 ms', exact: false }).uncheck();
+    await page.evaluate(() => { window.__reviewOptionsFailure = true; });
+    await page.getByRole('button', { name: /刷新\s*目录/ }).click();
+    await expect(page.getByTestId('pqc-experiment-start')).toBeDisabled();
+    await expect(page.locator('.tls-catalog-alert')).toContainText('上次目录');
+    await expect(page.getByRole('button', { name: '移除 ML-DSA-65', exact: true })).toBeVisible();
+    await shot('settings-refresh-error');
+    await page.evaluate(() => { window.__reviewOptionsFailure = false; });
+    await page.getByRole('button', { name: '重新读取', exact: true }).click();
+    await expect(page.getByTestId('pqc-experiment-start')).toBeEnabled();
+    // Review a larger candidate set without ever creating an experiment.
+    const savedDraft = await page.evaluate(() => localStorage.getItem('ngcc-benchmark-bench-1-draft'));
+    await page.getByRole('radio', { name: '纯 PQC TLS' }).check();
+    await signaturePanel.getByRole('button', { name: /全选当前结果/ }).click();
+    await kemPanel.getByRole('checkbox', { name: 'ML-KEM-512', exact: false }).check();
+    await page.getByRole('checkbox', { name: '附加延迟 20 ms', exact: false }).check();
+    await page.getByRole('checkbox', { name: '受限网络', exact: false }).check();
+    await expect(page.getByTestId('pqc-experiment-start')).toBeEnabled();
+    await expect(page.getByTestId('pqc-experiment-summary')).toContainText('可选择重试');
+    await page.getByRole('button', { name: '查看全部组合' }).click();
+    await expect(page.locator('.tls-combination-table tbody tr')).toHaveCount(12);
+    await page.getByRole('button', { name: '下一页', exact: true }).click();
+    await expect(page.locator('.tls-combination-table tbody tr').first().locator('td').first()).toHaveText('13');
+    await shot('combinations-paginated');
+    await page.keyboard.press('Escape');
+    await page.evaluate(draft => { localStorage.setItem('ngcc-benchmark-bench-1-draft', draft); }, savedDraft);
+    await page.reload();
+    await expect(page.getByTestId('pqc-experiment-start')).toBeEnabled();
+    for (const [width, height] of [[1280, 800], [1024, 800]]) {
+      await page.setViewportSize({ width, height });
+      // Reserve the existing application's expanded-sidebar footprint.
+      // The TLS workspace now renders the actual reference sidebar.
+      await expect(page.locator('.benchmark-settings-v2')).not.toHaveClass(/tls-wide/);
+      await noOverflow();
+      await shot(`settings-${width}-sidebar`);
+    }
+
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByTestId('pqc-experiment-start')).toBeInViewport();
+    await expect(page.getByTestId('pqc-experiment-start')).toHaveCount(1);
+    await expect(page.locator('.tls-mobile-count')).toContainText('5 次 TLS 调用');
     await noOverflow();
     await shot('settings-mobile');
+    await page.getByRole('button', { name: '查看全部组合' }).click();
+    await expect(page.locator('.tls-combination-table tbody tr')).toHaveCount(1);
+    await noOverflow();
+    await shot('combinations-mobile');
+    await page.keyboard.press('Escape');
+    const settingsCalls = await page.evaluate(() => window.__reviewCalls);
+    assert.equal(settingsCalls.filter(call => call.url.endsWith('/preview')).length, 0);
+    assert.equal(settingsCalls.filter(call => call.method === 'post' && call.url.endsWith('/experiments')).length, 0);
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.getByTestId('pqc-experiment-start').click();
     await expect(page).toHaveURL(/\/pqc\/dashboard\/cockpit\?group_id=/);
@@ -164,9 +252,15 @@ try {
     await expect(page.getByTestId('pqc-benchmark-comparison')).toBeVisible();
     await noOverflow();
     await shot('results-dark-mobile');
+    await page.goto(`${origin}/pqc/benchmark?step=tls&dark=1`);
+    await expect(page.getByTestId('pqc-experiment-start')).toBeEnabled();
+    await noOverflow();
+    await shot('settings-dark-mobile');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await shot('settings-dark-desktop');
   }
   assert.equal(errors.length, 0, errors.join('\n'));
-  const result = { passed: true, viewports: [1440, 390], real_routes: true, synthetic_data: true, simulated_creates: tlsOnly ? 0 : 1, live_api_calls: 0, console_errors: errors };
+  const result = { passed: true, viewports: [1440, 1280, 1024, 390], real_routes: true, synthetic_data: true, simulated_creates: tlsOnly ? 0 : 1, live_api_calls: 0, console_errors: errors };
   await writeFile(path.join(output, 'result.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result));
 } finally {

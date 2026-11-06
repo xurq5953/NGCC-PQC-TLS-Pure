@@ -6,6 +6,7 @@ import SettingsPage from './SettingsPage.vue';
 import BenchmarkResults from './BenchmarkResults.vue';
 import BusinessPage from './BusinessPage.vue';
 import LabShell from './LabShell.vue';
+import TlsWorkspaceShell from './TlsWorkspaceShell.vue';
 import ExperimentProgress from './ExperimentProgress.vue';
 const store = usePqcExperimentStore();
 const props = withDefaults(
@@ -125,129 +126,135 @@ onBeforeUnmount(release);
 </script>
 
 <template>
-  <LabShell>
-    <BusinessPage
-      v-if="step === 1"
-      :format-payload="formatPayload"
-      :prepare-dataset="prepareDataset"
-      @confirmed="confirmBusiness"
-    />
-    <SettingsPage v-if="step === 2" @back="router.push(destination('business'))" @submitted="open" />
-    <NAlert v-if="store.groupError" type="error" class="mb-4">{{ store.groupError }}</NAlert>
-    <section v-if="step === 3" data-testid="pqc-results-explorer">
-      <header class="lab-page-heading">
-        <h2>实验结果</h2>
-        <NSpace>
-          <NButton type="primary" :disabled="store.starting" @click="newExperiment">新建实验</NButton>
-          <NButton v-if="selectedGroup" @click="reuse">复用本组配置</NButton>
-          <NButton
-            :aria-expanded="historyExpanded"
-            aria-controls="pqc-experiment-history"
-            @click="historyExpanded = !historyExpanded"
-          >
-            实验历史
-          </NButton>
-        </NSpace>
-      </header>
-      <div class="lab-results-layout" :class="{ 'lab-results-with-history': historyExpanded }">
-        <div class="min-w-0">
-          <template v-if="selectedGroup">
-            <ExperimentProgress
-              v-if="!terminal.has(selectedGroup.status)"
-              :progress="selectedGroup.progress"
-              :status="selectedGroup.status"
-            />
-            <NAlert v-if="selectedGroup.error" type="error" class="mb-4">
-              {{ selectedGroup.error.error_code }} · {{ selectedGroup.error.message }}
-            </NAlert>
-            <BenchmarkResults :confirmation-label="confirmationLabel">
-              <template #group-status>
-                <div class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
-                  <span class="lab-muted break-all">实验组 {{ selectedGroup.group_id }}</span>
-                  <NTag
-                    size="small"
-                    :type="
-                      selectedGroup.status === 'completed'
-                        ? 'success'
-                        : terminal.has(selectedGroup.status)
-                          ? 'warning'
-                          : 'info'
-                    "
-                  >
-                    {{ statusLabels[selectedGroup.status] ?? selectedGroup.status }}
-                  </NTag>
-                  <NButton v-if="!terminal.has(selectedGroup.status)" size="small" @click="store.cancelGroup">
-                    取消实验
-                  </NButton>
-                </div>
-              </template>
-            </BenchmarkResults>
-            <dl class="lab-panel lab-stats">
-              <div>
-                <dt>实验组合</dt>
-                <dd>{{ selectedGroup.cases.length }}</dd>
-              </div>
-              <div>
-                <dt>成功 / 计划调用</dt>
-                <dd>
-                  {{ selectedGroup.summary.success }}
-                  <small class="lab-muted text-sm">/ {{ selectedGroup.summary.planned_repeats }}</small>
-                </dd>
-              </div>
-              <div>
-                <dt>失败 / 超时</dt>
-                <dd>
-                  {{ selectedGroup.summary.failed }}
-                  <small class="lab-muted text-sm">/ {{ selectedGroup.summary.timeout }}</small>
-                </dd>
-              </div>
-              <div>
-                <dt>{{ confirmationLabel }}</dt>
-                <dd>{{ selectedGroup.summary.confirmed_count }}</dd>
-              </div>
-            </dl>
-          </template>
-          <section v-else-if="!store.groupError" class="lab-panel">
-            <NEmpty
-              v-if="!route.query.group_id && !store.historyLoading && !store.historyTotal"
-              description="暂无实验记录，点击新建实验开始"
-            />
-            <p v-else class="lab-muted" role="status">正在读取实验结果…</p>
-          </section>
-        </div>
-        <aside id="pqc-experiment-history" :hidden="!historyExpanded" class="lab-panel lab-history-panel">
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-medium">实验历史</h3>
-            <NButton size="small" :loading="store.historyLoading" @click="store.loadHistory()">刷新历史</NButton>
+  <SettingsPage v-if="step === 2" @back="router.push(destination('business'))" @submitted="open" />
+  <TlsWorkspaceShell v-else :page="page">
+    <LabShell class="page workspace-content">
+      <BusinessPage
+        v-if="step === 1"
+        :format-payload="formatPayload"
+        :prepare-dataset="prepareDataset"
+        @confirmed="confirmBusiness"
+      />
+      <NAlert v-if="store.groupError" type="error" class="mb-4">{{ store.groupError }}</NAlert>
+      <section v-if="step === 3" data-testid="pqc-results-explorer">
+        <header class="page-heading">
+          <div>
+            <div class="eyebrow">EXPERIMENT RESULTS</div>
+            <h1>实验结果</h1>
+            <p>查看实验进度、比较 TLS 性能与逐轮数据。</p>
           </div>
-          <NSpin :show="store.historyLoading">
-            <button
-              v-for="item in store.history"
-              :key="item.group_id"
-              type="button"
-              class="lab-history-item"
-              :class="{ active: route.query.group_id === item.group_id }"
-              :aria-current="route.query.group_id === item.group_id ? 'true' : undefined"
-              @click="open(item.group_id)"
+          <NSpace>
+            <NButton type="primary" :disabled="store.starting" @click="newExperiment">新建实验</NButton>
+            <NButton v-if="selectedGroup" @click="reuse">复用本组配置</NButton>
+            <NButton
+              :aria-expanded="historyExpanded"
+              aria-controls="pqc-experiment-history"
+              @click="historyExpanded = !historyExpanded"
             >
-              <time :datetime="item.created_at">
-                {{ new Date(item.created_at).toLocaleString('zh-CN', { hour12: false }) }}
-              </time>
-              <small>{{ item.case_count }} 个组合 · {{ statusLabels[item.status] ?? item.status }}</small>
-              <small>{{ item.group_id.slice(0, 8) }} · {{ item.planned_repeats }} 次调用</small>
-            </button>
-          </NSpin>
-          <p class="lab-muted my-3">共 {{ store.historyTotal }} 个实验组</p>
-          <NPagination
-            simple
-            :page="store.historyPage"
-            :page-size="20"
-            :item-count="store.historyTotal"
-            :disabled="store.historyLoading"
-            @update:page="store.loadHistory"
-          />
-        </aside>
-      </div>
-    </section>
-  </LabShell>
+              实验历史
+            </NButton>
+          </NSpace>
+        </header>
+        <div class="lab-results-layout" :class="{ 'lab-results-with-history': historyExpanded }">
+          <div class="min-w-0">
+            <template v-if="selectedGroup">
+              <ExperimentProgress
+                v-if="!terminal.has(selectedGroup.status)"
+                :progress="selectedGroup.progress"
+                :status="selectedGroup.status"
+              />
+              <NAlert v-if="selectedGroup.error" type="error" class="mb-4">
+                {{ selectedGroup.error.error_code }} · {{ selectedGroup.error.message }}
+              </NAlert>
+              <BenchmarkResults :confirmation-label="confirmationLabel">
+                <template #group-status>
+                  <div class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
+                    <span class="lab-muted break-all">实验组 {{ selectedGroup.group_id }}</span>
+                    <NTag
+                      size="small"
+                      :type="
+                        selectedGroup.status === 'completed'
+                          ? 'success'
+                          : terminal.has(selectedGroup.status)
+                            ? 'warning'
+                            : 'info'
+                      "
+                    >
+                      {{ statusLabels[selectedGroup.status] ?? selectedGroup.status }}
+                    </NTag>
+                    <NButton v-if="!terminal.has(selectedGroup.status)" size="small" @click="store.cancelGroup">
+                      取消实验
+                    </NButton>
+                  </div>
+                </template>
+              </BenchmarkResults>
+              <dl class="lab-panel lab-stats">
+                <div>
+                  <dt>实验组合</dt>
+                  <dd>{{ selectedGroup.cases.length }}</dd>
+                </div>
+                <div>
+                  <dt>成功 / 计划调用</dt>
+                  <dd>
+                    {{ selectedGroup.summary.success }}
+                    <small class="lab-muted text-sm">/ {{ selectedGroup.summary.planned_repeats }}</small>
+                  </dd>
+                </div>
+                <div>
+                  <dt>失败 / 超时</dt>
+                  <dd>
+                    {{ selectedGroup.summary.failed }}
+                    <small class="lab-muted text-sm">/ {{ selectedGroup.summary.timeout }}</small>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ confirmationLabel }}</dt>
+                  <dd>{{ selectedGroup.summary.confirmed_count }}</dd>
+                </div>
+              </dl>
+            </template>
+            <section v-else-if="!store.groupError" class="lab-panel">
+              <NEmpty
+                v-if="!route.query.group_id && !store.historyLoading && !store.historyTotal"
+                description="暂无实验记录，点击新建实验开始"
+              />
+              <p v-else class="lab-muted" role="status">正在读取实验结果…</p>
+            </section>
+          </div>
+          <aside id="pqc-experiment-history" :hidden="!historyExpanded" class="lab-panel lab-history-panel">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-medium">实验历史</h3>
+              <NButton size="small" :loading="store.historyLoading" @click="store.loadHistory()">刷新历史</NButton>
+            </div>
+            <NSpin :show="store.historyLoading">
+              <button
+                v-for="item in store.history"
+                :key="item.group_id"
+                type="button"
+                class="lab-history-item"
+                :class="{ active: route.query.group_id === item.group_id }"
+                :aria-current="route.query.group_id === item.group_id ? 'true' : undefined"
+                @click="open(item.group_id)"
+              >
+                <time :datetime="item.created_at">
+                  {{ new Date(item.created_at).toLocaleString('zh-CN', { hour12: false }) }}
+                </time>
+                <small>{{ item.case_count }} 个组合 · {{ statusLabels[item.status] ?? item.status }}</small>
+                <small>{{ item.group_id.slice(0, 8) }} · {{ item.planned_repeats }} 次调用</small>
+              </button>
+            </NSpin>
+            <p class="lab-muted my-3">共 {{ store.historyTotal }} 个实验组</p>
+            <NPagination
+              simple
+              :page="store.historyPage"
+              :page-size="20"
+              :item-count="store.historyTotal"
+              :disabled="store.historyLoading"
+              @update:page="store.loadHistory"
+            />
+          </aside>
+        </div>
+      </section>
+    </LabShell>
+  </TlsWorkspaceShell>
 </template>

@@ -4,7 +4,7 @@ pid "@RUNTIME@/nginx.pid";
 error_log "@RUNTIME@/error.log" crit;
 events { worker_connections 4096; }
 http {
-    map $server_port $bench_profile { default ""; @PROFILE_MAP@ }
+    map "$server_port:$ssl_curve" $bench_profile { default ""; @PROFILE_MAP@ }
     map $ssl_early_data $bench_early_data { default 1; "" 0; "0" 0; }
     log_format benchmark_json escape=json
       '{"nginx_request_id":"$request_id","profile_id":"$bench_profile",'

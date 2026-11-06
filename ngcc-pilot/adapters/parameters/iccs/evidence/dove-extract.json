@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/mnt/c/Program Files/7-Zip/7z.exe",
+    "x",
+    "C:\\Users\\59531\\Documents\\ClionProjects\\NGCC-PQC-TLS\\ngcc-pilot\\adapters\\parameters\\iccs\\build\\dove-reference.rar",
+    "-oC:\\Users\\59531\\Documents\\ClionProjects\\NGCC-PQC-TLS\\ngcc-pilot\\adapters\\parameters\\iccs\\source\\dove-nested",
+    "-y"
+  ],
+  "cwd": "/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS",
+  "exit_code": 0,
+  "stdout": "\n7-Zip 24.09 (x64) : Copyright (c) 1999-2024 Igor Pavlov : 2024-11-29\n\nScanning the drive for archives:\n1 file, 1160174 bytes (1133 KiB)\n\nExtracting archive: C:\\Users\\59531\\Documents\\ClionProjects\\NGCC-PQC-TLS\\ngcc-pilot\\adapters\\parameters\\iccs\\build\\dove-reference.rar\n--\nPath = C:\\Users\\59531\\Documents\\ClionProjects\\NGCC-PQC-TLS\\ngcc-pilot\\adapters\\parameters\\iccs\\build\\dove-reference.rar\nType = Rar5\nPhysical Size = 1160174\nCharacteristics = Locator QuickOpen:1150392\nEncrypted = -\nSolid = -\nBlocks = 548\nMethod = v6:128K:m0:m3\nMultivolume = -\nVolumes = 1\n\nEverything is Ok\n\nFolders: 90\nFiles: 458\nSize:       3721574\nCompressed: 1160174\n",
+  "stderr": ""
+}

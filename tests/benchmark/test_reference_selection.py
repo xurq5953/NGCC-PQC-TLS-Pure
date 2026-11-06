@@ -2,6 +2,7 @@
 
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -9,7 +10,7 @@ from app.business.pqc.benchmark_api.service import public_view
 from benchmark import menu, reference_catalog
 from benchmark.types import parse_draft
 from native.nist.catalog import algorithms as nist_algorithms
-from profiles.tls import benchmark_gateway, reference_materials
+from profiles.tls import benchmark_gateway, reference_bindings, reference_materials
 from profiles.tls.inspection import inspection
 from tools.contracts.boundary import normalize_control
 from tools.contracts.errors import ContractError
@@ -32,6 +33,39 @@ def draft(**changes) -> dict:
 
 
 class ReferenceSelectionTests(unittest.TestCase):
+    def test_nist_minimum_does_not_reclassify_ngcc_parameter_strength(self) -> None:
+        rows = [
+            {"id": "auth-ngcc-own-512", "family": "Own-Sig", "kind": "signature", "available": True, "collection": "NGCC", "modes": ["pure_pqc"], "security_level": None, "security_bits": 512},
+            {
+                "id": "ke-ngcc-own-256",
+                "family": "Own-KEM",
+                "kind": "kem",
+                "available": True,
+                "collection": "NGCC",
+                "modes": ["pure_pqc"],
+                "security_level": None,
+                "security_bits": 256,
+                "tls_name": "ngcc_own_256",
+            },
+        ]
+        selection = replace(parse_draft(draft(tls_mode="pure_pqc", classical_group=None, security_level=5)), tls_authentication_ids=(rows[0]["id"],), key_establishment_ids=(rows[1]["id"],))
+        with patch.object(reference_catalog, "algorithms", return_value=rows):
+            reference_catalog.validate(selection)
+            rows[0].update(collection="NIST", security_level=1)
+            with self.assertRaises(ContractError):
+                reference_catalog.validate(selection)
+
+    def test_large_parameter_inventory_reuses_ports_by_signature_context(self) -> None:
+        signatures = [{"id": f"auth-s{index}", "kind": "signature", "available": True, "modes": ["pure_pqc"], "collection": "NGCC", "tls_name": f"sig{index}"} for index in range(300)]
+        kems = [{"id": f"ke-k{index}", "kind": "kem", "available": True, "collection": "NGCC", "tls_name": f"kem{index}", "code_point": 0xF000 + index} for index in range(2)]
+        with patch.object(reference_bindings, "algorithms", return_value=signatures + kems):
+            rows = reference_bindings.bindings()
+        self.assertEqual(len(rows), 600)
+        self.assertEqual(len({row["port"] for row in rows}), 300)
+        self.assertTrue(all(28000 <= row["port"] < 45000 for row in rows))
+        self.assertEqual(rows[0]["port"], rows[1]["port"])
+        self.assertNotEqual(rows[0]["group_aliases"], rows[1]["group_aliases"])
+
     def setUp(self) -> None:
         rows = nist_algorithms()
         patcher = patch("benchmark.reference_catalog.tls_proof", return_value={"tls_available_ids": [row["id"] for row in rows], "algorithms": rows})
@@ -104,12 +138,13 @@ class ReferenceSelectionTests(unittest.TestCase):
             row = next(row for row in reference_catalog.choices("signature") if row["family"] == "BiT")
             self.assertFalse(row["available"])
 
-    def test_ngcc_unclassified_claim_uses_conservative_strength_mapping(self) -> None:
+    def test_ngcc_preserves_its_own_strength_without_nist_mapping(self) -> None:
         source = next(row for row in reference_catalog.ngcc.algorithms() if row["family"] == "BiT")
         with patch("benchmark.reference_catalog.ngcc.algorithms", return_value=[{**source, "claimed_nist_level": None}]):
             bit = next(row for row in reference_catalog.algorithms() if row["family"] == "BiT")
         self.assertIsNone(bit["claimed_nist_level"])
-        self.assertEqual(bit["security_level"], 1)
+        self.assertIsNone(bit["security_level"])
+        self.assertEqual(bit["security_bits"], 128)
         self.assertEqual(bit["claimed_security_bits"], 128)
 
     def test_reference_evidence_paths_cross_http_boundary(self) -> None:
@@ -157,7 +192,7 @@ class ReferenceSelectionTests(unittest.TestCase):
         self.assertIn("ssl_ecdh_curve X25519MLKEM768;", configuration)
         for profile in profiles:
             self.assertEqual(configuration.count(f"listen 127.0.0.1:{profile['port']} ssl;"), 1)
-            self.assertIn(f"{profile['port']} {profile['id']};", configuration)
+            self.assertIn(f'"{profile["port"]}:{profile["expected_group"]}" {profile["id"]};', configuration)
 
     def test_startup_defers_existing_certificates_but_explicit_validation_still_runs(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

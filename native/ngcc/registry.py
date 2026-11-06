@@ -20,13 +20,24 @@ def digest(path: Path) -> str:
 def algorithms() -> list[dict]:
     if not REGISTRY.exists():
         return []
-    return json.loads(REGISTRY.read_text(encoding="utf-8"))["algorithms"]
+    rows = json.loads(REGISTRY.read_text(encoding="utf-8"))["algorithms"]
+    parameters = PILOT / "parameter-registry.json"
+    if parameters.is_file():
+        reviewed = json.loads(parameters.read_text(encoding="utf-8"))
+        if reviewed.get("base_registry_sha256") != digest(REGISTRY):
+            raise RuntimeError("Parameter registry baseline changed; merge parameter evidence again")
+        by_id = {row["id"]: row for row in rows}
+        by_id.update((row["id"], row) for row in reviewed["algorithms"])
+        rows = list(by_id.values())
+    return rows
 
 
 def enabled() -> list[dict]:
+    """Keep the legacy rank-based runtime on its original single-parameter registry."""
+    rows = json.loads(REGISTRY.read_text(encoding="utf-8"))["algorithms"] if REGISTRY.exists() else []
     return [
         row
-        for row in algorithms()
+        for row in rows
         if (row.get("primitive_status") == "pass" or row.get("adaptation_status") == "pass") and row.get("tls_eligible") and row.get("implementation", "").lower().startswith("reference")
     ]
 

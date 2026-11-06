@@ -1,0 +1,4 @@
+# Reproducible local source exports and native compiler outputs.
+/source/
+/build/
+*.log

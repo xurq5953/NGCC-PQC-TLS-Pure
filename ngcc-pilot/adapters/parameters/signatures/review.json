@@ -1,0 +1,113 @@
+{
+  "scope": "64 non-ICCS Reference signature parameter sets from 12 official algorithm families",
+  "native_builds_passed": 64,
+  "primitive_results": [
+    {
+      "status": "fail",
+      "count": 3
+    },
+    {
+      "status": "pass",
+      "count": 57
+    },
+    {
+      "status": "timeout",
+      "count": 4
+    }
+  ],
+  "tls_evp": "not_run; integration belongs to the root agent",
+  "preserved_legacy_ids": 12,
+  "original_sources_modified": false,
+  "commands": [
+    "just ngcc-parameter-adapt signatures",
+    "NGCC_PARAMETER_ACTION=inspect just ngcc-parameter-adapt signatures",
+    "NGCC_PARAMETER_ACTION=recheck NGCC_PARAMETER_FAMILIES=TRINE NGCC_PRIMITIVE_TIMEOUT=300 just ngcc-parameter-adapt signatures"
+  ],
+  "output": "ngcc-pilot/adapters/parameters/signatures/result.json",
+  "audit": "ngcc-pilot/adapters/parameters/signatures/audit.json",
+  "upstream_runtime_failures": [
+    {
+      "id": "sqisign2d-push12-lvl1-shake",
+      "parameter_set": "lvl1",
+      "primitive_status": "fail",
+      "primitive_timeout_seconds": null,
+      "primitive_last_completed_check": null,
+      "primitive_evidence": "adapters/parameters/signatures/build/sqisign2d-push12-lvl1-shake/primitive.json"
+    },
+    {
+      "id": "sqisign2d-push12-lvl2-shake",
+      "parameter_set": "lvl2",
+      "primitive_status": "fail",
+      "primitive_timeout_seconds": null,
+      "primitive_last_completed_check": null,
+      "primitive_evidence": "adapters/parameters/signatures/build/sqisign2d-push12-lvl2-shake/primitive.json"
+    },
+    {
+      "id": "sqisign2d-push12-lvl3-shake",
+      "parameter_set": "lvl3",
+      "primitive_status": "fail",
+      "primitive_timeout_seconds": null,
+      "primitive_last_completed_check": null,
+      "primitive_evidence": "adapters/parameters/signatures/build/sqisign2d-push12-lvl3-shake/primitive.json"
+    },
+    {
+      "id": "sqisign2d-push12-lvl4-shake",
+      "parameter_set": "lvl4",
+      "primitive_status": "timeout",
+      "primitive_timeout_seconds": 90,
+      "primitive_last_completed_check": null,
+      "primitive_evidence": "adapters/parameters/signatures/build/sqisign2d-push12-lvl4-shake/primitive.json"
+    },
+    {
+      "id": "trine-trine-balanced-iii-sha3",
+      "parameter_set": "TRINE-Balanced-III",
+      "primitive_status": "timeout",
+      "primitive_timeout_seconds": 300,
+      "primitive_last_completed_check": "tampered signature sample 1",
+      "primitive_evidence": "adapters/parameters/signatures/build/trine-trine-balanced-iii-sha3/primitive-extended.json"
+    },
+    {
+      "id": "trine-trine-balanced-v-sha3",
+      "parameter_set": "TRINE-Balanced-V",
+      "primitive_status": "timeout",
+      "primitive_timeout_seconds": 300,
+      "primitive_last_completed_check": "signature operations present",
+      "primitive_evidence": "adapters/parameters/signatures/build/trine-trine-balanced-v-sha3/primitive-extended.json"
+    },
+    {
+      "id": "trine-trine-shortsig-v-sha3",
+      "parameter_set": "TRINE-ShortSig-V",
+      "primitive_status": "timeout",
+      "primitive_timeout_seconds": 300,
+      "primitive_last_completed_check": "signature operations present",
+      "primitive_evidence": "adapters/parameters/signatures/build/trine-trine-shortsig-v-sha3/primitive-extended.json"
+    }
+  ],
+  "tls_wire_limits": [
+    {
+      "id": "phoenix-phoenix-shake-384f",
+      "parameter_set": "Phoenix-SHAKE-384f",
+      "signature_bytes": 88442,
+      "blocked_reason": "参数签名长度超过 TLS 1.3 的 65535 字节字段上限"
+    },
+    {
+      "id": "phoenix-phoenix-shake-512f",
+      "parameter_set": "Phoenix-SHAKE-512f",
+      "signature_bytes": 138454,
+      "blocked_reason": "参数签名长度超过 TLS 1.3 的 65535 字节字段上限"
+    },
+    {
+      "id": "phoenix-phoenix-shake-512s",
+      "parameter_set": "Phoenix-SHAKE-512s",
+      "signature_bytes": 98476,
+      "blocked_reason": "参数签名长度超过 TLS 1.3 的 65535 字节字段上限"
+    },
+    {
+      "id": "resolved-alpha-resolved-alpha-512f",
+      "parameter_set": "ReSolveD-alpha-512f",
+      "signature_bytes": 72611,
+      "blocked_reason": "参数签名长度超过 TLS 1.3 的 65535 字节字段上限"
+    }
+  ],
+  "security_metadata": "Original numeric strength evidence is bound for Aigis-Sig+ I/II/III and Rhyme SHAKE 128/256/384/512. Other parameters retain their original scheme parameter identifiers; unspecified bit counts remain null."
+}

@@ -149,7 +149,7 @@ describe('three independent experiment routes', () => {
       expect(history).toHaveBeenCalledExactlyOnceWith(1);
       expect(router.currentRoute.value.query).toEqual({ group_id: ID });
       expect(open).toHaveBeenCalledExactlyOnceWith(ID);
-      expect(wrapper.find('n-empty-stub, a').exists()).toBe(false);
+      expect(wrapper.get('[data-testid="pqc-results-explorer"]').find('n-empty-stub, a').exists()).toBe(false);
       await router.push({ path: results, query: { group_id: earlier.group_id } });
       await flushPromises();
       expect(router.currentRoute.value.query.group_id).toBe(earlier.group_id);

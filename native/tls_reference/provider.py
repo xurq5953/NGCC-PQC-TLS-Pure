@@ -41,7 +41,7 @@ def selected_algorithms(nist_only: bool = False) -> list[dict]:
     rows = []
     for row in [*([] if nist_only else ngcc.algorithms()), *nist.algorithms()]:
         adapted = row.get("allow_unverified_runtime") and row.get("adaptation_status") == "pass" and row.get("build_status") == "pass"
-        if (row.get("primitive_status") != "pass" and not adapted) or not row.get("tls_eligible"):
+        if (row.get("primitive_status") != "pass" and not adapted) or not (row.get("tls_eligible") or row.get("native_available")):
             continue
         if "reference" not in row.get("implementation", "").lower() or "optimized" in row.get("implementation", "").lower():
             continue
@@ -106,6 +106,7 @@ def configure_provider(source: Path, oqs: Path, rows: list[dict]) -> None:
     for index, row in enumerate(rows):
         name = row["tls_name"]
         kind = "sig" if row["kind"] == "signature" else "kem"
+        native_bits = row.get("security_bits", row.get("claimed_security_bits")) if not row.get("canonical_id", "").startswith(("auth-nist-", "ke-nist-")) else None
         doc = {"name": name, "spec-version": row["archive_sha256"], "nist-round": "official Reference C", "parameter-sets": [{"name": name, "claimed-nist-level": row["oqs_level"]}]}
         (oqs / "docs/algorithms" / kind / (name.lower() + ".yml")).write_text(yaml.safe_dump(doc))
         if kind == "sig":
@@ -119,8 +120,9 @@ def configure_provider(source: Path, oqs: Path, rows: list[dict]) -> None:
                         "oid": row["experimental_oid"],
                         "code_point": hex(row["code_point"]),
                         "enable": True,
-                        "enable_tls": True,
+                        "enable_tls": bool(row.get("tls_eligible", True)),
                         "mix_with": [],
+                        **({"security": int(native_bits), "ngcc_native_strength": True} if native_bits is not None else {}),
                     }
                 ],
             })
@@ -134,7 +136,8 @@ def configure_provider(source: Path, oqs: Path, rows: list[dict]) -> None:
                 "nid": str(row["code_point"]),
                 "nid_hybrid": str(0xFD00 + index),
                 "enable_kem": True,
-                "enable_tls": True,
+                "enable_tls": bool(row.get("tls_eligible", True)),
+                **({"bit_security": int(native_bits), "ngcc_native_strength": True} if native_bits is not None else {}),
             })
             definition["extra_nids"] = {
                 "current": [entry for entry in definition.get("extra_nids", {}).get("current", []) if entry.get("standard_name") in {"X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024"}]
@@ -149,6 +152,20 @@ def configure_provider(source: Path, oqs: Path, rows: list[dict]) -> None:
     if old not in content:
         raise RuntimeError("Locked OQS hybrid generation changed")
     generator.write_text(content.replace(old, "      # Reference backend retains only RFC 10024 extra_nids hybrids."))
+    content = generator.read_text()
+    content = content.replace("bits_level = nist_to_bits(get_kem_nistlevel(kem))", "bits_level = kem.get('bit_security', nist_to_bits(get_kem_nistlevel(kem)))")
+    content = content.replace("sig['security'] = bits_level", "sig['security'] = sig.get('security', bits_level)")
+    content = content.replace("      if (bits_level == 128):", "      if kem.get('ngcc_native_strength'):\n          phyb['hybrid_group'] = ''\n      elif (bits_level == 128):")
+    generator.write_text(content)
+    oid_table = source / "oqs-template/generate_oid_nid_table.py"
+    content = oid_table.read_text()
+    content = content.replace(
+        "    if kem['bit_security'] == 128:", "    if kem.get('ngcc_native_strength'):\n        claimed_nist_level = ''\n        hybrid_elliptic_curve = ''\n    elif kem['bit_security'] == 128:"
+    )
+    content = content.replace(
+        "        if variant['security'] == 128:", "        if variant.get('ngcc_native_strength'):\n            claimed_nist_level = ''\n        elif variant['security'] == 128:"
+    )
+    oid_table.write_text(content)
     bridge.run([sys.executable, "oqs-template/generate.py"], "provider-generate", cwd=source, env=dict(os.environ, LIBOQS_SRC_DIR=str(oqs)))
     patch_provider(source)
     patch_existing_oids(source, rows)

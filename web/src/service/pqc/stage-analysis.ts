@@ -9,6 +9,11 @@ export const SIGN_CPU = [
   { key: 'tls_certverify_sign_cpu_ns', label: 'Sign · 服务端', role: 'server', color: '#6c66d4' },
   { key: 'tls_certverify_verify_cpu_ns', label: 'Verify · 客户端', role: 'client', color: '#ec8a37' }
 ];
+export const HYBRID_CPU = [
+  { key: 'hybrid_keygen_cpu_ns', label: 'Hybrid KeyGen · 客户端', role: 'client', color: '#3778dc' },
+  { key: 'hybrid_encaps_cpu_ns', label: 'Hybrid Encaps · 服务端', role: 'server', color: '#1cb7bd' },
+  { key: 'hybrid_decaps_cpu_ns', label: 'Hybrid Decaps · 客户端', role: 'client', color: '#8363d5' }
+];
 export const NETWORK_STAGES = [
   { key: 'tcp_connect_observed_ms', label: 'TCP 建连', role: 'client', color: '#5599d7' },
   { key: 'tls_phase_observed_ms', label: 'TLS 阶段', role: 'client', color: '#8074da' },

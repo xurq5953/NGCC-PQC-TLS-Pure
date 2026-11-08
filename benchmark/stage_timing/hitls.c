@@ -1,46 +1,59 @@
 /* Measure the openHiTLS transport at its public-key operation boundary. */
 #include "hitls.h"
 #include "crypt_eal_pkey.h"
+#include <string.h>
+#define NGCC_CPU_TRACE
+#define NGCC_CALL_SUCCESS 0
 #include "timing.h"
 
-static int handshake(HITLS_Ctx *ctx, int (*call)(HITLS_Ctx *)) {
-    Stage stage = {0};
+static int handshake(HITLS_Ctx *ctx, int (*call)(HITLS_Ctx *), bool server) {
+    if (active) return call(ctx);
+    Stage stage = {.server = server};
     active = &stage;
     int result = call(ctx);
     active = NULL;
     unsigned char random[32];
     uint32_t len = sizeof(random);
-    if (result == 0 && HITLS_GetHsRandom(ctx, random, &len, true) == 0 && len == sizeof(random))
-        emit_stage(&stage, random, true);
+    if (HITLS_GetHsRandom(ctx, random, &len, true) == 0 && len == sizeof(random)) {
+        emit_stage(&stage, random, result == 0);
+        emit_cpu(&stage, random, result == 0);
+    }
     return result;
 }
 
+static bool server_certverify(const uint8_t *msg, uint32_t size) {
+    static const char context[] = "TLS 1.3, server CertificateVerify";
+    if (!msg || size < 64 + sizeof(context) + 32) return false;
+    for (size_t i = 0; i < 64; ++i) if (msg[i] != 0x20) return false;
+    return memcmp(msg + 64, context, sizeof(context)) == 0;
+}
+
 int HITLS_Connect(HITLS_Ctx *ctx) {
-    return handshake(ctx, original("HITLS_Connect"));
+    return handshake(ctx, original("HITLS_Connect"), false);
 }
 
 int HITLS_Accept(HITLS_Ctx *ctx) {
-    return handshake(ctx, original("HITLS_Accept"));
+    return handshake(ctx, original("HITLS_Accept"), true);
 }
 
 int CRYPT_EAL_PkeyGen(CRYPT_EAL_PkeyCtx *ctx) {
-    TIMED_CALL(CRYPT_EAL_PkeyGen, KEYGEN, true, (ctx));
+    TIMED_TLS_CALL(CRYPT_EAL_PkeyGen, KEYGEN, true, !active->server, (ctx));
 }
 
 int CRYPT_EAL_PkeySign(const CRYPT_EAL_PkeyCtx *ctx, CRYPT_MD_AlgId md, const uint8_t *msg, uint32_t size, uint8_t *sig, uint32_t *len) {
-    TIMED_CALL(CRYPT_EAL_PkeySign, SIGN, sig, (ctx, md, msg, size, sig, len));
+    TIMED_TLS_CALL(CRYPT_EAL_PkeySign, SIGN, sig, active->server && server_certverify(msg, size), (ctx, md, msg, size, sig, len));
 }
 
 int CRYPT_EAL_PkeyVerify(const CRYPT_EAL_PkeyCtx *ctx, CRYPT_MD_AlgId md, const uint8_t *msg, uint32_t size, const uint8_t *sig, uint32_t len) {
-    TIMED_CALL(CRYPT_EAL_PkeyVerify, VERIFY, sig, (ctx, md, msg, size, sig, len));
+    TIMED_TLS_CALL(CRYPT_EAL_PkeyVerify, VERIFY, sig, !active->server && server_certverify(msg, size), (ctx, md, msg, size, sig, len));
 }
 
 int CRYPT_EAL_PkeyEncaps(const CRYPT_EAL_PkeyCtx *ctx, uint8_t *ct, uint32_t *ctlen, uint8_t *ss, uint32_t *sslen) {
-    TIMED_CALL(CRYPT_EAL_PkeyEncaps, ENCAPS, ct && ss, (ctx, ct, ctlen, ss, sslen));
+    TIMED_TLS_CALL(CRYPT_EAL_PkeyEncaps, ENCAPS, ct && ss, active->server, (ctx, ct, ctlen, ss, sslen));
 }
 
 int CRYPT_EAL_PkeyDecaps(const CRYPT_EAL_PkeyCtx *ctx, const uint8_t *ct, uint32_t ctlen, uint8_t *ss, uint32_t *sslen) {
-    TIMED_CALL(CRYPT_EAL_PkeyDecaps, DECAPS, ss, (ctx, ct, ctlen, ss, sslen));
+    TIMED_TLS_CALL(CRYPT_EAL_PkeyDecaps, DECAPS, ss, !active->server, (ctx, ct, ctlen, ss, sslen));
 }
 
 int CRYPT_EAL_PkeyComputeShareKey(const CRYPT_EAL_PkeyCtx *ctx, const CRYPT_EAL_PkeyCtx *peer, uint8_t *ss, uint32_t *len) {

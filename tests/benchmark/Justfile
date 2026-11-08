@@ -116,3 +116,22 @@ results-format:
 results-backend-check:
     @cd "{{justfile_directory()}}/../.." && UV_CACHE_DIR="$PWD/.runtime/tools/uv-cache" .runtime/tools/uv pip install --python "$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv/bin/python" --offline PyYAML==6.0.2 Jinja2==3.1.5 MarkupSafe==2.1.3 tabulate==0.9.0
     @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/just check backend
+
+results-cpu-runtime-check:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run python -m unittest tests.benchmark.test_openhitls tests.benchmark.test_crypto_cpu
+
+results-cpu-namespaces:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m tests.benchmark.crypto_cpu_namespaces
+
+results-cpu-live:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run python -m tests.benchmark.run_cpu_live
+
+results-cpu-live-resume group_id:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run python -m tests.benchmark.run_cpu_live --resume-group "{{group_id}}"
+
+results-cpu-live-browser:
+    @cd "{{justfile_directory()}}/../.." && PATH="$PWD/.runtime/tools/node-v24.16.0-linux-x64/bin:$PATH" node tests/benchmark/cpu-live-browser.mjs
+
+results-cpu-format:
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format benchmark/crypto_cpu.py benchmark/export.py benchmark/results.py benchmark/transport.py tests/benchmark/test_crypto_cpu.py tests/benchmark/test_openhitls.py tests/benchmark/crypto_cpu_poc.py tests/benchmark/crypto_cpu_namespaces.py tests/benchmark/run_cpu_live.py
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix benchmark/crypto_cpu.py benchmark/export.py benchmark/results.py benchmark/transport.py tests/benchmark/test_crypto_cpu.py tests/benchmark/test_openhitls.py tests/benchmark/crypto_cpu_poc.py tests/benchmark/crypto_cpu_namespaces.py tests/benchmark/run_cpu_live.py

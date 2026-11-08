@@ -1,0 +1,85 @@
+{
+  "date": "2026-11-08",
+  "baseline": "6dd10f19828d6336228ab78149be0a1d60ba9ed9",
+  "branch": "codex/benchmark-results-stage-columns",
+  "environment": "WSL Ubuntu-24.04; existing project tools and framework development venv",
+  "backend": {
+    "command": "just --justfile tests/benchmark/Justfile results-backend-check",
+    "project_gate": "just check backend",
+    "ruff": "passed",
+    "basedpyright_errors": 0,
+    "basedpyright_warnings": 0,
+    "pytest_passed": 748,
+    "pytest_skipped": 1,
+    "pytest_failed": 0,
+    "subtests_passed": 52,
+    "existing_dependency_deprecation_warnings": 1,
+    "log": ".runtime/results-cpu-backend.log"
+  },
+  "frontend": {
+    "command": "just --justfile tests/benchmark/Justfile ui-check",
+    "project_gate": "just check frontend",
+    "typecheck": "passed",
+    "lint_errors": 0,
+    "existing_lint_warnings": 8,
+    "test_files": 14,
+    "tests_passed": 125,
+    "tests_failed": 0,
+    "log": ".runtime/results-cpu-frontend.log"
+  },
+  "focused_backend": {
+    "command": "just --justfile tests/benchmark/Justfile results-check",
+    "tests_passed": 34,
+    "includes_openhitls_csv_regression": true
+  },
+  "namespace_netem": {
+    "command": "just --justfile tests/benchmark/Justfile results-cpu-namespaces",
+    "passed": true,
+    "real_handshakes": 9,
+    "networks": ["local", "delay20", "limited"],
+    "business_api_calls": 0
+  },
+  "live_api": {
+    "commands": [
+      "just --justfile tests/benchmark/Justfile results-cpu-live",
+      "just --justfile tests/benchmark/Justfile results-cpu-live-resume 8ded746d-c35f-453c-a3df-6ccfcf133bab"
+    ],
+    "passed": true,
+    "new_synthetic_groups_only": true,
+    "groups": 5,
+    "successful_handshakes": 22,
+    "confirmed_synthetic_records": 2200,
+    "cpu_metrics_per_case": 5,
+    "successful_repeats_per_case": 2,
+    "csv_verified": true,
+    "json_verified": true,
+    "openhitls_group_resumed_for_export_verification_only": true
+  },
+  "browser": {
+    "command": "just --justfile tests/benchmark/Justfile results-cpu-live-browser",
+    "passed": true,
+    "real_api": true,
+    "synthetic_render_data": false,
+    "groups": 5,
+    "network_cases_checked": 11,
+    "cpu_metrics_per_case": 5,
+    "percentiles": ["p50", "p95"],
+    "viewports": [1366, 375],
+    "screenshots": 10,
+    "page_errors": 0
+  },
+  "runtime_update": {
+    "user_authorized": true,
+    "command": "just --justfile deploy/phase1/Justfile operate restart",
+    "profile": "main",
+    "url": "http://127.0.0.1:19528",
+    "active_experiments_waited": true,
+    "history_preserved": true,
+    "database_migration": false
+  },
+  "remaining_limits": [
+    "hybrid PQC-only internal operations; hybrid combined CPU is separately measured and labeled",
+    "pre-existing provider worker-pool CPU attribution",
+    "complete backend/algorithm-parameter matrix"
+  ]
+}

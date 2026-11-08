@@ -1,5 +1,7 @@
 # 实验结果页交付与验收
 
+> 本页保留首次交付时的历史验收记录。默认实验路径的 CPU 采集、openHiTLS 和 hybrid 组合 CPU 已继续完成，且已安全更新运行服务；当前状态以 [实际采集验收](../cpu-runtime/README.md) 为准。
+
 日期：2026-11-08。实施基线：`03445ce9fd5668542188ec34515dfb6059e5d42f`。开发分支：`codex/benchmark-results-stage-columns`。
 
 ## 已实装

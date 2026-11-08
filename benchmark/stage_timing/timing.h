@@ -28,7 +28,7 @@ static uint64_t now_ns(void) {
     return (uint64_t)ts.tv_sec * 1000000000 + ts.tv_nsec;
 }
 
-#ifdef NGCC_CPU_OPENSSL
+#ifdef NGCC_CPU_TRACE
 static uint64_t thread_ns(void) {
     struct timespec ts;
     if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts) != 0) {
@@ -91,7 +91,7 @@ static void *original(const char *name) {
     int call_errno = errno;                                            \
     uint64_t cpu_end = collect_cpu ? thread_ns() : 0;                   \
     active->ns[category] += now_ns() - wall_start;                      \
-    if (collect_cpu && result == 1 && cpu_end >= cpu_start && !active->cpu_clock_error) { \
+    if (collect_cpu && result == NGCC_CALL_SUCCESS && cpu_end >= cpu_start && !active->cpu_clock_error) { \
         active->cpu_ns[category] += cpu_end - cpu_start;                \
         active->cpu_count[category]++;                                 \
     }                                                                 \

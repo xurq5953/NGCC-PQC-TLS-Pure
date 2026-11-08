@@ -177,6 +177,26 @@ describe('result page scoped changes', () => {
     wrapper.unmount();
   });
 
+  it('displays measured hybrid CPU as combined work while keeping pure KEM fields missing', () => {
+    const item = row('hybrid');
+    item.summary.tls_crypto_cpu!.kem_scope = 'hybrid_combined';
+    item.summary.metrics.hybrid_keygen_cpu_ns = stats('18000');
+    item.summary.metrics.hybrid_encaps_cpu_ns = stats('27000');
+    item.summary.metrics.hybrid_decaps_cpu_ns = stats('35000');
+    delete item.summary.metrics.kem_keygen_cpu_ns;
+    const wrapper = mount(StageAnalysis, {
+      props: { rows: [item], tls: true },
+      global: { ...global, stubs: { ...global.stubs, StageColumnChart: true } }
+    });
+    const chart = wrapper.findComponent(StageColumnChart);
+    expect(chart.props('title')).toBe('混合密钥建立 CPU');
+    expect(chart.props('subtitle')).toContain('PQC + 经典');
+    expect(chart.props('metrics')[0].key).toBe('hybrid_keygen_cpu_ns');
+    expect(wrapper.get('tbody').text()).toContain('18');
+    expect(wrapper.get('thead').text()).toContain('Hybrid KeyGen');
+    wrapper.unmount();
+  });
+
   it('overlays CDF cases with independent pagination, filters bad samples, and retries one case', async () => {
     const rows = [row('a'), row('b'), row('c')];
     vi.mocked(api.samples).mockImplementation(async (_group, page = 1, _scope, id) => {

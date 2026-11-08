@@ -14,25 +14,33 @@ FIELDS = {
     "tls_certverify_sign_cpu_ns": ("server", "sign"),
     "tls_certverify_verify_cpu_ns": ("client", "verify"),
 }
+HYBRID_FIELDS = {
+    "hybrid_keygen_cpu_ns": ("client", "keygen"),
+    "hybrid_encaps_cpu_ns": ("server", "encaps"),
+    "hybrid_decaps_cpu_ns": ("client", "decaps"),
+}
+ALL_FIELDS = {**FIELDS, **HYBRID_FIELDS}
 TRACE = re.compile(rb"^NGCC_CPU1 ([0-9a-f]{64}) (client|server) ([01]) ([012])((?: [0-9]{1,20}){12})$", re.MULTILINE)
 
 
 def unavailable(packet: dict, profile: dict, reason: str = "not_instrumented") -> dict:
+    fields = ALL_FIELDS if profile.get("tls_mode") == "hybrid" else FIELDS
     return {
         "schema_version": "tls-crypto-cpu-v1",
         "source": "instrumented_tls_handshake",
         "clock": "CLOCK_THREAD_CPUTIME_ID",
-        "scope": "evp_operation_boundary",
+        "scope": "eal_operation_boundary" if profile.get("tls_backend_id") == "openhitls" else "evp_operation_boundary",
+        "kem_scope": "hybrid_combined" if profile.get("tls_mode") == "hybrid" else "pure_pqc",
         "trace_status": reason,
         "handshake_trace_id": None,
         "identity": {key: packet.get(key) for key in ("group_id", "case_id", "repeat_index", "request_id")},
         "backend": profile.get("tls_backend_id"),
         "algorithms": {"kem": profile.get("key_establishment_id"), "signature": profile.get("tls_authentication_id"), "group": profile.get("expected_group")},
         "implementations": {"kem": profile.get("kem_implementation"), "signature": profile.get("signature_implementation")},
-        "client": {key: None for key, (role, _) in FIELDS.items() if role == "client"},
-        "server": {key: None for key, (role, _) in FIELDS.items() if role == "server"},
+        "client": {key: None for key, (role, _) in fields.items() if role == "client"},
+        "server": {key: None for key, (role, _) in fields.items() if role == "server"},
         "operation_counts": {},
-        "missing_reasons": dict.fromkeys(FIELDS, reason),
+        "missing_reasons": dict.fromkeys(fields, reason),
     }
 
 
@@ -59,7 +67,8 @@ def connection_cpu(client: bytes, server: bytes, packet: dict, profile: dict) ->
     for role, rows in (("client", local), ("server", peer)):
         vectors = [list(map(int, row[5].split())) for row in rows]
         totals[role] = {op: (sum(v[2 * i] for v in vectors), sum(v[2 * i + 1] for v in vectors)) for i, op in enumerate(OPERATIONS)}
-    for key, (role, op) in FIELDS.items():
+    fields = ALL_FIELDS if profile.get("tls_mode") == "hybrid" else FIELDS
+    for key, (role, op) in fields.items():
         count, ns = totals[role][op]
         # The EVP boundary of a hybrid operation includes classical work.
         if key.startswith("kem_") and profile.get("tls_mode") != "pure_pqc":
@@ -86,14 +95,14 @@ def read_cpu(client: bytes, server_log: Path, packet: dict, profile: dict) -> di
 
 def verified_value(sample: dict, key: str) -> str | None:
     trace = sample.get("tls_crypto_cpu") or {}
-    role, _ = FIELDS[key]
+    role, _ = ALL_FIELDS[key]
     value = (trace.get(role) or {}).get(key)
     if (
         sample.get("status") == "success"
         and trace.get("schema_version") == "tls-crypto-cpu-v1"
         and trace.get("source") == "instrumented_tls_handshake"
         and trace.get("clock") == "CLOCK_THREAD_CPUTIME_ID"
-        and trace.get("scope") == "evp_operation_boundary"
+        and trace.get("scope") in {"evp_operation_boundary", "eal_operation_boundary"}
         and trace.get("trace_status") == "verified"
         and re.fullmatch(r"[0-9a-f]{64}", trace.get("handshake_trace_id") or "")
         and all(trace.get("identity", {}).get(field) == sample.get(field) and sample.get(field) is not None for field in ("group_id", "case_id", "repeat_index", "request_id"))

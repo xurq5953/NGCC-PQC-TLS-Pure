@@ -1,0 +1,232 @@
+{
+  "passed": true,
+  "real_api": true,
+  "synthetic_render_data": false,
+  "groups": [
+    {
+      "group_id": "6a8cee2b-18ae-4a69-8124-5470c8f18cda",
+      "backend": "oqs-reference",
+      "mode": "pure_pqc",
+      "cpu_cells": [
+        "46.4",
+        "16.8",
+        "23.7",
+        "605.8",
+        "92.2"
+      ],
+      "checked_networks": [
+        {
+          "network": "local",
+          "percentiles": [
+            "p50",
+            "p95"
+          ],
+          "metrics": [
+            "kem_keygen_cpu_ns",
+            "kem_encaps_cpu_ns",
+            "kem_decaps_cpu_ns",
+            "tls_certverify_sign_cpu_ns",
+            "tls_certverify_verify_cpu_ns"
+          ]
+        },
+        {
+          "network": "delay20",
+          "percentiles": [
+            "p50",
+            "p95"
+          ],
+          "metrics": [
+            "kem_keygen_cpu_ns",
+            "kem_encaps_cpu_ns",
+            "kem_decaps_cpu_ns",
+            "tls_certverify_sign_cpu_ns",
+            "tls_certverify_verify_cpu_ns"
+          ]
+        },
+        {
+          "network": "limited",
+          "percentiles": [
+            "p50",
+            "p95"
+          ],
+          "metrics": [
+            "kem_keygen_cpu_ns",
+            "kem_encaps_cpu_ns",
+            "kem_decaps_cpu_ns",
+            "tls_certverify_sign_cpu_ns",
+            "tls_certverify_verify_cpu_ns"
+          ]
+        }
+      ]
+    },
+    {
+      "group_id": "a1800622-5cc8-438a-b733-88ac36d7b563",
+      "backend": "oqs-reference",
+      "mode": "pure_pqc",
+      "cpu_cells": [
+        "248.5",
+        "37.1",
+        "46",
+        "73",
+        "52.1"
+      ],
+      "checked_networks": [
+        {
+          "network": "local",
+          "percentiles": [
+            "p50",
+            "p95"
+          ],
+          "metrics": [
+            "kem_keygen_cpu_ns",
+            "kem_encaps_cpu_ns",
+            "kem_decaps_cpu_ns",
+            "tls_certverify_sign_cpu_ns",
+            "tls_certverify_verify_cpu_ns"
+          ]
+        },
+        {
+          "network": "delay20",
+          "percentiles": [
+            "p50",
+            "p95"
+          ],
+          "metrics": [
+            "kem_keygen_cpu_ns",
+            "kem_encaps_cpu_ns",
+            "kem_decaps_cpu_ns",
+            "tls_certverify_sign_cpu_ns",
+            "tls_certverify_verify_cpu_ns"
+          ]
+        },
+        {
+          "network": "limited",
+          "percentiles": [
+            "p50",
+            "p95"
+          ],
+          "metrics": [
+            "kem_keygen_cpu_ns",
+            "kem_encaps_cpu_ns",
+            "kem_decaps_cpu_ns",
+            "tls_certverify_sign_cpu_ns",
+            "tls_certverify_verify_cpu_ns"
+          ]
+        }
+      ]
+    },
+    {
+      "group_id": "8d714e0a-1a9e-4120-9385-bd5e3d857208",
+      "backend": "oqs-reference",
+      "mode": "hybrid",
+      "cpu_cells": [
+        "85",
+        "83.6",
+        "203.4",
+        "270.3",
+        "90.4"
+      ],
+      "checked_networks": [
+        {
+          "network": "local",
+          "percentiles": [
+            "p50",
+            "p95"
+          ],
+          "metrics": [
+            "hybrid_keygen_cpu_ns",
+            "hybrid_encaps_cpu_ns",
+            "hybrid_decaps_cpu_ns",
+            "tls_certverify_sign_cpu_ns",
+            "tls_certverify_verify_cpu_ns"
+          ]
+        },
+        {
+          "network": "delay20",
+          "percentiles": [
+            "p50",
+            "p95"
+          ],
+          "metrics": [
+            "hybrid_keygen_cpu_ns",
+            "hybrid_encaps_cpu_ns",
+            "hybrid_decaps_cpu_ns",
+            "tls_certverify_sign_cpu_ns",
+            "tls_certverify_verify_cpu_ns"
+          ]
+        },
+        {
+          "network": "limited",
+          "percentiles": [
+            "p50",
+            "p95"
+          ],
+          "metrics": [
+            "hybrid_keygen_cpu_ns",
+            "hybrid_encaps_cpu_ns",
+            "hybrid_decaps_cpu_ns",
+            "tls_certverify_sign_cpu_ns",
+            "tls_certverify_verify_cpu_ns"
+          ]
+        }
+      ]
+    },
+    {
+      "group_id": "3baa501a-8282-4b92-a0cf-4a7a753fa445",
+      "backend": "tongsuo",
+      "mode": "pure_pqc",
+      "cpu_cells": [
+        "219.4",
+        "33.8",
+        "45.1",
+        "99.6",
+        "46.7"
+      ],
+      "checked_networks": [
+        {
+          "network": "local",
+          "percentiles": [
+            "p50",
+            "p95"
+          ],
+          "metrics": [
+            "kem_keygen_cpu_ns",
+            "kem_encaps_cpu_ns",
+            "kem_decaps_cpu_ns",
+            "tls_certverify_sign_cpu_ns",
+            "tls_certverify_verify_cpu_ns"
+          ]
+        }
+      ]
+    },
+    {
+      "group_id": "8ded746d-c35f-453c-a3df-6ccfcf133bab",
+      "backend": "openhitls",
+      "mode": "pure_pqc",
+      "cpu_cells": [
+        "375.3",
+        "95.9",
+        "46.9",
+        "88.1",
+        "105.3"
+      ],
+      "checked_networks": [
+        {
+          "network": "local",
+          "percentiles": [
+            "p50",
+            "p95"
+          ],
+          "metrics": [
+            "kem_keygen_cpu_ns",
+            "kem_encaps_cpu_ns",
+            "kem_decaps_cpu_ns",
+            "tls_certverify_sign_cpu_ns",
+            "tls_certverify_verify_cpu_ns"
+          ]
+        }
+      ]
+    }
+  ],
+  "page_errors": []
+}

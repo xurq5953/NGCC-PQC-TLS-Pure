@@ -3,7 +3,8 @@
 #include <openssl/ssl.h>
 #include <string.h>
 #include <pthread.h>
-#define NGCC_CPU_OPENSSL
+#define NGCC_CPU_TRACE
+#define NGCC_CALL_SUCCESS 1
 #include "timing.h"
 
 static int handshake(SSL *ssl, int (*call)(SSL *)) {

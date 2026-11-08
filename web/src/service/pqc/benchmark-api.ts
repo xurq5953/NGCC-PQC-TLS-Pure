@@ -109,7 +109,8 @@ export interface TlsCryptoCpu {
   schema_version: 'tls-crypto-cpu-v1';
   source: 'instrumented_tls_handshake';
   clock: 'CLOCK_THREAD_CPUTIME_ID';
-  scope: 'evp_operation_boundary';
+  scope: 'evp_operation_boundary' | 'eal_operation_boundary';
+  kem_scope: 'pure_pqc' | 'hybrid_combined';
   trace_status: string;
   handshake_trace_id: string | null;
   identity: { group_id: string; case_id: string; repeat_index: number; request_id: string };
@@ -117,11 +118,13 @@ export interface TlsCryptoCpu {
   algorithms: Record<string, string | null>;
   implementations: Record<string, unknown>;
   client: {
+    hybrid_keygen_cpu_ns?: string | null;
+    hybrid_decaps_cpu_ns?: string | null;
     kem_keygen_cpu_ns: string | null;
     kem_decaps_cpu_ns: string | null;
     tls_certverify_verify_cpu_ns: string | null;
   };
-  server: { kem_encaps_cpu_ns: string | null; tls_certverify_sign_cpu_ns: string | null };
+  server: { kem_encaps_cpu_ns: string | null; tls_certverify_sign_cpu_ns: string | null; hybrid_encaps_cpu_ns?: string | null };
   operation_counts: Record<string, number>;
   missing_reasons: Record<string, string>;
 }
@@ -146,6 +149,7 @@ export interface Summary {
     source: string;
     clock: string;
     scope: string;
+    kem_scope?: 'pure_pqc' | 'hybrid_combined';
     trace_status: string;
     missing_reasons: Record<string, string>;
   };

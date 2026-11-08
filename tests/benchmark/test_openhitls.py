@@ -97,6 +97,12 @@ class ManagedOpenHiTLSTest(unittest.TestCase):
             self.assertEqual(sample["method"], "tls-openhitls-v1")
             self.assertEqual(sample["curl"]["client"], "openhitls")
             self.assertTrue(sample["tls_evidence"]["client_hostname_verified"])
+            self.assertEqual(sample["tls_crypto_cpu"]["trace_status"], "verified")
+            self.assertEqual(sample["tls_crypto_cpu"]["scope"], "eal_operation_boundary")
+            self.assertEqual(sample["tls_crypto_cpu"]["missing_reasons"], {})
+            for key in ("kem_keygen_cpu_ns", "kem_encaps_cpu_ns", "kem_decaps_cpu_ns", "tls_certverify_sign_cpu_ns", "tls_certverify_verify_cpu_ns"):
+                self.assertEqual(summary["metrics"][key]["count"], 1)
+                self.assertGreater(int(summary["metrics"][key]["p50"]), 0)
             point = summary["stage_breakdown"]["p50"]
             self.assertEqual(set(point["operations_ms"]), {"keygen", "sign", "verify", "encaps", "decaps"})
             self.assertTrue(all(ms > 0 for ms in point["operations_ms"].values()))

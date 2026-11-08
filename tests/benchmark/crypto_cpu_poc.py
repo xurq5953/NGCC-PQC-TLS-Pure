@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from uuid import uuid4
 
-from benchmark.crypto_cpu import FIELDS, connection_cpu
+from benchmark.crypto_cpu import FIELDS, HYBRID_FIELDS, connection_cpu
 from benchmark.stage_trace import build_trace
 from profiles.tls import benchmark_gateway as gateway
 from profiles.tls import reference_materials
@@ -21,6 +21,7 @@ OUTPUT = ROOT / ".runtime/results-cpu-poc"
 
 
 def probe(profile: dict) -> dict:
+    expected = {**HYBRID_FIELDS, **{key: value for key, value in FIELDS.items() if key.startswith("tls_")}} if profile.get("tls_mode") == "hybrid" else FIELDS
     directory = OUTPUT / profile["id"]
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "logs").mkdir(exist_ok=True)
@@ -99,7 +100,7 @@ location / {{ root "{directory}"; }}
                 if client.returncode or client.stdout != b"cpu-poc":
                     raise RuntimeError(f"Real curl TLS request failed ({client.returncode}): " + client.stderr.decode(errors="replace")[-1500:])
                 trace = connection_cpu(client.stderr, peer, packet, profile)
-                if trace["trace_status"] != "verified" or trace["missing_reasons"]:
+                if trace["trace_status"] != "verified" or any(trace[role].get(key) is None for key, (role, _) in expected.items()):
                     raise RuntimeError("CPU trace unavailable: " + json.dumps(trace))
                 traces.append(trace)
             assert len({trace["handshake_trace_id"] for trace in traces}) == 4
@@ -110,7 +111,7 @@ location / {{ root "{directory}"; }}
             retry_packet, retry_client = request(6)
             assert retry_client.returncode == 0
             retried = connection_cpu(retry_client.stderr, (directory / "server.log").read_bytes(), retry_packet, profile)
-            assert retried["trace_status"] == "verified" and not retried["missing_reasons"]
+            assert retried["trace_status"] == "verified" and all(retried[role].get(key) is not None for key, (role, _) in expected.items())
             assert retried["handshake_trace_id"] not in {trace["handshake_trace_id"] for trace in traces}
             # A peer that accepts TCP but never completes TLS creates no CPU sample.
             with socket.socket() as stalled:

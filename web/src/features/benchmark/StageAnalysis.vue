@@ -4,6 +4,7 @@ import type { Case } from '@/service/pqc/benchmark-api';
 import {
   KEM_CPU,
   SIGN_CPU,
+  HYBRID_CPU,
   NETWORK_STAGES,
   stageLabel,
   stageNetworkKey,
@@ -50,7 +51,9 @@ watch(available, (rows, previous) => {
   if ((checked.value.length && !valid.length) || (!previous?.length && rows.length)) reset();
   else checked.value = valid;
 });
-const metrics = [...KEM_CPU, ...SIGN_CPU, ...NETWORK_STAGES];
+const hybrid = computed(() => available.value.some(row => row.summary.tls_crypto_cpu?.kem_scope === 'hybrid_combined'));
+const kemMetrics = computed(() => hybrid.value ? HYBRID_CPU : KEM_CPU);
+const metrics = computed(() => [...kemMetrics.value, ...SIGN_CPU, ...NETWORK_STAGES]);
 function display(row: Case, key: string): string {
   const value = stageValue(row, key, percentile.value);
   if (value === null) {
@@ -106,11 +109,11 @@ function display(row: Case, key: string): string {
       <div class="cpu-charts">
         <StageColumnChart
           :rows="selected"
-          :metrics="KEM_CPU"
+          :metrics="kemMetrics"
           :percentile="percentile"
           cpu
-          title="KEM 计算"
-          subtitle="握手临时密钥 · 客户端 KeyGen / 服务端 Encaps / 客户端 Decaps"
+          :title="hybrid ? '混合密钥建立 CPU' : 'KEM 计算'"
+          :subtitle="hybrid ? '组合 CPU：PQC + 经典部分；未将组合总时间标作纯 KEM' : '握手临时密钥 · 客户端 KeyGen / 服务端 Encaps / 客户端 Decaps'"
         />
         <StageColumnChart
           :rows="selected"

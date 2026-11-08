@@ -1,0 +1,62 @@
+[
+  {
+    "path": "docs/benchmark/cpu-runtime/browser.json",
+    "sha256": "1fba04def0ac8dda2a51160f49063b8219a0d63e8db546f69fdeb1ba3599005b"
+  },
+  {
+    "path": "docs/benchmark/cpu-runtime/live-api.json",
+    "sha256": "8a33fb7bead387eec3d8c3b63b9f1cbbbde2db0ba9c0a81d07250e235c80179a"
+  },
+  {
+    "path": "docs/benchmark/cpu-runtime/namespaces.json",
+    "sha256": "0d84abe3f8762a5dd5877395f065de46bd637d5cbfcffb3a0b54f91f916336e0"
+  },
+  {
+    "path": "docs/benchmark/cpu-runtime/quality-gates.json",
+    "sha256": "edbfc7533509cc78e3b5e65b6227f636622fae2dbde8e58a84236c9a4921dbb6"
+  },
+  {
+    "path": "docs/benchmark/cpu-runtime/README.md",
+    "sha256": "1d20abb19cb8375b4e5534a2bc96d9a5c7edeff4b99e088e6db885aac66cb38a"
+  },
+  {
+    "path": "docs/benchmark/cpu-runtime/screenshots/openhitls-pure_pqc-8ded746d-1366.png",
+    "sha256": "634acc9a3786dcb55383fba426d0971a2c362112dbae5f774978502bee241006"
+  },
+  {
+    "path": "docs/benchmark/cpu-runtime/screenshots/openhitls-pure_pqc-8ded746d-375.png",
+    "sha256": "a0269bb29d598f2fc34bdfc15f5ac2c22fd5d940343e3e37f6586043542bb02b"
+  },
+  {
+    "path": "docs/benchmark/cpu-runtime/screenshots/oqs-reference-hybrid-8d714e0a-1366.png",
+    "sha256": "0c164c04d255c1605861856386f6b09cd75c5c3758348ac8d3af59e520b3d399"
+  },
+  {
+    "path": "docs/benchmark/cpu-runtime/screenshots/oqs-reference-hybrid-8d714e0a-375.png",
+    "sha256": "a5db7b1b5ba7993a1d7d8bd51b326dd0ea7ce21b212406103efd9e16c2bfd982"
+  },
+  {
+    "path": "docs/benchmark/cpu-runtime/screenshots/oqs-reference-pure_pqc-6a8cee2b-1366.png",
+    "sha256": "69178fc795742c8606fdcbaf4716cc4ea0a6931c94904f2163eb0354f118f088"
+  },
+  {
+    "path": "docs/benchmark/cpu-runtime/screenshots/oqs-reference-pure_pqc-6a8cee2b-375.png",
+    "sha256": "48d2d507a8b80a57841ebd798452c71ae18e948539cf75479302c87a6a401687"
+  },
+  {
+    "path": "docs/benchmark/cpu-runtime/screenshots/oqs-reference-pure_pqc-a1800622-1366.png",
+    "sha256": "7af8d7263bdd1af15e89b199a3255d7b15b0119fb324661d38149a68cca7a5e6"
+  },
+  {
+    "path": "docs/benchmark/cpu-runtime/screenshots/oqs-reference-pure_pqc-a1800622-375.png",
+    "sha256": "bf351b369a9ca45d53aa416c64aab36036520484d0531c286f27810fb9aa8719"
+  },
+  {
+    "path": "docs/benchmark/cpu-runtime/screenshots/tongsuo-pure_pqc-3baa501a-1366.png",
+    "sha256": "b3e890f37e037aded8586ffdbc170c23009e69562085f46c416b70ff270e4332"
+  },
+  {
+    "path": "docs/benchmark/cpu-runtime/screenshots/tongsuo-pure_pqc-3baa501a-375.png",
+    "sha256": "6dd3ff75a2bb7e55dd10a6cb059a3bd3ba6ce989e0c3977049166f7249b583f7"
+  }
+]

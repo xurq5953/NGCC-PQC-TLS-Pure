@@ -56,6 +56,10 @@ class CryptoCpuTests(unittest.TestCase):
         self.assertIsNone(trace["client"]["kem_keygen_cpu_ns"])
         self.assertEqual(trace["missing_reasons"]["kem_encaps_cpu_ns"], "hybrid_pqc_component_not_isolated")
         self.assertEqual(trace["server"]["tls_certverify_sign_cpu_ns"], "200")
+        self.assertEqual(trace["client"]["hybrid_keygen_cpu_ns"], "100")
+        self.assertEqual(trace["server"]["hybrid_encaps_cpu_ns"], "400")
+        self.assertEqual(trace["client"]["hybrid_decaps_cpu_ns"], "500")
+        self.assertEqual(trace["kem_scope"], "hybrid_combined")
 
     def test_metrics_use_independent_nearest_rank_and_preserve_large_ns(self) -> None:
         rows = [self.sample(value) for value in ("9007199254740993", "200", "100")]
@@ -76,6 +80,19 @@ class CryptoCpuTests(unittest.TestCase):
             self.assertEqual(summary["metrics"][name]["count"], 0)
             self.assertIsNone(summary["metrics"][name]["p50"])
         self.assertEqual(summary["metrics"]["tls_phase_observed_ms"]["p50"], 2)
+
+    def test_openhitls_csv_preserves_cpu_and_http_client_aliases(self) -> None:
+        sample = self.sample()
+        sample["tls_crypto_cpu"]["scope"] = "eal_operation_boundary"
+        sample["tls_crypto_cpu"]["backend"] = "openhitls"
+        sample["curl"] = {"raw": {"num_connects": 1}, "exit_code": 0}
+        config = {"group_id": "g", "method": "tls-openhitls-v1", "planned_repeats": 1}
+        result = export(config, [sample], "csv")
+        rows = list(csv.DictReader(io.StringIO(result["content"])))
+        self.assertEqual(rows[0]["http_num_connects"], "1")
+        self.assertEqual(rows[0]["http_exit_code"], "0")
+        self.assertEqual(rows[0]["kem_keygen_cpu_ns"], "100")
+        self.assertEqual(rows[0]["tls_cpu_scope"], "eal_operation_boundary")
 
 
 if __name__ == "__main__":

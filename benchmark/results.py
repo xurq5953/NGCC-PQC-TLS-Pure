@@ -7,7 +7,7 @@ import re
 from collections import Counter
 from typing import Any
 
-from .crypto_cpu import FIELDS as CPU_FIELDS
+from .crypto_cpu import ALL_FIELDS as CPU_FIELDS
 from .crypto_cpu import verified_value
 from .stage_trace import OPERATIONS, complete_operations
 from .types import TLS_METHODS
@@ -122,7 +122,10 @@ def summarize(config: dict, samples: list[dict]) -> dict[str, Any]:
         "tls_crypto_cpu": {
             "source": "instrumented_tls_handshake",
             "clock": "CLOCK_THREAD_CPUTIME_ID",
-            "scope": "evp_operation_boundary",
+            "scope": "eal_operation_boundary" if config.get("method") == "tls-openhitls-v1" else "evp_operation_boundary",
+            "kem_scope": "hybrid_combined"
+            if config.get("draft", {}).get("tls_mode") == "hybrid" or any((sample.get("tls_crypto_cpu") or {}).get("kem_scope") == "hybrid_combined" for sample in samples)
+            else "pure_pqc",
             "trace_status": "verified" if any(metrics[name]["count"] for name in CPU_FIELDS) else "not_instrumented",
             "missing_reasons": cpu_reasons,
         },

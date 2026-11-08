@@ -165,7 +165,7 @@ function display(row: Case, key: string): string {
             <td
               v-for="metric in metrics"
               :key="metric.key"
-              :title="`有效样本 n=${row.summary.metrics[metric.key]?.count ?? 0}`"
+              :title="`该指标参与统计的有效采样：${row.summary.metrics[metric.key]?.count ?? 0} 次`"
             >
               {{ display(row, metric.key) }}
             </td>

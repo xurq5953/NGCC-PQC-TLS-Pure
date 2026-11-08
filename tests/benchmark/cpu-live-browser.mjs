@@ -19,6 +19,14 @@ await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true, args: ['--no-proxy-server'], env: { ...process.env, LD_LIBRARY_PATH: path.join(stage, 'browser-libs/usr/lib/x86_64-linux-gnu'), FONTCONFIG_FILE: path.join(stage, 'browser-fonts/fonts.conf') } });
 const errors = [];
 const verified = [];
+async function hoverStageTooltip(page, chart) {
+  await chart.scrollIntoViewIfNeeded();
+  const box = await chart.boundingBox();
+  await page.mouse.move(box.x + box.width / 2 + 19, box.y + box.height / 2);
+  const tooltip = chart.getByText(/^计时范围：/).locator('..');
+  await expect(tooltip).toBeVisible();
+  return tooltip;
+}
 try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 1000 }, locale: 'zh-CN' });
   page.on('pageerror', error => errors.push(error.message));
@@ -46,6 +54,7 @@ try {
     if (group.mode === 'hybrid') await expect(stages).toContainText('PQC + 经典');
     const metricKeys = Object.keys(group.metrics);
     const checkedNetworks = [];
+    const checkedTooltips = [];
     for (const network of group.network_profiles) {
       const currentCase = detail.cases.find(item => item.network_profile_id === network);
       if (network !== 'local') {
@@ -53,12 +62,25 @@ try {
         await page.locator('.n-base-select-option').filter({ hasText: stageNetworkLabel(currentCase) }).click();
       }
       await expect(stages.locator('.stage-table')).not.toContainText('未采集');
-      for (const percentile of ['p50', 'p95', 'p50']) {
+      for (const [percentileIndex, percentile] of ['p50', 'p95', 'p50'].entries()) {
         await stages.getByText(percentile.toUpperCase(), { exact: true }).click();
         await expect.poll(async () => {
           const cells = await stages.locator('.stage-table tbody tr').first().locator('td').allTextContents();
           return Math.max(...metricKeys.map((key, index) => Math.abs(Number(cells[index + 1].replaceAll(',', '').trim()) - Number(currentCase.summary.metrics[key][percentile]) / 1000)));
         }).toBeLessThanOrEqual(0.00051);
+        if (network === 'local' && percentileIndex < 2) {
+          for (let chartIndex = 0; chartIndex < 3; chartIndex++) {
+            const tooltip = await hoverStageTooltip(page, stages.locator('.stage-column-chart').nth(chartIndex));
+            await expect(tooltip).toContainText(percentile.toUpperCase() + '：至少 ' + (percentile === 'p50' ? '50%' : '95%'));
+            await expect(tooltip).toContainText('有效采样：2 次');
+            await expect(tooltip).toContainText('不足 20 次有效采样');
+            await expect(tooltip).toContainText(/微秒|毫秒/);
+            await expect(tooltip).not.toContainText(/evp_operation_boundary|eal_operation_boundary|CLOCK_THREAD_CPUTIME_ID|\bn=|小样本|\bclient\b|\bserver\b/);
+            checkedTooltips.push({ chart: chartIndex, percentile, text: await tooltip.textContent() });
+            if (!verified.length && chartIndex === 0) await tooltip.screenshot({ path: path.join(output, `tooltip-${percentile}-1366.png`) });
+          }
+          await page.mouse.move(0, 0);
+        }
       }
       checkedNetworks.push({ network, percentiles: ['p50', 'p95'], metrics: metricKeys });
     }
@@ -80,8 +102,15 @@ try {
       await page.evaluate(() => { const el = document.querySelector('.tls-design'); el.scrollTop = 0; el.style.position = 'relative'; el.style.overflow = 'visible'; window.scrollTo(0, 0); });
       await page.screenshot({ path: path.join(output, `${group.backend}-${group.mode}-${group.group_id.slice(0, 8)}-${width}.png`), fullPage: true, animations: 'disabled' });
       await page.evaluate(() => { const el = document.querySelector('.tls-design'); el.style.removeProperty('position'); el.style.removeProperty('overflow'); });
+      if (!verified.length && width === 375) {
+        const tooltip = await hoverStageTooltip(page, stages.locator('.stage-column-chart').first());
+        const tooltipBox = await tooltip.boundingBox();
+        if (tooltipBox.x < 0 || tooltipBox.x + tooltipBox.width > width) throw new Error('Tooltip exceeds the viewport');
+        await tooltip.screenshot({ path: path.join(output, 'tooltip-p50-375.png') });
+        await page.mouse.move(0, 0);
+      }
     }
-    verified.push({ group_id: group.group_id, backend: group.backend, mode: group.mode, cpu_cells: values.slice(1, 6), checked_networks: checkedNetworks });
+    verified.push({ group_id: group.group_id, backend: group.backend, mode: group.mode, cpu_cells: values.slice(1, 6), checked_networks: checkedNetworks, checked_tooltips: checkedTooltips });
   }
   if (errors.length) throw new Error(errors.join('\n'));
   await writeFile(path.join(output, 'result.json'), JSON.stringify({ passed: true, real_api: true, synthetic_render_data: false, stage_labels_without_topology: true, groups: verified, page_errors: errors }, null, 2) + '\n');

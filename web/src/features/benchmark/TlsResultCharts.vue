@@ -11,28 +11,35 @@ const emit = defineEmits<{ details: [id: string] }>();
 const metric = 'tls_phase_observed_ms';
 const palette = ['#f7fbff', '#c6dbef', '#6baed6', '#2171b5', '#08306b'];
 const percentile = ref<'p50' | 'p95'>('p50');
-const selectedId = ref<string>();
-const cdfPanel = ref<HTMLElement | null>(null);
-const durations = ref<number[]>([]);
-const loading = ref(false);
-const error = ref(false);
+const selectedCaseIds = ref<string[]>([]);
+const selectionNotice = ref('');
+const cache = ref(new Map<string, { durations: number[]; count?: number; loading: boolean; error: boolean }>());
+let cacheGroup = '';
+let initialized = false;
 const retry = ref(0);
+const colors = ['#3169d7', '#9b5ed0', '#13a8aa', '#e99139', '#d4497f', '#6580a4', '#54a24b', '#a17c62'];
+const colorIds = new Map<string, number>();
+const colorIndex = (id: string) => {
+  if (!colorIds.has(id)) colorIds.set(id, colorIds.size);
+  return colorIds.get(id)!;
+};
+const cdfPanel = ref<HTMLElement | null>(null);
 const value = (item: Case) => benchmarkValue(item, metric, percentile.value);
 const delay = (item: Case) => item.network_profile?.delay_ms_per_direction;
 const loss = (item: Case) => item.network_profile?.loss_percent_per_direction;
 const signature = (item: Case) => item.signature_label ?? item.tls_authentication_id;
 const kem = (item: Case) => item.kem_label ?? item.key_establishment_id;
-const selected = computed(
-  () =>
-    props.rows.find(item => item.case_id === selectedId.value) ??
-    props.rows.find(item => value(item) !== null) ??
-    props.rows[0]
-);
+const selected = computed(() => props.rows.filter(item => selectedCaseIds.value.includes(item.case_id)));
+const loading = computed(() => selected.value.some(item => cache.value.get(item.case_id)?.loading));
+const hasData = computed(() => selected.value.some(item => cache.value.get(item.case_id)?.durations.length));
+const escape = (text: string) =>
+  text.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
 const networkLabel = (item: Case) => {
   if (delay(item) == null || loss(item) == null) return item.network_profile_id;
   const rate = item.network_profile?.rate_mbit_per_direction;
   return `${delay(item)} ms 延迟 · ${loss(item)}% 丢包${rate == null ? '' : ` · ${rate} Mbit/s`}`;
 };
+const cdfLabel = (item: Case) => `${signature(item)} / ${kem(item)} · ${networkLabel(item)} · ${item.topology}`;
 const numericAxes = computed(() => props.rows.every(item => delay(item) != null && loss(item) != null));
 const delays = computed(() => [...new Set(props.rows.map(item => delay(item)!))].sort((a, b) => b - a));
 const losses = computed(() => [...new Set(props.rows.map(item => loss(item)!))].sort((a, b) => a - b));
@@ -77,54 +84,97 @@ function cellLabel(item: Case): string {
   return `${signature(item)} / ${kem(item)} · ${networkLabel(item)} · ${item.topology} · ${percentile.value.toUpperCase()} ${measurement === null ? '无有效样本' : `${measurement.toFixed(3)} ms`}`;
 }
 function selectCase(id: string): void {
-  selectedId.value = id;
+  if (!selectedCaseIds.value.includes(id)) updateSelection([...selectedCaseIds.value, id]);
   if (window.matchMedia('(max-width: 1000px)').matches) cdfPanel.value?.scrollIntoView({ block: 'start' });
 }
 
+function updateSelection(ids: string[]): void {
+  selectionNotice.value = ids.length > 8 ? '同一张 CDF 最多比较 8 个配置。' : '';
+  selectedCaseIds.value = ids.slice(0, 8);
+}
+
+function retryCase(id: string): void {
+  cache.value.delete(id);
+  retry.value += 1;
+}
+
 watch(
-  [() => props.groupId, () => selected.value?.case_id, () => selected.value?.summary.metrics[metric]?.count, retry],
-  async ([groupId, caseId, count], _previous, onCleanup) => {
+  [
+    () => props.groupId,
+    () => JSON.stringify(props.rows.map(item => [item.case_id, item.summary.metrics[metric]?.count])),
+    selectedCaseIds,
+    retry
+  ],
+  async (_value, _previous, onCleanup) => {
     const controller = new AbortController();
     onCleanup(() => controller.abort());
-    durations.value = [];
-    error.value = false;
-    loading.value = Boolean(caseId && count !== 0);
-    if (!caseId || count === 0) return;
-    try {
-      const values: number[] = [];
-      let page = 1;
-      let result;
-      do {
-        result = await samples(groupId, page, { signal: controller.signal }, caseId, 100);
-        if (controller.signal.aborted) return;
-        for (const item of result.items) {
-          const time = (item.curl as Record<string, unknown> | undefined)?.[metric];
-          if (item.status === 'success' && typeof time === 'number' && Number.isFinite(time) && time >= 0) {
-            values.push(time);
-          }
-        }
-        page += 1;
-      } while (result.items.length && result.page * result.page_size < result.total);
-      durations.value = values.sort((a, b) => a - b);
-    } catch {
-      if (!controller.signal.aborted) error.value = true;
-    } finally {
-      if (!controller.signal.aborted) loading.value = false;
+    if (cacheGroup !== props.groupId) {
+      cacheGroup = props.groupId;
+      cache.value.clear();
+      colorIds.clear();
+      initialized = false;
+      selectedCaseIds.value = [];
     }
+    const valid = new Set(props.rows.map(item => item.case_id));
+    for (const id of cache.value.keys()) if (!valid.has(id)) cache.value.delete(id);
+    let ids = selectedCaseIds.value.filter(id => valid.has(id));
+    if ((!initialized || (selectedCaseIds.value.length && !ids.length)) && props.rows.length) {
+      ids = [(props.rows.find(item => value(item) !== null) ?? props.rows[0]).case_id];
+      initialized = true;
+    }
+    if (JSON.stringify(ids) !== JSON.stringify(selectedCaseIds.value)) {
+      selectedCaseIds.value = ids;
+      return;
+    }
+    const groupId = props.groupId;
+    const queue = selected.value.filter(item => {
+      const entry = cache.value.get(item.case_id);
+      return !entry || entry.loading || entry.count !== item.summary.metrics[metric]?.count;
+    });
+    async function worker(): Promise<void> {
+      while (queue.length && !controller.signal.aborted) {
+        const row = queue.shift()!;
+        const entry = {
+          durations: [] as number[],
+          count: row.summary.metrics[metric]?.count,
+          loading: true,
+          error: false
+        };
+        cache.value.set(row.case_id, entry);
+        try {
+          const values: number[] = [];
+          let page = 1;
+          let result;
+          do {
+            result = await samples(groupId, page, { signal: controller.signal }, row.case_id, 100);
+            if (controller.signal.aborted) return;
+            for (const item of result.items) {
+              const time = (item.curl as Record<string, unknown> | undefined)?.[metric];
+              if (
+                item.case_id === row.case_id &&
+                item.status === 'success' &&
+                typeof time === 'number' &&
+                Number.isFinite(time) &&
+                time >= 0
+              )
+                values.push(time);
+            }
+            page += 1;
+          } while (result.items.length && result.page * result.page_size < result.total);
+          cache.value.set(row.case_id, { ...entry, durations: values.sort((a, b) => a - b), loading: false });
+        } catch {
+          if (!controller.signal.aborted) cache.value.set(row.case_id, { ...entry, loading: false, error: true });
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(3, queue.length) }, worker));
   },
   { immediate: true }
 );
 
 function cdfOptions(): ECOption {
-  const times = durations.value;
-  const max = scaleLimit(times.at(-1) ?? 0) * 1.02;
-  const points = times.length
-    ? [
-        [0, 0],
-        ...times.flatMap((time, index) => (time === times[index + 1] ? [] : [[time, (index + 1) / times.length]])),
-        [max, 1]
-      ]
-    : [];
+  const max =
+    scaleLimit(Math.max(0, ...selected.value.map(item => cache.value.get(item.case_id)?.durations.at(-1) ?? 0))) * 1.02;
   const splitLine = { show: true, lineStyle: { color: '#fff' } };
   const axisLine = { show: false };
   const axisTick = { show: false };
@@ -144,10 +194,14 @@ function cdfOptions(): ECOption {
       trigger: 'axis',
       confine: true,
       formatter: params => {
-        const point = (Array.isArray(params) ? params[0] : params)?.value;
-        return Array.isArray(point)
-          ? `${Number(point[0]).toFixed(3)} ms<br />累计概率 ${Number(point[1]).toFixed(3)}`
-          : '';
+        return (Array.isArray(params) ? params : [params])
+          .map(item => {
+            const point = item.value;
+            return Array.isArray(point)
+              ? `${escape(String(item.seriesName))}<br />${Number(point[0]).toFixed(3)} ms · 累计概率 ${Number(point[1]).toFixed(3)}`
+              : '';
+          })
+          .join('<br />');
       }
     },
     xAxis: {
@@ -166,7 +220,7 @@ function cdfOptions(): ECOption {
     yAxis: {
       type: 'value',
       min: 0,
-      max: 1.05,
+      max: 1,
       interval: 0.2,
       name: 'Probability',
       nameLocation: 'middle',
@@ -177,22 +231,44 @@ function cdfOptions(): ECOption {
       axisTick,
       splitLine
     },
-    series: [{ type: 'line', data: points, step: 'end', showSymbol: false, lineStyle: { color: '#4c72b0', width: 2 } }]
+    series: selected.value.map(row => {
+      const times = cache.value.get(row.case_id)?.durations ?? [];
+      const points = times.length
+        ? [
+            [0, 0],
+            ...times.flatMap((time, index) => (time === times[index + 1] ? [] : [[time, (index + 1) / times.length]])),
+            [max, 1]
+          ]
+        : [];
+      return {
+        id: row.case_id,
+        name: `${cdfLabel(row)} (n=${times.length})`,
+        type: 'line',
+        data: points,
+        step: 'end',
+        showSymbol: false,
+        lineStyle: {
+          color: colors[colorIndex(row.case_id) % colors.length],
+          width: 2,
+          type: colorIndex(row.case_id) % 2 ? 'dashed' : 'solid'
+        }
+      };
+    })
   };
 }
 const { domRef, updateOptions } = useEcharts(cdfOptions);
-watch(durations, () => void updateOptions(cdfOptions));
+watch([cache, selectedCaseIds], () => void updateOptions(cdfOptions), { deep: true });
 </script>
 
 <template>
   <section data-testid="pqc-benchmark-comparison">
-    <NEmpty v-if="!selected" description="当前筛选条件下没有实验组合" />
+    <NEmpty v-if="!rows.length" description="当前筛选条件下没有实验组合" />
     <div v-else class="tls-charts">
       <section class="heatmaps" aria-label="TLS 握手耗时热力图">
         <header class="chart-header">
           <div>
             <h3>TLS 握手耗时热力图</h3>
-            <p>共用色阶（ms） · 点击格子切换 CDF</p>
+            <p>共用色阶（ms） · 点击格子添加 CDF 曲线</p>
           </div>
           <NRadioGroup v-model:value="percentile" size="small" aria-label="握手耗时分位数">
             <NRadioButton value="p50">P50</NRadioButton>
@@ -203,7 +279,8 @@ watch(durations, () => void updateOptions(cdfOptions));
           <figure v-for="panel in panels" :key="panel.key">
             <figcaption>
               <strong>{{ signature(panel.item) }}</strong>
-              <small>{{ kem(panel.item) }} · {{ panel.item.topology }}</small>
+              <strong>{{ kem(panel.item) }}</strong>
+              <small>{{ panel.item.topology }}</small>
             </figcaption>
             <div class="heatmap-plot">
               <span v-if="numericAxes" class="delay-axis">Delay</span>
@@ -222,7 +299,7 @@ watch(durations, () => void updateOptions(cdfOptions));
                             :style="{ backgroundColor: cellColor(item) }"
                             :title="cellLabel(item)"
                             :aria-label="cellLabel(item)"
-                            :aria-pressed="selected.case_id === item.case_id"
+                            :aria-pressed="selectedCaseIds.includes(item.case_id)"
                             :data-case-id="item.case_id"
                             @click="selectCase(item.case_id)"
                           >
@@ -260,21 +337,49 @@ watch(durations, () => void updateOptions(cdfOptions));
       <section ref="cdfPanel" class="cdf-panel" data-testid="pqc-tls-cdf">
         <header class="chart-header">
           <div>
-            <h3>{{ signature(selected) }} / {{ kem(selected) }}</h3>
+            <h3>TLS 握手耗时 CDF</h3>
             <p>TLS 1.3 握手耗时累计分布（CDF）</p>
-            <p>{{ networkLabel(selected) }} · {{ selected.topology }} · {{ durations.length }} 个有效成功样本</p>
+            <p>原始成功样本的经验累计分布 · 最多叠加 8 个配置</p>
           </div>
         </header>
+        <NSelect
+          :value="selectedCaseIds"
+          multiple
+          clearable
+          filterable
+          :max-tag-count="2"
+          aria-label="CDF 比较配置"
+          placeholder="选择需要比较的配置"
+          :options="rows.map(item => ({ value: item.case_id, label: cdfLabel(item) }))"
+          @update:value="updateSelection"
+        />
+        <p v-if="selectionNotice" role="status" class="chart-note">{{ selectionNotice }}</p>
+        <ul class="cdf-states">
+          <li v-for="item in selected" :key="item.case_id" :data-cdf-case="item.case_id">
+            <i
+              :style="{
+                borderColor: colors[colorIndex(item.case_id) % colors.length],
+                borderTopStyle: colorIndex(item.case_id) % 2 ? 'dashed' : 'solid'
+              }"
+            />
+            <span>
+              {{ cdfLabel(item) }} · {{ cache.get(item.case_id)?.durations.length ?? 0 }} 个有效成功样本
+              <span v-if="(cache.get(item.case_id)?.durations.length ?? 0) < 20">· 小样本</span>
+            </span>
+            <span v-if="cache.get(item.case_id)?.loading">读取中…</span>
+            <NButton v-else-if="cache.get(item.case_id)?.error" size="tiny" @click="retryCase(item.case_id)">
+              读取失败，重试
+            </NButton>
+            <NButton size="tiny" @click="emit('details', item.case_id)">查看逐轮数据</NButton>
+          </li>
+        </ul>
         <div class="cdf-content" :aria-busy="loading">
-          <div v-show="durations.length" ref="domRef" class="cdf-chart" role="img" aria-label="握手耗时累计分布图" />
+          <div v-show="hasData" ref="domRef" class="cdf-chart" role="img" aria-label="握手耗时累计分布图" />
           <p v-if="loading">正在读取逐轮样本…</p>
-          <div v-else-if="error">
-            <p>读取握手样本失败。</p>
-            <NButton size="small" @click="retry += 1">重试</NButton>
-          </div>
-          <p v-else-if="!durations.length">此组合暂无有效的成功握手样本。</p>
+          <p v-else-if="!hasData">
+            {{ selected.length ? '所选组合暂无有效的成功握手样本。' : '选择配置后展示 CDF 曲线。' }}
+          </p>
         </div>
-        <NButton size="small" @click="emit('details', selected.case_id)">查看逐轮数据</NButton>
       </section>
     </div>
   </section>
@@ -419,6 +524,29 @@ tbody th {
   min-height: 300px;
   margin-bottom: 8px;
   text-align: center;
+}
+.cdf-states {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+  font-size: 12px;
+}
+.cdf-states li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.cdf-states i {
+  width: 18px;
+  border-top: 2px solid;
+  flex-shrink: 0;
+}
+.cdf-states li > span:first-of-type {
+  flex: 1;
+  min-width: 0;
 }
 .cdf-chart {
   width: 100%;

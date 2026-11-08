@@ -45,5 +45,14 @@ export function stageValue(row: Case, key: string, percentile: 'p50' | 'p95'): n
 }
 export const stageNetworkKey = (row: Case): string =>
   JSON.stringify([row.network_profile_id, row.network_profile, row.topology]);
-export const stageLabel = (row: Case): string =>
-  `${row.signature_label ?? row.tls_authentication_id} / ${row.kem_label ?? row.key_establishment_id} · ${row.network_profile_id} · ${row.topology}`;
+const NETWORK_LABELS: Record<string, string> = {
+  local: '本地网络',
+  delay20: '附加延迟（20 ms/方向）',
+  limited: '受限网络'
+};
+export const stageNetworkLabel = (row: Case): string =>
+  NETWORK_LABELS[row.network_profile_id] ?? row.network_profile_id;
+export function stageLabel(row: Case, includeNetwork = false): string {
+  const algorithms = `${row.signature_label ?? row.tls_authentication_id} / ${row.kem_label ?? row.key_establishment_id}`;
+  return includeNetwork ? `${algorithms} · ${stageNetworkLabel(row)}` : algorithms;
+}

@@ -4,6 +4,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { normalizeControl } from '../../web/src/service/pqc/generated/boundary.ts';
+import { stageNetworkLabel } from '../../web/src/service/pqc/stage-analysis.ts';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const require = createRequire(path.join(root, 'web/package.json'));
 const binding = JSON.parse(await readFile(path.join(root, '.plan/repo_binding.local.json'), 'utf8'));
@@ -13,7 +14,7 @@ const { chromium, expect } = require('@playwright/test');
 const live = JSON.parse(await readFile(path.join(root, '.runtime/results-cpu-live.json'), 'utf8'));
 if (!live.passed && process.env.PQC_CPU_ALLOW_PARTIAL !== '1') throw new Error('Real API CPU validation must finish first');
 const actor = JSON.parse(await readFile(path.join(binding.runtime_data_root, 'tls-payments/application-p10-main/actor.json'), 'utf8'));
-const output = path.join(root, '.runtime/results-cpu-live-browser');
+const output = path.join(root, process.env.PQC_CPU_BROWSER_OUTPUT ?? '.runtime/results-cpu-live-browser');
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true, args: ['--no-proxy-server'], env: { ...process.env, LD_LIBRARY_PATH: path.join(stage, 'browser-libs/usr/lib/x86_64-linux-gnu'), FONTCONFIG_FILE: path.join(stage, 'browser-fonts/fonts.conf') } });
 const errors = [];
@@ -35,6 +36,9 @@ try {
     await expect(page.getByTestId('pqc-benchmark-comparison')).toBeVisible({ timeout: 30000 });
     await page.locator('.n-tabs-tab').filter({ hasText: '阶段分析' }).click();
     const stages = page.getByRole('region', { name: '阶段分析', exact: true });
+    await expect(stages).not.toContainText(/namespaces|loopback-v1/i);
+    await expect(stages.locator('.network-select')).toContainText('本地网络');
+    await expect(stages.locator('.case-select')).not.toContainText('本地网络');
     await expect(stages.locator('.stage-column-chart canvas')).toHaveCount(3);
     await expect(stages.locator('.empty-chart:visible')).toHaveCount(0);
     await expect(stages.locator('.stage-table tbody tr')).toHaveCount(1);
@@ -46,7 +50,7 @@ try {
       const currentCase = detail.cases.find(item => item.network_profile_id === network);
       if (network !== 'local') {
         await stages.locator('.network-select').click();
-        await page.locator('.n-base-select-option').filter({ hasText: `${network} · ${currentCase.topology}` }).click();
+        await page.locator('.n-base-select-option').filter({ hasText: stageNetworkLabel(currentCase) }).click();
       }
       await expect(stages.locator('.stage-table')).not.toContainText('未采集');
       for (const percentile of ['p50', 'p95', 'p50']) {
@@ -61,7 +65,7 @@ try {
     if (group.network_profiles.length > 1) {
       const localCase = detail.cases.find(item => item.network_profile_id === 'local');
       await stages.locator('.network-select').click();
-      await page.locator('.n-base-select-option').filter({ hasText: `local · ${localCase.topology}` }).click();
+      await page.locator('.n-base-select-option').filter({ hasText: stageNetworkLabel(localCase) }).click();
       await expect(stages.locator('.stage-table tbody tr')).toHaveCount(1);
       await expect.poll(async () => {
         const cell = await stages.locator('.stage-table tbody tr td').nth(1).textContent();
@@ -80,6 +84,6 @@ try {
     verified.push({ group_id: group.group_id, backend: group.backend, mode: group.mode, cpu_cells: values.slice(1, 6), checked_networks: checkedNetworks });
   }
   if (errors.length) throw new Error(errors.join('\n'));
-  await writeFile(path.join(output, 'result.json'), JSON.stringify({ passed: true, real_api: true, synthetic_render_data: false, groups: verified, page_errors: errors }, null, 2) + '\n');
+  await writeFile(path.join(output, 'result.json'), JSON.stringify({ passed: true, real_api: true, synthetic_render_data: false, stage_labels_without_topology: true, groups: verified, page_errors: errors }, null, 2) + '\n');
   console.log(JSON.stringify({ passed: true, real_groups: verified.length, screenshots: verified.length * 2, page_errors: errors }));
 } finally { await browser.close(); }

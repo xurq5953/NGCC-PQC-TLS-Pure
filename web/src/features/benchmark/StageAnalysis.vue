@@ -8,6 +8,7 @@ import {
   NETWORK_STAGES,
   stageLabel,
   stageNetworkKey,
+  stageNetworkLabel,
   stageValue
 } from '@/service/pqc/stage-analysis';
 import StageColumnChart from './StageColumnChart.vue';
@@ -18,10 +19,7 @@ const checked = ref<string[]>([]);
 const notice = ref('');
 const networkOptions = computed(() => [
   ...new Map(
-    props.rows.map(row => [
-      stageNetworkKey(row),
-      { value: stageNetworkKey(row), label: `${row.network_profile_id} · ${row.topology}` }
-    ])
+    props.rows.map(row => [stageNetworkKey(row), { value: stageNetworkKey(row), label: stageNetworkLabel(row) }])
   ).values(),
   { value: 'all', label: '全部网络（直接归因不成立）' }
 ]);
@@ -52,7 +50,7 @@ watch(available, (rows, previous) => {
   else checked.value = valid;
 });
 const hybrid = computed(() => available.value.some(row => row.summary.tls_crypto_cpu?.kem_scope === 'hybrid_combined'));
-const kemMetrics = computed(() => hybrid.value ? HYBRID_CPU : KEM_CPU);
+const kemMetrics = computed(() => (hybrid.value ? HYBRID_CPU : KEM_CPU));
 const metrics = computed(() => [...kemMetrics.value, ...SIGN_CPU, ...NETWORK_STAGES]);
 function display(row: Case, key: string): string {
   const value = stageValue(row, key, percentile.value);
@@ -95,7 +93,7 @@ function display(row: Case, key: string): string {
         :max-tag-count="1"
         aria-label="阶段比较配置"
         placeholder="比较配置（最多 6 个）"
-        :options="available.map(row => ({ value: row.case_id, label: stageLabel(row) }))"
+        :options="available.map(row => ({ value: row.case_id, label: stageLabel(row, network === 'all') }))"
         class="case-select"
         @update:value="choose"
       />
@@ -113,7 +111,11 @@ function display(row: Case, key: string): string {
           :percentile="percentile"
           cpu
           :title="hybrid ? '混合密钥建立 CPU' : 'KEM 计算'"
-          :subtitle="hybrid ? '组合 CPU：PQC + 经典部分；未将组合总时间标作纯 KEM' : '握手临时密钥 · 客户端 KeyGen / 服务端 Encaps / 客户端 Decaps'"
+          :subtitle="
+            hybrid
+              ? '组合 CPU：PQC + 经典部分；未将组合总时间标作纯 KEM'
+              : '握手临时密钥 · 客户端 KeyGen / 服务端 Encaps / 客户端 Decaps'
+          "
         />
         <StageColumnChart
           :rows="selected"
@@ -127,7 +129,7 @@ function display(row: Case, key: string): string {
       <div class="config-map">
         <div v-for="(row, index) in selected" :key="row.case_id">
           <b>{{ String(index + 1).padStart(2, '0') }}</b>
-          <span>{{ stageLabel(row) }}</span>
+          <span>{{ stageLabel(row, network === 'all') }}</span>
         </div>
       </div>
       <h3 class="section-title">协议与网络阶段耗时</h3>
@@ -159,7 +161,7 @@ function display(row: Case, key: string): string {
         </thead>
         <tbody>
           <tr v-for="row in available" :key="row.case_id">
-            <td>{{ stageLabel(row) }}</td>
+            <td>{{ stageLabel(row, network === 'all') }}</td>
             <td
               v-for="metric in metrics"
               :key="metric.key"

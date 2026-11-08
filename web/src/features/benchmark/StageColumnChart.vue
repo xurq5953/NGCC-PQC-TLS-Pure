@@ -41,30 +41,19 @@ function options(): ECOption {
         const points = Array.isArray(params) ? params : [params];
         const row = props.rows[points[0]?.dataIndex ?? -1];
         if (!row) return '';
-        const percentile = props.percentile === 'p50' ? '50%' : '95%';
-        const smallSample = props.metrics.some(
-          metric =>
-            stageValue(row, metric.key, props.percentile) !== null && row.summary.metrics[metric.key]?.small_sample
-        );
         return [
           `<div style="font-weight:600;margin-bottom:4px">${escape(stageLabel(row))}</div>`,
-          `<div style="margin-bottom:6px">${props.percentile.toUpperCase()}：至少 ${percentile} 的有效采样耗时不超过对应数值。</div>`,
+          `<div style="margin-bottom:6px">${props.cpu ? 'CPU 耗时' : '阶段耗时'} · ${props.percentile.toUpperCase()}</div>`,
           ...props.metrics.map(metric => {
             const raw = stageValue(row, metric.key, props.percentile);
             const stats = row.summary.metrics[metric.key];
             const value =
               raw === null
                 ? '未采集'
-                : `${(raw / divisor.value).toLocaleString('zh-CN', { maximumFractionDigits: 3 })} ${unit.value === 'µs' ? '微秒' : '毫秒'}`;
+                : `${(raw / divisor.value).toLocaleString('zh-CN', { maximumFractionDigits: 3 })} ${unit.value}`;
             const count = raw === null ? '暂无有效采样' : `有效采样：${stats?.count ?? 0} 次`;
             return `<div style="margin-bottom:6px">${escape(metric.label)}：<strong>${escape(value)}</strong><br />${escape(count)}</div>`;
-          }),
-          `<div>${props.cpu ? '计时范围：算法计算及接口调用的 CPU 耗时。' : '计时范围：包含等待在内的实际经过时间。'}</div>`,
-          ...(smallSample
-            ? [
-                '<div style="margin-top:4px">采样提示：部分指标不足 20 次有效采样，结果可能波动，可增加实验重复次数。</div>'
-              ]
-            : [])
+          })
         ].join('');
       }
     },

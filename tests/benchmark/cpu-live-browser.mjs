@@ -23,7 +23,7 @@ async function hoverStageTooltip(page, chart) {
   await chart.scrollIntoViewIfNeeded();
   const box = await chart.boundingBox();
   await page.mouse.move(box.x + box.width / 2 + 19, box.y + box.height / 2);
-  const tooltip = chart.getByText(/^计时范围：/).locator('..');
+  const tooltip = chart.getByText(/^(CPU 耗时|阶段耗时) · P(50|95)$/).locator('..');
   await expect(tooltip).toBeVisible();
   return tooltip;
 }
@@ -71,10 +71,10 @@ try {
         if (network === 'local' && percentileIndex < 2) {
           for (let chartIndex = 0; chartIndex < 3; chartIndex++) {
             const tooltip = await hoverStageTooltip(page, stages.locator('.stage-column-chart').nth(chartIndex));
-            await expect(tooltip).toContainText(percentile.toUpperCase() + '：至少 ' + (percentile === 'p50' ? '50%' : '95%'));
+            await expect(tooltip).toContainText((chartIndex < 2 ? 'CPU 耗时' : '阶段耗时') + ' · ' + percentile.toUpperCase());
             await expect(tooltip).toContainText('有效采样：2 次');
-            await expect(tooltip).toContainText('不足 20 次有效采样');
-            await expect(tooltip).toContainText(/微秒|毫秒/);
+            await expect(tooltip).toContainText(/µs|ms/);
+            await expect(tooltip).not.toContainText(/至少|采样提示|计时范围|微秒|毫秒|结果可能波动/);
             await expect(tooltip).not.toContainText(/evp_operation_boundary|eal_operation_boundary|CLOCK_THREAD_CPUTIME_ID|\bn=|小样本|\bclient\b|\bserver\b/);
             checkedTooltips.push({ chart: chartIndex, percentile, text: await tooltip.textContent() });
             if (!verified.length && chartIndex === 0) await tooltip.screenshot({ path: path.join(output, `tooltip-${percentile}-1366.png`) });

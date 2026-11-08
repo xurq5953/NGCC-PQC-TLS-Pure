@@ -1,0 +1,94 @@
+[
+  {
+    "path": "docs/benchmark/results-stage-columns/browser-after.json",
+    "sha256": "d0f36225b8dd79e9884e5a0d8ff480f799428b19561c56008d4653aa12d63dee"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/browser-before.json",
+    "sha256": "f598a7f594743208132a28dbb79d96f6098be367408ec2f5b16962e6e0636d94"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/cpu-poc.json",
+    "sha256": "7198fbb86feb42fa75f0014c76d7abadf09d71bfdfe819fc6742b2bf4a41795b"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/quality-gates.json",
+    "sha256": "8cea72a367aeb57d872c46d2bb202fd2b4900ce39cde2d7fdd8482cc4efe7c63"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/README.md",
+    "sha256": "0e47a8a7d4a58ba60baa86999bb17402a1f7f47bdb9e74fb520a52f43cc8a2f2"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/after/details-1440.png",
+    "sha256": "4291150902369a5d121655d254295b4531e204d20f30f4f9206dce474f3628cf"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/after/details-375.png",
+    "sha256": "fd98aa290d2b43401c5aa43e68b83e4017e859ac36c1d2a502844bfb7d408afc"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/after/details-768.png",
+    "sha256": "078f72a52d7240b9559c4faa6b7c98f19d3afcdf33a8546fff0ead5f48060b31"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/after/overall-1440.png",
+    "sha256": "e249789a973dc08d56dd7ba5ca12d58047330d6f9c9560300a7df7620515b146"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/after/overall-375.png",
+    "sha256": "7ab6cf3751cbc111d7846321ca4f66d44422c669d8a615b3a88e86ad63ce5a6b"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/after/overall-768.png",
+    "sha256": "8e3bf14eaa07aeaab7814c303acd14b6770ad1695241207da0229e51e01349e5"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/after/stages-1440.png",
+    "sha256": "587c78a3f4e2f47785a2743e70ab4260d55917323580cab3981aeb7c562166e3"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/after/stages-375.png",
+    "sha256": "4a90a63a1f22a487d45fc8bd571f16e963fa3b8bc73832a94955984bb7362e70"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/after/stages-768.png",
+    "sha256": "9b6a4873985de499b11d265b3d7d08710eccbe6d95f7c2a374ee08fa46c73690"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/before/details-1440.png",
+    "sha256": "034a0ec43323253d1904faf0428b90a0cb08f95cb8e384eb1633ab1e63b2fd3f"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/before/details-375.png",
+    "sha256": "a39d29055cdf09c0ad320ed6da960b26146ae27d469487676fe1f644bcb75571"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/before/details-768.png",
+    "sha256": "27bf0f703e1483aaf700dfde886ee36f4367a41ed35e31de9e31cd1fda7d575a"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/before/overall-1440.png",
+    "sha256": "8b67b434ab4792828bb14d35c90831386d5cdfb2703dc516327b1b15245b6ca9"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/before/overall-375.png",
+    "sha256": "932962382143c99dbc5ed5704328ff45516161e0d3692ec84e0c767562c4f6ff"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/before/overall-768.png",
+    "sha256": "d400713e5fcc8d4600e76ad39b6b62b7143fcf5f77842e8594c246dc8d0f375a"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/before/stages-1440.png",
+    "sha256": "253670bc33791f7f15098e3334305e5668bbb506a32124ca54e35eaab1205f7b"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/before/stages-375.png",
+    "sha256": "f36264f769c2bbe7c42158fe2ae839dfa4b762a5db60228b2cf502bcf6ea696d"
+  },
+  {
+    "path": "docs/benchmark/results-stage-columns/before/stages-768.png",
+    "sha256": "ff327c245baead2677e86103c7dcff5e24fe69a46496980b1f6be114701f4de3"
+  }
+]

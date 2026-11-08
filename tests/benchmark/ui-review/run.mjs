@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const fixture = fileURLToPath(new URL('./', import.meta.url));
@@ -18,7 +19,8 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= path.join(browserRoot, 'browsers');
 const { chromium, expect } = require('@playwright/test');
 const pure = process.env.VITE_PQC_PAYMENT_ENABLED === 'false';
 const tlsOnly = process.env.PQC_UI_TLS_RESULTS_ONLY === '1';
-const reviewFolder = tlsOnly ? 'tls-result-review' : pure ? 'ui-integration-review-pure' : 'ui-integration-review';
+const baseline = process.env.PQC_UI_BASELINE === '1';
+const reviewFolder = baseline ? 'results-review-before' : tlsOnly ? 'results-review-after' : pure ? 'ui-integration-review-pure' : 'ui-integration-review';
 const output = path.join(root, '.runtime', reviewFolder);
 await mkdir(output, { recursive: true });
 const server = await createServer({
@@ -29,7 +31,10 @@ const server = await createServer({
     { find: '@/locales', replacement: 'virtual:review-locales' },
     { find: '@', replacement: path.join(root, 'web/src') }
   ] },
-  plugins: [vue(), uno({ configFile: false, presets: [presetWind3()] }), {
+  plugins: [{ name: 'baseline-result-components', enforce: 'pre', load(id) {
+    const relative = path.relative(root, id.split('?')[0]);
+    if (baseline && !id.includes('?') && ['web/src/features/benchmark/BenchmarkPage.vue', 'web/src/features/benchmark/ExperimentProgress.vue', 'web/src/features/benchmark/StageAnalysis.vue', 'web/src/features/benchmark/TlsResultCharts.vue', 'web/src/service/pqc/experiment-store.ts'].includes(relative)) return execFileSync('git', ['show', `03445ce:${relative}`], { cwd: root, encoding: 'utf8' });
+  } }, vue(), uno({ configFile: false, presets: [presetWind3()] }), {
     name: 'review-only-dependencies',
     resolveId(id) {
       if (id === 'virtual:review-theme') return '\0review-theme';
@@ -67,61 +72,88 @@ try {
     await expect(page.locator('.n-spin-body:visible')).toHaveCount(0);
     // Naive UI updates its tab wrapper height after the transition callback.
     await page.waitForTimeout(350);
-    return page.screenshot({ path: path.join(output, `${name}.png`), fullPage: true, animations: 'disabled' });
+    // The workspace is a fixed scrolling surface; expand it only for the capture.
+    const saved = await page.evaluate(() => {
+      const root = document.querySelector('.tls-design');
+      if (!root) return null;
+      const style = root.getAttribute('style');
+      root.scrollTop = 0;
+      root.style.position = 'relative';
+      root.style.overflow = 'visible';
+      window.scrollTo(0, 0);
+      return style;
+    });
+    const screenshot = await page.screenshot({ path: path.join(output, `${name}.png`), fullPage: true, animations: 'disabled' });
+    await page.evaluate(saved => {
+      const root = document.querySelector('.tls-design');
+      if (root) saved === null ? root.removeAttribute('style') : root.setAttribute('style', saved);
+      window.scrollTo(0, 0);
+    }, saved);
+    return screenshot;
   };
   const noOverflow = async () => expect.poll(() => page.evaluate(() => { const root=document.querySelector('.tls-design')??document.documentElement; return root.scrollWidth<=root.clientWidth; })).toBe(true);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`${origin}/pqc/dashboard/cockpit?group_id=33333333-3333-4333-8333-333333333333`);
   await expect(page.locator('.heatmap-cell')).toHaveCount(12);
-  await page.locator('[data-case-id="tls-3-2"]').click();
+  await expect(page.locator('.n-tabs-tab')).toHaveText(['图表比较', '阶段分析', '详细数据']);
   const cdf = page.getByTestId('pqc-tls-cdf');
-  await expect(cdf.getByRole('heading')).toHaveText('ML-DSA-87 / X25519MLKEM768');
+  const stages = page.getByRole('region', { name: '阶段分析', exact: true });
+  const viewports = [1440, 1366, 1024, 768, 375];
+  const captureTabs = async prefix => {
+    for (const width of viewports) {
+      await page.setViewportSize({ width, height: 1000 });
+      for (const [name, key] of [['图表比较', 'overall'], ['阶段分析', 'stages'], ['详细数据', 'details']]) {
+        await page.locator('.n-tabs-tab').filter({ hasText: name }).click();
+        await noOverflow();
+        if ([1440, 768, 375].includes(width)) await shot(`${prefix}${key}-${width}`);
+      }
+    }
+  };
+  if (baseline) {
+    await captureTabs('');
+  } else {
+  await page.locator('[data-case-id="tls-3-2"]').click();
+  await expect(cdf.locator('[data-cdf-case]')).toHaveCount(2);
+  await expect(cdf.getByRole('heading')).toHaveText('TLS 握手耗时 CDF');
   await expect(cdf).toContainText('50 ms 延迟 · 1% 丢包');
   await expect(cdf).toContainText('5 个有效成功样本');
   await expect(cdf.locator('canvas').first()).toBeVisible();
-  await noOverflow();
-  await shot('tls-results-desktop');
-  await page.getByText('阶段分析', { exact: true }).click();
-  const stages = page.getByRole('region', { name: '阶段分析', exact: true });
-  const chart = stages.getByRole('region', { name: /算法阶段对比/ });
-  await expect(stages.getByRole('heading', { name: 'P50 耗时与占比' })).toBeVisible();
-  await expect(chart.locator('thead strong')).toHaveCount(3);
-  await expect(chart.locator('tbody tr.total td').first()).toContainText('10 ms');
-  await stages.screenshot({ path: path.join(output, 'stage-analysis-preview.png'), animations: 'disabled' });
+  // Same sizes and data as baseline; details layout is preserved.
+  await captureTabs('');
+  await page.locator('.n-tabs-tab').filter({ hasText: '图表比较' }).click();
+  for (const count of [1, 2, 4, 8]) {
+    await page.reload();
+    await expect(page.locator('.heatmap-cell')).toHaveCount(12);
+    for (let i = 1; i < count; i++) await page.locator(`[data-case-id="tls-${Math.floor(i / 3)}-${i % 3}"]`).click();
+    await expect(cdf.locator('[data-cdf-case]')).toHaveCount(count);
+    await expect(cdf.locator('.cdf-content')).toHaveAttribute('aria-busy', 'false');
+    await expect(cdf.locator('canvas').first()).toBeVisible();
+  }
+  // The progress number and the actual fill geometry must agree at all six points.
+  for (const percent of [0, 1, 25, 50, 99, 100]) {
+    await page.evaluate(async percent => { window.__reviewProgress = percent; await window.__reviewStore.openGroup('33333333-3333-4333-8333-333333333333'); }, percent);
+    const track = page.getByRole('progressbar', { name: '实验进度' });
+    await expect(track).toHaveAttribute('aria-valuenow', String(percent));
+    await expect.poll(() => track.evaluate(el => {
+      const fraction = el.firstElementChild.getBoundingClientRect().width / el.getBoundingClientRect().width;
+      return Math.abs(fraction * 100 - Number(el.getAttribute('aria-valuenow')));
+    })).toBeLessThanOrEqual(1);
+    assert.equal(await track.evaluate(el => el.getBoundingClientRect().height), 8);
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.locator('.n-tabs-tab').filter({ hasText: '阶段分析' }).click();
+  await expect(stages.locator('.stage-column-chart')).toHaveCount(3);
+  await expect(stages.locator('.config-map > div')).toHaveCount(4);
+  await expect(stages.locator('.stage-table tbody tr')).toHaveCount(4);
+  await expect(stages).toContainText('未采集');
+  const callsBeforePercentile = await page.evaluate(() => window.__reviewCalls.filter(call => call.method === 'post').length);
   await stages.getByText('P95', { exact: true }).click();
-  await expect(chart.locator('tbody tr.total td').first()).toContainText('20 ms');
-  await stages.getByRole('button', { name: '选择组合', exact: true }).click();
-  await stages.getByRole('button', { name: '全选', exact: true }).click();
-  await expect(chart.locator('thead strong')).toHaveCount(12);
-  await stages.getByRole('button', { name: '收起选择', exact: true }).click();
-  await expect(stages).toContainText('传输阶段');
-  await noOverflow();
-  await shot('tls-stages-desktop');
-  await page.setViewportSize({ width: 390, height: 844 });
-  await stages.getByRole('button', { name: '向右查看组合' }).click();
-  await expect.poll(() => chart.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
-  await noOverflow();
-  await shot('tls-stages-mobile');
-  await stages.getByRole('button', { name: '选择组合', exact: true }).click();
-  await stages.getByRole('button', { name: '清空', exact: true }).click();
-  await expect(stages.getByText('勾选上方组合开始对比')).toBeVisible();
-  await stages.getByRole('checkbox').nth(1).check();
-  await expect(chart.locator('thead strong')).toHaveCount(1);
-  await expect(chart.locator('tbody tr.total td')).toContainText('传输阶段');
-  await page.getByText('图表比较', { exact: true }).click();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('[data-case-id="tls-2-1"]').click();
-  await expect(cdf.getByRole('heading')).toHaveText('ML-DSA-65 / X25519MLKEM768');
-  await expect(cdf.getByRole('heading')).toBeInViewport();
-  await expect.poll(async () => {
-    const headingBox = await cdf.getByRole('heading').boundingBox();
-    const navigationBox = await page.getByRole('navigation', { name: '实验工作区导航' }).boundingBox();
-    return headingBox.y >= navigationBox.y + navigationBox.height;
-  }).toBe(true);
-  await expect(cdf).toContainText('5 个有效成功样本');
-  await noOverflow();
-  await shot('tls-results-mobile');
-  await cdf.getByRole('button', { name: '查看逐轮数据' }).click();
+  await expect(stages.getByRole('heading', { name: '阶段指标明细 · P95' })).toBeVisible();
+  assert.equal(await page.evaluate(() => window.__reviewCalls.filter(call => call.method === 'post').length), callsBeforePercentile);
+  const signatures = await page.getByTestId('pqc-benchmark-comparison').locator('figcaption').evaluateAll(captions => captions.map(caption => [...caption.querySelectorAll('strong')].map(el => ({ size: getComputedStyle(el).fontSize, weight: getComputedStyle(el).fontWeight }))));
+  for (const pair of signatures) assert.deepEqual(pair[0], pair[1]);
+  await page.locator('.n-tabs-tab').filter({ hasText: '图表比较' }).click();
+  await cdf.locator('[data-cdf-case]').first().getByRole('button', { name: '查看逐轮数据' }).click();
   await expect(page.getByTestId('pqc-sample-details').locator('tbody tr')).toHaveCount(6);
   if (!tlsOnly) {
     await page.goto(`${origin}${pure ? '/pqc/benchmark' : '/pqc/payment/workbench'}`);
@@ -287,8 +319,9 @@ try {
     await page.setViewportSize({ width: 1440, height: 900 });
     await shot('settings-dark-desktop');
   }
+  }
   assert.equal(errors.length, 0, errors.join('\n'));
-  const result = { passed: true, viewports: [1440, 1280, 1024, 390], real_routes: true, synthetic_data: true, simulated_creates: tlsOnly ? 0 : 1, live_api_calls: 0, console_errors: errors };
+  const result = { passed: true, baseline, viewports: [1440, 1366, 1024, 768, 375], real_routes: true, synthetic_data: true, simulated_creates: tlsOnly ? 0 : 1, live_api_calls: 0, console_errors: errors };
   await writeFile(path.join(output, 'result.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result));
 } finally {

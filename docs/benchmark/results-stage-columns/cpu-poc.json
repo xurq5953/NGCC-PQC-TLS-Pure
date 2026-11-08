@@ -1,0 +1,573 @@
+{
+  "passed": true,
+  "isolated": true,
+  "business_api_calls": 0,
+  "clock": "CLOCK_THREAD_CPUTIME_ID",
+  "scope": "evp_operation_boundary",
+  "timer_overhead": {
+    "count": 10000,
+    "empty_bracket_p50_ns": 100,
+    "empty_bracket_p95_ns": 100
+  },
+  "metrics": [
+    "kem_keygen_cpu_ns",
+    "kem_encaps_cpu_ns",
+    "kem_decaps_cpu_ns",
+    "tls_certverify_sign_cpu_ns",
+    "tls_certverify_verify_cpu_ns"
+  ],
+  "results": [
+    {
+      "profile": {
+        "id": "bench-ref-s0-k0-v0",
+        "key_establishment_id": "ke-nist-mlkem512",
+        "tls_authentication_id": "auth-nist-mldsa44",
+        "tls_backend_id": "oqs-reference",
+        "tls_backend_version": "3.5.9",
+        "tls_mode": "pure_pqc",
+        "classical_group": null,
+        "reference": true,
+        "ngcc": false,
+        "uses_iccs": false,
+        "experimental_signature": false,
+        "port": 28000,
+        "server_name": "localhost",
+        "expected_group": "MLKEM512",
+        "group_code_point": 512,
+        "group_aliases": [
+          "MLKEM512",
+          "0x0200"
+        ],
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "signature_scheme": "mldsa44",
+        "signature_code_point": 2308,
+        "signature_implementation": {
+          "implementation_source": "native",
+          "implementation_version": "OpenSSL 3.5.9 29 Sep 2026"
+        },
+        "kem_implementation": {
+          "implementation_source": "native",
+          "implementation_version": "OpenSSL 3.5.9 29 Sep 2026"
+        }
+      },
+      "connections": [
+        {
+          "schema_version": "tls-crypto-cpu-v1",
+          "source": "instrumented_tls_handshake",
+          "clock": "CLOCK_THREAD_CPUTIME_ID",
+          "scope": "evp_operation_boundary",
+          "trace_status": "verified",
+          "handshake_trace_id": "de118bb42a6614f662f0c6cb6725c84ed646a4b225813c6f133c96d458b68fde",
+          "identity": {
+            "group_id": "isolated-poc",
+            "case_id": "bench-ref-s0-k0-v0",
+            "repeat_index": 1,
+            "request_id": "58a4ab5a-0447-49b1-9c5d-3d829f6f7b85"
+          },
+          "backend": "oqs-reference",
+          "algorithms": {
+            "kem": "ke-nist-mlkem512",
+            "signature": "auth-nist-mldsa44",
+            "group": "MLKEM512"
+          },
+          "implementations": {
+            "kem": {
+              "implementation_source": "native",
+              "implementation_version": "OpenSSL 3.5.9 29 Sep 2026"
+            },
+            "signature": {
+              "implementation_source": "native",
+              "implementation_version": "OpenSSL 3.5.9 29 Sep 2026"
+            }
+          },
+          "client": {
+            "kem_keygen_cpu_ns": "41300",
+            "kem_decaps_cpu_ns": "24800",
+            "tls_certverify_verify_cpu_ns": "131500"
+          },
+          "server": {
+            "kem_encaps_cpu_ns": "14000",
+            "tls_certverify_sign_cpu_ns": "469400"
+          },
+          "operation_counts": {
+            "kem_keygen_cpu_ns": 1,
+            "kem_encaps_cpu_ns": 1,
+            "kem_decaps_cpu_ns": 1,
+            "tls_certverify_sign_cpu_ns": 1,
+            "tls_certverify_verify_cpu_ns": 1
+          },
+          "missing_reasons": {}
+        },
+        {
+          "schema_version": "tls-crypto-cpu-v1",
+          "source": "instrumented_tls_handshake",
+          "clock": "CLOCK_THREAD_CPUTIME_ID",
+          "scope": "evp_operation_boundary",
+          "trace_status": "verified",
+          "handshake_trace_id": "2858e1ad6ac97bcc3eea39556716baffacd97a2ff62972d520bf805302dba867",
+          "identity": {
+            "group_id": "isolated-poc",
+            "case_id": "bench-ref-s0-k0-v0",
+            "repeat_index": 2,
+            "request_id": "94e20a72-de2c-4136-ba3a-94422997d10d"
+          },
+          "backend": "oqs-reference",
+          "algorithms": {
+            "kem": "ke-nist-mlkem512",
+            "signature": "auth-nist-mldsa44",
+            "group": "MLKEM512"
+          },
+          "implementations": {
+            "kem": {
+              "implementation_source": "native",
+              "implementation_version": "OpenSSL 3.5.9 29 Sep 2026"
+            },
+            "signature": {
+              "implementation_source": "native",
+              "implementation_version": "OpenSSL 3.5.9 29 Sep 2026"
+            }
+          },
+          "client": {
+            "kem_keygen_cpu_ns": "67800",
+            "kem_decaps_cpu_ns": "31400",
+            "tls_certverify_verify_cpu_ns": "93700"
+          },
+          "server": {
+            "kem_encaps_cpu_ns": "52900",
+            "tls_certverify_sign_cpu_ns": "744700"
+          },
+          "operation_counts": {
+            "kem_keygen_cpu_ns": 1,
+            "kem_encaps_cpu_ns": 1,
+            "kem_decaps_cpu_ns": 1,
+            "tls_certverify_sign_cpu_ns": 1,
+            "tls_certverify_verify_cpu_ns": 1
+          },
+          "missing_reasons": {}
+        },
+        {
+          "schema_version": "tls-crypto-cpu-v1",
+          "source": "instrumented_tls_handshake",
+          "clock": "CLOCK_THREAD_CPUTIME_ID",
+          "scope": "evp_operation_boundary",
+          "trace_status": "verified",
+          "handshake_trace_id": "f1d186850da03a47da30ad661ca8745ae33074ba4c302b8719e01eecd13a1613",
+          "identity": {
+            "group_id": "isolated-poc",
+            "case_id": "bench-ref-s0-k0-v0",
+            "repeat_index": 3,
+            "request_id": "1deef123-2d77-463d-a171-89aca826d0f5"
+          },
+          "backend": "oqs-reference",
+          "algorithms": {
+            "kem": "ke-nist-mlkem512",
+            "signature": "auth-nist-mldsa44",
+            "group": "MLKEM512"
+          },
+          "implementations": {
+            "kem": {
+              "implementation_source": "native",
+              "implementation_version": "OpenSSL 3.5.9 29 Sep 2026"
+            },
+            "signature": {
+              "implementation_source": "native",
+              "implementation_version": "OpenSSL 3.5.9 29 Sep 2026"
+            }
+          },
+          "client": {
+            "kem_keygen_cpu_ns": "67900",
+            "kem_decaps_cpu_ns": "38600",
+            "tls_certverify_verify_cpu_ns": "96600"
+          },
+          "server": {
+            "kem_encaps_cpu_ns": "24200",
+            "tls_certverify_sign_cpu_ns": "760200"
+          },
+          "operation_counts": {
+            "kem_keygen_cpu_ns": 1,
+            "kem_encaps_cpu_ns": 1,
+            "kem_decaps_cpu_ns": 1,
+            "tls_certverify_sign_cpu_ns": 1,
+            "tls_certverify_verify_cpu_ns": 1
+          },
+          "missing_reasons": {}
+        },
+        {
+          "schema_version": "tls-crypto-cpu-v1",
+          "source": "instrumented_tls_handshake",
+          "clock": "CLOCK_THREAD_CPUTIME_ID",
+          "scope": "evp_operation_boundary",
+          "trace_status": "verified",
+          "handshake_trace_id": "612d48a8f72dfe09d2b08eccb7e8ca41ca1b4120377ca7ebc3b9dcb4c44d6204",
+          "identity": {
+            "group_id": "isolated-poc",
+            "case_id": "bench-ref-s0-k0-v0",
+            "repeat_index": 4,
+            "request_id": "2d5521fe-e4c6-4c99-a675-c49b18fca60e"
+          },
+          "backend": "oqs-reference",
+          "algorithms": {
+            "kem": "ke-nist-mlkem512",
+            "signature": "auth-nist-mldsa44",
+            "group": "MLKEM512"
+          },
+          "implementations": {
+            "kem": {
+              "implementation_source": "native",
+              "implementation_version": "OpenSSL 3.5.9 29 Sep 2026"
+            },
+            "signature": {
+              "implementation_source": "native",
+              "implementation_version": "OpenSSL 3.5.9 29 Sep 2026"
+            }
+          },
+          "client": {
+            "kem_keygen_cpu_ns": "39000",
+            "kem_decaps_cpu_ns": "24500",
+            "tls_certverify_verify_cpu_ns": "94500"
+          },
+          "server": {
+            "kem_encaps_cpu_ns": "16300",
+            "tls_certverify_sign_cpu_ns": "458800"
+          },
+          "operation_counts": {
+            "kem_keygen_cpu_ns": 1,
+            "kem_encaps_cpu_ns": 1,
+            "kem_decaps_cpu_ns": 1,
+            "tls_certverify_sign_cpu_ns": 1,
+            "tls_certverify_verify_cpu_ns": 1
+          },
+          "missing_reasons": {}
+        },
+        {
+          "schema_version": "tls-crypto-cpu-v1",
+          "source": "instrumented_tls_handshake",
+          "clock": "CLOCK_THREAD_CPUTIME_ID",
+          "scope": "evp_operation_boundary",
+          "trace_status": "verified",
+          "handshake_trace_id": "85308ddc81bcdc9cda64b18e318a579f9ac53caaadd922040ed560819d131277",
+          "identity": {
+            "group_id": "isolated-poc",
+            "case_id": "bench-ref-s0-k0-v0",
+            "repeat_index": 6,
+            "request_id": "4abc5a5e-f598-4fed-9ed8-4e42efd90f2f"
+          },
+          "backend": "oqs-reference",
+          "algorithms": {
+            "kem": "ke-nist-mlkem512",
+            "signature": "auth-nist-mldsa44",
+            "group": "MLKEM512"
+          },
+          "implementations": {
+            "kem": {
+              "implementation_source": "native",
+              "implementation_version": "OpenSSL 3.5.9 29 Sep 2026"
+            },
+            "signature": {
+              "implementation_source": "native",
+              "implementation_version": "OpenSSL 3.5.9 29 Sep 2026"
+            }
+          },
+          "client": {
+            "kem_keygen_cpu_ns": "39000",
+            "kem_decaps_cpu_ns": "24200",
+            "tls_certverify_verify_cpu_ns": "93400"
+          },
+          "server": {
+            "kem_encaps_cpu_ns": "41900",
+            "tls_certverify_sign_cpu_ns": "1243500"
+          },
+          "operation_counts": {
+            "kem_keygen_cpu_ns": 1,
+            "kem_encaps_cpu_ns": 1,
+            "kem_decaps_cpu_ns": 1,
+            "tls_certverify_sign_cpu_ns": 1,
+            "tls_certverify_verify_cpu_ns": 1
+          },
+          "missing_reasons": {}
+        }
+      ],
+      "concurrent_clients": 4,
+      "all_five_operations": true,
+      "failure_trace_status": "incomplete_or_duplicate_handshake",
+      "timeout_trace_status": "peer_trace_missing",
+      "fresh_retry_verified": true
+    },
+    {
+      "profile": {
+        "id": "bench-ref-s17-k6-v0",
+        "key_establishment_id": "ke-ngcc-aigis-enc-plus-i-sha3",
+        "tls_authentication_id": "auth-ngcc-aigis-sig-plus-i-sha3",
+        "tls_backend_id": "oqs-reference",
+        "tls_backend_version": "3.5.9",
+        "tls_mode": "pure_pqc",
+        "classical_group": null,
+        "reference": true,
+        "ngcc": true,
+        "uses_iccs": false,
+        "experimental_signature": false,
+        "port": 28034,
+        "server_name": "localhost",
+        "expected_group": "ngcc_aigis_enc_plus_i_sha3",
+        "group_code_point": 65121,
+        "group_aliases": [
+          "ngcc_aigis_enc_plus_i_sha3",
+          "0xfe61"
+        ],
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "signature_scheme": "ngcc_aigis_sig_plus_i_sha3",
+        "signature_code_point": 65153,
+        "signature_implementation": {
+          "implementation_source": "shared-module",
+          "implementation_version": "archive 88242576a3ae"
+        },
+        "kem_implementation": {
+          "implementation_source": "shared-module",
+          "implementation_version": "archive 1c053133175c"
+        }
+      },
+      "connections": [
+        {
+          "schema_version": "tls-crypto-cpu-v1",
+          "source": "instrumented_tls_handshake",
+          "clock": "CLOCK_THREAD_CPUTIME_ID",
+          "scope": "evp_operation_boundary",
+          "trace_status": "verified",
+          "handshake_trace_id": "08bb720e4a4c5ce6ca0f217091ee9357ea36b32b1d29b71e7b7a347f30f5fd03",
+          "identity": {
+            "group_id": "isolated-poc",
+            "case_id": "bench-ref-s17-k6-v0",
+            "repeat_index": 1,
+            "request_id": "2dc3ed28-ab84-4ec2-a519-7f6bcd687eb5"
+          },
+          "backend": "oqs-reference",
+          "algorithms": {
+            "kem": "ke-ngcc-aigis-enc-plus-i-sha3",
+            "signature": "auth-ngcc-aigis-sig-plus-i-sha3",
+            "group": "ngcc_aigis_enc_plus_i_sha3"
+          },
+          "implementations": {
+            "kem": {
+              "implementation_source": "shared-module",
+              "implementation_version": "archive 1c053133175c"
+            },
+            "signature": {
+              "implementation_source": "shared-module",
+              "implementation_version": "archive 88242576a3ae"
+            }
+          },
+          "client": {
+            "kem_keygen_cpu_ns": "752700",
+            "kem_decaps_cpu_ns": "48700",
+            "tls_certverify_verify_cpu_ns": "48000"
+          },
+          "server": {
+            "kem_encaps_cpu_ns": "34400",
+            "tls_certverify_sign_cpu_ns": "143900"
+          },
+          "operation_counts": {
+            "kem_keygen_cpu_ns": 1,
+            "kem_encaps_cpu_ns": 1,
+            "kem_decaps_cpu_ns": 1,
+            "tls_certverify_sign_cpu_ns": 1,
+            "tls_certverify_verify_cpu_ns": 1
+          },
+          "missing_reasons": {}
+        },
+        {
+          "schema_version": "tls-crypto-cpu-v1",
+          "source": "instrumented_tls_handshake",
+          "clock": "CLOCK_THREAD_CPUTIME_ID",
+          "scope": "evp_operation_boundary",
+          "trace_status": "verified",
+          "handshake_trace_id": "df164895f9a4db14181084f1c10768177694d72e6f652b9afad5ef18190477c6",
+          "identity": {
+            "group_id": "isolated-poc",
+            "case_id": "bench-ref-s17-k6-v0",
+            "repeat_index": 2,
+            "request_id": "4b4328fa-5312-4429-9fb6-21426b3fe58a"
+          },
+          "backend": "oqs-reference",
+          "algorithms": {
+            "kem": "ke-ngcc-aigis-enc-plus-i-sha3",
+            "signature": "auth-ngcc-aigis-sig-plus-i-sha3",
+            "group": "ngcc_aigis_enc_plus_i_sha3"
+          },
+          "implementations": {
+            "kem": {
+              "implementation_source": "shared-module",
+              "implementation_version": "archive 1c053133175c"
+            },
+            "signature": {
+              "implementation_source": "shared-module",
+              "implementation_version": "archive 88242576a3ae"
+            }
+          },
+          "client": {
+            "kem_keygen_cpu_ns": "1041200",
+            "kem_decaps_cpu_ns": "83300",
+            "tls_certverify_verify_cpu_ns": "51400"
+          },
+          "server": {
+            "kem_encaps_cpu_ns": "63400",
+            "tls_certverify_sign_cpu_ns": "161600"
+          },
+          "operation_counts": {
+            "kem_keygen_cpu_ns": 1,
+            "kem_encaps_cpu_ns": 1,
+            "kem_decaps_cpu_ns": 1,
+            "tls_certverify_sign_cpu_ns": 1,
+            "tls_certverify_verify_cpu_ns": 1
+          },
+          "missing_reasons": {}
+        },
+        {
+          "schema_version": "tls-crypto-cpu-v1",
+          "source": "instrumented_tls_handshake",
+          "clock": "CLOCK_THREAD_CPUTIME_ID",
+          "scope": "evp_operation_boundary",
+          "trace_status": "verified",
+          "handshake_trace_id": "55de46259fd0c1c6178154ecf4800fe3f523caea89062b89c93369e6b1f5615b",
+          "identity": {
+            "group_id": "isolated-poc",
+            "case_id": "bench-ref-s17-k6-v0",
+            "repeat_index": 3,
+            "request_id": "173dfdeb-7752-4ca2-aa2a-a2d21dcb58cd"
+          },
+          "backend": "oqs-reference",
+          "algorithms": {
+            "kem": "ke-ngcc-aigis-enc-plus-i-sha3",
+            "signature": "auth-ngcc-aigis-sig-plus-i-sha3",
+            "group": "ngcc_aigis_enc_plus_i_sha3"
+          },
+          "implementations": {
+            "kem": {
+              "implementation_source": "shared-module",
+              "implementation_version": "archive 1c053133175c"
+            },
+            "signature": {
+              "implementation_source": "shared-module",
+              "implementation_version": "archive 88242576a3ae"
+            }
+          },
+          "client": {
+            "kem_keygen_cpu_ns": "660500",
+            "kem_decaps_cpu_ns": "51400",
+            "tls_certverify_verify_cpu_ns": "48900"
+          },
+          "server": {
+            "kem_encaps_cpu_ns": "34800",
+            "tls_certverify_sign_cpu_ns": "143700"
+          },
+          "operation_counts": {
+            "kem_keygen_cpu_ns": 1,
+            "kem_encaps_cpu_ns": 1,
+            "kem_decaps_cpu_ns": 1,
+            "tls_certverify_sign_cpu_ns": 1,
+            "tls_certverify_verify_cpu_ns": 1
+          },
+          "missing_reasons": {}
+        },
+        {
+          "schema_version": "tls-crypto-cpu-v1",
+          "source": "instrumented_tls_handshake",
+          "clock": "CLOCK_THREAD_CPUTIME_ID",
+          "scope": "evp_operation_boundary",
+          "trace_status": "verified",
+          "handshake_trace_id": "74a986673c1c743ee45d49321e575dceeb84279a0d6ec222c2d8121063c79b59",
+          "identity": {
+            "group_id": "isolated-poc",
+            "case_id": "bench-ref-s17-k6-v0",
+            "repeat_index": 4,
+            "request_id": "1bedb38d-3588-4a66-aae9-d8b126114789"
+          },
+          "backend": "oqs-reference",
+          "algorithms": {
+            "kem": "ke-ngcc-aigis-enc-plus-i-sha3",
+            "signature": "auth-ngcc-aigis-sig-plus-i-sha3",
+            "group": "ngcc_aigis_enc_plus_i_sha3"
+          },
+          "implementations": {
+            "kem": {
+              "implementation_source": "shared-module",
+              "implementation_version": "archive 1c053133175c"
+            },
+            "signature": {
+              "implementation_source": "shared-module",
+              "implementation_version": "archive 88242576a3ae"
+            }
+          },
+          "client": {
+            "kem_keygen_cpu_ns": "430500",
+            "kem_decaps_cpu_ns": "51200",
+            "tls_certverify_verify_cpu_ns": "80500"
+          },
+          "server": {
+            "kem_encaps_cpu_ns": "33700",
+            "tls_certverify_sign_cpu_ns": "377000"
+          },
+          "operation_counts": {
+            "kem_keygen_cpu_ns": 1,
+            "kem_encaps_cpu_ns": 1,
+            "kem_decaps_cpu_ns": 1,
+            "tls_certverify_sign_cpu_ns": 1,
+            "tls_certverify_verify_cpu_ns": 1
+          },
+          "missing_reasons": {}
+        },
+        {
+          "schema_version": "tls-crypto-cpu-v1",
+          "source": "instrumented_tls_handshake",
+          "clock": "CLOCK_THREAD_CPUTIME_ID",
+          "scope": "evp_operation_boundary",
+          "trace_status": "verified",
+          "handshake_trace_id": "5e10749512da83be17a815a79ea9078271d5c89f6b4eb54451ee84af1d66739e",
+          "identity": {
+            "group_id": "isolated-poc",
+            "case_id": "bench-ref-s17-k6-v0",
+            "repeat_index": 6,
+            "request_id": "d0307d79-95a9-4288-9313-7c5ddb29b7f8"
+          },
+          "backend": "oqs-reference",
+          "algorithms": {
+            "kem": "ke-ngcc-aigis-enc-plus-i-sha3",
+            "signature": "auth-ngcc-aigis-sig-plus-i-sha3",
+            "group": "ngcc_aigis_enc_plus_i_sha3"
+          },
+          "implementations": {
+            "kem": {
+              "implementation_source": "shared-module",
+              "implementation_version": "archive 1c053133175c"
+            },
+            "signature": {
+              "implementation_source": "shared-module",
+              "implementation_version": "archive 88242576a3ae"
+            }
+          },
+          "client": {
+            "kem_keygen_cpu_ns": "353500",
+            "kem_decaps_cpu_ns": "46100",
+            "tls_certverify_verify_cpu_ns": "49500"
+          },
+          "server": {
+            "kem_encaps_cpu_ns": "34000",
+            "tls_certverify_sign_cpu_ns": "96300"
+          },
+          "operation_counts": {
+            "kem_keygen_cpu_ns": 1,
+            "kem_encaps_cpu_ns": 1,
+            "kem_decaps_cpu_ns": 1,
+            "tls_certverify_sign_cpu_ns": 1,
+            "tls_certverify_verify_cpu_ns": 1
+          },
+          "missing_reasons": {}
+        }
+      ],
+      "concurrent_clients": 4,
+      "all_five_operations": true,
+      "failure_trace_status": "incomplete_or_duplicate_handshake",
+      "timeout_trace_status": "peer_trace_missing",
+      "fresh_retry_verified": true
+    }
+  ]
+}

@@ -68,6 +68,11 @@ for (const [index, item] of tlsCases.entries()) {
       transport_ms: { tcp_connect_observed_ms: total * 0.1, tls_phase_observed_ms: total * 0.5, post_tls_exchange_ms: total * 0.4 } };
   };
   item.summary.stage_breakdown = { p50: point(3, 1), p95: point(5, 2) };
+  // Test-only observations, never written to the experiment API or filesystem.
+  if (index !== 3) {
+    item.summary.tls_crypto_cpu = { source: 'instrumented_tls_handshake', clock: 'CLOCK_THREAD_CPUTIME_ID', scope: 'evp_operation_boundary', trace_status: 'verified', missing_reasons: {} };
+    for (const [i, key] of ['kem_keygen_cpu_ns', 'kem_encaps_cpu_ns', 'kem_decaps_cpu_ns', 'tls_certverify_sign_cpu_ns', 'tls_certverify_verify_cpu_ns'].entries()) item.summary.metrics[key] = stats(String((i + 1) * 11000 + index * 1000), 'ns');
+  }
 }
 const tlsSamples = tlsCases.flatMap(item => [
   ...[0.8, 0.9, 1, 1.2, 2].map((factor, index) => ({
@@ -91,7 +96,7 @@ export async function control(config) {
   if (route.startsWith('/datasets/')) return { ...page([]), metadata: structuredClone(dataset) };
   if (route === '/preview') { const d = config.data; const count = d.message_signatures.length * d.key_establishment_ids.length * d.tls_authentication_ids.length * d.network_profile_ids.length; return { can_execute: true, case_count: count, planned_repeats: count * d.repetitions, planned_messages: count * d.repetitions * 100 }; }
   if (route === '/experiments') return config.method === 'post' ? { group_id: groupId, status: 'completed' } : page([{ group_id: groupId, status: 'completed', created_at: '2026-10-22 01:00', case_count: cases.length, planned_repeats: cases.length * 5 }]);
-  if (route === `/experiments/${tlsGroupId}`) return structuredClone(tlsGroup);
+  if (route === `/experiments/${tlsGroupId}`) return structuredClone({ ...tlsGroup, status: window.__reviewProgress != null && window.__reviewProgress < 100 ? 'running' : 'completed', progress: { phase: 'transport', percent: window.__reviewProgress ?? 100, completed_repeats: window.__reviewProgress ?? 100, total_repeats: 100 } });
   if (route === `/experiments/${tlsGroupId}/samples`) {
     return page(tlsSamples.filter(item => !config.params?.case_id || item.case_id === config.params.case_id), config.params?.page);
   }

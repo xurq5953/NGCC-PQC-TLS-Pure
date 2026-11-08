@@ -5,6 +5,7 @@ import * as naive from 'naive-ui';
 import BusinessRoute from '@/views/pqc/payment/workbench.vue';
 import TlsRoute from '@/views/pqc/benchmark/index.vue';
 import ResultsRoute from '@/views/pqc/dashboard/cockpit.vue';
+import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
 
 
 import 'virtual:uno.css';
@@ -24,6 +25,7 @@ for (const [name, component] of Object.entries(naive)) if (/^N[A-Z]/.test(name))
 app.use(createPinia()).use(router);
 await router.isReady();
 app.mount('#app');
+window.__reviewStore = usePqcExperimentStore();
 const style = document.createElement('style');
 const dark = new URLSearchParams(location.search).has('dark');
 document.documentElement.classList.toggle('dark', dark);

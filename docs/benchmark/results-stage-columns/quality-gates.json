@@ -1,0 +1,80 @@
+{
+  "date": "2026-11-08",
+  "baseline": "03445ce9fd5668542188ec34515dfb6059e5d42f",
+  "branch": "codex/benchmark-results-stage-columns",
+  "backend": {
+    "command": "just check backend",
+    "environment": "WSL Ubuntu-24.04; existing framework development venv",
+    "tool_dependencies": [
+      "PyYAML==6.0.2",
+      "Jinja2==3.1.5",
+      "MarkupSafe==2.1.3",
+      "tabulate==0.9.0"
+    ],
+    "ruff": "passed",
+    "basedpyright_errors": 0,
+    "basedpyright_warnings": 0,
+    "pytest_passed": 747,
+    "pytest_skipped": 1,
+    "pytest_failed": 0,
+    "subtests_passed": 52
+  },
+  "frontend": {
+    "command": "just --justfile tests/benchmark/Justfile ui-check",
+    "lint_errors": 0,
+    "existing_lint_warnings": 8,
+    "typecheck": "passed",
+    "test_files": 14,
+    "tests_passed": 124,
+    "tests_failed": 0
+  },
+  "focused_backend_tests": 33,
+  "real_cpu_poc": {
+    "passed": true,
+    "successful_handshakes": 10,
+    "algorithm_sets": [
+      "NIST ML-KEM-512 / ML-DSA-44",
+      "NGCC Aigis-Enc+ I SHA3 / Aigis-Sig+ I SHA3"
+    ],
+    "clock": "CLOCK_THREAD_CPUTIME_ID",
+    "scope": "evp_operation_boundary",
+    "business_api_calls": 0
+  },
+  "browser": {
+    "passed": true,
+    "viewports": [
+      1440,
+      1366,
+      1024,
+      768,
+      375
+    ],
+    "before_after_screenshots": 18,
+    "progress_points": [
+      0,
+      1,
+      25,
+      50,
+      99,
+      100
+    ],
+    "track_height_px": 8,
+    "max_progress_width_error_percent": 1,
+    "cdf_series_counts": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "console_errors": 0,
+    "synthetic_data": true,
+    "live_api_calls": 0
+  },
+  "unimplemented": [
+    "openHiTLS CPU",
+    "namespace/netem CPU",
+    "hybrid PQC-only operations",
+    "pre-existing worker-pool CPU attribution",
+    "complete backend/parameter matrix"
+  ]
+}

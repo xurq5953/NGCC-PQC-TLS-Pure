@@ -22,7 +22,10 @@ const labels: Record<string, string> = {
 const finished = computed(() =>
   ['completed', 'completed_with_failures', 'failed', 'cancelled', 'interrupted'].includes(props.status)
 );
-const percent = computed(() => props.progress?.percent ?? (props.status.startsWith('completed') ? 100 : 0));
+const percent = computed(() => {
+  const value = props.progress?.percent ?? (props.status.startsWith('completed') ? 100 : 0);
+  return Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 0;
+});
 const phase = computed(() => (finished.value ? props.status : (props.progress?.phase ?? props.status)));
 </script>
 
@@ -52,6 +55,7 @@ const phase = computed(() => (finished.value ? props.status : (props.progress?.p
 
 <style scoped>
 .progress-track {
+  width: 100%;
   height: 8px;
   border-radius: 8px;
   overflow: hidden;
@@ -59,10 +63,24 @@ const phase = computed(() => (finished.value ? props.status : (props.progress?.p
 }
 .progress-fill {
   height: 100%;
-  background: var(--primary-color, #0d9488);
-  transition: width 0.3s ease;
+  background: linear-gradient(90deg, #2563eb, #06b6d4, #8b5cf6, #ec4899);
+  background-size: 100% 100%;
+  transition: width 300ms ease-out;
 }
 .progress-fill.active {
-  min-width: 3px;
+  background-size: 200% 100%;
+  animation: progress-colors 6s ease-in-out infinite alternate;
+}
+@keyframes progress-colors {
+  to {
+    background-position: 100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill {
+    transition: none;
+    animation: none;
+    background-size: 100% 100%;
+  }
 }
 </style>

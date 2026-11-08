@@ -53,8 +53,11 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   let initialized = false;
   let restored = false;
   let groupScope: AbortController | null = null;
+  let sampleScope: AbortController | null = null;
+  let sampleReadKey = '';
   let pollTimer: ReturnType<typeof setTimeout> | null = null;
   let pendingGroupRead: { key: string; promise: Promise<void> } | null = null;
+  let requestedGroupId: string | null = null;
   let groupRetryAt = 0;
   let groupRetryDelay = 0;
   let pending: { id: string; fingerprint: string; draft: api.Draft } | null = null;
@@ -365,11 +368,18 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     }
   }
   function openGroup(id: string, page = 1): Promise<void> {
-    if (group.value && group.value.group_id !== id) {
+    const previousId = requestedGroupId ?? group.value?.group_id;
+    if (previousId && previousId !== id) {
+      groupScope?.abort();
+      sampleScope?.abort();
       group.value = null;
+      samplePage.value = null;
+      groupRetryAt = 0;
+      groupRetryDelay = 0;
       baselineCaseId.value = null;
       sampleCaseId.value = null;
     }
+    requestedGroupId = id;
     const key = JSON.stringify([id, page, baselineCaseId.value, sampleCaseId.value]);
     if (pendingGroupRead?.key === key && !groupScope?.signal.aborted) return pendingGroupRead.promise;
     const promise = readGroup(id, page).finally(() => {
@@ -390,13 +400,11 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     groupScope = scope;
     groupError.value = null;
     try {
-      const [value, samples] = await Promise.all([
-        api.group(id, { signal: scope.signal }, baselineCaseId.value),
-        api.samples(id, page, { signal: scope.signal }, sampleCaseId.value)
-      ]);
+      // A slow or failed sample page must never hold the live progress snapshot.
+      void readSamples(id, page);
+      const value = await api.group(id, { signal: scope.signal }, baselineCaseId.value);
       if (scope.signal.aborted || !active) return;
       group.value = value;
-      samplePage.value = samples;
       groupRetryAt = 0;
       groupRetryDelay = 0;
       if (!terminal.has(value.status)) pollTimer = setTimeout(() => void openGroup(id, page), 1000);
@@ -409,6 +417,22 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
         groupError.value = `${message(error)}。已暂停刷新，${groupRetryDelay / 1000} 秒后自动重试。`;
         pollTimer = setTimeout(() => void openGroup(id, page), groupRetryDelay);
       } else groupError.value = message(error);
+    }
+  }
+  async function readSamples(id: string, page: number): Promise<void> {
+    const key = JSON.stringify([id, page, sampleCaseId.value]);
+    if (sampleReadKey === key && sampleScope && !sampleScope.signal.aborted) return;
+    sampleScope?.abort();
+    const scope = new AbortController();
+    sampleScope = scope;
+    sampleReadKey = key;
+    try {
+      const value = await api.samples(id, page, { signal: scope.signal }, sampleCaseId.value);
+      if (!scope.signal.aborted && active) samplePage.value = value;
+    } catch (error) {
+      if (!scope.signal.aborted && active) groupError.value = message(error);
+    } finally {
+      if (sampleScope === scope) sampleReadKey = '';
     }
   }
   async function cancelGroup(): Promise<void> {
@@ -424,11 +448,13 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   function release(): void {
     active = false;
     groupScope?.abort();
+    sampleScope?.abort();
     if (pollTimer) clearTimeout(pollTimer);
   }
   function activateReadOnly(): void {
     active = true;
     groupScope?.abort();
+    sampleScope?.abort();
     if (pollTimer) clearTimeout(pollTimer);
   }
   return {

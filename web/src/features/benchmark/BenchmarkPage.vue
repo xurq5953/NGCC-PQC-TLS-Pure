@@ -158,11 +158,7 @@ onBeforeUnmount(release);
         <div class="lab-results-layout" :class="{ 'lab-results-with-history': historyExpanded }">
           <div class="min-w-0">
             <template v-if="selectedGroup">
-              <ExperimentProgress
-                v-if="!terminal.has(selectedGroup.status)"
-                :progress="selectedGroup.progress"
-                :status="selectedGroup.status"
-              />
+              <ExperimentProgress :progress="selectedGroup.progress" :status="selectedGroup.status" />
               <NAlert v-if="selectedGroup.error" type="error" class="mb-4">
                 {{ selectedGroup.error.error_code }} · {{ selectedGroup.error.message }}
               </NAlert>

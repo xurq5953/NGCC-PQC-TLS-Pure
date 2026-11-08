@@ -41,6 +41,15 @@ try {
     await page.goto(`http://127.0.0.1:19528/pqc/dashboard/cockpit?group_id=${group.group_id}`);
     const response = await detailReply;
     const detail = normalizeControl(response.status(), await response.json());
+    await expect(page.getByTestId('pqc-experiment-progress')).toHaveCount(0);
+    const summary = page.getByTestId('pqc-result-summary');
+    await expect(summary).toHaveCount(1);
+    const summaryValues = summary.locator('dd');
+    await expect(summaryValues.nth(0)).toHaveText(String(detail.cases.length));
+    await expect(summaryValues.nth(1)).toHaveText(`${detail.summary.success} / ${detail.summary.planned_repeats}`);
+    await expect(summaryValues.nth(2)).toHaveText(`${detail.summary.failed} / ${detail.summary.timeout}`);
+    await expect(summaryValues.nth(3)).toHaveText(String(detail.summary.confirmed_count));
+    if (!await summary.evaluate(el => el.parentElement.firstElementChild === el)) throw new Error('Completed summary must replace progress above results');
     await expect(page.getByTestId('pqc-benchmark-comparison')).toBeVisible({ timeout: 30000 });
     await page.locator('.n-tabs-tab').filter({ hasText: '阶段分析' }).click();
     const stages = page.getByRole('region', { name: '阶段分析', exact: true });

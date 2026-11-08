@@ -21,7 +21,7 @@ const pure = process.env.VITE_PQC_PAYMENT_ENABLED === 'false';
 const tlsOnly = process.env.PQC_UI_TLS_RESULTS_ONLY === '1';
 const baseline = process.env.PQC_UI_BASELINE === '1';
 const reviewFolder = baseline ? 'results-review-before' : tlsOnly ? 'results-review-after' : pure ? 'ui-integration-review-pure' : 'ui-integration-review';
-const output = path.join(root, '.runtime', reviewFolder);
+const output = path.join(root, '.runtime', process.env.PQC_UI_REVIEW_OUTPUT ?? reviewFolder);
 await mkdir(output, { recursive: true });
 const server = await createServer({
   configFile: false, root: fixture, cacheDir: path.join(root, '.runtime/ui-review-vite'),
@@ -129,9 +129,10 @@ try {
     await expect(cdf.locator('.cdf-content')).toHaveAttribute('aria-busy', 'false');
     await expect(cdf.locator('canvas').first()).toBeVisible();
   }
-  // The progress number and the actual fill geometry must agree at all six points.
-  for (const percent of [0, 1, 25, 50, 99, 100]) {
+  // Running experiments show progress only; completion replaces it in place.
+  for (const percent of [0, 1, 25, 50, 99]) {
     await page.evaluate(async percent => { window.__reviewProgress = percent; await window.__reviewStore.openGroup('33333333-3333-4333-8333-333333333333'); }, percent);
+    await expect(page.getByTestId('pqc-result-summary')).toHaveCount(0);
     const track = page.getByRole('progressbar', { name: '实验进度' });
     await expect(track).toHaveAttribute('aria-valuenow', String(percent));
     await expect.poll(() => track.evaluate(el => {
@@ -139,6 +140,26 @@ try {
       return Math.abs(fraction * 100 - Number(el.getAttribute('aria-valuenow')));
     })).toBeLessThanOrEqual(1);
     assert.equal(await track.evaluate(el => el.getBoundingClientRect().height), 8);
+    if (percent === 50) {
+      for (const width of [1366, 375]) {
+        await page.setViewportSize({ width, height: 1000 });
+        await noOverflow();
+        await shot(`running-progress-${width}`);
+      }
+    }
+  }
+  const progressTop = await page.getByTestId('pqc-experiment-progress').evaluate(el => el.offsetTop);
+  await page.evaluate(async () => { window.__reviewProgress = 100; await window.__reviewStore.openGroup('33333333-3333-4333-8333-333333333333'); });
+  await expect(page.getByTestId('pqc-experiment-progress')).toHaveCount(0);
+  const resultSummary = page.getByTestId('pqc-result-summary');
+  await expect(resultSummary).toHaveCount(1);
+  await expect(resultSummary.locator('dt')).toHaveText(['实验组合', '成功 / 计划调用', '失败 / 超时', '已确认消息']);
+  assert.equal(await resultSummary.evaluate(el => el.offsetTop), progressTop);
+  assert.equal(await resultSummary.evaluate(el => el.parentElement.firstElementChild === el), true);
+  for (const width of [1366, 375]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await noOverflow();
+    await shot(`completed-summary-${width}`);
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.locator('.n-tabs-tab').filter({ hasText: '阶段分析' }).click();
@@ -321,7 +342,7 @@ try {
   }
   }
   assert.equal(errors.length, 0, errors.join('\n'));
-  const result = { passed: true, baseline, viewports: [1440, 1366, 1024, 768, 375], real_routes: true, synthetic_data: true, simulated_creates: tlsOnly ? 0 : 1, live_api_calls: 0, console_errors: errors };
+  const result = { passed: true, baseline, viewports: [1440, 1366, 1024, 768, 375], result_header_switch_verified: !baseline, real_routes: true, synthetic_data: true, simulated_creates: tlsOnly ? 0 : 1, live_api_calls: 0, console_errors: errors };
   await writeFile(path.join(output, 'result.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result));
 } finally {

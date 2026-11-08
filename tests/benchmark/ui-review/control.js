@@ -56,6 +56,7 @@ const tlsGroup = {
   ...group,
   group_id: tlsGroupId,
   cases: tlsCases,
+  summary: { ...summary(80), planned_repeats: tlsCases.length * 5, started_repeats: tlsCases.length * 5, success: tlsCases.length * 5, confirmed_count: tlsCases.length * 500 },
   config: { ...group.config, method: 'tls-curl-v1' }
 };
 // Representative successful repeats, including one pre-instrumentation case.
@@ -96,7 +97,7 @@ export async function control(config) {
   if (route.startsWith('/datasets/')) return { ...page([]), metadata: structuredClone(dataset) };
   if (route === '/preview') { const d = config.data; const count = d.message_signatures.length * d.key_establishment_ids.length * d.tls_authentication_ids.length * d.network_profile_ids.length; return { can_execute: true, case_count: count, planned_repeats: count * d.repetitions, planned_messages: count * d.repetitions * 100 }; }
   if (route === '/experiments') return config.method === 'post' ? { group_id: groupId, status: 'completed' } : page([{ group_id: groupId, status: 'completed', created_at: '2026-10-22 01:00', case_count: cases.length, planned_repeats: cases.length * 5 }]);
-  if (route === `/experiments/${tlsGroupId}`) return structuredClone({ ...tlsGroup, status: window.__reviewProgress != null && window.__reviewProgress < 100 ? 'running' : 'completed', progress: { phase: 'transport', percent: window.__reviewProgress ?? 100, completed_repeats: window.__reviewProgress ?? 100, total_repeats: 100 } });
+  if (route === `/experiments/${tlsGroupId}`) return structuredClone({ ...tlsGroup, status: window.__reviewProgress != null && window.__reviewProgress < 100 ? 'running' : 'completed', progress: { phase: 'transport', percent: window.__reviewProgress ?? 100, completed_repeats: Math.floor((window.__reviewProgress ?? 100) / 100 * tlsGroup.summary.planned_repeats), total_repeats: tlsGroup.summary.planned_repeats } });
   if (route === `/experiments/${tlsGroupId}/samples`) {
     return page(tlsSamples.filter(item => !config.params?.case_id || item.case_id === config.params.case_id), config.params?.page);
   }

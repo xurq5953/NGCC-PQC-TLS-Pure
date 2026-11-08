@@ -158,7 +158,36 @@ onBeforeUnmount(release);
         <div class="lab-results-layout" :class="{ 'lab-results-with-history': historyExpanded }">
           <div class="min-w-0">
             <template v-if="selectedGroup">
-              <ExperimentProgress :progress="selectedGroup.progress" :status="selectedGroup.status" />
+              <dl
+                v-if="terminal.has(selectedGroup.status)"
+                class="lab-panel lab-stats"
+                data-testid="pqc-result-summary"
+                aria-label="实验结果汇总"
+              >
+                <div>
+                  <dt>实验组合</dt>
+                  <dd>{{ selectedGroup.cases.length }}</dd>
+                </div>
+                <div>
+                  <dt>成功 / 计划调用</dt>
+                  <dd>
+                    {{ selectedGroup.summary.success }}
+                    <small class="lab-muted text-sm">/ {{ selectedGroup.summary.planned_repeats }}</small>
+                  </dd>
+                </div>
+                <div>
+                  <dt>失败 / 超时</dt>
+                  <dd>
+                    {{ selectedGroup.summary.failed }}
+                    <small class="lab-muted text-sm">/ {{ selectedGroup.summary.timeout }}</small>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ confirmationLabel }}</dt>
+                  <dd>{{ selectedGroup.summary.confirmed_count }}</dd>
+                </div>
+              </dl>
+              <ExperimentProgress v-else :progress="selectedGroup.progress" :status="selectedGroup.status" />
               <NAlert v-if="selectedGroup.error" type="error" class="mb-4">
                 {{ selectedGroup.error.error_code }} · {{ selectedGroup.error.message }}
               </NAlert>
@@ -184,30 +213,6 @@ onBeforeUnmount(release);
                   </div>
                 </template>
               </BenchmarkResults>
-              <dl class="lab-panel lab-stats">
-                <div>
-                  <dt>实验组合</dt>
-                  <dd>{{ selectedGroup.cases.length }}</dd>
-                </div>
-                <div>
-                  <dt>成功 / 计划调用</dt>
-                  <dd>
-                    {{ selectedGroup.summary.success }}
-                    <small class="lab-muted text-sm">/ {{ selectedGroup.summary.planned_repeats }}</small>
-                  </dd>
-                </div>
-                <div>
-                  <dt>失败 / 超时</dt>
-                  <dd>
-                    {{ selectedGroup.summary.failed }}
-                    <small class="lab-muted text-sm">/ {{ selectedGroup.summary.timeout }}</small>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ confirmationLabel }}</dt>
-                  <dd>{{ selectedGroup.summary.confirmed_count }}</dd>
-                </div>
-              </dl>
             </template>
             <section v-else-if="!store.groupError" class="lab-panel">
               <NEmpty

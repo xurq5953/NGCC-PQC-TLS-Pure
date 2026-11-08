@@ -13,6 +13,11 @@
 enum operation { KEYGEN, SIGN, VERIFY, ENCAPS, DECAPS, DERIVE, OP_COUNT };
 typedef struct {
     uint64_t ns[OP_COUNT];
+    uint64_t cpu_ns[OP_COUNT];
+    unsigned cpu_count[OP_COUNT];
+    bool server;
+    bool cpu_clock_error;
+    bool cpu_unsupported;
     bool measuring;
 } Stage;
 static _Thread_local Stage *active;
@@ -22,6 +27,28 @@ static uint64_t now_ns(void) {
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (uint64_t)ts.tv_sec * 1000000000 + ts.tv_nsec;
 }
+
+#ifdef NGCC_CPU_OPENSSL
+static uint64_t thread_ns(void) {
+    struct timespec ts;
+    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts) != 0) {
+        active->cpu_clock_error = true;
+        return 0;
+    }
+    return (uint64_t)ts.tv_sec * 1000000000 + ts.tv_nsec;
+}
+
+static void emit_cpu(const Stage *stage, const unsigned char random[32], bool done) {
+    char id[65], line[512];
+    for (size_t i = 0; i < 32; ++i) snprintf(id + 2 * i, 3, "%02x", random[i]);
+    int flags = stage->cpu_clock_error ? 1 : stage->cpu_unsupported ? 2 : 0;
+    int n = snprintf(line, sizeof(line), "NGCC_CPU1 %s %s %d %d", id, stage->server ? "server" : "client", done, flags);
+    for (int i = 0; i < OP_COUNT; ++i)
+        n += snprintf(line + n, sizeof(line) - n, " %u %" PRIu64, stage->cpu_count[i], stage->cpu_ns[i]);
+    line[n++] = '\n';
+    if (write(STDERR_FILENO, line, (size_t)n) != n) return;
+}
+#endif
 
 static void emit_stage(const Stage *stage, const unsigned char random[32], bool done) {
     char id[65], line[256];
@@ -50,4 +77,25 @@ static void *original(const char *name) {
     active->ns[category] += now_ns() - start;                            \
     active->measuring = false;                                           \
     return result;                                                       \
+} while (0)
+
+/* CPU and legacy wall observations have separate fields and clock domains. */
+#define TIMED_TLS_CALL(name, category, has_output, cpu_scope, args) do { \
+    __typeof__(&name) call = original(#name);                            \
+    if (!active || active->measuring || !(has_output)) return call args; \
+    active->measuring = true;                                          \
+    bool collect_cpu = (cpu_scope);                                    \
+    uint64_t wall_start = now_ns();                                    \
+    uint64_t cpu_start = collect_cpu ? thread_ns() : 0;                 \
+    int result = call args;                                            \
+    int call_errno = errno;                                            \
+    uint64_t cpu_end = collect_cpu ? thread_ns() : 0;                   \
+    active->ns[category] += now_ns() - wall_start;                      \
+    if (collect_cpu && result == 1 && cpu_end >= cpu_start && !active->cpu_clock_error) { \
+        active->cpu_ns[category] += cpu_end - cpu_start;                \
+        active->cpu_count[category]++;                                 \
+    }                                                                 \
+    active->measuring = false;                                         \
+    errno = call_errno;                                                \
+    return result;                                                    \
 } while (0)

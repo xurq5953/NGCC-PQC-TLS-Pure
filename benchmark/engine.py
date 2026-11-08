@@ -240,7 +240,7 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                     progress("transport")
                     kwargs = {"experiment_gateway": experiment_gateway} if experiment_gateway is not None else {}
                     observation = send_packet(packet, profile, cancellation_check=round_cancelled, process_observer=process_observer, network_lease=network_lease, **kwargs)
-                    sample.update(curl=observation["curl"], tls_evidence=observation["tls_evidence"])
+                    sample.update(curl=observation["curl"], tls_evidence=observation["tls_evidence"], tls_crypto_cpu=observation.get("tls_crypto_cpu"))
                     if observation["error"]:
                         error = observation["error"]
                         raise ContractError(error["error_code"], error["message"])

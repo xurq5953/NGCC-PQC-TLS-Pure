@@ -97,3 +97,22 @@ network-command-format:
 
 reference-qualify owner_group:
     @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m tests.benchmark.qualify_reference "{{owner_group}}"
+
+# Focused result-page and CPU trace checks; no live business records.
+results-check:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m unittest tests.benchmark.test_crypto_cpu tests.benchmark.test_f03_statistics tests.benchmark.test_f02_core tests.benchmark.test_ngcc_api
+
+results-cpu-poc:
+    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m tests.benchmark.crypto_cpu_poc
+
+results-ui-unit:
+    @cd "{{justfile_directory()}}/../../web" && PATH="$PWD/../.runtime/tools:$PWD/../.runtime/tools/node-v24.16.0-linux-x64/bin:$PATH" pnpm test src/features/benchmark/__tests__/results.test.ts src/features/benchmark/__tests__/f02-settings.test.ts src/features/benchmark/__tests__/redesign.test.ts
+
+results-format:
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format benchmark/crypto_cpu.py benchmark/engine.py benchmark/export.py benchmark/results.py benchmark/transport.py tests/benchmark/test_crypto_cpu.py tests/benchmark/crypto_cpu_poc.py
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix benchmark/crypto_cpu.py benchmark/engine.py benchmark/export.py benchmark/results.py benchmark/transport.py tests/benchmark/test_crypto_cpu.py tests/benchmark/crypto_cpu_poc.py
+
+# Prepare the fixed NGCC tool dependencies in the WSL development test venv.
+results-backend-check:
+    @cd "{{justfile_directory()}}/../.." && UV_CACHE_DIR="$PWD/.runtime/tools/uv-cache" .runtime/tools/uv pip install --python "$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv/bin/python" --offline PyYAML==6.0.2 Jinja2==3.1.5 MarkupSafe==2.1.3 tabulate==0.9.0
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/just check backend

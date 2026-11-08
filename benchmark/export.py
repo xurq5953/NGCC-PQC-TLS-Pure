@@ -7,6 +7,8 @@ import io
 
 from tools.contracts.errors import ContractError
 
+from .crypto_cpu import FIELDS as CPU_FIELDS
+from .crypto_cpu import verified_value
 from .results import summarize
 from .stage_trace import OPERATIONS
 from .types import TLS_METHODS, canonical
@@ -97,6 +99,9 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
     columns = [name for name in COLUMNS if config.get("method") not in TLS_METHODS or name not in legacy_fields]
     if config.get("method") in TLS_METHODS:
         columns.extend(f"tls_{op}_ns" for op in OPERATIONS)
+        columns.extend(["tls_cpu_source", "tls_cpu_clock", "tls_cpu_scope", "tls_cpu_trace_status", "tls_cpu_handshake_trace_id"])
+        for field in CPU_FIELDS:
+            columns.extend([field, field + "_reason"])
     client_columns = {"curl_num_connects": "http_num_connects", "curl_exit_code": "http_exit_code"} if config.get("method") == "tls-openhitls-v1" else {}
     columns = [client_columns.get(name, name) for name in columns]
     writer = csv.DictWriter(target, fieldnames=columns, extrasaction="ignore", lineterminator="\r\n")
@@ -109,6 +114,12 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
         profile = case.get("tls_profile", {})
         certificate = profile.get("certificate", {})
         row = {**sample, **sample.get("signature", {}), "error_code": (sample.get("error") or {}).get("error_code")}
+        cpu = sample.get("tls_crypto_cpu") or {}
+        for field in ("source", "clock", "scope", "trace_status", "handshake_trace_id"):
+            row["tls_cpu_" + field] = cpu.get(field)
+        for field in CPU_FIELDS:
+            row[field] = verified_value(sample, field)
+            row[field + "_reason"] = None if row[field] is not None else cpu.get("missing_reasons", {}).get(field, "historical_not_collected" if not cpu else "no_verified_successful_samples")
         for op, value in (curl.get("operations_ns") or {}).items():
             row[f"tls_{op}_ns"] = value
         for name in ("tcp_connect_observed_ms", "tls_phase_observed_ms", "post_tls_exchange_ms", "request_total_ms"):

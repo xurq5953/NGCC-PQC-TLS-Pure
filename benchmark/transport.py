@@ -26,6 +26,7 @@ from tools.transport.curl import (
     parse_curl_stats,
 )
 
+from .crypto_cpu import read_cpu, unavailable
 from .stage_trace import read_operations
 from .store import Store
 from .types import canonical
@@ -68,6 +69,11 @@ def send_packet(
     stats, response, evidence, error = None, None, None, None
     exit_code = None
     operations = None
+    crypto_cpu = unavailable(
+        packet,
+        profile,
+        "namespace_boundary_not_instrumented" if network_lease is not None else "backend_not_instrumented" if profile.get("tls_backend_id") == openhitls.BACKEND_ID else "not_instrumented",
+    )
     client_kind = "openhitls" if profile.get("tls_backend_id") == openhitls.BACKEND_ID else "curl"
     try:
         raw_packet = canonical(packet)
@@ -196,6 +202,8 @@ def send_packet(
             if experiment_gateway is not None:
                 try:
                     operations = read_operations(_read_private_output(call_dir / "curl.stderr", call_dir, 65536), experiment_gateway.root / "error.log")
+                    if network_lease is None and profile.get("tls_backend_id") != openhitls.BACKEND_ID:
+                        crypto_cpu = read_cpu(_read_private_output(call_dir / "curl.stderr", call_dir, 65536), experiment_gateway.root / "error.log", packet, profile)
                 except (OSError, ContractError):
                     # A rotated/oversized diagnostic must not invalidate a confirmed request.
                     operations = None
@@ -212,5 +220,6 @@ def send_packet(
         "response": response,
         "error": error,
         "tls_evidence": evidence,
+        "tls_crypto_cpu": crypto_cpu,
         "curl": {"client": client_kind, "raw": stats, "exit_code": exit_code, "operations_ns": operations, **timing_observations(stats)},
     }

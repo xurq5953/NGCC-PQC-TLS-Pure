@@ -105,6 +105,29 @@ export interface Page<T> {
   page_size: number;
   total: number;
 }
+export interface TlsCryptoCpu {
+  schema_version: 'tls-crypto-cpu-v1';
+  source: 'instrumented_tls_handshake';
+  clock: 'CLOCK_THREAD_CPUTIME_ID';
+  scope: 'evp_operation_boundary';
+  trace_status: string;
+  handshake_trace_id: string | null;
+  identity: { group_id: string; case_id: string; repeat_index: number; request_id: string };
+  backend: string | null;
+  algorithms: Record<string, string | null>;
+  implementations: Record<string, unknown>;
+  client: {
+    kem_keygen_cpu_ns: string | null;
+    kem_decaps_cpu_ns: string | null;
+    tls_certverify_verify_cpu_ns: string | null;
+  };
+  server: { kem_encaps_cpu_ns: string | null; tls_certverify_sign_cpu_ns: string | null };
+  operation_counts: Record<string, number>;
+  missing_reasons: Record<string, string>;
+}
+export interface BenchmarkSample extends Record<string, unknown> {
+  tls_crypto_cpu?: TlsCryptoCpu | null;
+}
 export interface Preview {
   can_execute: boolean;
   case_count: number;
@@ -119,6 +142,13 @@ export interface StageBreakdown {
   other_ms: number | null;
 }
 export interface Summary {
+  tls_crypto_cpu?: {
+    source: string;
+    clock: string;
+    scope: string;
+    trace_status: string;
+    missing_reasons: Record<string, string>;
+  };
   stage_breakdown?: Partial<Record<'p50' | 'p95', StageBreakdown | null>>;
   metrics: Record<
     string,
@@ -254,7 +284,7 @@ export const exportGroup = (id: string, representation: 'csv' | 'json') =>
 export const history = (page = 1, scope?: PqcRequestOptions) =>
   control<Page<History>>({ ...config, url: `${root}/experiments`, params: { page } }, scope);
 export const samples = (id: string, page = 1, scope?: PqcRequestOptions, case_id?: string | null, page_size?: number) =>
-  control<Page<Record<string, unknown>>>(
+  control<Page<BenchmarkSample>>(
     {
       ...config,
       url: `${root}/experiments/${encodeURIComponent(id)}/samples`,

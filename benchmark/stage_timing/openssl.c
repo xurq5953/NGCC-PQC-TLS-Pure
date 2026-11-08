@@ -2,20 +2,38 @@
 #include <openssl/evp.h>
 #include <openssl/ssl.h>
 #include <string.h>
+#include <pthread.h>
+#define NGCC_CPU_OPENSSL
 #include "timing.h"
 
 static int handshake(SSL *ssl, int (*call)(SSL *)) {
-    if (active) return call(ssl);
-    Stage stage = {0};
+    if (active || SSL_is_init_finished(ssl)) return call(ssl);
+    Stage stage = {.server = SSL_is_server(ssl), .cpu_unsupported = (SSL_get_mode(ssl) & SSL_MODE_ASYNC) != 0};
     active = &stage;
     int result = call(ssl);
     int saved_errno = errno;
     active = NULL;
     unsigned char random[32];
-    if (SSL_get_client_random(ssl, random, sizeof(random)) == sizeof(random) && memcmp(random, (unsigned char[32]){0}, 32) != 0)
+    if (SSL_get_client_random(ssl, random, sizeof(random)) == sizeof(random) && memcmp(random, (unsigned char[32]){0}, 32) != 0) {
         emit_stage(&stage, random, result == 1);
+        emit_cpu(&stage, random, result == 1);
+    }
     errno = saved_errno;
     return result;
+}
+
+int pthread_create(pthread_t *thread, const pthread_attr_t *attr, void *(*entry)(void *), void *arg) {
+    __typeof__(&pthread_create) call = original("pthread_create");
+    if (active) active->cpu_unsupported = true;
+    return call(thread, attr, entry, arg);
+}
+
+/* RFC 8446 section 4.4.3: chain signatures cannot match this exact domain. */
+static bool server_certverify(const unsigned char *msg, size_t size) {
+    static const char context[] = "TLS 1.3, server CertificateVerify";
+    if (!msg || size < 64 + sizeof(context) + 32) return false;
+    for (size_t i = 0; i < 64; ++i) if (msg[i] != 0x20) return false;
+    return memcmp(msg + 64, context, sizeof(context)) == 0;
 }
 
 int SSL_connect(SSL *ssl) {
@@ -31,23 +49,23 @@ int SSL_do_handshake(SSL *ssl) {
 }
 
 int EVP_PKEY_keygen(EVP_PKEY_CTX *ctx, EVP_PKEY **key) {
-    TIMED_CALL(EVP_PKEY_keygen, KEYGEN, key, (ctx, key));
+    TIMED_TLS_CALL(EVP_PKEY_keygen, KEYGEN, key, !active->server, (ctx, key));
 }
 
 int EVP_DigestSign(EVP_MD_CTX *ctx, unsigned char *sig, size_t *len, const unsigned char *msg, size_t size) {
-    TIMED_CALL(EVP_DigestSign, SIGN, sig, (ctx, sig, len, msg, size));
+    TIMED_TLS_CALL(EVP_DigestSign, SIGN, sig, active->server && server_certverify(msg, size), (ctx, sig, len, msg, size));
 }
 
 int EVP_DigestVerify(EVP_MD_CTX *ctx, const unsigned char *sig, size_t len, const unsigned char *msg, size_t size) {
-    TIMED_CALL(EVP_DigestVerify, VERIFY, sig, (ctx, sig, len, msg, size));
+    TIMED_TLS_CALL(EVP_DigestVerify, VERIFY, sig, !active->server && server_certverify(msg, size), (ctx, sig, len, msg, size));
 }
 
 int EVP_PKEY_encapsulate(EVP_PKEY_CTX *ctx, unsigned char *ct, size_t *ctlen, unsigned char *ss, size_t *sslen) {
-    TIMED_CALL(EVP_PKEY_encapsulate, ENCAPS, ct && ss, (ctx, ct, ctlen, ss, sslen));
+    TIMED_TLS_CALL(EVP_PKEY_encapsulate, ENCAPS, ct && ss, active->server, (ctx, ct, ctlen, ss, sslen));
 }
 
 int EVP_PKEY_decapsulate(EVP_PKEY_CTX *ctx, unsigned char *ss, size_t *sslen, const unsigned char *ct, size_t ctlen) {
-    TIMED_CALL(EVP_PKEY_decapsulate, DECAPS, ss, (ctx, ss, sslen, ct, ctlen));
+    TIMED_TLS_CALL(EVP_PKEY_decapsulate, DECAPS, ss, !active->server, (ctx, ss, sslen, ct, ctlen));
 }
 
 int EVP_PKEY_derive(EVP_PKEY_CTX *ctx, unsigned char *key, size_t *len) {

@@ -7,6 +7,8 @@ import re
 from collections import Counter
 from typing import Any
 
+from .crypto_cpu import FIELDS as CPU_FIELDS
+from .crypto_cpu import verified_value
 from .stage_trace import OPERATIONS, complete_operations
 from .types import TLS_METHODS
 
@@ -88,6 +90,15 @@ def summarize(config: dict, samples: list[dict]) -> dict[str, Any]:
     )
     for name in () if success_only else ("sign_compute_ns", "verify_compute_ns"):
         metrics[name] = distribution([sample.get(name) for sample in samples], unit="ns")
+    cpu_reasons = {}
+    for name in CPU_FIELDS:
+        metrics[name] = distribution([verified_value(sample, name) for sample in samples], unit="ns", scope="verified_successful_tls_handshakes")
+        if not metrics[name]["count"]:
+            reasons = [(sample.get("tls_crypto_cpu") or {}).get("missing_reasons", {}).get(name) for sample in samples if sample["status"] == "success"]
+            cpu_reasons[name] = next(
+                (reason for reason in reasons if reason), "historical_not_collected" if samples and not any(sample.get("tls_crypto_cpu") for sample in samples) else "no_verified_successful_samples"
+            )
+            metrics[name]["reason"] = cpu_reasons[name]
     errors = Counter((sample.get("error") or {}).get("error_code", "UNKNOWN") for sample in samples if sample["status"] in {"failed", "timeout"})
     return {
         "group_id": config["group_id"],
@@ -108,6 +119,13 @@ def summarize(config: dict, samples: list[dict]) -> dict[str, Any]:
         "throughput_reason": None if total_ms > 0 and len(durations) == denominator else "MISSING_SUCCESSFUL_DURATION" if success_only else "MISSING_EXECUTED_DURATION",
         "throughput_elapsed_ms": total_ms if len(durations) == denominator else None,
         "metrics": metrics,
+        "tls_crypto_cpu": {
+            "source": "instrumented_tls_handshake",
+            "clock": "CLOCK_THREAD_CPUTIME_ID",
+            "scope": "evp_operation_boundary",
+            "trace_status": "verified" if any(metrics[name]["count"] for name in CPU_FIELDS) else "not_instrumented",
+            "missing_reasons": cpu_reasons,
+        },
         "stage_breakdown": stage_breakdown(samples, success_only),
         "errors": [{"error_code": code, "count": count} for code, count in sorted(errors.items())],
         "statistics_method": "nearest-rank",

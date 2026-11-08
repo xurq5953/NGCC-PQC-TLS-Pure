@@ -111,7 +111,15 @@ export interface Preview {
   planned_repeats: number;
   planned_messages: number;
 }
+export interface StageBreakdown {
+  repeat_index: number | null;
+  total_ms: number;
+  operations_ms: Partial<Record<'keygen' | 'sign' | 'verify' | 'encaps' | 'decaps' | 'derive', number>>;
+  transport_ms: Record<string, number>;
+  other_ms: number | null;
+}
 export interface Summary {
+  stage_breakdown?: Partial<Record<'p50' | 'p95', StageBreakdown | null>>;
   metrics: Record<
     string,
     {

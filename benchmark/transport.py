@@ -26,6 +26,7 @@ from tools.transport.curl import (
     parse_curl_stats,
 )
 
+from .stage_trace import read_operations
 from .store import Store
 from .types import canonical
 
@@ -66,6 +67,7 @@ def send_packet(
     process = None
     stats, response, evidence, error = None, None, None, None
     exit_code = None
+    operations = None
     client_kind = "openhitls" if profile.get("tls_backend_id") == openhitls.BACKEND_ID else "curl"
     try:
         raw_packet = canonical(packet)
@@ -141,9 +143,10 @@ def send_packet(
             if network_lease is not None:
                 store.write_json(call_dir / "namespace-command.json", {"profile_id": profile["id"], "argv": argv})
             command = network_lease.curl_command(call_dir.name, profile["id"]) if network_lease is not None else argv
-            process = subprocess.Popen(
-                command, cwd=gateway.ROOT, env=gateway.process_environment(profile["id"]), stdin=subprocess.DEVNULL, stdout=output, stderr=stderr, start_new_session=True, umask=0o077
-            )
+            env = gateway.process_environment(profile["id"])
+            if experiment_gateway is not None and network_lease is None and (experiment_gateway.root / "stage-timing.so").is_file():
+                env["LD_PRELOAD"] = str(experiment_gateway.root / "stage-timing.so")
+            process = subprocess.Popen(command, cwd=gateway.ROOT, env=env, stdin=subprocess.DEVNULL, stdout=output, stderr=stderr, start_new_session=True, umask=0o077)
             try:
                 if network_lease is not None:
                     from .network import wait_client_ready
@@ -190,6 +193,12 @@ def send_packet(
             if status >= 500:
                 raise ContractError("HTTP_ERROR", "Registered receiver did not complete the request")
             response = normalize_control(status, body)
+            if experiment_gateway is not None:
+                try:
+                    operations = read_operations(_read_private_output(call_dir / "curl.stderr", call_dir, 65536), experiment_gateway.root / "error.log")
+                except (OSError, ContractError):
+                    # A rotated/oversized diagnostic must not invalidate a confirmed request.
+                    operations = None
     except _TransportParseError:
         error = ContractError("RESULT_INCOMPLETE", "TLS response headers are invalid or incomplete").as_dict()
     except ContractError as failure:
@@ -199,4 +208,9 @@ def send_packet(
             stop_group(process, kind=client_kind, process_observer=process_observer)
         (call_dir / "namespace-command.json").unlink(missing_ok=True)
         _cleanup_call_dir(call_dir, store.root)
-    return {"response": response, "error": error, "tls_evidence": evidence, "curl": {"client": client_kind, "raw": stats, "exit_code": exit_code, **timing_observations(stats)}}
+    return {
+        "response": response,
+        "error": error,
+        "tls_evidence": evidence,
+        "curl": {"client": client_kind, "raw": stats, "exit_code": exit_code, "operations_ns": operations, **timing_observations(stats)},
+    }

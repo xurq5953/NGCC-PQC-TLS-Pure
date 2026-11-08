@@ -7,9 +7,45 @@ import re
 from collections import Counter
 from typing import Any
 
+from .stage_trace import OPERATIONS, complete_operations
 from .types import TLS_METHODS
 
 METRICS = ("tcp_connect_observed_ms", "tls_phase_observed_ms", "post_tls_exchange_ms", "request_total_ms")
+
+
+def valid_ms(value: Any) -> bool:
+    return type(value) in (int, float) and math.isfinite(value) and value >= 0
+
+
+def stage_breakdown(samples: list[dict], tls: bool) -> dict:
+    """Select by total duration first. Every part of a column comes from that same repeat."""
+
+    def total(sample: dict) -> Any:
+        return (sample.get("curl") or {}).get("request_total_ms") if tls else sample.get("online_elapsed_ms")
+
+    ordered = sorted((s for s in samples if s["status"] == "success" and valid_ms(total(s)) and total(s) > 0), key=total)
+    result = {}
+    for rank in (50, 95):
+        if not ordered:
+            result[f"p{rank}"] = None
+            continue
+        sample = ordered[(len(ordered) * rank + 99) // 100 - 1]
+        curl = sample.get("curl") or {}
+        raw = curl.get("operations_ns") if tls else {op: sample.get(op + "_compute_ns") for op in ("sign", "verify")}
+        operations = {op: int(value) / 1e6 for op, value in (raw or {}).items() if op in OPERATIONS and type(value) is str and re.fullmatch(r"[0-9]{1,24}", value)}
+        elapsed = total(sample)
+        transport = {key: curl[key] for key in METRICS[:3] if valid_ms(curl.get(key))}
+        complete = complete_operations(operations) if tls else {"sign", "verify"} <= operations.keys()
+        remainder = elapsed - sum(operations.values())
+        result[f"p{rank}"] = {
+            "case_id": sample.get("case_id"),
+            "repeat_index": sample.get("repeat_index"),
+            "total_ms": elapsed,
+            "operations_ms": operations,
+            "transport_ms": transport,
+            "other_ms": remainder if complete and remainder >= 0 else None,
+        }
+    return result
 
 
 def distribution(values: list[Any], *, unit: str = "ms", scope: str = "available_measurements") -> dict:
@@ -72,6 +108,7 @@ def summarize(config: dict, samples: list[dict]) -> dict[str, Any]:
         "throughput_reason": None if total_ms > 0 and len(durations) == denominator else "MISSING_SUCCESSFUL_DURATION" if success_only else "MISSING_EXECUTED_DURATION",
         "throughput_elapsed_ms": total_ms if len(durations) == denominator else None,
         "metrics": metrics,
+        "stage_breakdown": stage_breakdown(samples, success_only),
         "errors": [{"error_code": code, "count": count} for code, count in sorted(errors.items())],
         "statistics_method": "nearest-rank",
     }

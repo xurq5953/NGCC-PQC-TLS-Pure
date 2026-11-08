@@ -8,6 +8,7 @@ import io
 from tools.contracts.errors import ContractError
 
 from .results import summarize
+from .stage_trace import OPERATIONS
 from .types import TLS_METHODS, canonical
 
 COLUMNS = (
@@ -94,6 +95,8 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
         "signature_lengths_bytes",
     }
     columns = [name for name in COLUMNS if config.get("method") not in TLS_METHODS or name not in legacy_fields]
+    if config.get("method") in TLS_METHODS:
+        columns.extend(f"tls_{op}_ns" for op in OPERATIONS)
     client_columns = {"curl_num_connects": "http_num_connects", "curl_exit_code": "http_exit_code"} if config.get("method") == "tls-openhitls-v1" else {}
     columns = [client_columns.get(name, name) for name in columns]
     writer = csv.DictWriter(target, fieldnames=columns, extrasaction="ignore", lineterminator="\r\n")
@@ -106,6 +109,8 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
         profile = case.get("tls_profile", {})
         certificate = profile.get("certificate", {})
         row = {**sample, **sample.get("signature", {}), "error_code": (sample.get("error") or {}).get("error_code")}
+        for op, value in (curl.get("operations_ns") or {}).items():
+            row[f"tls_{op}_ns"] = value
         for name in ("tcp_connect_observed_ms", "tls_phase_observed_ms", "post_tls_exchange_ms", "request_total_ms"):
             row[name] = curl.get(name)
             row[name + "_reason"] = curl.get("timing_reasons", {}).get(name, "NOT_MEASURED")

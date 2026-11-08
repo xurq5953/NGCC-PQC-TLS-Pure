@@ -28,7 +28,11 @@
 
 阶段指标来自同一次curl连接；TCP、TLS、请求总时间存在包含关系，不能相加。原生Sign/Verify计算保留ns整数文本，缺测为null及原因。基线需手选，比较时固定其他维度，相对耗时越小越快。
 
-详细数据区分绑定材料、登记CertificateVerify和每连接观测。当前正式传输未单独暴露完整CertificateVerify方案，observed为null及not_exposed_by_transport，不能用probe补成实测。证书DER大小、HTTP body大小、消息签名长度都不是完整握手线上通信量。未采集TLS内部KEM/认证CPU时间、完整握手线上字节或TCP重传字节。
+在「阶段分析」点击「选择组合」可以勾选本次实验的算法和网络条件，横向滚动查看同图对比。切换 P50 或 P95 后，每列取该组合请求总耗时达到该分位的成功轮次。颜色、耗时和百分比均来自该轮。旧版业务签名实验以在线链路总耗时为分母。
+
+新实验在同一条 TLS 连接的两端以单调时钟记录实际公钥操作调用的耗时。密钥生成只含握手内的临时密钥，证书签发及长期密钥准备发生在实验前。「其他操作 / 网络传输」是总耗时扣除已测公钥操作后的余额。TCP、TLS 握手和请求确认另列，握手时间包含其中的公钥操作。历史样本或缺少计时的运行显示可用的传输阶段，缺测项显示为「—」。使用 WSL 隔离网络时，维护者需在没有活动实验时更新现有网络助手，命令为 `sudo .runtime/tools/just --justfile scripts/network_lab/Justfile update-script-reviewed`。
+
+详细数据分别列出证书材料、登记的 CertificateVerify 方案与连接观测。完整 TLS 握手线上字节和 TCP 重传字节仍未采集。
 
 在PowerShell通过原生命周期启动/停止/查看：
 

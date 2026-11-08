@@ -8,10 +8,37 @@ import unittest
 
 from benchmark.export import export
 from benchmark.results import distribution, relative_p50, summarize
+from benchmark.stage_trace import connection_operations
 from benchmark.transport import timing_observations
 
 
 class StatisticsTests(unittest.TestCase):
+    def test_stage_composition_uses_one_successful_repeat_per_percentile(self) -> None:
+        rows = [
+            {"status": "success", "repeat_index": i, "curl": {"request_total_ms": ms, "operations_ns": {"keygen": "1000000", "derive": "1000000", "sign": str(ns), "verify": "2000000"}}}
+            for i, ms, ns in [(1, 30, 1000000), (2, 10, 8000000), (3, 20, 5000000)]
+        ]
+        rows.append({"status": "failed", "curl": {"request_total_ms": 999}})
+        points = summarize({"group_id": "g", "method": "tls-curl-v1", "planned_repeats": 3}, rows)["stage_breakdown"]
+        self.assertEqual((points["p50"]["repeat_index"], points["p50"]["operations_ms"]["sign"], points["p50"]["other_ms"]), (3, 5, 11))
+        self.assertEqual((points["p95"]["repeat_index"], points["p95"]["other_ms"]), (1, 25))
+
+    def test_uninstrumented_tls_does_not_attribute_the_whole_request_to_network(self) -> None:
+        config = {"group_id": "g", "method": "tls-curl-v1", "planned_repeats": 1}
+        row = {"status": "success", "curl": {"request_total_ms": 10, "tls_phase_observed_ms": 8}}
+        point = summarize(config, [row])["stage_breakdown"]["p50"]
+        self.assertEqual(point["transport_ms"]["tls_phase_observed_ms"], 8)
+        self.assertEqual(point["operations_ms"], {})
+        self.assertIsNone(point["other_ms"])
+        self.assertIsNone(summarize(config, [])["stage_breakdown"]["p95"])
+
+    def test_nonblocking_trace_pairs_only_the_confirmed_handshake(self) -> None:
+        identity, unrelated = b"a" * 64, b"b" * 64
+        client = b"NGCC_STAGE1 " + identity + b" 0 10 0 0 0 0 0\nNGCC_STAGE1 " + identity + b" 1 0 0 20 0 30 0\n"
+        peer = b"NGCC_STAGE1 " + identity + b" 1 0 40 0 50 0 0\n"
+        self.assertEqual(connection_operations(client, peer + peer.replace(identity, unrelated)), {"keygen": "10", "sign": "40", "verify": "20", "encaps": "50", "decaps": "30"})
+        self.assertIsNone(connection_operations(client, peer.replace(identity, unrelated)))
+
     def test_csv_exports_started_rows_and_preserves_text_ns(self) -> None:
         sample = dict(
             group_id="g",

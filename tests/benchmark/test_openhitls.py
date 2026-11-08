@@ -97,3 +97,7 @@ class ManagedOpenHiTLSTest(unittest.TestCase):
             self.assertEqual(sample["method"], "tls-openhitls-v1")
             self.assertEqual(sample["curl"]["client"], "openhitls")
             self.assertTrue(sample["tls_evidence"]["client_hostname_verified"])
+            point = summary["stage_breakdown"]["p50"]
+            self.assertEqual(set(point["operations_ms"]), {"keygen", "sign", "verify", "encaps", "decaps"})
+            self.assertTrue(all(ms > 0 for ms in point["operations_ms"].values()))
+            self.assertAlmostEqual(sum(point["operations_ms"].values()) + point["other_ms"], sample["curl"]["request_total_ms"])

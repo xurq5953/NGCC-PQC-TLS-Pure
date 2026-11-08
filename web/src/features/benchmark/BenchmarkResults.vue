@@ -7,6 +7,7 @@ import MetricChart from './MetricChart.vue';
 import BenchmarkComparison from './BenchmarkComparison.vue';
 import TlsResultCharts from './TlsResultCharts.vue';
 import SampleDetails from './SampleDetails.vue';
+import StageAnalysis from './StageAnalysis.vue';
 const props = withDefaults(defineProps<{ confirmationLabel?: string }>(), { confirmationLabel: '已确认消息' });
 const store = usePqcExperimentStore();
 const tlsOnly = computed(() => ['tls-curl-v1', 'tls-openhitls-v1'].includes(store.group?.config.method ?? ''));
@@ -242,30 +243,7 @@ async function selectComparison(value: string): Promise<void> {
         </details>
       </NTabPane>
       <NTabPane name="stages" tab="阶段分析" display-directive="show:lazy">
-        <MetricChart :rows="visible" metric="tls_phase_observed_ms" title="网络预设（分类）与TLS阶段 P50 / P95" />
-        <p class="my-3 text-gray-500">
-          以下为各阶段独立分位数，不能相加为总 P50。TLS 阶段包含握手协议与网络开销；不单独估算签名或 KEM 的 CPU 时间。
-        </p>
-        <div class="overflow-x-auto">
-          <NTable size="small">
-            <thead>
-              <tr>
-                <th>组合配置</th>
-                <th>TCP P50 (ms)</th>
-                <th>TLS P50 (ms)</th>
-                <th>TLS后请求与确认 P50 (ms)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="item in visible" :key="item.case_id">
-                <td>{{ label(item) }}</td>
-                <td>{{ metric(item, 'tcp_connect_observed_ms') }}</td>
-                <td>{{ metric(item, 'tls_phase_observed_ms') }}</td>
-                <td>{{ metric(item, 'post_tls_exchange_ms') }}</td>
-              </tr>
-            </tbody>
-          </NTable>
-        </div>
+        <StageAnalysis :key="store.group.group_id" :rows="visible" :tls="tlsOnly" />
       </NTabPane>
       <NTabPane name="details" tab="详细数据" display-directive="show:lazy">
         <NAlert v-if="store.group.config.environment?.tls_preparation_failures?.length" type="warning" class="mb-4">

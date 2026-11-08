@@ -19,6 +19,7 @@ from profiles.tls.backends import openhitls
 from tools.contracts.errors import ContractError
 from tools.transport.process import identity, stop_previous_child
 
+from .stage_trace import build_trace
 from .store import Store
 from .types import NETWORKS, uuid_text
 
@@ -129,6 +130,13 @@ class NamespaceLease:
         config_path = self.root / gateway.config_name(backend_id)
         self.store.write(config_path, configuration)
         is_hitls = backend_id == openhitls.BACKEND_ID
+        prefix = gateway.runtime_binary("bin/curl", backend_id).parent.parent
+        try:
+            build_trace(self.root, prefix, hitls=is_hitls)
+        except (OSError, subprocess.SubprocessError) as error:
+            # Timing is optional on installations without a compiler or development headers.
+            (self.root / "stage-timing.so").unlink(missing_ok=True)
+            self.store.write_json(self.root / "stage-timing-status.json", {"available": False, "reason": str(error)})
         if is_hitls:
             from native.tls_hitls.transport import server_command
 
@@ -157,6 +165,8 @@ class NamespaceLease:
         with (self.root / "error.log").open("ab") as output:
             command = [str(HELPER), "server", self.group_id] if self.namespaced else argv
             env = None if self.namespaced else gateway.server_environment(backend_id)
+            if env is not None and (self.root / "stage-timing.so").is_file():
+                env["LD_PRELOAD"] = str(self.root / "stage-timing.so")
             self.process = subprocess.Popen(command, cwd=gateway.ROOT, env=env, stdin=subprocess.DEVNULL, stdout=output, stderr=output, start_new_session=True, umask=0o077)
         deadline = time.monotonic() + gateway.GATEWAY_START_TIMEOUT
         while time.monotonic() < deadline:

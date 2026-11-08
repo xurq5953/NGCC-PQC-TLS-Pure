@@ -196,6 +196,7 @@ describe('bench-1 adaptation of the GitHub UI', () => {
       global: {
         stubs: {
           BenchmarkComparison: true,
+          StageAnalysis: true,
           SampleDetails: true,
           MetricChart: true,
           NTabs: slot,

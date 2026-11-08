@@ -58,7 +58,7 @@ try {
     throw error;
   }
   await page.getByText('阶段分析', { exact: true }).click();
-  await expect(page.getByText('网络预设（分类）与TLS阶段 P50 / P95', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '算法耗时构成' })).toBeVisible();
   await page.getByText('详细数据', { exact: true }).click();
   if (axis === 'auth') {
     await expect(page.getByText('证书DER大小（叶子 / 发送链）', { exact: true })).toBeVisible();

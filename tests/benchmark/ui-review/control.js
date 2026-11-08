@@ -58,6 +58,17 @@ const tlsGroup = {
   cases: tlsCases,
   config: { ...group.config, method: 'tls-curl-v1' }
 };
+// Representative successful repeats, including one pre-instrumentation case.
+for (const [index, item] of tlsCases.entries()) {
+  const point = (repeat, factor) => {
+    const total = item.summary.metrics.online_elapsed_ms.p50 * factor;
+    const operations = { keygen: 0.15, sign: total * 0.12, verify: total * 0.08, encaps: 0.3, decaps: 0.2 };
+    return { repeat_index: repeat, total_ms: total, operations_ms: index === 1 ? {} : operations,
+      other_ms: index === 1 ? null : total - Object.values(operations).reduce((a, b) => a + b, 0),
+      transport_ms: { tcp_connect_observed_ms: total * 0.1, tls_phase_observed_ms: total * 0.5, post_tls_exchange_ms: total * 0.4 } };
+  };
+  item.summary.stage_breakdown = { p50: point(3, 1), p95: point(5, 2) };
+}
 const tlsSamples = tlsCases.flatMap(item => [
   ...[0.8, 0.9, 1, 1.2, 2].map((factor, index) => ({
     case_id: item.case_id,

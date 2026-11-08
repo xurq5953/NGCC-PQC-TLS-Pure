@@ -41,7 +41,10 @@ if [[ "$OP" == exec-server || "$OP" == exec-curl || "$OP" == exec-probe ]]; then
         *) fail INVALID_TLS_RUNTIME ;;
     esac
     if [[ "$OP" == exec-server ]]; then ulimit -n 4096; fi
-    exec /usr/bin/env "OPENSSL_CONF=$prefix/ssl/oqs-provider.cnf" "OPENSSL_MODULES=$prefix/lib/ossl-modules" "LD_LIBRARY_PATH=$prefix/lib" "${command[@]}"
+    trace="$BENCH/groups/$2/network/stage-timing.so"
+    timing_env=()
+    if [[ "$OP" != exec-probe && -f "$trace" ]]; then timing_env=("LD_PRELOAD=$trace"); fi
+    exec /usr/bin/env "OPENSSL_CONF=$prefix/ssl/oqs-provider.cnf" "OPENSSL_MODULES=$prefix/lib/ossl-modules" "LD_LIBRARY_PATH=$prefix/lib" "${timing_env[@]}" "${command[@]}"
 fi
 [[ "$EUID" == 0 && "$UID" == 1000 ]] || fail WRONG_IDENTITY
 if [[ "$OP" == prepare-runtime && $# == 1 ]]; then

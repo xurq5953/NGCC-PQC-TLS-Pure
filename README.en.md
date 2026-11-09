@@ -1,216 +1,178 @@
-<!-- markdownlint-disable MD033 MD041 -->
+# NGCC-PQC-TLS
 
-<p align="center">
-  <a href="https://github.com/sleep1223/"><img src="web/public/favicon.svg" width="180" height="180" alt="FastSoyAdmin"></a>
-</p>
+A local demonstration and experimentation platform for post-quantum TLS. It integrates NGCC and NIST algorithms with OpenSSL + OQS, Tongsuo, and openHiTLS, comparing real TLS 1.3 handshakes, application transfers, cryptographic CPU time, and transport timings.
 
-<div align="center">
+[中文](README.md) · [Portable deployment](docs/portable-deployment.md) · [Financial payloads](docs/financial-business/README.md) · [CPU measurement](docs/benchmark/tls-crypto-cpu-measurement.md)
 
-# FastSoyAdmin
+## Features
 
-[![license](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
-[![github stars](https://img.shields.io/github/stars/sleep1223/fast-soy-admin)](https://github.com/sleep1223/fast-soy-admin)
-![python](https://img.shields.io/badge/python-3.12+-blue?logo=python&logoColor=edb641)
-![FastAPI](https://img.shields.io/badge/FastAPI-005571?logo=fastapi&logoColor=edb641)
-![Pydantic](https://img.shields.io/badge/Pydantic_v2-e92063?logo=pydantic&logoColor=edb641)
-![uv](https://img.shields.io/badge/uv-managed-blueviolet)
-[![basedpyright](https://img.shields.io/badge/types-basedpyright-797952.svg?logo=python&logoColor=edb641)](https://github.com/DetachHead/basedpyright)
-[![ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/charliermarsh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+- **Business settings:** synthetic enterprise-payment, clearing-data, and risk-interface payloads; JSON previews, payload granularity and size controls, saved datasets, and reuse.
+- **TLS settings:** backend, pure-PQC or hybrid mode, signature and KEM parameters, and supported network conditions. Execution uses combinations qualified for the selected backend.
+- **Real experiments:** a serial worker opens a new TLS connection for each repeat and retains negotiated parameters, certificate facts, application confirmations, and sample evidence.
+- **Results:** three tabs for chart comparison, stage analysis, and detailed data; heatmaps, multiple CDF curves, baselines, P50/P95, and CSV/JSON exports.
+- **CPU instrumentation:** handshake KeyGen, Encaps, Decaps, and CertificateVerify Sign / Verify measurements, with separate CPU and transport bar charts.
+- **Status display:** live progress during execution; a four-field summary replaces progress in the same position when the experiment ends.
 
-<span>English | <a href="./README.md">中文</a></span>
+The platform uses synthetic data for local research and demonstrations. It does not connect to live payment systems or perform actual payment, clearing, or risk decisions.
 
-**A batteries-included full-stack admin template: FastAPI + Vue3**
+## TLS backends and algorithms
 
-</div>
+| Backend | Workbench modes | Available networks |
+| --- | --- | --- |
+| OpenSSL + OQS | Pure PQC, hybrid | Local, added delay, constrained |
+| Tongsuo TLS | Pure PQC | Local |
+| openHiTLS | Pure PQC | Local |
 
-## Overview
+The NIST catalog contains 23 parameter sets across ML-KEM, ML-DSA, SLH-DSA, Falcon, and HQC. Qualified native runtimes use the selected TLS library's ML-KEM, ML-DSA, and SLH-DSA implementations. Falcon, HQC, and NGCC algorithms use registered shared reference modules. Consult the selection page and build/validation reports for the actual implementation, version, and supported pairs.
 
-A batteries-included full-stack admin template — usable as an internal-tools scaffold and as a reference for modern full-stack development.
+Registration, primitive validation, a successful TLS handshake, and successful application transfer are separate states. Catalog membership does not establish that every TLS combination has been validated.
 
-- **Backend** — FastAPI · Pydantic v2 · Tortoise ORM · Redis
-- **Frontend** — Vue3 · Vite8 · TypeScript · Naive UI · UnoCSS · Pinia · Alova · Elegant Router
-- **Infra** — Docker Compose (Nginx + FastAPI + Redis), multi-worker startup lock, fastapi-guard, built-in Radar dashboard
-- **Code generator** — `cli-init` to scaffold, write `models.py`, `cli-crud` to emit backend + frontend CRUD
+Build and integration guides: [NGCC](native/ngcc/README.md), [NIST](native/nist/README.md), [OpenSSL + OQS](native/tls_reference/README.md), [Tongsuo](native/tls_tongsuo/README.md), and [openHiTLS](native/tls_hitls/README.md).
 
-## Highlights
+## Start an existing WSL installation
 
-- **AI-coding friendly** — ships with [CLAUDE.md](CLAUDE.md) and project conventions
-- **One-command CRUD** — Tortoise models generate backend, frontend, types, and i18n
-- **Overridable route factory** — `CRUDRouter` for standard APIs, `@crud.override` for custom behavior
-- **Modular business apps** — `app/business/<name>/` autodiscovery with event-bus integration
-- **Multi-database support** — PostgreSQL / SQLite / MySQL / SQL Server / Oracle
-- **RBAC permissions** — menu / API / button checks plus row-level `data_scope`
-- **IaC-style bootstrap** — menus, roles, and APIs can be reconciled on startup
-- **Unified API contract** — `{code, msg, data}`, camelCase, and Sqid public IDs
-- **Full-stack type checks** — basedpyright + vue-tsc + static i18n validation
-- **Ops built in** — Radar dashboard, Redis fallback, rate limiting, and IP banning
-- **Docker-ready** — Nginx + FastAPI + Redis pre-wired
+This entry point requires the project's prepared toolchain, cryptographic runtimes, network helper, and runtime binding. Compile, run, and test C code inside **WSL Ubuntu 24.04**.
 
-## Links
+From the repository root:
 
-- [Live preview](https://fast-soy-admin.sleep0.de/)
-- [Documentation](https://sleep1223.github.io/fast-soy-admin-docs/en/)
-- [Quick start](https://sleep1223.github.io/fast-soy-admin-docs/en/getting-started/quick-start)
-- [Development guide](https://sleep1223.github.io/fast-soy-admin-docs/en/getting-started/workflow)
-- [Commands reference](https://sleep1223.github.io/fast-soy-admin-docs/en/reference/commands)
-- [Apidog API docs](https://fast-soy-admin.apidog.io)
+```bash
+./experiment.sh start
+./experiment.sh status
+./experiment.sh restart
+./experiment.sh stop
+```
 
-## Branches
+On Windows, use **PowerShell 7**; the launcher forwards the action to the bound WSL distribution:
 
-| Branch | Purpose |
+```powershell
+./experiment.ps1 start
+./experiment.ps1 status
+./experiment.ps1 restart
+./experiment.ps1 stop
+```
+
+Open **http://127.0.0.1:19528** and use the account generated for that instance. `status` reports the local credentials-file location. Port `19527` belongs to the original framework baseline, rather than the experiment workbench.
+
+`restart` safely stops the instance, updates required resources, and starts it again. Active experiments receive cancellation requests and must reach a terminal state before shutdown. `stop` preserves accounts, datasets, and results. Installing framework dependencies with `just install`, or copying the source tree, is insufficient to prepare the cryptographic and network runtimes. See the [WSL lifecycle guide](docs/phase1/USAGE.md); its older experiment-interface sections are historical documentation.
+
+## Deploy on another computer
+
+Obtain `ngcc-portable-linux-amd64.tar.gz` and its adjacent `SHA256SUMS` for the intended source revision. The bundle contains application source, public cryptographic runtimes, build/validation records, and third-party notices. A new instance generates its own account, database, and private keys.
+
+| Host | Runtime |
 | --- | --- |
-| `main` | Clean skeleton with no business examples (default) |
+| Linux x86_64 | Docker Engine / Compose v2, with kernel network namespaces and netem support |
+| Windows x86_64 | The Linux/Docker environment inside WSL2 Ubuntu |
+| Intel / Apple Silicon Mac | The supplied Lima / QEMU x86_64 Linux VM configuration |
 
-## Getting Started
-
-### Requirements
-
-| Tool             | Version |
-| ---------------- | ------- |
-| Python           | >= 3.12 |
-| Node.js          | >= 20.19 |
-| uv · pnpm · just | latest  |
-
-### Docker (recommended)
+Prepare uv, Docker Engine, and Compose v2 on Linux/WSL. Mac prerequisites are documented in the [deployment guide](docs/portable-deployment.md). In the directory containing the bundle and checksum file:
 
 ```bash
-git clone https://github.com/sleep1223/fast-soy-admin.git
-cd fast-soy-admin
-just docker-db-init  # first start dependencies and initialize the database
-just up              # start the full stack and write default/business seeds
+sha256sum -c SHA256SUMS
+mkdir ngcc-runtime
+tar -xzf ngcc-portable-linux-amd64.tar.gz -C ngcc-runtime
+cd ngcc-runtime/app
+bash install.sh --bundle ../../ngcc-portable-linux-amd64.tar.gz
+bash experiment-portable.sh login
 ```
 
-Open `http://localhost:1880`.
-
-> Run `initdb` only once for a fresh database; migrations do **not** run automatically. The final app startup writes default users, menus, roles, APIs, and business seed data. See the [deployment guide](https://sleep1223.github.io/fast-soy-admin-docs/en/ops/deployment).
-
-### Local development
+On Mac, replace the checksum command with `shasum -a 256 -c SHA256SUMS`. Open `http://127.0.0.1:19528` after installation.
 
 ```bash
-git clone https://github.com/sleep1223/fast-soy-admin.git
-cd fast-soy-admin
-just install          # uv sync + pnpm install
-cp .env.example .env  # copy env template; update SECRET_KEY / DB_URL / REDIS_URL as needed
-just db-init          # first-time: create tables + seed
-just run              # backend (:9999) + frontend (:9527) in parallel, Ctrl+C stops both
+bash experiment-portable.sh status
+bash experiment-portable.sh start
+bash experiment-portable.sh stop
+bash experiment-portable.sh logs
 ```
 
-## Common Commands
+Initial installation downloads base images and locked Python/Node dependencies. The runtime artifact targets **linux/amd64**. Apple Silicon uses x86_64 emulation, so its timings are not directly comparable with native x86 hardware. Linux namespace-isolated startup, real experiments, and restart have been tested; consult the delivered package's report for Docker image-build and physical Mac validation status.
 
-All commands are wrapped in `justfile`. Run `just --list` for the full list.
+### Local delivery artifacts
 
-| Command                                | Purpose                                               |
-| -------------------------------------- | ----------------------------------------------------- |
-| `just install`                         | Install backend + frontend dependencies               |
-| `just run`                             | Run backend + frontend dev servers together           |
-| `just run backend` / `just run frontend` | Run backend / frontend only                         |
-| `just check`                           | Run all backend + frontend quality gates (pre-commit) |
-| `just check backend` / `just check frontend` | Check backend / frontend only                  |
-| `just mm`                              | `makemigrations` + `migrate`                          |
-| `just cli-init xxx`                | Scaffold a new business module                        |
-| `just cli-gen xxx`                 | Choose models and fuzzy/exact search fields; generate backend code |
-| `just cli-gen-web xxx name`     | Choose models and list/search fields; generate frontend code |
-| `just cli-gen-all xxx name`     | Choose and generate both at once                      |
-| `just cli-crud xxx name`        | Alias for full CRUD generation                        |
-| `just up` / `just down` / `just logs`  | Docker lifecycle                                      |
+The complete runtime generated on 2026-11-09 uses code revision `708a52f` and is stored locally at:
 
-See the [commands reference](https://sleep1223.github.io/fast-soy-admin-docs/en/reference/commands) for the complete list.
+```text
+dist/ngcc-pqc-tls-master-708a52f-20261109/
+```
 
-## Adding a new business module
+This directory contains the runtime archive, source snapshot, `DEPLOY.md`, `SHA256SUMS`, checksums for the full delivery, and isolation-test reports. These are local build outputs and are not downloaded by cloning the repository. Each later artifact is identified by its own `manifest.json` and deployment instructions.
+
+The [portable guide](docs/portable-deployment.md) describes the base exporter, whose historical inventory covers the older OpenSSL runtime. A complete three-backend artifact additionally needs native OpenSSL, Tongsuo, openHiTLS, NIST modules, and their reports. The delivery directory above includes the `BUILD-PACKAGE.py` used to add these public runtime files.
+
+## Experiment workflow
+
+1. **Prepare data:** choose a business scenario and save or reuse a dataset. Each dataset contains 100 messages, with a maximum raw size of 3072 B per message. Configure 1–100 target calls per combination.
+2. **Configure TLS:** select a backend, mode, signature and KEM parameters, and supported network conditions. Certificate, group, and implementation metadata are retained for pure-PQC and hybrid runs.
+3. **Run:** the worker executes serially. Progress is visible while active; reopen the experiment-group URL to inspect results later.
+4. **Analyze:** use the three result tabs for comparisons, CPU/transport bar charts, and individual samples. Filter cases, select a baseline, or export CSV/JSON.
+
+| Preset | Added delay per direction | Rate per direction | Random loss |
+| --- | ---: | --- | ---: |
+| `local` | 0 ms | Unlimited | 0% |
+| `delay20` | 20 ms | Unlimited | 0% |
+| `limited` | 50 ms | 10 Mbit/s | 1% |
+
+Availability depends on the selected backend and installed network helper. Impaired-network experiments require kernel netem support.
+
+## CPU and transport measurements
+
+| CPU operation | Endpoint | Scope |
+| --- | --- | --- |
+| KeyGen | Client | Handshake ephemeral-key generation |
+| Encaps | Server | Key encapsulation |
+| Decaps | Client | Key decapsulation |
+| Sign | Server | TLS CertificateVerify signing |
+| Verify | Client | TLS CertificateVerify verification |
+
+Measurements use thread CPU time around actual cryptographic API calls, including algorithm work and API-dispatch overhead. Certificate issuance, long-term key generation, and certificate-chain validation are excluded from these handshake-authentication CPU metrics. The three hybrid key-establishment metrics explicitly measure **combined PQC and classical CPU work**.
+
+CPU measurements and elapsed TCP/TLS/application-exchange timings have separate distributions and cannot be added into one total. Each metric has its own P50/P95. Raw CPU nanoseconds and collection metadata are available in detailed evidence and JSON. Historical experiments without CPU traces remain missing; a new run is required to obtain new observations.
+
+See the [measurement method](docs/benchmark/tls-crypto-cpu-measurement.md) and [real API/worker validation](docs/benchmark/cpu-runtime/README.md) for supported scopes, limitations, and evidence.
+
+## Development and checks
+
+The backend uses FastAPI/Python, Tortoise ORM, and Redis. The frontend uses Vue 3, TypeScript, Vite, Naive UI, and ECharts. Cryptographic adapters and network experiments use the Linux toolchain.
+
+Use **uv** for Python dependencies and scripts, **pnpm** for the frontend, and **just** for standard commands. In the prepared WSL development environment:
 
 ```bash
-just cli-init inventory                   # 1. scaffold the module
-$EDITOR app/business/inventory/models.py  # 2. define Tortoise models
-just cli-crud inventory Inventory         # 3. generate backend + frontend CRUD (i18n auto-merged)
-just mm                                   # 4. run migrations
-just run                                  # 5. verify
-just check                                # 6. pre-commit
+just --list
+just install
+just fmt
+just check
 ```
 
-Walkthrough and field type mappings: [Development guide](https://sleep1223.github.io/fast-soy-admin-docs/en/getting-started/workflow).
-
-## Architecture
-
-```
-app/
-├── core/           # Framework infra (CRUDBase / CRUDRouter / Schema / auth / cache / events / Sqids)
-├── system/         # System modules (auth / user / role / menu / api / dictionary / radar)
-├── business/       # Business modules (autodiscovered)
-├── cli/            # Code generator
-└── utils/          # Unified re-export surface for business modules
-web/src/
-├── views/          # Pages (Elegant Router source)
-├── service/api/    # Alova HTTP wrappers
-├── typings/api/    # TS types
-├── store/modules/  # Pinia
-├── router/         # Elegant Router + guards
-└── locales/        # vue-i18n
-```
-
-Layers: `api/` → `services/` → `controllers/` → `models + schemas`. Business modules **must not** reverse-import `app.system.*` (except a few explicitly exposed services) and **must not** import sibling modules — cross-module talk uses the event bus. See [architecture](https://sleep1223.github.io/fast-soy-admin-docs/en/getting-started/architecture).
-
-## Switching databases
-
-Change `DB_URL` in `.env` and run `just db-init`. PostgreSQL / SQLite / MySQL / SQL Server / Oracle are supported.
-
-PostgreSQL (`tortoise-orm[asyncpg]`) and SQLite (`aiosqlite`, ships with tortoise-orm) are bundled by default; install extras for other engines:
+Select checks appropriate to the change:
 
 ```bash
-uv sync --extra mysql   # MySQL (asyncmy)
-uv sync --extra mssql   # SQL Server (asyncodbc)
-uv sync --extra oracle  # Oracle (asyncodbc)
+just --justfile tests/benchmark/Justfile results-check
+just --justfile tests/benchmark/Justfile ui-check
+just --justfile deploy/portable/Justfile check
 ```
 
-A module can declare its own `DB_URL` in `config.py`; autodiscover registers it as `conn_<biz>`. For cross-model transactions, use `get_db_conn(Model)` to pick the connection. See [switch database](https://sleep1223.github.io/fast-soy-admin-docs/en/ops/database).
+`just --justfile tests/benchmark/Justfile results-cpu-live` creates fresh synthetic test experiments on the running, bound instance. Maintainers should follow the [validation instructions](docs/benchmark/cpu-runtime/README.md).
 
-## Response Codes
+Read [AGENTS.md](AGENTS.md) and the [engineering conventions](docs/standard/index.md) before contributing. [docs/](docs/) also retains framework tutorials and historical experiment records; use them together with current code and the relevant project-specific guides.
 
-All endpoints return `{"code": "xxxx", "msg": "...", "data": ...}` with HTTP status always 200.
+## Layout
 
-| Range       | Meaning                                  | Typical frontend behavior           |
-| ----------- | ---------------------------------------- | ----------------------------------- |
-| `0000`      | Success                                  | Normal processing                   |
-| `1xxx`      | Internal / serialization error           | Auto-toasted by the framework       |
-| `21xx`      | Auth failure (token / session)           | Logout / modal / auto token refresh |
-| `22xx`      | Authorization failure (RBAC / button)    | Show error toast                    |
-| `23xx`      | Resource conflict (unique constraint)    | Show error toast                    |
-| `24xx`      | Generic business failure                 | Show error toast                    |
-| `25xx`      | Rate-limit / security                    | Show error toast                    |
-| `26xx`      | Schema required-field fallback           | Show error toast                    |
-| `4000–9999` | User-defined (modules start at `4000`)   | Handled by callers                  |
+```text
+app/business/pqc/                    Experiment APIs, application adapters, domain services
+benchmark/                           Execution, transport, CPU traces, statistics, exports
+profiles/tls/                        TLS backends, profiles, certificate material, gateways
+native/                              C adapters, NIST modules, cryptographic builds
+ngcc-pilot/                          NGCC registries, module ABI, reference integrations
+web/src/features/benchmark/          TLS settings, results, generic data settings
+web/src/features/financial-business/ Synthetic financial payloads and dataset UI
+worker/                              Background workers
+tools/                               Contracts and shared utilities
+deploy/phase1/                       Existing WSL instance lifecycle
+deploy/portable/                     Cross-host installation and container/VM configuration
+tests/                               Unit, integration, and browser checks
+docs/                                Methods, development guides, validation records
+```
 
-See [response codes](https://sleep1223.github.io/fast-soy-admin-docs/en/reference/codes).
+## License and attribution
 
-## Frontend sync
-
-`web/` is maintained in a separate repo, [fast-soy-admin-frontend](https://github.com/sleep1223/fast-soy-admin-frontend), with **no common ancestor**. Upstream sync is a manual `git subtree` workflow — see commits prefixed `chore(web): sync with fast-soy-admin-frontend@...`.
-
-## Screenshots
-
-![Home - Chinese](https://sleep1223.github.io/fast-soy-admin-docs/screenshots/home-zh.png)
-![Home - English](https://sleep1223.github.io/fast-soy-admin-docs/screenshots/home-en.png)
-![Radar - Dashboard](https://sleep1223.github.io/fast-soy-admin-docs/screenshots/radar-dashboard.png)
-![Radar - Requests](https://sleep1223.github.io/fast-soy-admin-docs/screenshots/radar-requests.png)
-![Radar - SQL](https://sleep1223.github.io/fast-soy-admin-docs/screenshots/radar-sql.png)
-![Radar - Exceptions](https://sleep1223.github.io/fast-soy-admin-docs/screenshots/radar-exceptions.png)
-
-## TODO
-
-- [x] Redis caching
-- [x] One-command Docker deploy
-- [x] CLI code generator (backend + frontend)
-- [x] Built-in Radar dashboard (requests / SQL / exceptions / audit)
-- [x] `main` clean branch
-- [ ] End-to-end tests
-
-## Contributing
-
-[Pull requests](https://github.com/sleep1223/fast-soy-admin/pulls) and [issues](https://github.com/sleep1223/fast-soy-admin/issues/new) welcome.
-
-<a href="https://github.com/sleep1223/fast-soy-admin/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=sleep1223/fast-soy-admin" />
-</a>
-
-## License
-
-[MIT © 2024](./LICENSE)
+The application framework is based on [FastSoyAdmin](https://github.com/sleep1223/fast-soy-admin) and [SoybeanAdmin](https://github.com/soybeanjs/soybean-admin), retaining their attribution and licenses. See [LICENSE](LICENSE) for the repository license. TLS libraries, NGCC/NIST modules, and dependencies retain their respective upstream licenses and notices, which are also included in the runtime package.

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Scene } from './payload';
-import { byteFormat, scenes } from './payload';
+import { byteFormat, fixedWorkloads, scenes } from './payload';
 import BusinessIcon from './BusinessIcon.vue';
 defineProps<{
   scene: Scene | null;
@@ -13,6 +13,8 @@ defineProps<{
   disabled: boolean;
   busy: boolean;
   saved: boolean;
+  itemCount: number;
+  legacy?: boolean;
 }>();
 defineEmits<{ next: []; save: [] }>();
 </script>
@@ -48,7 +50,7 @@ defineEmits<{ next: []; save: [] }>();
         <div class="sum-rule"></div>
         <div class="summary-metric">
           <div>
-            <label>目标连接轮次</label>
+            <label>计划完整业务周期</label>
             <strong>
               {{
                 Number.isInteger(rounds) && rounds > 0 && rounds <= 100 ? (rounds * networkCount).toLocaleString() : '—'
@@ -61,13 +63,21 @@ defineEmits<{ next: []; save: [] }>();
             <strong>
               {{
                 Number.isInteger(rounds) && rounds > 0 && rounds <= 100
-                  ? (100 * rounds * networkCount).toLocaleString()
+                  ? (itemCount * rounds * networkCount).toLocaleString()
                   : '—'
               }}
               <small>条</small>
             </strong>
           </div>
         </div>
+        <div v-if="scene && !legacy" class="summary-row">
+          <span>每周期固定规模</span>
+          <b>
+            {{ fixedWorkloads[scene].item_count.toLocaleString() }} 项 ·
+            {{ fixedWorkloads[scene].request_count.toLocaleString() }} POST
+          </b>
+        </div>
+        <p v-if="legacy" class="summary-clarify">旧协议历史数据，仅供查看/旧实验；不适用新场景执行策略。</p>
         <div class="summary-clarify">按每个 TLS 算法组合计算，包含已选网络。重复发送量不等于新增业务数量。</div>
         <div class="bytes-total">
           <span>计划业务净载荷</span>

@@ -126,7 +126,7 @@ function applyPreset(): void {
         <span>
           每组合
           <span class="context-count">{{ store.repetitions }}</span>
-          次 TLS 调用
+          次完整业务周期采样
         </span>
         <button class="text-button context-actions" type="button" :disabled="store.starting" @click="emit('back')">
           查看业务设置
@@ -238,6 +238,22 @@ function applyPreset(): void {
             </div>
           </section>
           <AlgorithmPicker />
+          <section class="panel">
+            <div class="section-head"><h2 class="section-title">测试方法</h2></div>
+            <div class="protocol-body field">
+              <label for="cycle-repetitions">重复测量完整业务周期</label>
+              <input
+                id="cycle-repetitions"
+                v-model.number="store.repetitions"
+                type="number"
+                min="1"
+                max="100"
+                step="1"
+                :disabled="frozen"
+              />
+              <p>默认 5 次。同一不可变数据集独立重放，每周期重新建立场景规定的连接；不自动补采失败业务。</p>
+            </div>
+          </section>
           <NetworkProfileSelector />
         </div>
         <aside class="summary-column" aria-label="实验概览">

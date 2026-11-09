@@ -6,11 +6,13 @@ import {
   applicationMetadata,
   defaultDraft,
   decodeRaw,
-  describeRaw,
   encodeRaw,
   generatePayloads,
+  fixedWorkloads,
+  workloadById,
   rawBytes
 } from './payload';
+import { datasetDigest } from './digest';
 
 export function useBusinessDraft() {
   const store = usePqcExperimentStore();
@@ -54,7 +56,9 @@ export function useBusinessDraft() {
           ? '请选择至少一个有效网络场景。'
           : saved.value?.dataset.deleted_at
             ? '所选数据集已删除，请选择其他样本。'
-            : null)
+            : saved.value && !saved.value.dataset.workload_profile_id
+              ? '历史格式，仅供查看/旧实验；新固定场景请生成新样本。'
+              : null)
   );
   function switchScene(value: Scene): void {
     if (busy.value || (value === scene.value && !saved.value)) return;
@@ -82,7 +86,17 @@ export function useBusinessDraft() {
       s = scene.value;
     try {
       const items = snapshot.map(encodeRaw);
-      const value = await api.createDataset(d.name.trim(), items, applicationMetadata(s, d));
+      const checksum = await datasetDigest(
+        snapshot.map(raw => new TextEncoder().encode(raw)),
+        fixedWorkloads[s].id
+      );
+      const value = await api.createFixedDataset(
+        d.name.trim(),
+        items,
+        fixedWorkloads[s].id,
+        checksum,
+        applicationMetadata(s, d)
+      );
       if (!active) return false;
       store.knownDatasets[value.dataset_id] = value;
       saved.value = { dataset: value, raws: snapshot, items, sizes: snapshot.map(rawBytes) };
@@ -106,15 +120,26 @@ export function useBusinessDraft() {
         const value = await api.dataset(id, page);
         if (!active) return false;
         metadata = value.metadata;
-        if (metadata.item_count !== 100 || metadata.deleted_at || value.total !== 100)
-          throw new Error('请选择有效的 100 条报文数据集。');
+        const profile = workloadById(metadata.workload_profile_id);
+        if (
+          metadata.deleted_at ||
+          value.total !== metadata.item_count ||
+          (profile ? metadata.item_count !== profile.item_count : metadata.item_count !== 100)
+        )
+          throw new Error('数据集规模或场景版本不匹配。');
         rows.push(...value.items);
         if (rows.length >= value.total) break;
         if (!value.items.length || page >= 100) throw new Error('数据集分页读取不完整，请重试。');
       }
       rows.sort((a, b) => a.item_index - b.item_index);
-      if (!metadata || rows.length !== 100 || new Set(rows.map(r => r.item_index)).size !== 100)
+      if (!metadata || rows.length !== metadata.item_count || rows.some((row, index) => row.item_index !== index + 1))
         throw new Error('数据集报文不完整，请重试。');
+      const bytes = rows.map(row => Uint8Array.from(atob(row.payload_b64), char => char.charCodeAt(0)));
+      if (
+        bytes.some((raw, index) => raw.length !== rows[index]!.raw_bytes) ||
+        (await datasetDigest(bytes, metadata.workload_profile_id)) !== metadata.dataset_digest
+      )
+        throw new Error('数据集摘要校验失败，请重新读取。');
       const decoded = rows.map(row => {
         try {
           return decodeRaw(row.payload_b64);
@@ -122,8 +147,10 @@ export function useBusinessDraft() {
           return `[非 UTF-8 原文 · Base64]\n${row.payload_b64}`;
         }
       });
-      const view = describeRaw(decoded[0]!);
-      if (view.scene === 'payment' || view.scene === 'clearing' || view.scene === 'risk') scene.value = view.scene;
+      const matched = (Object.keys(fixedWorkloads) as Scene[]).find(
+        key => fixedWorkloads[key].id === metadata!.workload_profile_id
+      );
+      if (matched) scene.value = matched;
       saved.value = {
         dataset: metadata,
         raws: decoded,

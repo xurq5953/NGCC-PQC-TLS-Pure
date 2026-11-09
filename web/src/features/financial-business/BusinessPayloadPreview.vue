@@ -91,10 +91,11 @@ function show(index: number): void {
       </div>
       <button
         class="btn btn-quiet"
-        aria-label="导出当前100条业务报文"
+        :aria-label="`导出当前 ${raws.length} 项业务数据`"
         :disabled="disabled"
         @click="
-          downloadJson('NGCC_100_messages.json', {
+          downloadJson(`NGCC_${raws.length}_messages.json`, {
+            message_count: raws.length,
             encoding: 'utf-8',
             raw_byte_lengths: sizes,
             raw_messages: raws,

@@ -1,16 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { webcrypto } from 'node:crypto';
 import { effectScope } from 'vue';
 import { createPinia, setActivePinia } from 'pinia';
 import * as api from '@/service/pqc/benchmark-api';
 import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
 import { useBusinessDraft } from '../useBusinessDraft';
 import { decodeRaw, defaultDraft, encodeRaw, generatePayloads, rawBytes } from '../payload';
-vi.mock('@/service/pqc/benchmark-api', () => ({ createDataset: vi.fn(), dataset: vi.fn() }));
+import { datasetDigest } from '../digest';
+vi.mock('@/service/pqc/benchmark-api', () => ({ createFixedDataset: vi.fn(), dataset: vi.fn() }));
 vi.mock('@/service/pqc/control-api', () => ({ PqcControlError: class extends Error {} }));
 const metadata: api.Dataset = {
   dataset_id: 'server-id',
   display_name: '保存的样本',
   item_count: 100,
+  workload_profile_id: 'payment-batch-v1',
   raw_bytes: 102400,
   generator_version: 'encoded-1',
   seed: null,
@@ -44,6 +47,7 @@ function setup() {
 }
 describe('Dataset integration and TLS separation', () => {
   beforeEach(() => {
+    vi.stubGlobal('crypto', webcrypto);
     localStorage.clear();
     setActivePinia(createPinia());
     vi.resetAllMocks();
@@ -61,13 +65,15 @@ describe('Dataset integration and TLS separation', () => {
     scope.stop();
   });
   it('saves real encoded messages once, selects the returned ID, and never extends the TLS draft', async () => {
-    vi.mocked(api.createDataset).mockResolvedValue(metadata);
+    vi.mocked(api.createFixedDataset).mockResolvedValue(metadata);
     const { business: b, store, scope, tls, before } = setup();
     const raw = [...b.raws.value];
     expect(await b.save()).toBe(true);
     expect(await b.save()).toBe(true);
-    expect(api.createDataset).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(api.createDataset).mock.calls[0]![1]!.map(decodeRaw)).toEqual(raw);
+    expect(api.createFixedDataset).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(api.createFixedDataset).mock.calls[0]![1]!.map(decodeRaw)).toEqual(raw);
+    expect(store.draft.spec_version).toBe('bench-4');
+    expect(store.draft.workload_profile_id).toBe('payment-batch-v1');
     expect(store.draft.dataset).toEqual({ source: 'existing', dataset_id: 'server-id' });
     expect(store.draft.network_profile_ids).toEqual(['local', 'limited']);
     expect(store.draft.repetitions).toBe(7);
@@ -80,9 +86,18 @@ describe('Dataset integration and TLS separation', () => {
   });
   it('reads all original pages before selecting, without regenerating server bytes', async () => {
     const raws = generatePayloads('clearing', defaultDraft('clearing', 999)).raws;
+    const checksum = await datasetDigest(
+      raws.map(raw => new TextEncoder().encode(raw)),
+      'clearing-exchange-v1'
+    );
     vi.mocked(api.dataset).mockImplementation(async (_id, page = 1) => ({
-      metadata,
-      total: 100,
+      metadata: {
+        ...metadata,
+        item_count: 1000,
+        workload_profile_id: 'clearing-exchange-v1',
+        dataset_digest: checksum
+      },
+      total: 1000,
       page,
       page_size: 20,
       items: raws.slice((page - 1) * 20, page * 20).map((raw, i) => ({
@@ -93,7 +108,7 @@ describe('Dataset integration and TLS separation', () => {
     }));
     const { business: b, store, scope, tls, before } = setup();
     expect(await b.useDataset('server-id')).toBe(true);
-    expect(api.dataset).toHaveBeenCalledTimes(5);
+    expect(api.dataset).toHaveBeenCalledTimes(50);
     expect(b.scene.value).toBe('clearing');
     expect(b.raws.value).toEqual(raws);
     expect(store.selectedDatasetIds).toEqual(['server-id']);
@@ -103,7 +118,11 @@ describe('Dataset integration and TLS separation', () => {
   });
   it('keeps generic and binary datasets original and displays their actual byte sizes', async () => {
     vi.mocked(api.dataset).mockResolvedValue({
-      metadata,
+      metadata: {
+        ...metadata,
+        workload_profile_id: undefined,
+        dataset_digest: await datasetDigest(Array.from({ length: 100 }, () => new Uint8Array([255, 0])))
+      },
       page: 1,
       page_size: 100,
       total: 100,
@@ -117,14 +136,14 @@ describe('Dataset integration and TLS separation', () => {
     scope.stop();
   });
   it('does not substitute random data on API failure; invalid inputs do not save', async () => {
-    vi.mocked(api.createDataset).mockRejectedValue(new Error('Dataset API unavailable'));
+    vi.mocked(api.createFixedDataset).mockRejectedValue(new Error('Dataset API unavailable'));
     const { business: b, store, scope } = setup();
     expect(await b.save()).toBe(false);
     expect(b.error.value).toBe('Dataset API unavailable');
     expect(store.selectedDatasetIds).toEqual([]);
     store.repetitions = 101;
     expect(await b.save()).toBe(false);
-    expect(api.createDataset).toHaveBeenCalledTimes(1);
+    expect(api.createFixedDataset).toHaveBeenCalledTimes(1);
     vi.mocked(api.dataset).mockRejectedValue(new Error('read failed'));
     expect(await b.useDataset('other')).toBe(false);
     expect(store.selectedDatasetIds).toEqual([]);
@@ -137,7 +156,7 @@ describe('Dataset integration and TLS separation', () => {
     expect(await b.useDataset('missing')).toBe(false);
     expect(b.unresolved.value).toBe(true);
     expect(await b.save()).toBe(false);
-    expect(api.createDataset).not.toHaveBeenCalled();
+    expect(api.createFixedDataset).not.toHaveBeenCalled();
     b.edit();
     expect(b.unresolved.value).toBe(false);
     expect(store.selectedDatasetIds).toEqual([]);

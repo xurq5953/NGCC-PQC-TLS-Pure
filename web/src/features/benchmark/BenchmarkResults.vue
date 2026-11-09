@@ -8,9 +8,13 @@ import BenchmarkComparison from './BenchmarkComparison.vue';
 import TlsResultCharts from './TlsResultCharts.vue';
 import SampleDetails from './SampleDetails.vue';
 import StageAnalysis from './StageAnalysis.vue';
+import FixedCycleResults from './FixedCycleResults.vue';
 const props = withDefaults(defineProps<{ confirmationLabel?: string }>(), { confirmationLabel: '已确认消息' });
 const store = usePqcExperimentStore();
-const tlsOnly = computed(() => ['tls-curl-v1', 'tls-openhitls-v1'].includes(store.group?.config.method ?? ''));
+const fixedCycle = computed(() => store.group?.config.method === 'tls-business-cycle-v1');
+const tlsOnly = computed(() =>
+  ['tls-curl-v1', 'tls-openhitls-v1', 'tls-business-cycle-v1'].includes(store.group?.config.method ?? '')
+);
 const tab = ref('overall');
 const axis = ref('all');
 const fixed = ref<Record<string, string>>({});
@@ -80,7 +84,13 @@ function resetFilters(): void {
   filters.value = {};
   outcome.value = null;
 }
-watch(() => store.group?.group_id, resetFilters);
+watch(
+  () => store.group?.group_id,
+  () => {
+    resetFilters();
+    if (fixedCycle.value && tab.value === 'stages') tab.value = 'overall';
+  }
+);
 const baselineOptions = computed(() => visible.value.map(item => ({ label: label(item), value: item.case_id })));
 function label(item: Case): string {
   return `${item.signature_label ?? item.tls_authentication_id} · ${item.kem_label ?? item.key_establishment_id} · ${item.network_profile_id}`;
@@ -197,7 +207,13 @@ async function selectComparison(value: string): Promise<void> {
     <NAlert v-if="exportError" type="error" class="mb-3">{{ exportError }}</NAlert>
     <NTabs v-model:value="tab" type="line" animated>
       <NTabPane name="overall" tab="图表比较" display-directive="show:lazy">
-        <TlsResultCharts v-if="tlsOnly" :group-id="store.group.group_id" :rows="visible" @details="selectComparison" />
+        <FixedCycleResults v-if="fixedCycle" :rows="visible" />
+        <TlsResultCharts
+          v-else-if="tlsOnly"
+          :group-id="store.group.group_id"
+          :rows="visible"
+          @details="selectComparison"
+        />
         <BenchmarkComparison v-else :rows="visible" @select="selectComparison" />
         <MetricChart
           v-if="!tlsOnly && axis === 'auth'"
@@ -205,7 +221,7 @@ async function selectComparison(value: string): Promise<void> {
           metric="tls_phase_observed_ms"
           title="TLS身份认证阶段 P50 / P95"
         />
-        <details class="mt-4">
+        <details v-if="!fixedCycle" class="mt-4">
           <summary class="cursor-pointer lab-muted mb-3">组合指标表 · 在线耗时、吞吐与成功率</summary>
           <div class="overflow-x-auto">
             <NTable size="small">
@@ -242,7 +258,7 @@ async function selectComparison(value: string): Promise<void> {
           </div>
         </details>
       </NTabPane>
-      <NTabPane name="stages" tab="阶段分析" display-directive="show:lazy">
+      <NTabPane v-if="!fixedCycle" name="stages" tab="阶段分析" display-directive="show:lazy">
         <StageAnalysis :key="store.group.group_id" :rows="visible" :tls="tlsOnly" />
       </NTabPane>
       <NTabPane name="details" tab="详细数据" display-directive="show:lazy">
@@ -307,7 +323,13 @@ async function selectComparison(value: string): Promise<void> {
         />
         <NCollapse class="mt-4">
           <NCollapseItem title="实际配置与计量方法" name="method">
-            <p class="mb-3">TCP、TLS 和请求总耗时使用同一 HTTP 客户端时钟。在线耗时从实验组准备完成后开始计量。</p>
+            <p class="mb-3">
+              {{
+                fixedCycle
+                  ? '完整业务周期从实际 TLS 建连开始，计至最终确认或终止；每个周期仅一条观测。'
+                  : 'TCP、TLS 和请求总耗时使用同一 HTTP 客户端时钟。在线耗时从实验组准备完成后开始计量。'
+              }}
+            </p>
             <pre class="max-h-100 overflow-auto whitespace-pre-wrap break-all text-xs">{{
               JSON.stringify(store.group.config, null, 2)
             }}</pre>

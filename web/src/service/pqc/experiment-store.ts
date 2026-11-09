@@ -6,6 +6,7 @@ import * as api from './benchmark-api';
 import { PqcControlError } from './control-api';
 import { contextualChoices, selectionIssues } from './tls-settings-state';
 import type { SelectionIssue } from './tls-settings-state';
+import { workloadById } from '@/features/financial-business/payload';
 
 export const signatureKey = (value: AlgorithmSelection): string =>
   `${value.algorithm_id} / ${value.parameter_set_id} / ${value.implementation_id}`;
@@ -61,8 +62,12 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   let groupRetryAt = 0;
   let groupRetryDelay = 0;
   let pending: { id: string; fingerprint: string; draft: api.Draft } | null = null;
+  const workload = computed(() =>
+    workloadById(knownDatasets.value[selectedDatasetIds.value[0] ?? '']?.workload_profile_id)
+  );
   const draft = computed<api.Draft>(() => ({
-    spec_version: 'bench-3',
+    spec_version: workload.value ? 'bench-4' : 'bench-3',
+    ...(workload.value ? { workload_profile_id: workload.value.id } : {}),
     tls_mode: tlsMode.value,
     tls_backend_id: tlsBackendId.value,
     security_level: securityLevel.value,
@@ -147,7 +152,7 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     if (!validLimits) add('protocol', '目录未提供有效实验限额，请刷新算法目录');
     const maxRepetitions = validLimits ? Math.min(100, limits.repetitions) : 100;
     if (!Number.isInteger(repetitions.value) || repetitions.value < 1 || repetitions.value > maxRepetitions)
-      add('dataset', `重复次数须为1至${maxRepetitions}的整数，请编辑业务设置`);
+      add('dataset', `重复次数须为1至${maxRepetitions}的整数，请编辑 TLS 测试方法`);
     if (!selectedAuthenticationIds.value.length) add('signature', '请选择至少一个签名参数集');
     if (!selectedKeyEstablishmentIds.value.length) add('kem', '请选择至少一个 KEM 参数集');
     if (!selectedNetworkIds.value.length) add('network', '请选择至少一种网络条件');
@@ -162,12 +167,37 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     const dataset = knownDatasets.value[selectedDatasetIds.value[0] ?? ''];
     if (
       datasetSource.value === 'existing' &&
-      (selectedDatasetIds.value.length !== 1 || dataset?.deleted_at || (dataset && dataset.item_count !== 100))
+      (selectedDatasetIds.value.length !== 1 ||
+        dataset?.deleted_at ||
+        (dataset && dataset.item_count !== (workload.value?.item_count ?? 100)))
     )
-      add('dataset', '请选择一份有效的100条业务数据');
+      add('dataset', workload.value ? '请选择一份有效的固定场景业务数据' : '请选择一份有效的100条业务数据');
+    if (workload.value && (calls * workload.value.request_count > 40000 || calls * 60 > 3600))
+      add('limit', '超出固定场景预算：最多 40,000 次 HTTP 请求、3,600 秒周期截止时间预算');
+    if (workload.value && selectedNetworkIds.value.some(id => id !== 'local'))
+      add('network', '固定场景持久客户端尚未获网络命名空间助手授权，请选择本地基线');
     const backend = tlsBackend.value;
     if (!backend?.available) add('protocol', backend?.reason || '所选 TLS 库不在可用目录中');
     else if (backend.modes && !backend.modes.includes(tlsMode.value)) add('protocol', '所选 TLS 库未开放此协议模式');
+    if (workload.value) {
+      const support = backend?.workload_support?.find(row => row.workload_profile_id === workload.value?.id);
+      if (
+        !support ||
+        selectedKeyEstablishmentIds.value.some(kem =>
+          selectedAuthenticationIds.value.some(
+            auth =>
+              !support.qualified_pairs.some(
+                pair =>
+                  pair.key_establishment_id === kem &&
+                  pair.tls_authentication_id === auth &&
+                  pair.tls_mode === tlsMode.value &&
+                  pair.classical_group === (tlsMode.value === 'hybrid' ? classicalGroup.value : null)
+              )
+          )
+        )
+      )
+        add('protocol', support?.reason ?? '该 TLS 后端尚未通过此固定场景的真实连接验收（NOT_RUN）');
+    }
     if (
       backend?.verified_pairs &&
       selectedKeyEstablishmentIds.value.some(kem =>
@@ -274,7 +304,8 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
         if (
           (saved?.spec_version === 'bench-1' ||
             saved?.spec_version === 'bench-2' ||
-            saved?.spec_version === 'bench-3') &&
+            saved?.spec_version === 'bench-3' ||
+            saved?.spec_version === 'bench-4') &&
           Array.isArray(saved.key_establishment_ids) &&
           Array.isArray(saved.tls_authentication_ids) &&
           Array.isArray(saved.network_profile_ids)
@@ -488,6 +519,7 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     settingsError,
     optionsError,
     datasetDescription,
+    workload,
     invalidSelections,
     blockingIssues,
     runtimeNotices,

@@ -67,7 +67,7 @@ const rows = computed(() => {
         <h2 id="combinations-title">全部候选组合</h2>
         <p>
           {{ store.caseCount }} 个候选组合 · 每组合 {{ store.repetitions }} 次 · 共
-          {{ store.caseCount * store.repetitions }} 次 TLS 调用
+          {{ store.caseCount * store.repetitions }} 次完整周期采样
         </p>
       </div>
       <button class="icon-button" type="button" aria-label="关闭组合预览" @click="show = false">
@@ -79,7 +79,7 @@ const rows = computed(() => {
         {{
           store.submitReason
             ? `当前配置不能开始：${store.submitReason}。下面为待修正的候选组合。`
-            : '按签名参数 × KEM 参数 × 网络条件展开；所有组合共用同一份 100 条业务数据。实际运行结果由后端返回。'
+            : `按签名参数 × KEM 参数 × 网络条件展开；所有组合共用同一份 ${store.workload?.item_count ?? 100} 项业务数据。实际运行结果由后端返回。`
         }}
       </div>
       <div class="table-wrap">

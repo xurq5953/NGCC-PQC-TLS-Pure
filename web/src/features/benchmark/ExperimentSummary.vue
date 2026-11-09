@@ -59,25 +59,35 @@ function showSummary(): void {
     </div>
     <dl class="summary-rows">
       <div>
-        <dt>每组合 TLS 调用</dt>
+        <dt>每组合周期采样</dt>
         <dd>
           {{ store.repetitions }}
           <small>次</small>
         </dd>
       </div>
       <div>
-        <dt>计划 TLS 调用</dt>
+        <dt>计划完整周期</dt>
         <dd class="big-total">
           {{ calls.toLocaleString() }}
           <small>次</small>
         </dd>
       </div>
       <div>
-        <dt>计划处理消息</dt>
+        <dt>全实验重复发送总量</dt>
         <dd>
-          {{ (calls * 100).toLocaleString() }}
+          {{ (calls * (store.workload?.item_count ?? 100)).toLocaleString() }}
           <small>条</small>
         </dd>
+      </div>
+      <div v-if="store.workload">
+        <dt>每周期固定规模</dt>
+        <dd>
+          {{ store.workload.item_count.toLocaleString() }} 项 · {{ store.workload.request_count.toLocaleString() }} POST
+        </dd>
+      </div>
+      <div v-if="store.workload">
+        <dt>计划 HTTP 请求</dt>
+        <dd>{{ (calls * store.workload.request_count).toLocaleString() }} 次</dd>
       </div>
     </dl>
     <div v-if="store.options?.limits" class="summary-limit" aria-hidden="true">
@@ -99,9 +109,14 @@ function showSummary(): void {
       </div>
       <div class="mini-row">
         <TlsIcon name="clock" />
-        <span>TLS 1.3 · 每次新连接 · 串行执行</span>
+        <span>TLS 1.3 · {{ store.workload?.connection ?? '每次新连接 · 串行执行' }}</span>
       </div>
     </div>
+    <p v-if="store.workload" class="summary-clarify">
+      {{ store.workload.id }} ·
+      {{ store.workload.pool_size === 8 ? '固定 8 并发，持续发送直至完成。' : '顺序等待确认。' }}
+      重放量不代表新增业务。截止时间预算 {{ calls * 60 }} 秒。
+    </p>
     <div
       id="tls-submit-status"
       class="compatibility"

@@ -1,5 +1,35 @@
 /** Application payloads only. Nothing in this module configures TLS or execution. */
 export type Scene = 'payment' | 'clearing' | 'risk';
+export const fixedWorkloads = {
+  payment: {
+    id: 'payment-batch-v1',
+    item_count: 100,
+    item_bytes: 1024,
+    request_count: 1,
+    pool_size: 1,
+    items_per_request: 100,
+    connection: '1 条新 TLS 连接'
+  },
+  clearing: {
+    id: 'clearing-exchange-v1',
+    item_count: 1000,
+    item_bytes: 2048,
+    request_count: 10,
+    pool_size: 1,
+    items_per_request: 100,
+    connection: '同一条 TLS 长连接'
+  },
+  risk: {
+    id: 'risk-query-v1',
+    item_count: 2000,
+    item_bytes: 512,
+    request_count: 2000,
+    pool_size: 8,
+    items_per_request: 1,
+    connection: '固定 8 条 TLS 长连接'
+  }
+} as const;
+export const workloadById = (id?: string) => Object.values(fixedWorkloads).find(profile => profile.id === id);
 export interface BusinessDraft {
   name: string;
   template: string;
@@ -55,7 +85,7 @@ export const scenes: Record<Scene, SceneConfig> = {
     granularities: [1, 2, 4],
     granularity: 1,
     bytes: 1024,
-    hint: '同一报文内组织指令；不改变每次请求的 100 条报文。',
+    hint: '100 笔独立付款指令组成一个批次，通过一次 HTTPS 请求提交。',
     unit: '笔付款指令'
   },
   clearing: {
@@ -79,9 +109,9 @@ export const scenes: Record<Scene, SceneConfig> = {
       ['netting', '净额汇总报文']
     ],
     granularities: [1, 4, 8],
-    granularity: 4,
+    granularity: 1,
     bytes: 2048,
-    hint: '每条携带多笔明细；本版不模拟大文件与长连接。',
+    hint: '1,000 条独立清算明细分为 10 块，每块 100 条，逐块等待确认。',
     unit: '条清算明细'
   },
   risk: {
@@ -107,7 +137,7 @@ export const scenes: Record<Scene, SceneConfig> = {
     granularities: [1],
     granularity: 1,
     bytes: 512,
-    hint: '保留单查询语义；100 条统一传输，不模拟实时并发。',
+    hint: '2,000 个独立查询各发送一次 POST，固定 8 并发，连接空闲后立即发送下一条。',
     unit: '个特征查询'
   }
 };
@@ -141,9 +171,10 @@ function buildRecord(scene: Scene, d: BusinessDraft, index: number): Record<stri
   const id = String(index + 1).padStart(3, '0');
   const prefix = { payment: 'PAY', clearing: 'CLR', risk: 'RSK' }[scene];
   const base = {
-    schema: 'financial-workload-1',
+    schema: 'financial-workload-2',
+    workload_profile_id: fixedWorkloads[scene].id,
     scene,
-    message_id: `${prefix}-${String(d.seed).slice(-6).padStart(6, '0')}-${id}`,
+    message_id: `${prefix}-${d.seed}-${id}`,
     synthetic: true
   };
   if (scene === 'payment')
@@ -154,7 +185,7 @@ function buildRecord(scene: Scene, d: BusinessDraft, index: number): Record<stri
       channel: d.channel,
       currency: 'CNY',
       instructions: Array.from({ length: d.granularity }, (_, j) => ({
-        instruction_id: `P${id}-${j + 1}`,
+        instruction_id: `P${d.seed}-${id}-${j + 1}`,
         creditor:
           d.template === 'salary'
             ? `示例员工${(r(j) % 50) + 1}`
@@ -167,7 +198,7 @@ function buildRecord(scene: Scene, d: BusinessDraft, index: number): Record<stri
     };
   if (scene === 'clearing') {
     const entries = Array.from({ length: d.granularity }, (_, j) => ({
-      entry_id: `C${id}-${j + 1}`,
+      entry_id: `C${d.seed}-${id}-${j + 1}`,
       counterparty: `SIM-BANK-${(r(j) % 9) + 1}`,
       debit_minor: 10000 + (r(j + 20) % 500000),
       credit_minor: 10000 + (r(j + 40) % 500000)
@@ -202,17 +233,27 @@ function buildRecord(scene: Scene, d: BusinessDraft, index: number): Record<stri
     delete features.account_age_days;
     features.device_age_days = r(7) % 365;
   }
-  return { ...base, template: d.template, application: d.origin, endpoint: d.channel, query_id: `Q${id}`, features };
+  return {
+    ...base,
+    template: d.template,
+    application: d.origin,
+    endpoint: d.channel,
+    query_id: `Q${d.seed}-${id}`,
+    features
+  };
 }
 export function generatePayloads(scene: Scene, draft: BusinessDraft): { raws: string[]; error: string | null } {
+  const profile = fixedWorkloads[scene];
+  draft = { ...draft, granularity: 1, bytes: profile.item_bytes };
   let error: string | null = null;
-  const raws = Array.from({ length: 100 }, (_, index) => {
+  const raws = Array.from({ length: profile.item_count }, (_, index) => {
     const record = buildRecord(scene, draft, index);
     let raw = JSON.stringify(record);
     if (draft.bytes) {
       record.test_extension = '';
       const minimum = rawBytes(JSON.stringify(record));
-      if (minimum > draft.bytes) error = `当前内容至少需要 ${minimum} B，请选择更大档位；不会截断业务字段。`;
+      if (minimum > draft.bytes)
+        error = `当前内容至少需要 ${minimum} B，超出场景固定 ${draft.bytes} B；请缩短业务字段。`;
       else {
         record.test_extension = 'x'.repeat(draft.bytes - minimum);
         raw = JSON.stringify(record);
@@ -227,11 +268,13 @@ export function applicationMetadata(scene: Scene, d: BusinessDraft): Record<stri
   return {
     application: 'financial-workload',
     scenario_id: scene,
-    encoding_version: 'financial-workload-json-1',
+    encoding_version: 'financial-workload-json-2',
+    workload_profile_id: fixedWorkloads[scene].id,
+    profile_version: 'financial-fixed-1',
     seed: d.seed,
-    message_count: 100,
-    entries_per_message: d.granularity,
-    target_payload_bytes: d.bytes || null
+    message_count: fixedWorkloads[scene].item_count,
+    entries_per_message: 1,
+    target_payload_bytes: fixedWorkloads[scene].item_bytes
   };
 }
 const object = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -260,7 +303,10 @@ export function describeRaw(raw: string, index = 0): PayloadView {
     if (!object(o)) return unknown;
     const money = (n: number): string =>
       `${(n / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} CNY`;
-    if (o.schema === 'financial-workload-1' && typeof o.message_id === 'string') {
+    if (
+      ['financial-workload-1', 'financial-workload-2'].includes(String(o.schema)) &&
+      typeof o.message_id === 'string'
+    ) {
       const common = { id: o.message_id, template: String(o.template ?? '') };
       if (
         o.scene === 'payment' &&

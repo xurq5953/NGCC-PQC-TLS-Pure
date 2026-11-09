@@ -46,6 +46,17 @@ export interface NetworkProfileChoice extends Choice {
   loss_percent_per_direction?: number;
 }
 export interface TlsBackendChoice extends Choice {
+  workload_support?: {
+    workload_profile_id: string;
+    qualified_profile_ids: string[];
+    qualified_pairs: {
+      key_establishment_id: string;
+      tls_authentication_id: string;
+      tls_mode: string;
+      classical_group: string | null;
+    }[];
+    reason: string;
+  }[];
   backend_version?: string;
   liboqs_version?: string;
   oqs_provider_version?: string;
@@ -76,7 +87,8 @@ export interface Options {
   limits: { cases: number; repeats: number; repetitions: number };
 }
 export interface Draft {
-  spec_version: 'bench-1' | 'bench-2' | 'bench-3';
+  spec_version: 'bench-1' | 'bench-2' | 'bench-3' | 'bench-4';
+  workload_profile_id?: string;
   tls_mode?: 'pure_pqc' | 'hybrid';
   tls_backend_id?: string;
   security_level?: number;
@@ -89,6 +101,8 @@ export interface Draft {
   repetitions: number;
 }
 export interface Dataset {
+  workload_profile_id?: string;
+  profile_version?: string;
   dataset_id: string;
   display_name: string;
   item_count: number;
@@ -124,7 +138,11 @@ export interface TlsCryptoCpu {
     kem_decaps_cpu_ns: string | null;
     tls_certverify_verify_cpu_ns: string | null;
   };
-  server: { kem_encaps_cpu_ns: string | null; tls_certverify_sign_cpu_ns: string | null; hybrid_encaps_cpu_ns?: string | null };
+  server: {
+    kem_encaps_cpu_ns: string | null;
+    tls_certverify_sign_cpu_ns: string | null;
+    hybrid_encaps_cpu_ns?: string | null;
+  };
   operation_counts: Record<string, number>;
   missing_reasons: Record<string, string>;
 }
@@ -145,6 +163,24 @@ export interface StageBreakdown {
   other_ms: number | null;
 }
 export interface Summary {
+  workload_profile?: {
+    id: string;
+    item_count: number;
+    request_count: number;
+    pool_size: number;
+    target_qps: number | null;
+    scheduling_policy?: string;
+    execution_version?: string;
+  };
+  planned_count?: number;
+  planned_requests?: number;
+  completed_requests?: number | null;
+  request_counts_reason?: string | null;
+  single_cycle_elapsed_ms?: number | null;
+  skipped_requests?: number;
+  partial?: number;
+  raw_payload_bytes?: number;
+  effective_request_rate?: number | null;
   tls_crypto_cpu?: {
     source: string;
     clock: string;
@@ -261,6 +297,35 @@ export const createDataset = (name: string, items?: string[], application_metada
   });
 export const removeDataset = (id: string) =>
   control<{ deleted_at: string }>({ ...config, url: `${root}/datasets/${encodeURIComponent(id)}`, method: 'delete' });
+export async function createFixedDataset(
+  name: string,
+  items: string[],
+  profileId: string,
+  checksum: string,
+  applicationMetadata: Record<string, unknown>
+): Promise<Dataset> {
+  const id = crypto.randomUUID();
+  await control({
+    ...config,
+    url: `${root}/dataset-uploads`,
+    method: 'post',
+    data: { client_request_id: id, workload_profile_id: profileId, name, application_metadata: applicationMetadata }
+  });
+  for (let index = 0; index < items.length / 100; index++) {
+    await control({
+      ...config,
+      url: `${root}/dataset-uploads/${id}/chunks/${index}`,
+      method: 'put',
+      data: { items: items.slice(index * 100, (index + 1) * 100) }
+    });
+  }
+  return control<Dataset>({
+    ...config,
+    url: `${root}/dataset-uploads/${id}/commit`,
+    method: 'post',
+    data: { dataset_digest: checksum }
+  });
+}
 export const preview = (draft: Draft, scope?: PqcRequestOptions) =>
   control<Preview>({ ...config, url: `${root}/preview`, method: 'post', data: draft }, scope);
 export const create = (client_request_id: string, draft: Draft) =>

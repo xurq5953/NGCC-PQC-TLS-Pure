@@ -6,6 +6,7 @@ import {
   describeRaw,
   encodeRaw,
   generatePayloads,
+  fixedWorkloads,
   previewRaw,
   rawBytes,
   scenes
@@ -14,32 +15,38 @@ import type { Scene } from '../payload';
 
 describe('financial application payloads', () => {
   it.each<Scene>(['payment', 'clearing', 'risk'])(
-    '%s generates 100 deterministic complete messages at the exact UTF-8 target',
+    '%s generates the fixed number of deterministic complete messages at the exact UTF-8 target',
     scene => {
       const d = defaultDraft(scene, 4294967295);
       const result = generatePayloads(scene, d);
       expect(result.error).toBeNull();
-      expect(result.raws).toHaveLength(100);
-      expect(new Set(result.raws).size).toBe(100);
+      expect(result.raws).toHaveLength(fixedWorkloads[scene].item_count);
+      expect(new Set(result.raws).size).toBe(fixedWorkloads[scene].item_count);
       expect(result.raws).toEqual(generatePayloads(scene, d).raws);
       for (const raw of result.raws) {
         expect(rawBytes(raw)).toBe(d.bytes);
         expect(decodeRaw(encodeRaw(raw))).toBe(raw);
         expect(describeRaw(raw).scene).toBe(scene);
       }
-      expect(applicationMetadata(scene, d)).toMatchObject({ scenario_id: scene, seed: d.seed, message_count: 100 });
+      expect(applicationMetadata(scene, d)).toMatchObject({
+        scenario_id: scene,
+        seed: d.seed,
+        message_count: fixedWorkloads[scene].item_count
+      });
     }
   );
   it.each<Scene>(['payment', 'clearing', 'risk'])(
-    '%s supports every template and granularity in natural mode',
+    '%s keeps fixed size and single-item granularity when draft fields are changed',
     scene => {
       for (const [template] of scenes[scene].templates)
         for (const granularity of scenes[scene].granularities) {
           const d = { ...defaultDraft(scene, 23), template, granularity, bytes: 0 };
           const { raws, error } = generatePayloads(scene, d);
           expect(error).toBeNull();
-          expect(raws.every(raw => rawBytes(raw) <= 3072 && !raw.includes('test_extension'))).toBe(true);
-          expect(describeRaw(raws[0]!).granularity).toBe(granularity);
+          expect(
+            raws.every(raw => rawBytes(raw) === fixedWorkloads[scene].item_bytes && raw.includes('test_extension'))
+          ).toBe(true);
+          expect(describeRaw(raws[0]!).granularity).toBe(1);
           const o = JSON.parse(raws[0]!);
           if (scene === 'clearing') {
             expect(o.total_debit_minor).toBe(
@@ -57,14 +64,14 @@ describe('financial application payloads', () => {
     }
   );
   it('rejects undersized targets without truncating any fields and counts multibyte names', () => {
-    const d = { ...defaultDraft('clearing', 55), origin: '合成机构甲'.repeat(4), granularity: 8, bytes: 512 };
+    const d = { ...defaultDraft('clearing', 55), origin: '合成机构甲'.repeat(200), granularity: 8, bytes: 512 };
     const result = generatePayloads('clearing', d);
-    expect(result.error).toContain('更大档位');
-    expect(JSON.parse(result.raws[0]!).entries).toHaveLength(8);
+    expect(result.error).toBeTruthy();
+    expect(JSON.parse(result.raws[0]!).entries).toHaveLength(1);
     expect(JSON.parse(result.raws[0]!).sender).toBe(d.origin);
     expect(rawBytes(result.raws[0]!)).toBeGreaterThan(result.raws[0]!.length);
-    d.bytes = 3072;
-    expect(generatePayloads('clearing', d).raws.every(raw => rawBytes(raw) === 3072)).toBe(true);
+    d.origin = '合成机构甲';
+    expect(generatePayloads('clearing', d).raws.every(raw => rawBytes(raw) === 2048)).toBe(true);
   });
   it('adapts legacy payment and keeps unknown raw content available', () => {
     expect(describeRaw('{"instruction_id":"old","debtor":"合成主体","amount_minor":135}')).toMatchObject({

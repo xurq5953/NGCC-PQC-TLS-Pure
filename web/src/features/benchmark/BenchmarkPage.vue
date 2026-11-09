@@ -169,21 +169,38 @@ onBeforeUnmount(release);
                   <dd>{{ selectedGroup.cases.length }}</dd>
                 </div>
                 <div>
-                  <dt>成功 / 计划调用</dt>
+                  <dt>
+                    {{
+                      selectedGroup.config.method === 'tls-business-cycle-v1'
+                        ? '完整 / 计划业务周期'
+                        : '成功 / 计划调用'
+                    }}
+                  </dt>
                   <dd>
                     {{ selectedGroup.summary.success }}
                     <small class="lab-muted text-sm">/ {{ selectedGroup.summary.planned_repeats }}</small>
                   </dd>
                 </div>
                 <div>
-                  <dt>失败 / 超时</dt>
+                  <dt>
+                    {{ selectedGroup.config.method === 'tls-business-cycle-v1' ? '失败 / 部分周期' : '失败 / 超时' }}
+                  </dt>
                   <dd>
                     {{ selectedGroup.summary.failed }}
-                    <small class="lab-muted text-sm">/ {{ selectedGroup.summary.timeout }}</small>
+                    <small class="lab-muted text-sm">
+                      /
+                      {{
+                        selectedGroup.config.method === 'tls-business-cycle-v1'
+                          ? (selectedGroup.summary.partial ?? 0)
+                          : selectedGroup.summary.timeout
+                      }}
+                    </small>
                   </dd>
                 </div>
                 <div>
-                  <dt>{{ confirmationLabel }}</dt>
+                  <dt>
+                    {{ selectedGroup.config.method === 'tls-business-cycle-v1' ? '已确认业务项' : confirmationLabel }}
+                  </dt>
                   <dd>{{ selectedGroup.summary.confirmed_count }}</dd>
                 </div>
               </dl>

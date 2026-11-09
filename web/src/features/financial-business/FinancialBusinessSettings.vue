@@ -91,7 +91,7 @@ function removed(id: string): void {
 function regenerate(): void {
   if (!locked.value) {
     draft.value.seed = randomSeed();
-    notify('已生成新的 100 条合成报文。');
+    notify(`已生成新的 ${raws.value.length.toLocaleString()} 项合成数据。`);
   }
 }
 let activated = false;
@@ -200,7 +200,7 @@ watch(
                 <div class="byte-chips">
                   <span>
                     独立报文
-                    <b>100 条</b>
+                    <b>{{ raws.length.toLocaleString() }} 项</b>
                   </span>
                   <span>
                     每条
@@ -214,7 +214,14 @@ watch(
                 <p class="payload-hint mono">Digest · {{ saved.dataset.dataset_digest }}</p>
               </div>
             </section>
-            <CommunicationLoadForm :disabled="locked" />
+            <CommunicationLoadForm
+              v-if="!saved || saved.dataset.workload_profile_id"
+              :scene="scene"
+              :disabled="locked"
+            />
+            <p v-else class="saved-banner">
+              旧协议历史数据 · 保留原有 {{ raws.length }} 项，执行方式按原实验记录解释。
+            </p>
             <BusinessPayloadPreview
               :raws="raws"
               :sizes="sizes"
@@ -234,6 +241,8 @@ watch(
             :disabled="!!invalid || store.starting"
             :busy="busy"
             :saved="!!saved"
+            :item-count="raws.length"
+            :legacy="!!saved && !saved.dataset.workload_profile_id"
             @next="next"
             @save="saveSample"
           />

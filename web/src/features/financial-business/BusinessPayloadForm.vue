@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { BusinessDraft, Scene } from './payload';
-import { scenes } from './payload';
+import { fixedWorkloads, scenes } from './payload';
 import BusinessIcon from './BusinessIcon.vue';
 defineProps<{ scene: Scene; disabled: boolean; size: string; total: string; error: string | null }>();
 const draft = defineModel<BusinessDraft>('draft', { required: true });
@@ -55,26 +55,16 @@ defineEmits<{ samples: []; regenerate: [] }>();
         <div class="thin-rule"></div>
         <div class="payload-layout">
           <div class="field">
-            <label for="granularity">报文内容粒度</label>
-            <select id="granularity" v-model.number="draft.granularity">
-              <option v-for="n in scenes[scene].granularities" :key="n" :value="n">
-                每条报文 · {{ n }} {{ scenes[scene].unit }}
-              </option>
-            </select>
+            <label>报文内容粒度 · 固定</label>
+            <div class="field-readonly">每项 1 {{ scenes[scene].unit }}</div>
             <div class="hint">{{ scenes[scene].hint }}</div>
           </div>
           <div class="field">
-            <label for="payload-size">
+            <label>
               单条业务报文大小
               <span>UTF-8</span>
             </label>
-            <select id="payload-size" v-model.number="draft.bytes">
-              <option :value="0">自然编码长度</option>
-              <option :value="512">512 B · 紧凑</option>
-              <option :value="1024">1,024 B · 标准</option>
-              <option :value="2048">2,048 B · 扩展</option>
-              <option :value="3072">3,072 B · 上限</option>
-            </select>
+            <div class="field-readonly">{{ fixedWorkloads[scene].item_bytes.toLocaleString() }} B · 场景固定</div>
             <div class="hint">固定大小使用显式测试扩展字段补齐。</div>
           </div>
         </div>
@@ -82,7 +72,7 @@ defineEmits<{ samples: []; regenerate: [] }>();
       <div class="byte-chips">
         <span class="byte-chip">
           独立报文
-          <b>100 条</b>
+          <b>{{ fixedWorkloads[scene].item_count.toLocaleString() }} 项</b>
         </span>
         <i></i>
         <span class="byte-chip">

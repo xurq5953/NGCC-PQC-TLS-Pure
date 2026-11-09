@@ -3,7 +3,14 @@ import { computed, ref, watch } from 'vue';
 const props = defineProps<{ items: Record<string, unknown>[] }>();
 const search = ref('');
 const status = ref<string | null>(null);
-const statusLabels: Record<string, string> = { success: '成功', failed: '失败', timeout: '超时', cancelled: '已取消' };
+const statusLabels: Record<string, string> = {
+  success: '成功',
+  partial: '部分完成',
+  failed: '失败',
+  timeout: '超时',
+  cancelled: '已取消'
+};
+const fixedCycle = computed(() => props.items.some(item => item.method === 'tls-business-cycle-v1'));
 const statuses = computed(() =>
   [...new Set(props.items.map(item => String(item.status)))].map(value => ({
     value,
@@ -50,11 +57,11 @@ function display(value: unknown): string {
       <NTable size="small">
         <thead>
           <tr>
-            <th>尝试 / 目标成功轮次</th>
+            <th>{{ fixedCycle ? '完整业务周期' : '尝试 / 目标成功轮次' }}</th>
             <th>状态</th>
             <th>已确认</th>
-            <th>在线链路 (ms)</th>
-            <th>TCP / TLS (ms)</th>
+            <th>{{ fixedCycle ? '完整业务周期耗时 (ms)' : '在线链路 (ms)' }}</th>
+            <th>{{ fixedCycle ? '完成 / 计划 HTTP 请求' : 'TCP / TLS (ms)' }}</th>
             <th>运行证据</th>
           </tr>
         </thead>
@@ -82,7 +89,8 @@ function display(value: unknown): string {
             </td>
             <td>{{ display(item.confirmed_count) }}</td>
             <td>{{ display(item.online_elapsed_ms) }}</td>
-            <td>
+            <td v-if="fixedCycle">{{ item.completed_requests }} / {{ item.planned_requests }}</td>
+            <td v-else>
               {{ display(nested(item, 'curl', 'tcp_connect_observed_ms')) }} /
               {{ display(nested(item, 'curl', 'tls_phase_observed_ms')) }}
             </td>

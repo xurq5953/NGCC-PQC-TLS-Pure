@@ -65,12 +65,13 @@ defineExpose({ open, close });
             <span v-if="selectedId === item.dataset_id" class="inline-badge">当前使用</span>
           </h3>
           <p>{{ item.item_count }} 条 · {{ new Date(item.created_at).toLocaleString('zh-CN', { hour12: false }) }}</p>
+          <p v-if="!item.workload_profile_id">旧协议历史数据 · 仅供查看/旧实验</p>
           <p class="mono">{{ item.dataset_digest?.slice(0, 20) }} · {{ item.raw_bytes.toLocaleString() }} B</p>
         </div>
         <div class="button-row">
           <button
             class="btn btn-primary"
-            :disabled="busy || deleting || store.starting || !!item.deleted_at || item.item_count !== 100"
+            :disabled="busy || deleting || store.starting || !!item.deleted_at"
             @click="emit('use', item.dataset_id)"
           >
             查看 / 使用

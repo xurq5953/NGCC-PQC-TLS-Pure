@@ -19,6 +19,7 @@ mount --bind "$stage/native-cache" "$cache/native"
 mount -o remount,bind,ro "$cache/native"
 mount -t tmpfs tmpfs /run
 mount --bind "$stage/helper" /usr/local/libexec/ngcc-network-lab
+/usr/sbin/sysctl -q -w net.ipv4.ip_local_reserved_ports=28000-39999
 ip link set lo up
 readonly python="$data/framework/venv/bin/python"
 export PATH="$data/framework/venv/bin:/usr/bin:/bin" HOME=/home/xurq PYTHONPATH="$app"

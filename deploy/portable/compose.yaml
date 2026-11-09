@@ -15,5 +15,8 @@ services:
     # Scope these capabilities to the dedicated experiment container/VM.
     cap_add: [NET_ADMIN, SYS_ADMIN]
     security_opt: [apparmor:unconfined]
+    # Keep outgoing HTTP sockets away from registered TLS listener ports.
+    sysctls:
+      net.ipv4.ip_local_reserved_ports: "28000-39999"
 volumes:
   experiment-data:

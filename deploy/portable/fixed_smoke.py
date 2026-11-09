@@ -6,6 +6,7 @@ import base64
 import json
 import time
 import urllib.request
+from pathlib import Path
 from uuid import uuid4
 
 from benchmark.dataset import content_digest
@@ -99,7 +100,9 @@ def run() -> dict:
             }
             results.append(result)
             print(json.dumps(result), flush=True)
-    report = {"kind": "fresh_operator_real_api_worker_tls", "passed": True, "datasets": datasets, "results": results}
+    reserved_ports = Path("/proc/sys/net/ipv4/ip_local_reserved_ports").read_text().strip()
+    assert reserved_ports == "28000-39999"
+    report = {"kind": "fresh_operator_real_api_worker_tls", "passed": True, "datasets": datasets, "results": results, "reserved_tls_listener_ports": reserved_ports}
     (PRIVATE / "fixed-smoke-result.json").write_text(json.dumps(report, indent=2) + "\n")
     return report
 

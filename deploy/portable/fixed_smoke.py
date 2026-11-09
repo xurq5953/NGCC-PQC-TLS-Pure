@@ -27,7 +27,10 @@ def run() -> dict:
             headers["Authorization"] = "Bearer " + token
         request = urllib.request.Request("http://127.0.0.1:19528" + path, data=None if body is None else json.dumps(body).encode(), headers=headers, method=method)
         with opener.open(request, timeout=90) as response:
-            return normalize_control(response.status, json.load(response))
+            value = json.load(response)
+            if value.get("code") != "0000":
+                raise RuntimeError(f"{method} {path}: " + json.dumps(value, ensure_ascii=False)[:2000])
+            return normalize_control(response.status, value)
 
     login = json.loads(read_private(PRIVATE / "login.json"))
     token = call("POST", "/api/v1/auth/login", {"userName": login["username"], "password": login["password"]})["token"]

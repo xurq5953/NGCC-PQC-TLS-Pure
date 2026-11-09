@@ -44,7 +44,7 @@ def request(path, method="GET", ip="203.0.113.10"):
     )
 
 
-@pytest.mark.parametrize("path", [ROOT, f"{ROOT}/{ID}", f"{ROOT}/{ID}/samples"])
+@pytest.mark.parametrize("path", [ROOT, f"{ROOT}/{ID}", f"{ROOT}/{ID}/samples", f"/api/pqc/v1/bench/datasets/{ID}"])
 async def test_reads_have_600_request_quota_and_do_not_consume_global_budget(limiter, path):
     for _ in range(600):
         assert await limiter.check(request(path)) is None

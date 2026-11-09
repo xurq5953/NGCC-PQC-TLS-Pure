@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 
 from fastapi import APIRouter, Request
+from guard import SecurityConfig, SecurityDecorator
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.business.pqc.control_support import control_keys
@@ -17,9 +18,11 @@ from tools.contracts.canonical_encoding import load_json
 from tools.contracts.errors import ContractError
 
 router = APIRouter(tags=["PQC benchmark receiver"])
+receiver_security = SecurityDecorator(SecurityConfig(enable_redis=False))
 
 
 @router.post(RECEIVER_PATH, name="pqc.bench.receiver")
+@receiver_security.bypass(checks=["rate_limit", "penetration"])
 async def receive_packet(request: Request):
     try:
         trusted = getattr(request.state, "benchmark_gateway", None)
@@ -80,7 +83,10 @@ class ReceiverBoundary:
             await Fail(code="4400", msg="Trusted benchmark gateway required", data={"errorCode": "UNAUTHORIZED", "message": "Trusted benchmark gateway required", "field": None})(scope, receive, send)
             return
         sanitized = dict(scope)
-        sanitized["state"] = dict(scope.get("state", {}), benchmark_gateway=trusted)
+        # Only authenticated, bounded experiment traffic receives Guard's
+        # route-level rate/payload-heuristic exemption. This protocol verifies
+        # exact payload digests and bounds itself; other checks still run.
+        sanitized["state"] = dict(scope.get("state", {}), benchmark_gateway=trusted, guard_decorator=receiver_security, guard_route_id=receive_packet._guard_route_id)
         sanitized["headers"] = [
             (key, value) for key, value in scope.get("headers", ()) if key.lower() not in {b"authorization", b"cookie", b"proxy-authorization"} and not key.lower().startswith(b"x-pqfin-")
         ]

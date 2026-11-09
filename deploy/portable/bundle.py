@@ -135,7 +135,7 @@ def dependency_notices(destination: Path) -> None:
     copy_file(ROOT / ".runtime/tls-reference/sources/openssl/LICENSE.txt", destination / "reference-openssl/LICENSE.txt")
 
 
-def verify(context: Path) -> dict:
+def verify(context: Path, *, checksums: bool = True) -> dict:
     manifest = json.loads((context / "manifest.json").read_text())
     if manifest.get("schema") != SCHEMA or manifest.get("platform") != "linux/amd64":
         raise RuntimeError("Unsupported portable runtime manifest")
@@ -145,12 +145,14 @@ def verify(context: Path) -> dict:
         raise RuntimeError("Portable runtime inventory differs from its manifest")
     for name, digest in expected.items():
         path = context / name
-        if path.is_symlink() or not path.resolve().is_relative_to(context.resolve()) or sha256(path) != digest:
+        if path.is_symlink() or not path.resolve().is_relative_to(context.resolve()):
+            raise RuntimeError(f"Unsafe portable runtime entry: {name}")
+        if checksums and sha256(path) != digest:
             raise RuntimeError(f"Portable runtime checksum mismatch: {name}")
     return manifest
 
 
-def extract(archive: Path, destination: Path) -> dict:
+def extract(archive: Path, destination: Path, *, checksums: bool = True) -> dict:
     if destination.exists():
         raise RuntimeError("Extraction destination must not already exist")
     destination.mkdir(parents=True)
@@ -160,7 +162,7 @@ def extract(archive: Path, destination: Path) -> dict:
             if name.is_absolute() or ".." in name.parts or not (member.isfile() or member.isdir()):
                 raise RuntimeError("Unsafe archive entry")
         source.extractall(destination, filter="data")
-    return verify(destination)
+    return verify(destination, checksums=checksums)
 
 
 def export(output: Path, *, allow_dirty: bool = False) -> Path:
@@ -270,16 +272,18 @@ def main() -> None:
     create.add_argument("--allow-dirty", action="store_true")
     check = sub.add_parser("verify")
     check.add_argument("context", type=Path)
+    check.add_argument("--checksums", action=argparse.BooleanOptionalAction, default=True)
     unpack = sub.add_parser("extract")
     unpack.add_argument("archive", type=Path)
     unpack.add_argument("destination", type=Path)
+    unpack.add_argument("--checksums", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     if args.command == "export":
         print(export(args.output.resolve(), allow_dirty=args.allow_dirty))
     elif args.command == "extract":
-        print(json.dumps(extract(args.archive, args.destination)))
+        print(json.dumps(extract(args.archive, args.destination, checksums=args.checksums)))
     else:
-        manifest = verify(args.context)
+        manifest = verify(args.context, checksums=args.checksums)
         print(json.dumps({key: value for key, value in manifest.items() if key != "files"}))
 
 

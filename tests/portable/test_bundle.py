@@ -61,6 +61,7 @@ def test_inventory_detects_missing_corrupt_and_extra_artifacts(tmp_path: Path) -
     (root / "app/module.so").write_bytes(b"corrupted")
     with pytest.raises(RuntimeError, match="checksum"):
         bundle.verify(root)
+    bundle.verify(root, checksums=False)
     (root / "credentials.json").write_text("never distribute")
     with pytest.raises(RuntimeError, match="inventory"):
         bundle.verify(root)

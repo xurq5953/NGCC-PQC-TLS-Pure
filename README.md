@@ -2,7 +2,7 @@
 
 面向本地演示与实验的后量子 TLS 对比平台。项目将 NGCC、NIST 算法接入 OpenSSL + OQS、铜锁和 openHiTLS，通过真实 TLS 1.3 握手与应用报文传输，对比算法配置、密码运算 CPU 耗时和网络阶段耗时。
 
-[English](README.en.md) · [跨电脑部署](docs/portable-deployment.md) · [金融业务设置](docs/financial-business/README.md) · [CPU 计量说明](docs/benchmark/tls-crypto-cpu-measurement.md)
+[English](README.en.md) · [部署指南](docs/portable-deployment.md) · [金融业务设置](docs/financial-business/README.md) · [CPU 计量说明](docs/benchmark/tls-crypto-cpu-measurement.md)
 
 ## 主要功能
 
@@ -29,46 +29,25 @@
 
 构建与接入说明：[NGCC 模块](native/ngcc/README.md) · [NIST 模块](native/nist/README.md) · [OpenSSL + OQS](native/tls_reference/README.md) · [铜锁](native/tls_tongsuo/README.md) · [openHiTLS](native/tls_hitls/README.md)。
 
-## 启动已配置的 WSL 实例
+## 安装与运行
 
-适用于已完成工具链、密码库、网络助手和运行目录准备的原有环境。C 代码的编译、运行和测试均在 **WSL Ubuntu 24.04** 中执行。
+### 环境要求
 
-从仓库根目录运行：
+运行包使用 **linux/amd64** 架构。按所用操作系统准备运行环境：
 
-```bash
-./experiment.sh start
-./experiment.sh status
-./experiment.sh restart
-./experiment.sh stop
-```
-
-Windows 侧使用 **PowerShell 7**，入口会转发到项目绑定的 WSL：
-
-```powershell
-./experiment.ps1 start
-./experiment.ps1 status
-./experiment.ps1 restart
-./experiment.ps1 stop
-```
-
-浏览器入口为 **http://127.0.0.1:19528**。使用该实例生成的账号登录；`status` 会给出本机账号文件位置。`19527` 是原框架开发基线，不是本实验工作台。
-
-`restart` 按“安全停止 → 更新资源 → 启动”的顺序执行；有活动实验时会请求取消并等待明确终态。`stop` 保留账号、数据集和实验结果。仅执行 `just install` 或复制源码不能替代密码运行时与网络环境准备。生命周期和故障恢复见 [WSL 实例使用说明](docs/phase1/USAGE.md)，其中旧版实验界面章节属于历史说明。
-
-## 在新电脑部署
-
-使用与源码版本对应的 `ngcc-portable-linux-amd64.tar.gz` 和相邻的 `SHA256SUMS`。运行包包含应用源码、公共密码运行文件、构建 / 验证记录和第三方许可，新实例自行生成账号、数据库和私钥。
-
-| 目标环境 | 运行方式 |
+| 操作系统 | 需要的环境 |
 | --- | --- |
-| Linux x86_64 | Docker Engine / Compose v2，内核支持网络命名空间和 netem |
-| Windows x86_64 | 在 WSL2 Ubuntu 中使用上述 Linux / Docker 环境 |
-| Intel / Apple Silicon Mac | 使用项目提供的 Lima / QEMU x86_64 Linux 虚拟机配置 |
+| Linux x86_64 | uv、Docker Engine、Compose v2，内核支持网络命名空间和 netem |
+| Windows x86_64 | WSL2 Ubuntu，在 WSL 终端中准备上述 Linux / Docker 环境并执行命令 |
+| Intel / Apple Silicon Mac | uv、Lima、QEMU、lima-additional-guestagents；使用项目提供的 x86_64 Linux 虚拟机配置 |
 
-Linux / WSL 需先准备 uv、Docker Engine 和 Compose v2；Mac 的依赖准备见 [部署指南](docs/portable-deployment.md)。在放有运行包和校验文件的目录执行：
+首次安装需要联网下载基础镜像和锁定的 Python / Node 依赖。Apple Silicon 使用 x86_64 模拟，性能不能与原生 x86 机器直接比较。系统依赖的准备方法见 [部署指南](docs/portable-deployment.md)。
+
+### 安装
+
+获取项目运行包 `ngcc-portable-linux-amd64.tar.gz`，在运行包所在目录执行：
 
 ```bash
-sha256sum -c SHA256SUMS
 mkdir ngcc-runtime
 tar -xzf ngcc-portable-linux-amd64.tar.gz -C ngcc-runtime
 cd ngcc-runtime/app
@@ -76,28 +55,21 @@ bash install.sh --bundle ../../ngcc-portable-linux-amd64.tar.gz
 bash experiment-portable.sh login
 ```
 
-Mac 将校验命令替换为 `shasum -a 256 -c SHA256SUMS`。安装完成后访问同一入口 `http://127.0.0.1:19528`。
+安装完成后，打开 **http://127.0.0.1:19528**，使用 `login` 命令显示的实例账号登录。账号、数据库和私钥在本机首次运行时生成。
+
+### 日常运行
+
+在安装时使用的 `app` 目录执行：
 
 ```bash
-bash experiment-portable.sh status
 bash experiment-portable.sh start
+bash experiment-portable.sh status
 bash experiment-portable.sh stop
 bash experiment-portable.sh logs
+bash experiment-portable.sh login
 ```
 
-首次安装需要联网下载基础镜像和锁定的 Python / Node 依赖。当前运行包平台为 **linux/amd64**；Apple Silicon 使用 x86_64 模拟，性能不能与原生 x86 机器直接比较。已有 Linux 隔离实例的启动、真实实验和重启验证；Docker 镜像构建及实体 Mac 验证的状态见对应交付包说明。
-
-### 本地交付包
-
-2026-11-09 生成的完整运行包以代码提交 `708a52f` 为基线，位于本机：
-
-```text
-dist/ngcc-pqc-tls-master-708a52f-20261109/
-```
-
-目录包含运行包、源码快照、`DEPLOY.md`、`SHA256SUMS`、完整交付文件校验和及隔离验证报告。它是本地构建产物，不随 Git 克隆自动下载；后续版本以各自的 `manifest.json` 和部署说明为准。
-
-仓库的基础导出入口见 [跨电脑部署指南](docs/portable-deployment.md)。基础导出器沿用旧 OpenSSL 物料范围；制作三后端完整包还需收录原生 OpenSSL、铜锁、openHiTLS、NIST 模块及其报告。上述完整交付目录提供了本次补齐运行文件的 `BUILD-PACKAGE.py`。
+停止服务后，数据集和实验结果保留。具体安装参数、数据位置与故障排查见 [部署指南](docs/portable-deployment.md)。
 
 ## 实验流程
 
@@ -134,7 +106,7 @@ CPU 与 TCP 建连、TLS 阶段、请求确认等实际经过时间分别统计�
 
 后端为 FastAPI / Python，前端为 Vue 3 / TypeScript / Vite / Naive UI / ECharts；应用使用 Tortoise ORM 和 Redis，密码适配及网络实验使用 Linux 工具链。
 
-Python 依赖和脚本统一通过 **uv** 管理，前端使用 **pnpm**，常用命令通过 **just** 执行。在已准备的 WSL 开发环境运行：
+Python 依赖和脚本统一通过 **uv** 管理，前端使用 **pnpm**，常用命令通过 **just** 执行。准备好开发依赖后，在 Linux 开发环境运行以下命令（Windows 使用 WSL）：
 
 ```bash
 just --list
@@ -167,7 +139,7 @@ web/src/features/benchmark/          TLS 设置、结果分析与通用数据设
 web/src/features/financial-business/ 金融合成报文与数据集界面
 worker/                              后台工作进程
 tools/                               契约与通用工具
-deploy/phase1/                       原有 WSL 实例生命周期
+deploy/phase1/                       WSL 服务生命周期
 deploy/portable/                     跨电脑安装与容器 / 虚拟机配置
 tests/                               单元、集成和浏览器检查
 docs/                                项目方法、开发说明与验收记录

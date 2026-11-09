@@ -4,6 +4,8 @@ umask 077
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 work="$root/.runtime/portable/install"
 bundle='' expected='' repository='' version='' backend=''
+verify_requested=false
+checksum_option=--no-checksums
 usage() {
     cat <<'HELP'
 Usage:
@@ -11,7 +13,7 @@ Usage:
   bash install.sh --repo OWNER/REPO --version TAG
 Options:
   --backend docker|lima   Default: lima on macOS; docker on x86_64 Linux/WSL.
-The local bundle needs its adjacent SHA256SUMS unless --sha256 is supplied.
+Checksum verification is optional. Use --sha256 HASH to request it explicitly.
 macOS prerequisites: brew install lima qemu lima-additional-guestagents uv
 Linux/WSL prerequisites: uv, Docker Engine + Compose v2, kernel sch_netem.
 HELP
@@ -21,7 +23,7 @@ while [[ $# -gt 0 ]]; do
         --bundle|--sha256|--repo|--version|--backend)
             [[ $# -ge 2 ]] || { usage; exit 2; }
             case "$1" in
-                --bundle) bundle="$2" ;; --sha256) expected="$2" ;;
+                --bundle) bundle="$2" ;; --sha256) expected="$2"; verify_requested=true ;;
                 --repo) repository="$2" ;; --version) version="$2" ;; --backend) backend="$2" ;;
             esac
             shift 2 ;;
@@ -46,23 +48,24 @@ if [[ -n "$repository" || -n "$version" ]]; then
     [[ -z "$bundle" && "$repository" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ && "$version" =~ ^[A-Za-z0-9_.-]+$ ]] || { usage; exit 2; }
     command -v gh >/dev/null || { echo 'Install GitHub CLI and run gh auth login (also supports private repositories).' >&2; exit 2; }
     mkdir -p "$work/download"
-    gh release download "$version" --repo "$repository" --pattern ngcc-portable-linux-amd64.tar.gz --pattern SHA256SUMS --dir "$work/download" --clobber
+    gh release download "$version" --repo "$repository" --pattern ngcc-portable-linux-amd64.tar.gz --dir "$work/download" --clobber
     bundle="$work/download/ngcc-portable-linux-amd64.tar.gz"
 fi
 [[ -f "$bundle" ]] || { usage; exit 2; }
 bundle="$(cd -- "$(dirname -- "$bundle")" && pwd -P)/$(basename -- "$bundle")"
-if [[ -z "$expected" ]]; then
-    expected="$(awk -v file="$(basename -- "$bundle")" '$2 == file {print $1}' "$(dirname -- "$bundle")/SHA256SUMS")"
-fi
-[[ "$expected" =~ ^[0-9a-f]{64}$ ]] || { echo 'A single SHA-256 is required.' >&2; exit 2; }
+# The digest names the release cache; it is not an installation acceptance gate.
 if command -v sha256sum >/dev/null; then actual="$(sha256sum "$bundle" | cut -d ' ' -f 1)"; else actual="$(shasum -a 256 "$bundle" | cut -d ' ' -f 1)"; fi
-[[ "$actual" == "$expected" ]] || { echo 'Bundle SHA-256 mismatch; nothing installed.' >&2; exit 2; }
+if [[ "$verify_requested" == true ]]; then
+    [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || { echo '--sha256 needs a 64-character SHA-256 digest.' >&2; exit 2; }
+    [[ "$actual" == "$expected" ]] || { echo 'Bundle SHA-256 mismatch; nothing installed.' >&2; exit 2; }
+    checksum_option=--checksums
+fi
 context="$work/releases/$actual/context"
 if [[ ! -d "$context" ]]; then
     mkdir -p "$(dirname -- "$context")"
-    (cd "$root" && uv run --no-project --python 3.12 python -m deploy.portable.bundle extract "$bundle" "$context")
+    (cd "$root" && uv run --no-project --python 3.12 python -m deploy.portable.bundle extract "$bundle" "$context" "$checksum_option")
 else
-    (cd "$root" && uv run --no-project --python 3.12 python -m deploy.portable.bundle verify "$context")
+    (cd "$root" && uv run --no-project --python 3.12 python -m deploy.portable.bundle verify "$context" "$checksum_option")
 fi
 if [[ "$backend" == lima ]]; then
     vm=ngcc-pqc

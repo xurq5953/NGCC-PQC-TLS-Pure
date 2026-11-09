@@ -1,4 +1,4 @@
-# 跨电脑部署（Windows、Mac、Linux）
+# 部署与运行（Windows、Mac、Linux）
 
 本入口用于本地演示与实验。代码通过 GitHub 迁移，已经适配的公开 NGCC / TLS 二进制通过同一个 Release 的运行包迁移；数据库、账号密码、证书私钥、历史实验和 PID / socket 记录均不随包分发。
 
@@ -13,7 +13,7 @@
 
 当前算法运行包是 **linux/amd64**。Mac 支持通过 Linux 虚拟机实现，不是原生 macOS / ARM 加密库。Apple Silicon 上不使用“ARM 内核 + 单个 x86 程序翻译”的路径；完整 x86 内核保留 `/proc` 进程身份检查和现有网络命名空间行为。不同主机、虚拟化方式、CPU 和内核下的耗时不应当作同一硬件基线。不能以旧机器的构建/握手记录替代新机器的实际实验。
 
-## 新电脑安装
+## 安装
 
 Mac 先安装 Homebrew，再安装依赖：
 
@@ -29,19 +29,18 @@ Lima 会新建独立的 `ngcc-pqc` 虚拟机（4 CPU、8 GiB 内存、60 GiB 磁
 
 Ubuntu / Windows WSL 安装 uv、Docker Engine 和 Compose v2 后，使用同样的 `git clone` 和 `bash install.sh` 命令；先在宿主 Linux 执行 `sudo modprobe sch_netem`。Windows 不使用旧的 `experiment.ps1` 启动这个新实例。如果 WSL 的内核没有 netem，应升级/安装匹配内核模块；安装器不会静默把 delay20 / limited 降级为 local。
 
-也可以把运行包和 SHA256SUMS 从旧电脑复制过来：
+也可以直接使用本地运行包：
 
 ```bash
 bash install.sh --bundle /path/ngcc-portable-linux-amd64.tar.gz
 ```
 
-### 只拷贝运行包到 Mac（无需 GitHub）
+### 使用本地运行包安装（无需 GitHub）
 
-将 `ngcc-portable-linux-amd64.tar.gz` 和 `SHA256SUMS` 放入 Mac 上同一个目录。安装 Homebrew 后，在该目录打开终端执行：
+将 `ngcc-portable-linux-amd64.tar.gz` 放入任意目录。Mac 安装 Homebrew 后，在该目录打开终端执行：
 
 ```bash
 brew install lima qemu lima-additional-guestagents uv
-shasum -a 256 -c SHA256SUMS
 mkdir ngcc-runtime
 tar -xzf ngcc-portable-linux-amd64.tar.gz -C ngcc-runtime
 cd ngcc-runtime/app
@@ -67,7 +66,7 @@ bash experiment-portable.sh stop
 bash experiment-portable.sh start
 ```
 
-安装器校验整个包的 SHA-256、内部文件清单和逐文件 SHA-256，再构建容器。它不会更改原来的 `experiment.sh` 实例。原实例若已占用 19528，新实例会报告端口冲突；应在新电脑安装，或自行选取独立端口后同时调整 Lima 转发。
+安装器默认直接解包并构建容器，不要求 `SHA256SUMS` 文件，也不执行强制 SHA-256 比对。需要主动校验时，可显式指定 `--sha256 HASH`。解包仍检查文件路径、包格式和平台。端口 19528 已被占用时会报告冲突；同时运行多个实例需要配置独立端口并对应调整 Lima 转发。
 
 ## 在维护电脑准备 Release
 
@@ -81,7 +80,7 @@ just --justfile deploy/portable/Justfile export .runtime/portable/v1.1.0
 产物：
 
 - `ngcc-portable-linux-amd64.tar.gz`：源代码快照、两个公开 TLS 安装前缀、注册 NGCC 模块、原始构建/验证报告及 native runner。
-- `SHA256SUMS`：运行包整体摘要。
+- `SHA256SUMS`：可选的运行包摘要记录，安装不依赖此文件。
 - `context/manifest.json`：源提交、源文件摘要、平台、逐文件摘要以及脏工作区标识。
 
 本地审查可以显式传入 `--allow-dirty`：

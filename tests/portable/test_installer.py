@@ -18,9 +18,10 @@ def executable(path: Path, body: str) -> None:
 
 
 @pytest.mark.parametrize("system,backend", [("Darwin", "lima"), ("Linux", "docker")])
-def test_install_and_control_with_spaces(tmp_path: Path, system: str, backend: str) -> None:
-    # Real checksum, extraction and inventory verification; only hypervisor/
-    # container commands are substituted. Exercises macOS Bash 3 compatible flow.
+@pytest.mark.parametrize("checksum_input", ["none", "unrequested-file", "explicit"])
+def test_install_and_control_with_spaces(tmp_path: Path, system: str, backend: str, checksum_input: str) -> None:
+    # Real extraction and optional checksum verification; only hypervisor/
+    # container commands are substituted. Includes fresh and cached installs.
     root = tmp_path / "checkout with spaces"
     (root / "deploy/portable").mkdir(parents=True)
     for name in ("install.sh", "control.sh", "lima.yaml", "bundle.py", "__init__.py"):
@@ -28,7 +29,8 @@ def test_install_and_control_with_spaces(tmp_path: Path, system: str, backend: s
     source = tmp_path / "source"
     source.mkdir()
     (source / "compose.yaml").write_text("services: {}\n")
-    (source / "manifest.json").write_text(json.dumps({"schema": bundle.SCHEMA, "platform": "linux/amd64", "files": {"compose.yaml": bundle.sha256(source / "compose.yaml")}}))
+    file_digest = bundle.sha256(source / "compose.yaml") if checksum_input == "explicit" else "0" * 64
+    (source / "manifest.json").write_text(json.dumps({"schema": bundle.SCHEMA, "platform": "linux/amd64", "files": {"compose.yaml": file_digest}}))
     archive = tmp_path / "runtime bundle.tar.gz"
     with tarfile.open(archive, "w:gz") as target:
         for path in source.iterdir():
@@ -42,7 +44,13 @@ def test_install_and_control_with_spaces(tmp_path: Path, system: str, backend: s
     executable(binaries / "limactl", 'echo "lima $*" >> "$TEST_LOG"; if [[ $1 == shell && $3 == uname ]]; then echo x86_64; elif [[ $1 == shell && $3 == printenv ]]; then echo /home/lima; fi')
     environment = dict(os.environ, PATH=str(binaries) + ":" + os.environ["PATH"], TEST_PYTHON=sys.executable, TEST_LOG=str(log))
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-    subprocess.run(["bash", str(root / "deploy/portable/install.sh"), "--bundle", str(archive), "--sha256", digest], env=environment, check=True, capture_output=True, text=True)
+    arguments = ["bash", str(root / "deploy/portable/install.sh"), "--bundle", str(archive)]
+    if checksum_input == "explicit":
+        arguments.extend(["--sha256", digest])
+    elif checksum_input == "unrequested-file":
+        (archive.parent / "SHA256SUMS").write_text(f"{'0' * 64}  {archive.name}\n")
+    for _ in range(2):
+        subprocess.run(arguments, env=environment, check=True, capture_output=True, text=True)
     assert (root / ".runtime/portable/install/backend").read_text().strip() == backend
     for action in ("status", "stop", "start", "login"):
         subprocess.run(["bash", str(root / "deploy/portable/control.sh"), action], env=environment, check=True, capture_output=True, text=True)

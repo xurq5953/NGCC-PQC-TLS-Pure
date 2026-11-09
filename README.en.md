@@ -2,7 +2,7 @@
 
 A local demonstration and experimentation platform for post-quantum TLS. It integrates NGCC and NIST algorithms with OpenSSL + OQS, Tongsuo, and openHiTLS, comparing real TLS 1.3 handshakes, application transfers, cryptographic CPU time, and transport timings.
 
-[中文](README.md) · [Portable deployment](docs/portable-deployment.md) · [Financial payloads](docs/financial-business/README.md) · [CPU measurement](docs/benchmark/tls-crypto-cpu-measurement.md)
+[中文](README.md) · [Deployment guide](docs/portable-deployment.md) · [Financial payloads](docs/financial-business/README.md) · [CPU measurement](docs/benchmark/tls-crypto-cpu-measurement.md)
 
 ## Features
 
@@ -29,46 +29,25 @@ Registration, primitive validation, a successful TLS handshake, and successful a
 
 Build and integration guides: [NGCC](native/ngcc/README.md), [NIST](native/nist/README.md), [OpenSSL + OQS](native/tls_reference/README.md), [Tongsuo](native/tls_tongsuo/README.md), and [openHiTLS](native/tls_hitls/README.md).
 
-## Start an existing WSL installation
+## Installation and operation
 
-This entry point requires the project's prepared toolchain, cryptographic runtimes, network helper, and runtime binding. Compile, run, and test C code inside **WSL Ubuntu 24.04**.
+### Requirements
 
-From the repository root:
+The runtime package targets **linux/amd64**. Prepare the environment for your operating system:
 
-```bash
-./experiment.sh start
-./experiment.sh status
-./experiment.sh restart
-./experiment.sh stop
-```
-
-On Windows, use **PowerShell 7**; the launcher forwards the action to the bound WSL distribution:
-
-```powershell
-./experiment.ps1 start
-./experiment.ps1 status
-./experiment.ps1 restart
-./experiment.ps1 stop
-```
-
-Open **http://127.0.0.1:19528** and use the account generated for that instance. `status` reports the local credentials-file location. Port `19527` belongs to the original framework baseline, rather than the experiment workbench.
-
-`restart` safely stops the instance, updates required resources, and starts it again. Active experiments receive cancellation requests and must reach a terminal state before shutdown. `stop` preserves accounts, datasets, and results. Installing framework dependencies with `just install`, or copying the source tree, is insufficient to prepare the cryptographic and network runtimes. See the [WSL lifecycle guide](docs/phase1/USAGE.md); its older experiment-interface sections are historical documentation.
-
-## Deploy on another computer
-
-Obtain `ngcc-portable-linux-amd64.tar.gz` and its adjacent `SHA256SUMS` for the intended source revision. The bundle contains application source, public cryptographic runtimes, build/validation records, and third-party notices. A new instance generates its own account, database, and private keys.
-
-| Host | Runtime |
+| Operating system | Required environment |
 | --- | --- |
-| Linux x86_64 | Docker Engine / Compose v2, with kernel network namespaces and netem support |
-| Windows x86_64 | The Linux/Docker environment inside WSL2 Ubuntu |
-| Intel / Apple Silicon Mac | The supplied Lima / QEMU x86_64 Linux VM configuration |
+| Linux x86_64 | uv, Docker Engine, Compose v2, kernel network namespaces and netem |
+| Windows x86_64 | WSL2 Ubuntu with the Linux/Docker environment above; run the commands inside WSL |
+| Intel / Apple Silicon Mac | uv, Lima, QEMU, lima-additional-guestagents, and the supplied x86_64 Linux VM configuration |
 
-Prepare uv, Docker Engine, and Compose v2 on Linux/WSL. Mac prerequisites are documented in the [deployment guide](docs/portable-deployment.md). In the directory containing the bundle and checksum file:
+Initial installation downloads base images and locked Python/Node dependencies. Apple Silicon uses x86_64 emulation, so its timings are not directly comparable with native x86 hardware. See the [deployment guide](docs/portable-deployment.md) for system dependency setup.
+
+### Install
+
+Obtain `ngcc-portable-linux-amd64.tar.gz` and run the following commands in the directory containing it:
 
 ```bash
-sha256sum -c SHA256SUMS
 mkdir ngcc-runtime
 tar -xzf ngcc-portable-linux-amd64.tar.gz -C ngcc-runtime
 cd ngcc-runtime/app
@@ -76,28 +55,21 @@ bash install.sh --bundle ../../ngcc-portable-linux-amd64.tar.gz
 bash experiment-portable.sh login
 ```
 
-On Mac, replace the checksum command with `shasum -a 256 -c SHA256SUMS`. Open `http://127.0.0.1:19528` after installation.
+Open **http://127.0.0.1:19528** and sign in with the instance account shown by `login`. The first run creates the local account, database, and private keys.
+
+### Operate
+
+From the `app` directory used during installation:
 
 ```bash
-bash experiment-portable.sh status
 bash experiment-portable.sh start
+bash experiment-portable.sh status
 bash experiment-portable.sh stop
 bash experiment-portable.sh logs
+bash experiment-portable.sh login
 ```
 
-Initial installation downloads base images and locked Python/Node dependencies. The runtime artifact targets **linux/amd64**. Apple Silicon uses x86_64 emulation, so its timings are not directly comparable with native x86 hardware. Linux namespace-isolated startup, real experiments, and restart have been tested; consult the delivered package's report for Docker image-build and physical Mac validation status.
-
-### Local delivery artifacts
-
-The complete runtime generated on 2026-11-09 uses code revision `708a52f` and is stored locally at:
-
-```text
-dist/ngcc-pqc-tls-master-708a52f-20261109/
-```
-
-This directory contains the runtime archive, source snapshot, `DEPLOY.md`, `SHA256SUMS`, checksums for the full delivery, and isolation-test reports. These are local build outputs and are not downloaded by cloning the repository. Each later artifact is identified by its own `manifest.json` and deployment instructions.
-
-The [portable guide](docs/portable-deployment.md) describes the base exporter, whose historical inventory covers the older OpenSSL runtime. A complete three-backend artifact additionally needs native OpenSSL, Tongsuo, openHiTLS, NIST modules, and their reports. The delivery directory above includes the `BUILD-PACKAGE.py` used to add these public runtime files.
+Stopping services preserves datasets and experiment results. See the [deployment guide](docs/portable-deployment.md) for installation options, data locations, and troubleshooting.
 
 ## Experiment workflow
 
@@ -134,7 +106,7 @@ See the [measurement method](docs/benchmark/tls-crypto-cpu-measurement.md) and [
 
 The backend uses FastAPI/Python, Tortoise ORM, and Redis. The frontend uses Vue 3, TypeScript, Vite, Naive UI, and ECharts. Cryptographic adapters and network experiments use the Linux toolchain.
 
-Use **uv** for Python dependencies and scripts, **pnpm** for the frontend, and **just** for standard commands. In the prepared WSL development environment:
+Use **uv** for Python dependencies and scripts, **pnpm** for the frontend, and **just** for standard commands. After preparing development dependencies, run these commands in Linux (use WSL on Windows):
 
 ```bash
 just --list
@@ -167,7 +139,7 @@ web/src/features/benchmark/          TLS settings, results, generic data setting
 web/src/features/financial-business/ Synthetic financial payloads and dataset UI
 worker/                              Background workers
 tools/                               Contracts and shared utilities
-deploy/phase1/                       Existing WSL instance lifecycle
+deploy/phase1/                       WSL service lifecycle
 deploy/portable/                     Cross-host installation and container/VM configuration
 tests/                               Unit, integration, and browser checks
 docs/                                Methods, development guides, validation records

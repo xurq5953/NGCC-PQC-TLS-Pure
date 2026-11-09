@@ -203,7 +203,8 @@ class FixedWorkloadTests(unittest.TestCase):
     def test_risk_refills_exactly_eight_connections_until_all_queries_complete(self) -> None:
         config, case, context, items = fixture(self.store, "risk-query-v1")
         self.assertIsNone(get_profile("risk-query-v1").target_qps)
-        self.assertEqual(get_profile("risk-query-v1").execution_version, "financial-execution-2")
+        self.assertEqual(get_profile("risk-query-v1").execution_version, "financial-execution-3")
+        self.assertEqual(workload_plan("risk-query-v1", 5, 1)["deadline_budget_s"], 600)
         barrier, lock = threading.Barrier(8), threading.Lock()
         state = {"created": 0, "active": 0, "peak": 0, "closed": 0}
         store = self.store
@@ -251,6 +252,10 @@ class FixedWorkloadTests(unittest.TestCase):
         result = summarize({**config, "workload_profile": old}, [])
         self.assertEqual(result["workload_profile"]["target_qps"], 100)
         self.assertEqual(result["workload_profile"]["execution_version"], "financial-execution-1")
+        earlier = {**config["workload_profile"], "execution_version": "financial-execution-2", "cycle_timeout_s": 60}
+        historical = summarize({**config, "workload_profile": earlier}, [])
+        self.assertEqual(historical["workload_profile"]["cycle_timeout_s"], 60)
+        self.assertEqual(historical["workload_profile"]["execution_version"], "financial-execution-2")
 
     def test_idempotency_binds_frozen_data_and_execution_version(self) -> None:
         profile = get_profile("risk-query-v1")

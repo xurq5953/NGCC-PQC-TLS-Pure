@@ -40,7 +40,9 @@ class Workload:
 WORKLOAD_PROFILES = MappingProxyType({
     "payment-batch-v1": Workload("payment-batch-v1", "payment", 100, 1024, 1, 100, "fresh", 1),
     "clearing-exchange-v1": Workload("clearing-exchange-v1", "clearing", 1000, 2048, 10, 100, "single_keepalive", 1),
-    "risk-query-v1": Workload("risk-query-v1", "risk", 2000, 512, 2000, 1, "fixed_keepalive_pool", 8, scheduling_policy="fixed_concurrency", execution_version="financial-execution-2"),
+    "risk-query-v1": Workload(
+        "risk-query-v1", "risk", 2000, 512, 2000, 1, "fixed_keepalive_pool", 8, cycle_timeout_s=120, scheduling_policy="fixed_concurrency", execution_version="financial-execution-3"
+    ),
 })
 
 

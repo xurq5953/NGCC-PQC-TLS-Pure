@@ -107,6 +107,8 @@ Receiver 仅在网关身份校验通过后，使用 Guard 原生路由级设置�
 
 新实例首次启动会实际执行三后端纯 PQC 与 OpenSSL/OQS Hybrid 共 12 个固定场景资格周期；通过后才开放工作台。期间会生成本机合成测试数据和真实 TLS 证据，安装等待上限为 15 分钟。代表组合为 ML-DSA-65 / ML-KEM-768，Hybrid 使用 X25519MLKEM768。其他组合保持未验证状态；不导入旧电脑的资格文件冒充新机结果。正常重启会复用与源码和运行时摘要一致的本机资格。新客户端逐握手 CPU 数据缺测，保持 null；旧实验的既有 CPU 追踪仍保留。
 
+风控执行快照为 `financial-execution-3`：保留固定 8 并发和 2,000 个查询，将周期截止上限设为 120 秒，适应完整框架链路中较慢的 openHiTLS 后端。原 60 秒快照按历史配置读取，业务数据摘要保持不变。
+
 首次生成新库只使用当前 ORM 模型；普通启动不运行迁移，不重置账号或数据。源版本不同则拒绝复用旧卷，要求备份并显式处理迁移。不要执行 `docker compose down --volumes` 来更新版本。
 
 当前 provider、runner 和原有完整性检查包含构建时绝对路径，因此容器内部保留原构建 ABI 目录：`/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS` 和 `/home/xurq/...`。它们只是容器内部兼容目录，不要求新电脑存在 Windows 用户 59531 或 Linux 用户 xurq，也不会访问宿主同名目录。旧 WSL environment.lock 作为原产物来源保留，不将其改写成目标机器的验收证明。

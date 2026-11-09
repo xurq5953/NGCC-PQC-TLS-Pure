@@ -23,6 +23,8 @@ The platform uses synthetic data for local research and demonstrations. It does 
 | Tongsuo TLS | Pure PQC | Local |
 | openHiTLS | Pure PQC | Local |
 
+The three new fixed financial workloads currently support local networking only; added-delay and constrained networks remain available for legacy experiments. Per-handshake CPU tracing is not yet collected by the new persistent client, so missing values retain their reasons. Existing legacy CPU tracing is unchanged.
+
 The NIST catalog contains 23 parameter sets across ML-KEM, ML-DSA, SLH-DSA, Falcon, and HQC. Qualified native runtimes use the selected TLS library's ML-KEM, ML-DSA, and SLH-DSA implementations. Falcon, HQC, and NGCC algorithms use registered shared reference modules. Consult the selection page and build/validation reports for the actual implementation, version, and supported pairs.
 
 Registration, primitive validation, a successful TLS handshake, and successful application transfer are separate states. Catalog membership does not establish that every TLS combination has been validated.

@@ -22,6 +22,9 @@ browser:
 api:
     @cd "{{root}}" && PYTHONPATH="$PWD" UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run pytest tests/benchmark/test_fixed_api.py -q
 
+permissions:
+    @cd "{{root}}" && PYTHONPATH="$PWD" UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run pytest tests/benchmark/test_workflow_menus.py tests/benchmark/test_fixed_api.py -q
+
 engine-live *args:
     @cd "{{root}}" && PYTHONPATH="$PWD" UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run python -m tests.benchmark.fixed_workload_engine {{args}}
 

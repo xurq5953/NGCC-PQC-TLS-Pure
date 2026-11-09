@@ -4,6 +4,14 @@ import importlib
 from unittest.mock import AsyncMock
 
 import pytest
+from fastapi.routing import APIRoute
+
+
+def test_operator_grants_cover_authenticated_control_routes() -> None:
+    seeds = importlib.import_module("app.business.pqc.benchmark_api.init_data")
+    control = importlib.import_module("app.business.pqc.benchmark_api.control")
+    mounted = {route.name: (next(iter(route.methods)).lower(), route.path) for route in control.router.routes if isinstance(route, APIRoute)}
+    assert mounted == seeds.API_ROUTES
 
 
 @pytest.mark.parametrize("legacy", [True, False])

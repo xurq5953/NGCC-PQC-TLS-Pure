@@ -13,6 +13,7 @@
 - 取消、中断、部分完成与未开始分开处理。修复并发原子替换期间读取旧 fd 被误判为非法文件的竞态；硬链接仍被拒绝。中断恢复保留 Receiver 已确认条数，缺失的客户端完成状态和墙钟值明确为未知。
 - 金融页只读规格；重复采样移到 TLS 测试方法。结果显示完整周期观测、确认率、请求数、吞吐及真实净载荷；一次观测不冒充多个完整周期分位数。
 - 没有新增连接初始化时延、复用请求时延或冷热连接比较。新客户端未接入逐握手 CPU 追踪，相关值为 null 和缺测原因；原有历史 CPU 数据保留。
+- 用户已授权补齐 `R_PQC_OPERATOR` 的创建上传、写入分块、提交数据集三项接口白名单。角色仍使用 `self` 数据范围，接口权限与所有权校验保留；已有运行实例将在下一次正常启动初始化时同步权限种子。
 
 ## 真实 TLS 支持矩阵
 
@@ -45,6 +46,8 @@
 
 - 基线项目门禁 PASS：752 后端测试、125 前端测试；原五档浏览器回归 PASS。
 - 最终后端门禁 PASS：763 测试、1 个既有跳过、57 个子测试；28 项固定场景及历史兼容聚焦测试、2 项 API 边界测试 PASS。日志：[后端门禁](../../.runtime/fixed-backend-final.log)。
+- 授权后的操作员权限与 API 边界聚焦测试 PASS：7 项，覆盖角色种子与实际控制路由一致性。复查：`just --justfile tests/financial-business/Justfile.fixed permissions`；[日志](../../.runtime/fixed-upload-permissions.log)。
+- 权限补齐后的 `just check backend` PASS：格式化与类型检查通过，764 项测试、1 个既有跳过、57 个子测试通过；[最新后端门禁日志](../../.runtime/fixed-upload-permissions-backend-check.log)。
 - 前端项目门禁：见 [全项目门禁日志](../../.runtime/fixed-release-check.log)；金融业务隔离门禁：见 [隔离检查日志](../../.runtime/fixed-financial-check.log)。已有 8 条 ESLint 警告保留，无新增错误。
 - 三后端 × 三场景纯 PQC、OpenSSL+OQS × 三场景 Hybrid，共 12 项真实 TLS 验收 PASS。数据：[当前源码支持矩阵](../../.runtime/fixed-workloads/verified-matrix.json)，日志：[纯 PQC](../../.runtime/fixed-live-final.log)、[Hybrid](../../.runtime/fixed-hybrid-live.log)。
 - 受管 Worker → 真实 TLS → 正式 FastAPI Receiver 的三场景集成 PASS（OpenSSL+OQS、隔离存储与临时凭据）。风控 run_id：`6fce0cd7-09bd-4cea-b3a2-b86b0cae96ed`，2,000/2,000 次确认。日志：[最终集成](../../.runtime/fixed-engine-final.log)，数据：[结果](../../.runtime/fixed-workloads/engine/oqs-reference/result.json)。未重启现有实例或读取业务表。
@@ -60,11 +63,11 @@
 - 新客户端逐握手 CPU 追踪为 NOT_RUN，缺测留空；现有历史 CPU 追踪维持原样。
 - 现有登录实例未重启，因此原在线实例的登录到新界面操作未执行；正式 Worker / Receiver 在隔离存储内通过真实 TLS 验证。
 - 未涉及 ORM 模型或迁移，未应用数据库迁移；仓库根目录没有 .env，本任务未查询业务表或改生产配置。
-- 现有 R_PQC_OPERATOR 的三个上传接口白名单补齐已提出单独授权请求，待确认后应用；补丁为 [.runtime 中的三行权限补丁](../../.runtime/fixed-workloads/operator-upload-permissions.patch)。保留原权限校验，不绕过现有白名单。
 
 ## 变更文件
 
 - `app/business/pqc/benchmark_api/control.py`
+- `app/business/pqc/benchmark_api/init_data.py`
 - `app/business/pqc/benchmark_api/receiver.py`
 - `app/business/pqc/benchmark_api/service.py`
 - `benchmark/catalog.py`
@@ -96,6 +99,7 @@
 - `tests/benchmark/fixed_workload_report.py`
 - `tests/benchmark/test_fixed_api.py`
 - `tests/benchmark/test_fixed_workloads.py`
+- `tests/benchmark/test_workflow_menus.py`
 - `tests/financial-business/browser.mjs`
 - `tests/financial-business/control.js`
 - `tests/financial-business/fixed-browser.mjs`

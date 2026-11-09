@@ -38,9 +38,19 @@ def preview(owner: str, value: dict) -> dict:
     draft = parse_draft(value)
     if draft.dataset_source == "existing":
         assert draft.dataset_id is not None
-        Store().dataset_summary(owner, draft.dataset_id)
+        metadata = Store().dataset_summary(owner, draft.dataset_id)
+        if draft.spec_version == "bench-4":
+            if metadata.get("workload_profile_id") != draft.workload_profile_id:
+                raise ContractError("CONTENT_CONFLICT", "历史格式，仅供查看/旧实验；请选择对应固定场景数据集")
+            Store().dataset_items(owner, draft.dataset_id)
     cases = menu.plan(draft)
-    return {"can_execute": True, "validation": "on_start", "case_count": len(cases), "planned_repeats": len(cases) * draft.repetitions, "planned_messages": len(cases) * draft.repetitions * 100}
+    value = {"can_execute": True, "validation": "on_start", "case_count": len(cases), "planned_repeats": len(cases) * draft.repetitions, "planned_messages": len(cases) * draft.repetitions * 100}
+    if draft.spec_version == "bench-4":
+        from benchmark.workloads import workload_plan
+
+        assert draft.workload_profile_id is not None
+        value.update(workload_plan(draft.workload_profile_id, draft.repetitions, len(cases)))
+    return value
 
 
 def create(owner: str, client_request_id: str, value: dict) -> dict:
@@ -74,7 +84,7 @@ def dataset_detail(owner: str, dataset_id: str, page: int) -> dict:
         "metadata": metadata,
         "page": page,
         "page_size": 20,
-        "total": 100,
+        "total": len(items),
         "items": [{"item_index": index, "raw_bytes": len(raw), "payload_b64": base64.b64encode(raw).decode("ascii")} for index, raw in enumerate(items, 1) if (page - 1) * 20 < index <= page * 20],
     }
 
@@ -99,6 +109,12 @@ def group_detail(owner: str, group_id: str, baseline_case_id: str | None = None)
     choices = menu.options()
     for case in detail["cases"]:
         case.update(dataset_digest=config["dataset"]["dataset_digest"], method=config["method"], topology=case["network_profile"]["topology"])
+        if config["draft"].get("spec_version") == "bench-4":
+            case.update(
+                workload_profile_id=config["workload_profile"]["id"],
+                execution_version=config["workload_profile"].get("execution_version", "financial-execution-1"),
+                repetitions=config["draft"]["repetitions"],
+            )
         case["signature_label"] = next((row["label"] for row in choices["signatures"] if row["id"] == case["tls_authentication_id"]), case["tls_authentication_id"])
         case["kem_label"] = next((row["label"] for row in choices["key_establishments"] if row["id"] == case["key_establishment_id"]), case["key_establishment_id"])
     for case in detail["cases"]:

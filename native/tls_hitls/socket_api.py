@@ -44,7 +44,7 @@ def library() -> c.CDLL:
 
 
 class TLSStream(io.RawIOBase):
-    def __init__(self, sock: socket.socket, row: dict, *, server: bool, ca: Path | None = None) -> None:
+    def __init__(self, sock: socket.socket, row: dict, *, server: bool, ca: Path | None = None, timeout_s: int = 120) -> None:
         super().__init__()
         self.handle = c.c_void_p()
         self.facts = Facts()
@@ -53,7 +53,7 @@ class TLSStream(io.RawIOBase):
         # blocking TCP fd. Bound each underlying syscall instead.
         sock.setblocking(True)
         for option in (socket.SO_SNDTIMEO, socket.SO_RCVTIMEO):
-            sock.setsockopt(socket.SOL_SOCKET, option, struct.pack("@ll", 120, 0))
+            sock.setsockopt(socket.SOL_SOCKET, option, struct.pack("@ll", timeout_s, 0))
         group, scheme = row["group_code_point"], row["signature_code_point"]
         cipher = CIPHERS[row.get("cipher", "TLS_AES_256_GCM_SHA384")]
         status = self.lib.ngcc_hitls_connect(

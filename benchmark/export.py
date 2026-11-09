@@ -84,6 +84,45 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
         return {"filename": filename + ".json", "content_type": "application/json", "content": canonical({"config": config, "summary": summarize(config, samples), "samples": samples}).decode("utf-8")}
     if representation != "csv":
         raise ContractError("UNKNOWN_FIELD", "Unsupported read-only export representation")
+    if config.get("draft", {}).get("spec_version") == "bench-4":
+        target = io.StringIO(newline="")
+        columns = (
+            "group_id",
+            "case_id",
+            "repeat_index",
+            "dataset_digest",
+            "workload_profile_id",
+            "key_establishment_id",
+            "tls_authentication_id",
+            "tls_profile_id",
+            "network_profile_id",
+            "status",
+            "planned_count",
+            "confirmed_count",
+            "unknown_count",
+            "planned_requests",
+            "sent_requests",
+            "completed_requests",
+            "failed_requests",
+            "timeout_requests",
+            "skipped_requests",
+            "not_started_requests",
+            "initial_connections",
+            "reconnections",
+            "raw_payload_bytes",
+            "online_elapsed_ms",
+            "actual_request_rate",
+            "effective_request_rate",
+            "error_code",
+            *CPU_FIELDS,
+        )
+        writer = csv.DictWriter(target, fieldnames=columns, extrasaction="ignore", lineterminator="\r\n")
+        writer.writeheader()
+        for sample in samples:
+            row = {**sample, "error_code": (sample.get("error") or {}).get("error_code")}
+            row.update({field: verified_value(sample, field) for field in CPU_FIELDS})
+            writer.writerow(row)
+        return {"filename": filename + ".csv", "content_type": "text/csv;charset=utf-8", "content": target.getvalue()}
     target = io.StringIO(newline="")
     legacy_fields = {
         "algorithm_id",

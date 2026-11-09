@@ -10,8 +10,11 @@ import os
 import secrets
 import selectors
 import socket
+import struct
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from pathlib import Path
 
@@ -52,10 +55,10 @@ def probe(config: Path, profile_id: str, ca: Path) -> dict:
         }
 
 
-def send_response(stream: TLSStream, status: int, body: bytes, request_id: str) -> bytes:
+def send_response(stream: TLSStream, status: int, body: bytes, request_id: str, *, keepalive: bool = False) -> bytes:
     head = (
         f"HTTP/1.1 {status} {http.client.responses.get(status, 'Response')}\r\n"
-        f"Content-Length: {len(body)}\r\nContent-Type: application/json\r\nConnection: close\r\nX-PQFIN-Request-ID: {request_id}\r\n\r\n"
+        f"Content-Length: {len(body)}\r\nContent-Type: application/json\r\nConnection: {'keep-alive' if keepalive else 'close'}\r\nX-PQFIN-Request-ID: {request_id}\r\n\r\n"
     ).encode("ascii")
     stream.send(head)
     stream.send(body)
@@ -63,67 +66,76 @@ def send_response(stream: TLSStream, status: int, body: bytes, request_id: str) 
 
 
 def handle(config: dict, row: dict, sock: socket.socket, token: str) -> None:
-    with TLSStream(sock, row, server=True) as stream, io.BufferedReader(stream) as reader:
-        request = reader.readline(8193)
-        if not request:
-            return  # Handshake-only probe.
-        request_id = secrets.token_hex(16)
-        if request != f"POST {PATH} HTTP/1.1\r\n".encode():
-            send_response(stream, 404, b"{}", request_id)
-            return
-        headers = http.client.parse_headers(reader)
-        lengths = headers.get_all("Content-Length", [])
-        if len(lengths) != 1 or not lengths[0].isdecimal() or len(lengths[0]) > 9 or int(lengths[0]) > MAX_BODY or headers.get("Transfer-Encoding"):
-            send_response(stream, 400, b"{}", request_id)
-            return
-        size = int(lengths[0])
-        body = reader.read(size)
-        if len(body) != size:
-            raise OSError("Incomplete HTTP request body")
+    with TLSStream(sock, row, server=True, timeout_s=10) as stream, io.BufferedReader(stream) as reader:
         connection_id = secrets.token_hex(12)
-        trusted = {
-            "Internal-Token": token,
-            "Request-ID": request_id,
-            "TLS-Profile": row["id"],
-            "TLS-Version": "TLSv1.3",
-            "TLS-Group": f"0x{stream.facts.group:04x}",
-            "TLS-Cipher": row.get("cipher", "TLS_AES_256_GCM_SHA384"),
-            "Connection-ID": connection_id,
-            "Connection-Requests": "1",
-            "Session-Reused": ".",
-            "Early-Data": "0",
+        deadline = time.monotonic() + 60
+        for count in range(1, 2101):
+            if time.monotonic() >= deadline or not handle_request(config, row, stream, reader, token, connection_id, count):
+                return
+
+
+def handle_request(config: dict, row: dict, stream: TLSStream, reader: io.BufferedReader, token: str, connection_id: str, count: int) -> bool:
+    request = reader.readline(8193)
+    if not request:
+        return False  # Handshake-only probe.
+    request_id = secrets.token_hex(16)
+    if request != f"POST {PATH} HTTP/1.1\r\n".encode():
+        send_response(stream, 404, b"{}", request_id)
+        return False
+    headers = http.client.parse_headers(reader)
+    lengths = headers.get_all("Content-Length", [])
+    if len(lengths) != 1 or not lengths[0].isdecimal() or len(lengths[0]) > 9 or int(lengths[0]) > MAX_BODY or headers.get("Transfer-Encoding"):
+        send_response(stream, 400, b"{}", request_id)
+        return False
+    size = int(lengths[0])
+    body = reader.read(size)
+    if len(body) != size:
+        raise OSError("Incomplete HTTP request body")
+    keepalive = headers.get("Connection", "").lower() != "close"
+    trusted = {
+        "Internal-Token": token,
+        "Request-ID": request_id,
+        "TLS-Profile": row["id"],
+        "TLS-Version": "TLSv1.3",
+        "TLS-Group": f"0x{stream.facts.group:04x}",
+        "TLS-Cipher": row.get("cipher", "TLS_AES_256_GCM_SHA384"),
+        "Connection-ID": connection_id,
+        "Connection-Requests": str(count),
+        "Session-Reused": ".",
+        "Early-Data": "0",
+    }
+    outgoing = {"Content-Type": "application/json", "Connection": "close", **{"X-PQFIN-" + k: v for k, v in trusted.items()}}
+    if auth := headers.get("Authorization"):
+        outgoing["Authorization"] = auth
+    upstream = http.client.HTTPConnection("127.0.0.1", config["upstream_port"], timeout=120)
+    try:
+        upstream.request("POST", PATH, body=body, headers=outgoing)
+        response = upstream.getresponse()
+        packet = response.read(MAX_BODY + 1)
+        if len(packet) > MAX_BODY:
+            raise OSError("Upstream response exceeds limit")
+        event = {
+            "nginx_request_id": request_id,
+            "profile_id": row["id"],
+            "protocol": "TLSv1.3",
+            "group": trusted["TLS-Group"],
+            "cipher": trusted["TLS-Cipher"],
+            "connection_id": connection_id,
+            "connection_requests": str(count),
+            "session_reused": ".",
+            "early_data": "0",
+            "status": response.status,
+            **{
+                field: response.getheader("X-Bench-" + name, "")
+                for field, name in (("group_id", "Group-ID"), ("case_id", "Case-ID"), ("repeat_index", "Repeat-Index"), ("client_request_id", "Client-Request-ID"))
+            },
         }
-        outgoing = {"Content-Type": "application/json", "Connection": "close", **{"X-PQFIN-" + k: v for k, v in trusted.items()}}
-        if auth := headers.get("Authorization"):
-            outgoing["Authorization"] = auth
-        upstream = http.client.HTTPConnection("127.0.0.1", config["upstream_port"], timeout=120)
-        try:
-            upstream.request("POST", PATH, body=body, headers=outgoing)
-            response = upstream.getresponse()
-            packet = response.read(MAX_BODY + 1)
-            if len(packet) > MAX_BODY:
-                raise OSError("Upstream response exceeds limit")
-            event = {
-                "nginx_request_id": request_id,
-                "profile_id": row["id"],
-                "protocol": "TLSv1.3",
-                "group": trusted["TLS-Group"],
-                "cipher": trusted["TLS-Cipher"],
-                "connection_id": connection_id,
-                "connection_requests": "1",
-                "session_reused": ".",
-                "early_data": "0",
-                "status": response.status,
-                **{
-                    field: response.getheader("X-Bench-" + name, "")
-                    for field, name in (("group_id", "Group-ID"), ("case_id", "Case-ID"), ("repeat_index", "Repeat-Index"), ("client_request_id", "Client-Request-ID"))
-                },
-            }
-            with Path(config["access_log"]).open("a", encoding="utf-8") as log:
-                log.write(json.dumps(event) + "\n")
-            send_response(stream, response.status, packet, request_id)
-        finally:
-            upstream.close()
+        with Path(config["access_log"]).open("a", encoding="utf-8") as log:
+            log.write(json.dumps(event) + "\n")
+        send_response(stream, response.status, packet, request_id, keepalive=keepalive)
+    finally:
+        upstream.close()
+    return keepalive
 
 
 def serve(path: Path) -> None:
@@ -131,7 +143,18 @@ def serve(path: Path) -> None:
     token = Path(config["internal_token_file"]).read_text().strip()
     ready = path.with_suffix(".ready")
     library()
-    with ExitStack() as stack:
+    slots = threading.BoundedSemaphore(16)
+
+    def worker(client: socket.socket, row: dict) -> None:
+        try:
+            with client:
+                handle(config, row, client, token)
+        except (OSError, ValueError, http.client.HTTPException) as error:
+            print(str(error), file=sys.stderr, flush=True)
+        finally:
+            slots.release()
+
+    with ExitStack() as stack, ThreadPoolExecutor(max_workers=16) as executor:
         selector = stack.enter_context(selectors.DefaultSelector())
         for row in config["profiles"]:
             listener = stack.enter_context(socket.socket())
@@ -144,11 +167,10 @@ def serve(path: Path) -> None:
             while True:
                 for key, _ in selector.select():
                     client, _ = key.fileobj.accept()
-                    with client:
-                        try:
-                            handle(config, key.data, client, token)
-                        except (OSError, ValueError, http.client.HTTPException) as error:
-                            print(str(error), file=sys.stderr, flush=True)
+                    if slots.acquire(blocking=False):
+                        executor.submit(worker, client, key.data)
+                    else:
+                        client.close()
         finally:
             ready.unlink(missing_ok=True)
 
@@ -195,10 +217,42 @@ def request(config: Path, identity: str, ca: Path, authorization: Path, payload:
     )
 
 
+def persistent(config: Path, identity: str, ca: Path) -> None:
+    """Length-framed worker, owning exactly one TLSStream until EOF or failure."""
+    row = profile(config, identity)
+    with socket.create_connection(("127.0.0.1", row["port"]), timeout=10) as sock, TLSStream(sock, row, server=False, ca=ca, timeout_s=10) as stream, io.BufferedReader(stream) as reader:
+        output, source = sys.stdout.buffer, sys.stdin.buffer
+        output.write(struct.pack(">I", 0))
+        output.flush()
+        for _ in range(2000):
+            frame = source.read(4)
+            if not frame:
+                return
+            if len(frame) != 4 or not 0 < (length := struct.unpack(">I", frame)[0]) <= 1024 * 1024:
+                raise ValueError("Invalid request frame")
+            raw = source.read(length)
+            if len(raw) != length:
+                raise ValueError("Incomplete request frame")
+            stream.send(raw)
+            status = reader.readline(8193)
+            if not status.startswith(b"HTTP/1.1 ") or len(status) > 8192:
+                raise ValueError("Invalid HTTP status")
+            headers = http.client.parse_headers(reader)
+            lengths = headers.get_all("Content-Length", [])
+            if len(lengths) != 1 or not lengths[0].isdecimal() or not 0 <= int(lengths[0]) <= 1024 * 1024 or headers.get("Transfer-Encoding"):
+                raise ValueError("Invalid response framing")
+            body = reader.read(int(lengths[0]))
+            if len(body) != int(lengths[0]):
+                raise ValueError("Incomplete response")
+            response = status + b"".join(f"{key}: {value}\r\n".encode("latin1") for key, value in headers.items()) + b"\r\n" + body
+            output.write(struct.pack(">I", len(response)) + response)
+            output.flush()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    for name in ("serve", "probe", "request"):
+    for name in ("serve", "probe", "request", "persistent"):
         sub = commands.add_parser(name)
         sub.add_argument("config", type=Path)
         if name != "serve":
@@ -213,6 +267,8 @@ def main() -> None:
         serve(args.config)
     elif args.action == "probe":
         print(json.dumps(probe(args.config, args.profile_id, args.ca)))
+    elif args.action == "persistent":
+        persistent(args.config, args.profile_id, args.ca)
     else:
         try:
             request(args.config, args.profile_id, args.ca, args.authorization, args.payload, args.output, args.headers)

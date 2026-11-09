@@ -12,7 +12,7 @@ from app.utils import Fail, Success, radar_log
 from benchmark.receiver import confirm_tls_packet
 from benchmark.store import Store
 from benchmark.types import exact, uuid_text
-from profiles.tls.benchmark_gateway import RECEIVER_PATH, TrustedGateway, authenticate_scope
+from profiles.tls.benchmark_gateway import RECEIVER_PATH, TrustedGateway, authenticate_scope, prepare_receiver
 from tools.contracts.canonical_encoding import load_json
 from tools.contracts.errors import ContractError
 
@@ -33,18 +33,23 @@ async def receive_packet(request: Request):
                 raise ContractError("LIMIT_EXCEEDED", "Receiver body exceeds its fixed size bound")
             chunks.append(chunk)
         packet = load_json(b"".join(chunks))
-        exact(packet, {"group_id", "case_id", "repeat_index", "request_id", "records"}, "packet")
+        from benchmark.cycle_protocol import FIELDS, receive
+
+        fixed = isinstance(packet, dict) and packet.get("spec_version") == "bench-4"
+        if not fixed and trusted.connection_requests != 1:
+            raise ContractError("PROFILE_MISMATCH", "Legacy experiments require one fresh connection per packet")
+        exact(packet, FIELDS if fixed else {"group_id", "case_id", "repeat_index", "request_id", "records"}, "packet")
         group_id, case_id = uuid_text(packet["group_id"]), uuid_text(packet["case_id"])
         store = Store()
         case_path = store.group_path(group_id) / "cases" / case_id
-        context = store.read_json(case_path / "context.json", 65536)
+        context = store.read_json(case_path / "context.json", 256 * 1024)
         group_config = store.group_config(context["owner_id"], group_id)
         if not any(case["case_id"] == case_id for case in group_config["cases"]):
             raise ContractError("RUN_CONTEXT_MISMATCH", "Receiver case is not registered in this group")
         if store.read_json(store.group_path(group_id) / "status.json")["status"] != "running":
             raise ContractError("INVALID_STATE_TRANSITION", "Receiver group is not running")
 
-        result = await asyncio.to_thread(confirm_tls_packet, packet, context, trusted.profile_id)
+        result = await asyncio.to_thread(receive, store, packet, trusted.profile_id) if fixed else await asyncio.to_thread(confirm_tls_packet, packet, context, trusted.profile_id)
         response = Success(data=control_keys(result))
         response.headers.update({"X-Bench-Group-ID": group_id, "X-Bench-Case-ID": case_id, "X-Bench-Repeat-Index": str(packet["repeat_index"]), "X-Bench-Client-Request-ID": packet["request_id"]})
         return response
@@ -60,13 +65,16 @@ class ReceiverBoundary:
 
     def __init__(self, application: ASGIApp) -> None:
         self.application = application
+        self.credential_paths = None
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope.get("type") != "http" or scope.get("path") != RECEIVER_PATH:
             await self.application(scope, receive, send)
             return
         try:
-            trusted = authenticate_scope(dict(scope))
+            if self.credential_paths is None:
+                self.credential_paths = prepare_receiver()
+            trusted = authenticate_scope(dict(scope), credential_paths=self.credential_paths)
         except (ContractError, OSError, RuntimeError, ValueError):
             radar_log("Benchmark gateway authentication refused", level="WARNING")
             await Fail(code="4400", msg="Trusted benchmark gateway required", data={"errorCode": "UNAUTHORIZED", "message": "Trusted benchmark gateway required", "field": None})(scope, receive, send)

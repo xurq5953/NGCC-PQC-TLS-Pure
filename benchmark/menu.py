@@ -69,15 +69,32 @@ def options() -> dict:
         })
         if not pairs:
             backend.update(available=False, reason=backend.get("reason") or "本机尚未验证该 TLS 后端的 NGCC 握手")
-    return {**_reference_options(), "tls_backends": backends}
+    from .qualification import statuses
+    from .workloads import WORKLOAD_PROFILES
+
+    for backend in backends:
+        pairs = reference_bindings.bindings(backend["id"])
+        support = []
+        for profile in WORKLOAD_PROFILES.values():
+            evidence = statuses(backend["id"], profile.id)
+            qualified = [row for row in pairs if evidence.get(row["id"], {}).get("available")]
+            support.append({
+                "workload_profile_id": profile.id,
+                "qualified_profile_ids": [row["id"] for row in qualified],
+                "qualified_pairs": [{key: row.get(key) for key in ("key_establishment_id", "tls_authentication_id", "tls_mode", "classical_group")} for row in qualified],
+                "reason": "未列出的 TLS 组合为 NOT_RUN，不能执行该场景",
+            })
+        backend["workload_support"] = support
+
+    return {**_reference_options(), "tls_backends": backends, "workload_profiles": [profile.snapshot() for profile in WORKLOAD_PROFILES.values()]}
 
 
 @inspection()
 def plan(draft: Draft) -> list[dict]:
     menu = options()
-    if draft.spec_version not in {"bench-2", "bench-3"}:
+    if draft.spec_version not in {"bench-2", "bench-3", "bench-4"}:
         raise ContractError("SCHEMA_INVALID", "旧版业务签名实验仅供查看，请使用 TLS 实验配置")
-    if draft.spec_version == "bench-3":
+    if draft.spec_version in {"bench-3", "bench-4"}:
         reference_catalog.validate(draft)
         pairs = [row for row in reference_bindings.bindings(draft.tls_backend_id) if row["tls_mode"] == draft.tls_mode and row["classical_group"] == draft.classical_group]
     else:
@@ -89,6 +106,14 @@ def plan(draft: Draft) -> list[dict]:
             key_name = next((row["label"] for row in menu["key_establishments"] if row["id"] == key), key)
             auth_name = next((row["label"] for row in menu["tls_authentications"] if row["id"] == auth), auth)
             raise ContractError("PROFILE_UNVERIFIED", f"{key_name} 与 {auth_name} 的 TLS 组合尚未接入，请调整 KEM 或身份认证")
+        if draft.spec_version == "bench-4":
+            from .qualification import status
+
+            if network != "local":
+                raise ContractError("PROFILE_UNVERIFIED", "固定场景持久客户端尚未获网络命名空间助手授权；请选择本地基线")
+            qualification = status(draft.tls_backend_id, pair["id"], draft.workload_profile_id)
+            if not qualification["available"]:
+                raise ContractError("PROFILE_UNVERIFIED", qualification["reason"])
         rows.append({
             "key_establishment_id": key,
             "tls_authentication_id": auth,
@@ -96,5 +121,6 @@ def plan(draft: Draft) -> list[dict]:
             "tls_profile_id": pair["id"],
             "network_profile": {"id": network, "topology": "pending"},
             "tls_profile": {"id": pair["id"]},
+            **({"workload_profile_id": draft.workload_profile_id} if draft.spec_version == "bench-4" else {}),
         })
     return rows

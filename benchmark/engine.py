@@ -28,6 +28,7 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
     store = Store() if store is None else store
     root = store.group_path(group_id)
     config = store.read_json(root / "config.json")
+    fixed = config["draft"].get("spec_version") == "bench-4"
     status = store.read_json(root / "status.json")
     if status["status"] in TERMINAL:
         return results.summarize(config, store.samples(group_id))
@@ -60,13 +61,20 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
     network_lease = None
     experiment_gateway = None
     try:
-        if config["draft"].get("spec_version") not in {"bench-2", "bench-3"}:
+        if fixed:
+            from .workloads import get_profile
+
+            if config.get("workload_profile") != get_profile(config["draft"]["workload_profile_id"]).snapshot():
+                raise ContractError("PROFILE_MISMATCH", "Frozen workload execution version changed; create a new experiment")
+        if config["draft"].get("spec_version") not in {"bench-2", "bench-3", "bench-4"}:
             raise ContractError("SCHEMA_INVALID", "Legacy message-signature experiments are read-only")
         if cancelled():
             raise ContractError("CANCELLED", "Experiment cancelled before preparation")
         target = config["draft"]["repetitions"]
         max_attempts = target + max(10, target)
         config["environment"]["retry_policy"] = {"target": "successful_tls_repeats", "max_consecutive_failures": MAX_CONSECUTIVE_FAILURES, "maximum_attempts_per_case": max_attempts}
+        if fixed:
+            config["environment"]["retry_policy"] = {"target": "planned_independent_business_cycles", "automatic_retry": False}
         store.write_json(root / "config.json", config)
         if managed_gateway or config["environment"].get("validation") == "pending":
             from . import catalog
@@ -90,7 +98,7 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                 network = capability(restore_runtime=True) if backend_id in (None, reference.BACKEND_ID) else {"available": False}
                 native_prefix = backend_id in (None, reference.BACKEND_ID) and reference.prefix().parent.name == "tls-reference-native"
                 outdated_prefix = native_prefix and network["available"] and not network.get("tls_reference_native")
-                namespaced = network["available"] and network.get("helper_version") == "network-lab-3" and not outdated_prefix
+                namespaced = not fixed and network["available"] and network.get("helper_version") == "network-lab-3" and not outdated_prefix
                 if not namespaced and set(draft.network_profile_ids) != {"local"}:
                     if outdated_prefix:
                         raise ContractError("PROFILE_UNVERIFIED", "已安装的隔离网络助手尚未允许原生 NIST 前缀，请更新 network_lab 助手或选择本机网络")
@@ -136,7 +144,7 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
             store.write_json(root / "config.json", config)
         progress("data", 18)
         payloads = store.dataset_items(config["owner_id"], config["dataset"]["dataset_id"], historical=True)
-        if dataset_checksum(payloads) != config["dataset"]["dataset_digest"]:
+        if dataset_checksum(payloads, config["dataset"].get("workload_profile_id")) != config["dataset"]["dataset_digest"]:
             raise ContractError("CONTENT_CONFLICT", "Immutable group dataset changed")
         topologies = {case["network_profile"]["topology"] for case in config["cases"]}
         if len(topologies) != 1 or not topologies <= {"loopback-v1", "namespaces-v1"}:
@@ -159,6 +167,8 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
             network_observation = network_lease.apply(case["network_profile_id"]) if network_lease is not None else {"topology": "loopback-v1"}
             setup_started = time.monotonic_ns()
             profile = resolve_profile(case["tls_profile_id"], group_id=group_id) if managed_gateway else resolve_profile(case["tls_profile_id"])
+            if fixed:
+                profile = {**profile, "connection_policy": config["workload_profile"]["connection_policy"]}
             if profile != case["tls_profile"]:
                 raise ContractError("PROFILE_MISMATCH", "TLS binding changed after admission")
             case_configuration = {
@@ -167,6 +177,10 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                 "network_profile": case["network_profile"],
                 "fixed_policy": {**FIXED_POLICY, "method": config["method"]},
             }
+            if fixed:
+                case_configuration["fixed_policy"] = config["workload_profile"]
+                case_configuration["spec_version"] = "bench-4"
+                case_configuration["repetitions"] = target
             context = {
                 "group_id": group_id,
                 "case_id": case["case_id"],
@@ -181,6 +195,19 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                 "request_id": None,
             }
             store.write_json(case_path / "context.json", context)
+            if fixed:
+                from .cycles import run_case
+
+                def cycle_completed(sample: dict) -> None:
+                    samples.append(sample)
+                    progress("running")
+
+                run_case(store, config, case, context, payloads, experiment_gateway, cancelled, on_sample=cycle_completed)
+                progress("running")
+                if cancelled():
+                    final_status = "cancelled"
+                    break
+                continue
             setup_ms = (time.monotonic_ns() - setup_started) / 1e6
             store.write_json(case_path / "setup.json", {"case_id": case["case_id"], "case_setup_ms": setup_ms, "network": network_observation})
             successful = attempts = consecutive_failures = 0
@@ -324,7 +351,7 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
     return summary
 
 
-def dataset_checksum(payloads: tuple[bytes, ...]) -> str:
+def dataset_checksum(payloads: tuple[bytes, ...], workload_profile_id: str | None = None) -> str:
     from .dataset import content_digest
 
-    return content_digest(payloads)
+    return content_digest(payloads, workload_profile_id)

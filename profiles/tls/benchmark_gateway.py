@@ -297,6 +297,10 @@ def _template(token: str, network_root: Path | None = None, profile_ids: set[str
     if not re.fullmatch(r"[A-Za-z0-9_-]{40,100}", token):
         raise ContractError("UNAUTHORIZED", "Gateway credential is not valid")
     target_root = RUNTIME if network_root is None else network_root
+    if network_root is not None:
+        group_config = _store().read_json(network_root.parent / "config.json")
+        if group_config.get("draft", {}).get("spec_version") == "bench-4":
+            template = template.replace("keepalive_timeout 0;", "keepalive_timeout 30s;\n    keepalive_requests 2100;\n    keepalive_time 60s;")
     if network_root is not None and network_root != _store().group_path(network_root.parent.name) / "network":
         raise ContractError("KEY_REF_INVALID", "Namespace gateway configuration escaped its group")
     isolated = network_root is not None and namespaced
@@ -534,11 +538,7 @@ def recover_dead_owner() -> dict:
             raise ContractError("RECOVERY_REQUIRED", "Gateway owner identity is invalid")
         if Path(f"/proc/{pid}").exists():
             return {"status": "unchanged"}  # status() must validate live/reused identities.
-        if (
-            identity.get("exe") not in _shared_master_executables()
-            or not identity.get("command", "").startswith("nginx: master process")
-            or str(RUNTIME / "nginx.conf") not in identity["command"]
-        ):
+        if identity.get("exe") not in _shared_master_executables() or not identity.get("command", "").startswith("nginx: master process") or str(RUNTIME / "nginx.conf") not in identity["command"]:
             raise ContractError("RECOVERY_REQUIRED", "Dead gateway executable or configuration identity differs")
         configuration = store.read(RUNTIME / "nginx.conf", 8 * 1024 * 1024)
         ports = [int(port) for port in re.findall(rb"listen 127\.0\.0\.1:(\d+) ssl;", configuration)]
@@ -898,7 +898,7 @@ def probe(profile_id: str, *, force: bool = False, group_id: str | None = None, 
     return proof
 
 
-def read_access_event(request_id: str, packet: dict, profile: dict, *, group_id: str | None = None) -> dict:
+def read_access_event(request_id: str, packet: dict, profile: dict, *, group_id: str | None = None, connection_requests: int = 1, event_cursor: dict | None = None) -> dict:
     if not re.fullmatch(r"[0-9a-f]{32}", request_id):
         raise ContractError("PROFILE_MISMATCH", "Gateway request identity is invalid")
     log_path = RUNTIME / "access.jsonl" if group_id is None else _store().group_path(group_id) / "network/access.jsonl"
@@ -907,8 +907,21 @@ def read_access_event(request_id: str, packet: dict, profile: dict, *, group_id:
     deadline = time.monotonic() + 1
     while True:
         raw = _store().read(log_path, 32 * 1024 * 1024)
-        lines = raw[: raw.rfind(b"\n") + 1].splitlines()
-        matches = [row for line in lines if line and (row := json.loads(line)).get("nginx_request_id") == request_id]
+        end = raw.rfind(b"\n") + 1
+        if event_cursor is None:
+            lines = raw[:end].splitlines()
+            matches = [row for line in lines if line and (row := json.loads(line)).get("nginx_request_id") == request_id]
+        else:
+            offset = event_cursor.get("offset", 0)
+            if offset > end:
+                raise ContractError("CONTENT_CONFLICT", "Trusted gateway log was truncated during a cycle")
+            rows = event_cursor.setdefault("rows", {})
+            for line in raw[offset:end].splitlines():
+                if line:
+                    row = json.loads(line)
+                    rows.setdefault(row.get("nginx_request_id"), []).append(row)
+            event_cursor["offset"] = end
+            matches = rows.get(request_id, [])
         if matches or time.monotonic() >= deadline:
             break
         time.sleep(0.005)
@@ -920,7 +933,7 @@ def read_access_event(request_id: str, packet: dict, profile: dict, *, group_id:
         "profile_id": profile["id"],
         "protocol": "TLSv1.3",
         "cipher": profile.get("cipher", "TLS_AES_128_GCM_SHA256"),
-        "connection_requests": "1",
+        "connection_requests": str(connection_requests),
         "session_reused": ".",
         "group_id": packet["group_id"],
         "case_id": packet["case_id"],
@@ -946,15 +959,41 @@ def read_access_event(request_id: str, packet: dict, profile: dict, *, group_id:
 class TrustedGateway:
     profile_id: str
     request_id: str
+    connection_requests: int
 
-    def __init__(self, profile_id: str, request_id: str, *, seal: object = None) -> None:
+    def __init__(self, profile_id: str, request_id: str, *, seal: object = None, connection_requests: int = 1) -> None:
         if seal is not _SEAL:
             raise ContractError("UNAUTHORIZED", "Gateway context requires source and credential validation")
         object.__setattr__(self, "profile_id", profile_id)
         object.__setattr__(self, "request_id", request_id)
+        object.__setattr__(self, "connection_requests", connection_requests)
 
 
-def authenticate_scope(scope: dict) -> TrustedGateway:
+@lru_cache(maxsize=1)
+def _receiver_catalog(epoch: tuple) -> dict:
+    """Public binding metadata only; credentials and TLS facts stay per request."""
+    with inspection():
+        return {row["id"]: row for row in registry()}
+
+
+def prepare_receiver() -> tuple[Path, Path]:
+    """Parse public bindings and validate credential locations before timed business IO."""
+    _receiver_catalog(_receiver_epoch())
+    return base.credential_files()
+
+
+def _receiver_epoch() -> tuple:
+    # A changed validation report invalidates cached public binding metadata.
+    # Never cache credentials, ownership checks, or observed TLS connection facts.
+    values = []
+    for name in ("tls-reference", "tls-reference-native", "tls-tongsuo", "tls-tongsuo-native", "tls-hitls"):
+        path = ROOT / ".runtime" / name / "validation-report.json"
+        info = path.stat() if path.exists() else None
+        values.append((info.st_mtime_ns, info.st_size) if info else None)
+    return tuple(values)
+
+
+def authenticate_scope(scope: dict, *, credential_paths: tuple[Path, Path] | None = None) -> TrustedGateway:
     if scope.get("client", ("",))[0] != "127.0.0.1":
         raise ContractError("UNAUTHORIZED", "Receiver requires the private gateway source")
     headers = {}
@@ -963,7 +1002,7 @@ def authenticate_scope(scope: dict) -> TrustedGateway:
         if key in headers:
             raise ContractError("UNAUTHORIZED", "Duplicate receiver headers are forbidden")
         headers[key] = value
-    client_file, internal_file = base.credential_files()
+    client_file, internal_file = base.credential_files() if credential_paths is None else credential_paths
     base._private_file(client_file, boundary=base.RUNTIME)
     base._private_file(internal_file, boundary=base.RUNTIME)
     expected_auth = client_file.read_bytes().strip().split(b": ", 1)[1]
@@ -975,7 +1014,7 @@ def authenticate_scope(scope: dict) -> TrustedGateway:
             return headers[("x-pqfin-" + name).encode()].decode("ascii")
 
         profile_id = text("tls-profile")
-        profile = profile_row(profile_id)
+        profile = _receiver_catalog(_receiver_epoch()).get(profile_id)
         if profile is None:
             raise ContractError("PROFILE_UNVERIFIED", "Unknown receiver TLS binding")
         group = _negotiated_group(text("tls-group"), profile)
@@ -985,10 +1024,11 @@ def authenticate_scope(scope: dict) -> TrustedGateway:
             or text("tls-cipher") != profile.get("cipher", "TLS_AES_128_GCM_SHA256")
             or text("session-reused") != "."
             or text("early-data") not in {"", "0"}
-            or text("connection-requests") != "1"
+            or not re.fullmatch(r"[1-9][0-9]{0,3}", text("connection-requests"))
+            or int(text("connection-requests")) > 2100
             or not re.fullmatch(r"[0-9a-f]{32}", text("request-id"))
         ):
             raise ContractError("PROFILE_MISMATCH", "Receiver gateway metadata differs from its binding")
-        return TrustedGateway(profile_id, text("request-id"), seal=_SEAL)
+        return TrustedGateway(profile_id, text("request-id"), seal=_SEAL, connection_requests=int(text("connection-requests")))
     except (KeyError, UnicodeError) as error:
         raise ContractError("UNAUTHORIZED", "Receiver gateway metadata is incomplete") from error

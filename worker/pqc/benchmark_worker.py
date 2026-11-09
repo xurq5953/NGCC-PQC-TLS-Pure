@@ -24,11 +24,16 @@ def interrupt_group(store: Store, group_id: str) -> None:
         sample = store.read_json(root / "current-sample.json")
         if sample["group_id"] != group_id or any(sample[key] != current[key] for key in ("case_id", "repeat_index", "request_id")):
             raise ContractError("RECOVERY_REQUIRED", "Interrupted repeat identity differs from its saved start")
-        sample.update(
-            status="failed",
-            error={"error_code": "RECOVERY_REQUIRED", "message": "Worker interrupted after this repeat started; timing and confirmation are unavailable", "field": None},
-            online_elapsed_reason="INTERRUPTED",
-        )
+        if sample.get("method") == "tls-business-cycle-v1":
+            from benchmark.cycles import interrupted_cycle
+
+            sample = interrupted_cycle(store, group_id, sample)
+        else:
+            sample.update(
+                status="failed",
+                error={"error_code": "RECOVERY_REQUIRED", "message": "Worker interrupted after this repeat started; timing and confirmation are unavailable", "field": None},
+                online_elapsed_reason="INTERRUPTED",
+            )
         store.append_sample(group_id, sample)
         samples.append(sample)
     store.update_status(

@@ -53,7 +53,9 @@ class Store:
         fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
         with os.fdopen(fd, "rb") as source:
             info = os.fstat(source.fileno())
-            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o600 or info.st_nlink != 1 or info.st_size > maximum:
+            # Atomic replacement can unlink this already-open, private snapshot.
+            # Its fd still denotes consistent bytes; multiple hardlinks remain forbidden.
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o600 or info.st_nlink not in {0, 1} or info.st_size > maximum:
                 raise ContractError("KEY_REF_INVALID", "Benchmark file is not an owned bounded private regular file")
             data = source.read(maximum + 1)
         if len(data) > maximum:
@@ -65,6 +67,22 @@ class Store:
         if not isinstance(value, dict):
             raise ContractError("INVALID_JSON", "Benchmark JSON must be an object")
         return value
+
+    def lines(self, path: Path, maximum: int, line_limit: int = 8192) -> Iterator[bytes]:
+        """Read private JSONL incrementally; neither lines nor files are unbounded."""
+        if path.resolve() != path or not path.is_relative_to(self.root):
+            raise ContractError("KEY_REF_INVALID", "Benchmark file escaped its boundary")
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as source:
+            info = os.fstat(source.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o600 or info.st_nlink != 1 or info.st_size > maximum:
+                raise ContractError("KEY_REF_INVALID", "JSONL is not an owned bounded private file")
+            total = 0
+            while line := source.readline(line_limit + 1):
+                total += len(line)
+                if len(line) > line_limit or total > maximum or not line.endswith(b"\n"):
+                    raise ContractError("CONTENT_CONFLICT", "Dataset JSONL is oversized or incomplete")
+                yield line
 
     def write(self, path: Path, content: bytes) -> None:
         if not path.is_relative_to(self.root) or path.resolve() != path or type(content) is not bytes or len(content) > 32 * 1024 * 1024:
@@ -124,21 +142,31 @@ class Store:
         return value
 
     def create_dataset(
-        self, owner: str, *, items: Sequence[bytes] | None = None, name: str = "", dataset_id: str | None = None, seed: int | None = None, application_metadata: dict | None = None
+        self,
+        owner: str,
+        *,
+        items: Sequence[bytes] | None = None,
+        name: str = "",
+        dataset_id: str | None = None,
+        seed: int | None = None,
+        application_metadata: dict | None = None,
+        workload_profile_id: str | None = None,
     ) -> dict:
         if type(owner) is not str or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", owner):
             raise ContractError("UNAUTHORIZED", "Authenticated dataset owner is required")
         if type(name) is not str or len(name) > 64:
             raise ContractError("LIMIT_EXCEEDED", "Dataset name exceeds 64 characters")
         if items is None:
+            if workload_profile_id is not None:
+                raise ContractError("SCHEMA_INVALID", "Fixed workloads require encoded synthetic business data")
             seed, payloads = dataset.generate(seed)
             source, generator_version = "auto", dataset.GENERATOR_VERSION
         else:
-            payloads = dataset.validate_items(items)
+            payloads = dataset.validate_items(items, workload_profile_id)
             seed, source, generator_version = None, "encoded", "encoded-1"
         identity = str(uuid4()) if dataset_id is None else uuid_text(dataset_id)
         root = self.dataset_path(identity)
-        checksum = dataset.content_digest(payloads)
+        checksum = dataset.content_digest(payloads, workload_profile_id)
         metadata = {
             "dataset_id": identity,
             "owner_id": owner,
@@ -146,12 +174,16 @@ class Store:
             "source": source,
             "generator_version": generator_version,
             "seed": seed,
-            "item_count": dataset.COUNT,
+            "item_count": len(payloads),
             "raw_bytes": sum(map(len, payloads)),
             "dataset_digest": checksum,
             "created_at": now(),
             "deleted_at": None,
         }
+        if workload_profile_id is not None:
+            from .workloads import get_profile
+
+            metadata.update(workload_profile_id=workload_profile_id, profile_version=get_profile(workload_profile_id).profile_version)
         if (root / "metadata.json").exists():
             existing = self.dataset_summary(owner, identity)
             if existing["dataset_digest"] != checksum:
@@ -168,18 +200,19 @@ class Store:
 
     def dataset_items(self, owner: str, dataset_id: str, *, historical: bool = False) -> tuple[bytes, ...]:
         metadata = self.dataset_summary(owner, dataset_id, historical=historical)
-        rows = [load_json(line) for line in self.read(self.dataset_path(dataset_id) / "items.jsonl", 1024 * 1024).splitlines()]
-        if len(rows) != dataset.COUNT:
-            raise ContractError("CONTENT_CONFLICT", "Stored dataset row count changed")
+        rows = self.lines(self.dataset_path(dataset_id) / "items.jsonl", 16 * 1024 * 1024)
         payloads = []
-        for index, row in enumerate(rows, 1):
+        for index, line in enumerate(rows, 1):
+            row = load_json(line)
+            if index > 2000:
+                raise ContractError("CONTENT_CONFLICT", "Stored dataset exceeds 2000 rows")
             if not isinstance(row, dict) or set(row) != {"item_index", "payload_b64", "payload_digest"} or row["item_index"] != index:
                 raise ContractError("CONTENT_CONFLICT", "Stored dataset identity changed")
             raw = dataset.decode_item(row["payload_b64"])
             if hashlib.sha256(raw).hexdigest() != row["payload_digest"]:
                 raise ContractError("CONTENT_CONFLICT", "Stored dataset content changed")
             payloads.append(raw)
-        if dataset.content_digest(payloads) != metadata["dataset_digest"]:
+        if len(payloads) != metadata["item_count"] or dataset.content_digest(payloads, metadata.get("workload_profile_id")) != metadata["dataset_digest"]:
             raise ContractError("CONTENT_CONFLICT", "Stored dataset digest changed")
         return tuple(payloads)
 
@@ -255,7 +288,17 @@ class Store:
     def previous_submission(self, owner: str, client_request_id: str, draft: Draft) -> dict | None:
         path = self.path("submissions", owner, uuid_text(client_request_id) + ".json")
         with self.lock():
-            return self._previous_submission(path, digest(draft.to_dict()))
+            return self._previous_submission(path, self.request_fingerprint(owner, draft))
+
+    def request_fingerprint(self, owner: str, draft: Draft) -> str:
+        if draft.spec_version != "bench-4":
+            return digest(draft.to_dict())
+        from .workloads import get_profile
+
+        assert draft.dataset_id is not None
+        assert draft.workload_profile_id is not None
+        metadata = self.dataset_summary(owner, draft.dataset_id, historical=True)
+        return digest({"draft": draft.to_dict(), "dataset_digest": metadata["dataset_digest"], "workload_profile": get_profile(draft.workload_profile_id).snapshot()})
 
     def _previous_submission(self, index_path: Path, fingerprint: str) -> dict | None:
         if not index_path.exists():
@@ -279,7 +322,7 @@ class Store:
     def submit(self, owner: str, client_request_id: str, draft: Draft, cases: list[dict], environment: dict) -> dict:
         """Store declared cases quickly; the worker resolves pending runtime capabilities."""
         uuid_text(client_request_id)
-        request_fingerprint = digest(draft.to_dict())
+        request_fingerprint = self.request_fingerprint(owner, draft)
         index_path = self.path("submissions", owner, client_request_id + ".json")
         with self.lock():
             accepted = self._previous_submission(index_path, request_fingerprint)
@@ -318,6 +361,10 @@ class Store:
             else:
                 metadata = self.dataset_summary(owner, previous["dataset_id"])
                 self.dataset_items(owner, previous["dataset_id"])
+            if draft.spec_version == "bench-4" and metadata.get("workload_profile_id") != draft.workload_profile_id:
+                raise ContractError("CONTENT_CONFLICT", "Historical or different-scene data cannot execute as a fixed workload")
+            if draft.spec_version != "bench-4" and metadata.get("workload_profile_id") is not None:
+                raise ContractError("CONTENT_CONFLICT", "Versioned fixed data requires bench-4")
             identities = [{**case, "case_id": str(uuid4()), "ordinal": ordinal} for ordinal, case in enumerate(cases, 1)]
             group_id = previous["group_id"]
             config = {
@@ -332,6 +379,10 @@ class Store:
                 "environment": environment,
                 "method": draft.method,
             }
+            if draft.spec_version == "bench-4":
+                from .workloads import workload_plan
+
+                config.update(workload_plan(draft.workload_profile_id, draft.repetitions, len(identities)))
             root = self.group_path(group_id)
             self.write_json(root / "config.json", config)
             self.write_json(

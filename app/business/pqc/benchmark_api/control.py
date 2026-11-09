@@ -3,22 +3,46 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable
-from typing import Any, Literal
+from collections.abc import Awaitable, Callable, Coroutine
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Request
+from fastapi.routing import APIRoute
 from pydantic import ConfigDict, Field, StrictInt
+from starlette.responses import Response
 
-from app.business.pqc.control_support import actor_from_user
+from app.business.pqc.control_support import actor_from_user, control_keys
 from app.business.pqc.control_support import control_response as wrapped_response
-from app.utils import DependAuth, DependPermission, SchemaBase
-from benchmark import menu
+from app.utils import DependAuth, DependPermission, Fail, SchemaBase
+from benchmark import menu, uploads
 from benchmark.store import Store
 
 from . import service
 
-router = APIRouter(prefix="/api/pqc/v1/bench", dependencies=[DependPermission], tags=["PQC benchmark"])
+
+class UploadRoute(APIRoute):
+    def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
+        handler = super().get_route_handler()
+
+        async def bounded(request: Request) -> Response:
+            if request.url.path.startswith("/api/pqc/v1/bench/dataset-uploads"):
+                chunks, size = [], 0
+                async for chunk in request.stream():
+                    size += len(chunk)
+                    if size > 512 * 1024:
+                        from tools.contracts.errors import ContractError
+
+                        error = ContractError("LIMIT_EXCEEDED", "Upload request exceeds 512 KiB")
+                        return Fail(code="4400", msg=str(error), data=control_keys(error.as_dict()))
+                    chunks.append(chunk)
+                request._body = b"".join(chunks)
+            return await handler(request)
+
+        return bounded
+
+
+router = APIRouter(prefix="/api/pqc/v1/bench", dependencies=[DependPermission], tags=["PQC benchmark"], route_class=UploadRoute)
 
 
 async def control_response(work: Awaitable[Any]) -> Any:
@@ -38,7 +62,8 @@ class DatasetSource(StrictBody):
 
 
 class DraftBody(StrictBody):
-    spec_version: Literal["bench-3"] = "bench-3"
+    spec_version: Literal["bench-3", "bench-4"] = "bench-3"
+    workload_profile_id: str | None = None
     tls_mode: Literal["pure_pqc", "hybrid"]
     tls_backend_id: str = Field(default="oqs-reference", min_length=1, max_length=64)
     security_level: StrictInt = Field(default=0, ge=0, le=5)
@@ -62,6 +87,28 @@ class CreateDatasetBody(StrictBody):
     application_metadata: dict | None = None
 
 
+class UploadBody(StrictBody):
+    client_request_id: UUID
+    workload_profile_id: str = Field(max_length=64)
+    name: str = Field(default="", max_length=64)
+    application_metadata: dict | None = None
+
+
+class ChunkBody(StrictBody):
+    items: list[Annotated[str, Field(max_length=4096)]] = Field(min_length=100, max_length=100)
+
+
+class CommitBody(StrictBody):
+    dataset_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+def draft_value(body: DraftBody) -> dict:
+    value = body.model_dump(mode="json")
+    if body.spec_version == "bench-3" and body.workload_profile_id is None:
+        value.pop("workload_profile_id")
+    return value
+
+
 @router.get("/options", name="pqc.bench.options")
 async def options(user=DependAuth):
     actor_from_user(user).require_authenticated()
@@ -79,7 +126,7 @@ async def create_dataset(body: CreateDatasetBody, user=DependAuth):
 
 
 @router.get("/datasets/{dataset_id}", name="pqc.bench.dataset.get")
-async def dataset_detail(dataset_id: UUID, page: int = Query(1, ge=1, le=5), user=DependAuth):
+async def dataset_detail(dataset_id: UUID, page: int = Query(1, ge=1, le=100), user=DependAuth):
     return await control_response(asyncio.to_thread(service.dataset_detail, actor_from_user(user).user_id, str(dataset_id), page))
 
 
@@ -88,14 +135,29 @@ async def delete_dataset(dataset_id: UUID, user=DependAuth):
     return await control_response(asyncio.to_thread(Store().delete_dataset, actor_from_user(user).user_id, str(dataset_id)))
 
 
+@router.post("/dataset-uploads", name="pqc.bench.upload.create")
+async def begin_upload(body: UploadBody, user=DependAuth):
+    return await control_response(asyncio.to_thread(uploads.begin, Store(), actor_from_user(user).user_id, str(body.client_request_id), body.workload_profile_id, body.name, body.application_metadata))
+
+
+@router.put("/dataset-uploads/{upload_id}/chunks/{index}", name="pqc.bench.upload.chunk")
+async def upload_chunk(upload_id: UUID, index: int, body: ChunkBody, user=DependAuth):
+    return await control_response(asyncio.to_thread(uploads.chunk, Store(), actor_from_user(user).user_id, str(upload_id), index, body.items))
+
+
+@router.post("/dataset-uploads/{upload_id}/commit", name="pqc.bench.upload.commit")
+async def commit_upload(upload_id: UUID, body: CommitBody, user=DependAuth):
+    return await control_response(asyncio.to_thread(uploads.commit, Store(), actor_from_user(user).user_id, str(upload_id), body.dataset_digest))
+
+
 @router.post("/preview", name="pqc.bench.preview")
 async def preview(body: DraftBody, user=DependAuth):
-    return await control_response(asyncio.to_thread(service.preview, actor_from_user(user).user_id, body.model_dump(mode="json")))
+    return await control_response(asyncio.to_thread(service.preview, actor_from_user(user).user_id, draft_value(body)))
 
 
 @router.post("/experiments", name="pqc.bench.create")
 async def create(body: SubmitBody, user=DependAuth):
-    return await control_response(asyncio.to_thread(service.create, actor_from_user(user).user_id, str(body.client_request_id), body.draft.model_dump(mode="json")))
+    return await control_response(asyncio.to_thread(service.create, actor_from_user(user).user_id, str(body.client_request_id), draft_value(body.draft)))
 
 
 @router.get("/experiments", name="pqc.bench.list")

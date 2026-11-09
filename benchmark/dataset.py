@@ -16,9 +16,14 @@ MAX_ENCODED_ITEM = 3072
 GENERATOR_VERSION = "shake256-ngcc-data-1"
 
 
-def validate_items(items: Sequence[bytes]) -> tuple[bytes, ...]:
-    if len(items) != COUNT or any(type(item) is not bytes or not 1 <= len(item) <= MAX_ENCODED_ITEM for item in items):
-        raise ContractError("LIMIT_EXCEEDED", "A dataset must contain exactly 100 nonempty items of at most 3072 bytes")
+def validate_items(items: Sequence[bytes], workload_profile_id: str | None = None) -> tuple[bytes, ...]:
+    from .workloads import get_profile, validate_payloads
+
+    count = COUNT if workload_profile_id is None else get_profile(workload_profile_id).item_count
+    if len(items) != count or any(type(item) is not bytes or not 1 <= len(item) <= MAX_ENCODED_ITEM for item in items):
+        raise ContractError("LIMIT_EXCEEDED", f"A dataset must contain exactly {count} nonempty items of at most 3072 bytes")
+    if workload_profile_id is not None:
+        validate_payloads(tuple(items), workload_profile_id)
     return tuple(items)
 
 
@@ -29,9 +34,10 @@ def generate(seed: int | None = None) -> tuple[int, tuple[bytes, ...]]:
     return seed, tuple(hashlib.shake_256(b"NGCC-DATA-1\0" + struct.pack(">II", seed, index)).digest(RAW_SIZE) for index in range(1, COUNT + 1))
 
 
-def content_digest(items: Sequence[bytes]) -> str:
-    items = validate_items(items)
-    checksum = hashlib.sha256(b"NGCC-DATASET-1\0" + struct.pack(">I", COUNT))
+def content_digest(items: Sequence[bytes], workload_profile_id: str | None = None) -> str:
+    items = validate_items(items, workload_profile_id)
+    domain = b"NGCC-DATASET-1\0" if workload_profile_id is None else b"NGCC-DATASET-2\0financial-fixed-1\0" + workload_profile_id.encode() + b"\0"
+    checksum = hashlib.sha256(domain + struct.pack(">I", len(items)))
     for item in items:
         checksum.update(struct.pack(">I", len(item)))
         checksum.update(item)

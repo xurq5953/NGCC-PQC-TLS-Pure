@@ -20,10 +20,10 @@ WORKDIR /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS
 COPY --chown=1000:1000 app/ ./
 COPY manifest.json ./portable-manifest.json
 COPY third-party-notices/ /opt/ngcc/third-party-notices/
-COPY development-sources/ /opt/ngcc/development-sources/
+COPY --chown=1000:1000 development-sources/ ./development-sources/
 COPY --from=frontend /build/web/dist/ ./web/dist/
 COPY --chown=1000:1000 native-cache/ /home/xurq/.cache/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native/
-RUN uv python install 3.12.15 && uv sync --frozen --no-dev --python 3.12.15 \
+RUN uv python install 3.12.15 && uv sync --frozen --python 3.12.15 \
     && uv run --no-sync python -m deploy.portable.render_helper scripts/network_lab/helper.sh /tmp/helper.sh \
     && install -d -m 0755 /usr/local/libexec/ngcc-network-lab \
     && install -m 0755 /tmp/helper.sh /usr/local/libexec/ngcc-network-lab/helper.sh \
@@ -35,5 +35,5 @@ COPY entrypoint.sh /usr/local/bin/ngcc-entrypoint
 RUN chmod 0755 /usr/local/bin/ngcc-entrypoint
 ENV HOME=/home/xurq PATH=/opt/venv/bin:/usr/local/bin:/usr/bin:/bin
 EXPOSE 19528
-HEALTHCHECK --interval=10s --start-period=180s --timeout=3s --retries=6 CMD ["/opt/venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:19528/', timeout=2)"]
+HEALTHCHECK --interval=10s --start-period=900s --timeout=3s --retries=6 CMD ["/opt/venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:19528/', timeout=2)"]
 ENTRYPOINT ["/usr/local/bin/ngcc-entrypoint"]

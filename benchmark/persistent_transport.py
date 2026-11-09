@@ -18,12 +18,13 @@ from profiles.tls import benchmark_gateway as gateway
 from tools.contracts.boundary import normalize_control
 from tools.contracts.canonical_encoding import load_json
 from tools.contracts.errors import ContractError
+from tools.runtime_sources import source_file
 
 from .store import Store
 from .types import canonical
 
 BOUND = 1024 * 1024
-SOURCE = Path(__file__).resolve().parents[1] / "native/tls_reference/persistent_client.c"
+SOURCE = source_file(Path(__file__).resolve().parents[1], "native/tls_reference/persistent_client.c")
 
 
 def client_binary(profile: dict, store: Store) -> Path:

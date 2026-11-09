@@ -41,6 +41,9 @@ def test_private_and_rebuild_material_is_not_source(name: str) -> None:
         "uv.lock",
         "install.sh",
         "experiment-portable.sh",
+        "docs/financial-business/README.md",
+        "tests/benchmark/fixed_workload_live.py",
+        ".env.example",
     ],
 )
 def test_deployment_sources_are_retained(name: str) -> None:
@@ -161,3 +164,21 @@ def test_separate_build_probes_do_not_invalidate_the_baseline_runner() -> None:
     assert bundle.source_member("native/nist/probe.c", compiled) == "development-sources/native/nist/probe.c"
     assert bundle.source_member("native/nist/build.py", compiled) == "app/native/nist/build.py"
     assert bundle.source_member("native/ngcc/bridge.c", compiled) == "app/native/ngcc/bridge.c"
+    assert bundle.source_member("native/tls_reference/persistent_client.c", compiled) == "development-sources/native/tls_reference/persistent_client.c"
+    assert bundle.source_member("tests/native/probe.c", compiled) == "development-sources/tests/native/probe.c"
+
+
+def test_portable_client_source_preserves_baseline_proof(tmp_path: Path) -> None:
+    from tools.runtime_sources import source_file
+
+    relative = "native/tls_reference/persistent_client.c"
+    expected = tmp_path / "development-sources" / relative
+    expected.parent.mkdir(parents=True)
+    expected.write_text("int main(void) { return 0; }")
+    assert source_file(tmp_path, relative) == tmp_path / relative
+    (tmp_path / "portable-manifest.json").write_text("{}")
+    assert source_file(tmp_path, relative) == expected
+    original = tmp_path / relative
+    original.parent.mkdir(parents=True)
+    original.write_text("checkout")
+    assert source_file(tmp_path, relative) == original

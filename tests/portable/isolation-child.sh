@@ -41,7 +41,7 @@ trap 'stop_instance' EXIT
 start_instance() {
     (exec setpriv --reuid=1000 --regid=1000 --init-groups "$stage/uv" run --no-project --python "$python" python -m deploy.portable.runtime serve) > "$stage/start.log" 2>&1 &
     server=$!
-    for attempt in $(seq 1 180); do
+    for attempt in $(seq 1 900); do
         if as_user -c 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:19528/", timeout=1)' >/dev/null 2>&1; then return; fi
         if ! kill -0 "$server" 2>/dev/null; then cat "$stage/start.log"; return 1; fi
         sleep 1
@@ -52,6 +52,7 @@ start_instance() {
 start_instance
 as_user -c 'from native.core.launcher import NativeRunner; print({"native_runner_manifests": {name: len(NativeRunner(name).manifests) for name in ("baseline", "aigis", "kem")}})'
 as_user -m deploy.portable.smoke
+as_user -m deploy.portable.fixed_smoke
 sha256sum "$data/portable/login.json" "$data/portable/settings.json" > "$stage/secrets-before.sha256"
 stop_instance
 start_instance

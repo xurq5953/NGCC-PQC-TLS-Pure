@@ -208,6 +208,9 @@ def serve() -> None:
         store = Store()
         store.write_json(store.path("admission.json"), {"accepting": False})
         subprocess.run(["/usr/local/libexec/ngcc-network-lab/enter", "prepare-runtime"], check=True)
+        from .qualify import ensure
+
+        ensure()
         benchmark_gateway.start(relay_only=True)
         relay_started = True
         api = spawn([str(Path(sys.prefix) / "bin/granian"), "--interface", "asgi", "--host", "127.0.0.1", "--port", "20999", "--workers", "1", "deploy.portable.application:app"])

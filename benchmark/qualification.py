@@ -8,6 +8,7 @@ from pathlib import Path
 from profiles.tls.backends import registered
 from profiles.tls.inspection import once_per_inspection
 from tools.contracts.errors import ContractError
+from tools.runtime_sources import source_file
 
 from .store import Store, now
 from .types import digest
@@ -33,7 +34,7 @@ def _basis(backend_id: str) -> dict:
     return {
         "backend_id": backend_id,
         "prefix": str(prefix),
-        "sources": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in sources},
+        "sources": {name: hashlib.sha256(source_file(ROOT, name).read_bytes()).hexdigest() for name in sources},
         "runtime": {name: hashlib.sha256((prefix.parent / name).read_bytes()).hexdigest() if (prefix.parent / name).is_file() else None for name in reports},
     }
 

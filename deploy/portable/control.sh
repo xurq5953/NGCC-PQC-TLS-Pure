@@ -15,7 +15,7 @@ compose() {
 case "$1" in
     start)
         if [[ "$backend" == lima ]]; then limactl start --tty=false ngcc-pqc; limactl shell ngcc-pqc sudo modprobe sch_netem; fi
-        compose up --detach --wait --wait-timeout 240 ;;
+        compose up --detach --wait --wait-timeout 900 ;;
     stop) compose stop ;;
     status) compose ps ;;
     logs) compose logs --tail 100 --follow ;;

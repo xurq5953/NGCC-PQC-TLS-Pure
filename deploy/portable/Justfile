@@ -4,6 +4,16 @@ set working-directory := "../.."
 export output allow_dirty='':
     uv run --frozen python -m deploy.portable.bundle export --output '{{output}}' {{allow_dirty}}
 
+export-complete output frontend allow_dirty='':
+    uv run --frozen python -m deploy.portable.bundle export --output '{{output}}' --frontend '{{frontend}}' {{allow_dirty}}
+
+format:
+    uv run --frozen ruff format deploy/portable tests/portable tools/runtime_sources.py benchmark/persistent_transport.py benchmark/qualification.py
+    uv run --frozen ruff check --fix deploy/portable tests/portable tools/runtime_sources.py benchmark/persistent_transport.py benchmark/qualification.py
+
+qualify:
+    uv run --frozen python -m deploy.portable.qualify
+
 check:
     uv run --frozen ruff check deploy/portable tests/portable
     uv run --frozen ruff format --check deploy/portable tests/portable

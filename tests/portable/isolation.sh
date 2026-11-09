@@ -16,6 +16,7 @@ fi
 chmod 0755 "$stage"
 mkdir -p "$stage/app" "$stage/data" "$stage/framework" "$stage/helper" "$stage/native-cache"
 if [[ $# == 1 ]]; then cp -a "$1/app/." "$stage/app/"; fi
+if [[ $# == 1 ]]; then cp -a "$1/development-sources" "$stage/app/development-sources"; fi
 # Include the current deployment implementation during local development.
 cp -a "$app/deploy/portable/." "$stage/app/deploy/portable/"
 [[ -f "$app/.runtime/portable/frontend-stage" ]] || { echo 'Run tests/portable/build-frontend.sh first.' >&2; exit 2; }

@@ -77,9 +77,11 @@ just --justfile deploy/portable/Justfile check
 just --justfile deploy/portable/Justfile export .runtime/portable/v1.1.0
 ```
 
+若需要携带预构建前端，先执行 `bash tests/portable/build-frontend.sh`，再运行 `just --justfile deploy/portable/Justfile export-complete <输出目录> "$(cat .runtime/portable/frontend-stage)"`。
+
 产物：
 
-- `ngcc-portable-linux-amd64.tar.gz`：源代码快照、两个公开 TLS 安装前缀、注册 NGCC 模块、原始构建/验证报告及 native runner。
+- `ngcc-portable-linux-amd64.tar.gz`：当前源代码、文档、测试、OpenSSL/OQS 与铜锁的原有/原生 NIST 安装前缀、openHiTLS、注册 NGCC 模块、原始构建/验证报告及 native runner。`export-complete` 另含生产前端。
 - `SHA256SUMS`：可选的运行包摘要记录，安装不依赖此文件。
 - `context/manifest.json`：源提交、源文件摘要、平台、逐文件摘要以及脏工作区标识。
 
@@ -97,11 +99,15 @@ just --justfile deploy/portable/Justfile export .runtime/portable/review --allow
 
 ## 数据与兼容性
 
-新实例的数据位于独立 Docker volume `ngcc-portable_experiment-data`，停止容器保留数据。SQLite 和 Dataset API 使用原实现；固定 100 条报文、3072 B 上限、1–100 轮、逐轮新建连接、串行执行以及 local / delay20 / limited 不变。首次生成新库只使用当前 ORM 模型；普通启动不运行迁移，不重置账号或数据。源版本不同则拒绝复用旧卷，要求备份并显式处理迁移。不要执行 `docker compose down --volumes` 来更新版本。
+新实例的数据位于独立 Docker volume `ngcc-portable_experiment-data`，停止容器保留数据。支付、清算、风控分别固定 100 / 1,000 / 2,000 个业务项，对应 1 / 10 / 2,000 次 POST 和 1 条新连接 / 1 条持久连接 / 8 条持久连接。风控固定 8 并发持续发送直至完成，没有 QPS 节流。重复采样重放同一不可变数据集。新固定场景目前仅支持 local，旧实验保留原 local / delay20 / limited 路径。
+
+新实例首次启动会实际执行三后端纯 PQC 与 OpenSSL/OQS Hybrid 共 12 个固定场景资格周期；通过后才开放工作台。期间会生成本机合成测试数据和真实 TLS 证据，安装等待上限为 15 分钟。代表组合为 ML-DSA-65 / ML-KEM-768，Hybrid 使用 X25519MLKEM768。其他组合保持未验证状态；不导入旧电脑的资格文件冒充新机结果。正常重启会复用与源码和运行时摘要一致的本机资格。新客户端逐握手 CPU 数据缺测，保持 null；旧实验的既有 CPU 追踪仍保留。
+
+首次生成新库只使用当前 ORM 模型；普通启动不运行迁移，不重置账号或数据。源版本不同则拒绝复用旧卷，要求备份并显式处理迁移。不要执行 `docker compose down --volumes` 来更新版本。
 
 当前 provider、runner 和原有完整性检查包含构建时绝对路径，因此容器内部保留原构建 ABI 目录：`/mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS` 和 `/home/xurq/...`。它们只是容器内部兼容目录，不要求新电脑存在 Windows 用户 59531 或 Linux 用户 xurq，也不会访问宿主同名目录。旧 WSL environment.lock 作为原产物来源保留，不将其改写成目标机器的验收证明。
 
-原 native runner 会检查整个 native C 源码目录。未编入这些 runner 的 NIST / 构建探针源码保存在运行包 `development-sources/` 和镜像 `/opt/ngcc/development-sources/`；运行目录保留其已记录的 C 源码集合。它们的代码与摘要仍随包保留，不通过修改来源校验或改写算法实现来适配部署。NGCC 模块、Reference provider 及其注册表保持原产物内容。
+原 native runner 会检查整个 native C 源码目录。未编入这些 runner 的 NIST / 构建探针及持久客户端源码保存在运行包 `development-sources/`，镜像将其放在应用根目录的 `development-sources/`；运行目录保留其已记录的 C 源码集合。持久客户端和资格检查读取该补充目录中的相同源码字节，链接随包提供的锁定 libcurl/TLS 静态库与头文件。它们的代码与摘要仍随包保留，不通过修改来源校验或改写算法实现来适配部署。NGCC 模块、Reference provider 及其注册表保持原产物内容。
 
 容器授予 NET_ADMIN / SYS_ADMIN 并关闭该容器的 AppArmor profile，用于现有网络命名空间实验；服务以 UID 1000 运行，受限网络 helper 仍由 root 持有。仅供本地专用实验环境，端口默认只绑定 127.0.0.1。Mac 通过专用 Lima VM 隔离这些能力。
 

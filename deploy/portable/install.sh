@@ -82,11 +82,11 @@ if [[ "$backend" == lima ]]; then
     limactl copy --recursive "$context" "$vm:$guest/"
     limactl shell "$vm" sudo modprobe sch_netem
     limactl shell "$vm" sudo docker compose --project-directory "$guest/context" build
-    limactl shell "$vm" sudo docker compose --project-directory "$guest/context" up --detach --wait --wait-timeout 240
+    limactl shell "$vm" sudo docker compose --project-directory "$guest/context" up --detach --wait --wait-timeout 900
     printf '%s\n' "$guest/context" > "$work/context"
 else
     docker compose --project-directory "$context" build
-    docker compose --project-directory "$context" up --detach --wait --wait-timeout 240
+    docker compose --project-directory "$context" up --detach --wait --wait-timeout 900
     printf '%s\n' "$context" > "$work/context"
 fi
 printf '%s\n' "$backend" > "$work/backend"

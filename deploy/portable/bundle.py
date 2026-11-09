@@ -21,9 +21,10 @@ PROJECT_ID = "75254d37-4d73-4381-a770-e906c23fa76c"
 DATA = f"{HOME}/.local/state/ngcc-pqfin/{PROJECT_ID}"
 CACHE = f"{HOME}/.cache/ngcc-pqfin/{PROJECT_ID}"
 SCHEMA = "ngcc-portable-appliance-1"
-SOURCE_DIRS = {"app", "applications", "benchmark", "contracts", "native", "profiles", "tools", "worker", "web", "deploy", "scripts", "ngcc-pilot"}
+SOURCE_DIRS = {"app", "applications", "benchmark", "contracts", "native", "profiles", "tools", "worker", "web", "deploy", "scripts", "ngcc-pilot", "tests", "docs"}
 PLAN_FILES = {".plan/environment.lock.json", ".plan/project.json"}
 REPORTS = ("build-report.json", "provider-build-report.json", "transport-build-report.json", "validation-report.json", "handshake-report.json", "application-report.json")
+TLS_COMPONENTS = ("tls-reference-native", "tls-tongsuo", "tls-tongsuo-native", "tls-hitls")
 
 
 def sha256(path: Path) -> str:
@@ -36,7 +37,27 @@ def sha256(path: Path) -> str:
 
 def source_allowed(relative: str) -> bool:
     path = PurePosixPath(relative)
-    if relative in PLAN_FILES or relative in {"pyproject.toml", "uv.lock", "README.md", "LICENSE", "justfile", "install.sh", "experiment-portable.sh"}:
+    if relative in PLAN_FILES or relative in {
+        "pyproject.toml",
+        "uv.lock",
+        "uv.toml",
+        "ruff.toml",
+        "README.md",
+        "README.en.md",
+        "LICENSE",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "justfile",
+        "install.sh",
+        "experiment-portable.sh",
+        "experiment.sh",
+        "experiment.ps1",
+        ".env.example",
+        ".gitignore",
+        ".gitattributes",
+        ".dockerignore",
+        "docker-compose.yml",
+    }:
         return True
     if not path.parts or path.parts[0] not in SOURCE_DIRS:
         return False
@@ -56,7 +77,12 @@ def source_allowed(relative: str) -> bool:
 
 def source_member(relative: str, compiled_native: set[str]) -> str:
     path = PurePosixPath(relative)
-    if relative.startswith("native/") and not relative.startswith("native/ngcc/") and (path.suffix in {".c", ".h"} or path.name == "CMakeLists.txt") and relative not in compiled_native:
+    if (
+        relative.startswith(("native/", "tests/native/"))
+        and not relative.startswith("native/ngcc/")
+        and (path.suffix in {".c", ".h"} or path.name == "CMakeLists.txt")
+        and relative not in compiled_native
+    ):
         # NativeRunner checks the entire native C tree against its build proof.
         # New, separately built NIST/probe sources are development material;
         # placing them in the runtime tree would invalidate that frozen proof.
@@ -75,6 +101,8 @@ def copy_file(source: Path, target: Path) -> None:
 def public_prefix(source: Path, target: Path) -> None:
     # Resolve library symlinks to regular archive entries. No links may point
     # outside the two public installation prefixes.
+    if not source.is_dir():
+        raise RuntimeError(f"Required public runtime directory is missing: {source}")
     for path in sorted(source.rglob("*")):
         if not path.is_file():
             continue
@@ -135,6 +163,40 @@ def dependency_notices(destination: Path) -> None:
     copy_file(ROOT / ".runtime/tls-reference/sources/openssl/LICENSE.txt", destination / "reference-openssl/LICENSE.txt")
 
 
+def additional_runtimes(context: Path) -> None:
+    """Ship every supported TLS backend, including headers/static client libraries."""
+    application = context / "app"
+    for component in TLS_COMPONENTS:
+        relative = Path(".runtime") / component
+        public_prefix(ROOT / relative / "install", application / relative / "install")
+        for name in (*REPORTS, "interop-report.json"):
+            report = ROOT / relative / name
+            if not report.is_file():
+                continue
+            copy_file(report, application / relative / name)
+            for artifact, expected in json.loads(report.read_text()).get("artifacts", {}).items():
+                source = ROOT / artifact
+                if not source.resolve().is_relative_to(ROOT) or source.suffix in {".pem", ".key", ".crt"} or sha256(source) != expected:
+                    raise RuntimeError(f"TLS public artifact differs from its report: {artifact}")
+                copy_file(source, application / artifact)
+    for relative in (".runtime/nist/lib", ".runtime/ngcc/install"):
+        public_prefix(ROOT / relative, application / relative)
+    for source in sorted((ROOT / ".runtime/nist/sources").rglob("*")):
+        if source.is_file():
+            copy_file(source, context / "third-party-sources/nist" / source.relative_to(ROOT / ".runtime/nist/sources"))
+    for component, filename in (("tls-hitls", "openhitls-source.tar"), ("tls-tongsuo", "tongsuo-source.tar")):
+        with tarfile.open(ROOT / ".runtime" / component / filename) as archive:
+            for member in archive:
+                name = PurePosixPath(member.name)
+                if not member.isfile() or member.size > 2 * 1024 * 1024 or not name.name.lower().startswith(("license", "licence", "copying", "notice", "copyright")):
+                    continue
+                if name.is_absolute() or ".." in name.parts:
+                    raise RuntimeError("Unsafe third-party notice path")
+                destination = context / "third-party-notices" / component / str(name)
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(archive.extractfile(member).read())
+
+
 def verify(context: Path, *, checksums: bool = True) -> dict:
     manifest = json.loads((context / "manifest.json").read_text())
     if manifest.get("schema") != SCHEMA or manifest.get("platform") != "linux/amd64":
@@ -165,7 +227,7 @@ def extract(archive: Path, destination: Path, *, checksums: bool = True) -> dict
     return verify(destination, checksums=checksums)
 
 
-def export(output: Path, *, allow_dirty: bool = False) -> Path:
+def export(output: Path, *, allow_dirty: bool = False, frontend: Path | None = None) -> Path:
     if str(ROOT) != APP:
         raise RuntimeError("Export must run in the verified Linux build checkout; use WSL, not Windows Python")
     status = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)
@@ -194,6 +256,7 @@ def export(output: Path, *, allow_dirty: bool = False) -> Path:
     for report in REPORTS:
         copy_file(ROOT / ".runtime/tls-reference" / report, application / ".runtime/tls-reference" / report)
     copy_file(ROOT / ".runtime/crypto/build-report.json", application / ".runtime/crypto/build-report.json")
+    additional_runtimes(context)
     provider = json.loads((ROOT / ".runtime/tls-reference/provider-build-report.json").read_text())
     for relative, digest in provider["artifacts"].items():
         source = ROOT / relative
@@ -236,6 +299,10 @@ def export(output: Path, *, allow_dirty: bool = False) -> Path:
         source_files[relative] = "app/" + relative
     for name in ("Dockerfile", "entrypoint.sh", "compose.yaml"):
         copy_file(ROOT / "deploy/portable" / name, context / name)
+    if frontend is not None:
+        if not (frontend / "index.html").is_file():
+            raise RuntimeError("Prebuilt frontend must contain index.html")
+        public_prefix(frontend, application / "web/dist")
     copy_file(ROOT / "docs/portable-deployment.md", context / "README-MAC.md")
     source_files["docs/portable-deployment.md"] = "README-MAC.md"
     files = {p.relative_to(context).as_posix(): sha256(p) for p in sorted(context.rglob("*")) if p.is_file()}
@@ -252,6 +319,9 @@ def export(output: Path, *, allow_dirty: bool = False) -> Path:
         "ngcc_module_count": sum(bool(row.get("module")) for row in rows),
         "tls_available_ids": validation.get("tls_available_ids", []),
         "contains_private_data": False,
+        "runtime_components": ["crypto", "tls-reference", *TLS_COMPONENTS, "nist", "ngcc"],
+        "fixed_workload_qualification": "fresh_instance_real_tls",
+        "prebuilt_frontend": frontend is not None,
     }
     (context / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     verify(context)
@@ -270,6 +340,7 @@ def main() -> None:
     create = sub.add_parser("export")
     create.add_argument("--output", type=Path, required=True)
     create.add_argument("--allow-dirty", action="store_true")
+    create.add_argument("--frontend", type=Path)
     check = sub.add_parser("verify")
     check.add_argument("context", type=Path)
     check.add_argument("--checksums", action=argparse.BooleanOptionalAction, default=True)
@@ -279,7 +350,7 @@ def main() -> None:
     unpack.add_argument("--checksums", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     if args.command == "export":
-        print(export(args.output.resolve(), allow_dirty=args.allow_dirty))
+        print(export(args.output.resolve(), allow_dirty=args.allow_dirty, frontend=args.frontend))
     elif args.command == "extract":
         print(json.dumps(extract(args.archive, args.destination, checksums=args.checksums)))
     else:

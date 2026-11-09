@@ -6,10 +6,10 @@ A local demonstration and experimentation platform for post-quantum TLS. It inte
 
 ## Features
 
-- **Business settings:** synthetic enterprise-payment, clearing-data, and risk-interface payloads; JSON previews, payload granularity and size controls, saved datasets, and reuse.
+- **Business settings:** fixed synthetic payment, clearing and risk workloads; JSON previews, exact UTF-8 sizes, immutable saved datasets, and reuse.
 - **TLS settings:** backend, pure-PQC or hybrid mode, signature and KEM parameters, and supported network conditions. Execution uses combinations qualified for the selected backend.
-- **Real experiments:** a serial worker opens a new TLS connection for each repeat and retains negotiated parameters, certificate facts, application confirmations, and sample evidence.
-- **Results:** three tabs for chart comparison, stage analysis, and detailed data; heatmaps, multiple CDF curves, baselines, P50/P95, and CSV/JSON exports.
+- **Real experiments:** one worker traverses TLS cases sequentially. Each business cycle uses one fresh connection, one persistent connection, or eight persistent connections according to its workload, retaining real negotiated facts and acknowledgements.
+- **Results:** full business-cycle observations or legacy stage analysis, with baselines, P50/P95 and CSV/JSON exports. Legacy heatmaps, CDF curves and stage measurements remain readable.
 - **CPU instrumentation:** handshake KeyGen, Encaps, Decaps, and CertificateVerify Sign / Verify measurements, with separate CPU and transport bar charts.
 - **Status display:** live progress during execution; a four-field summary replaces progress in the same position when the experiment ends.
 
@@ -73,7 +73,7 @@ Stopping services preserves datasets and experiment results. See the [deployment
 
 ## Experiment workflow
 
-1. **Prepare data:** choose a business scenario and save or reuse a dataset. Each dataset contains 100 messages, with a maximum raw size of 3072 B per message. Configure 1–100 target calls per combination.
+1. **Prepare data:** payment has 100 instructions (1,024 B each), clearing 1,000 entries (2,048 B each), and risk 2,000 independent queries (512 B each). Save one immutable dataset. Full-cycle sampling is configured under TLS test methodology, defaulting to five repetitions. These are project experiment specifications, not industry requirements.
 2. **Configure TLS:** select a backend, mode, signature and KEM parameters, and supported network conditions. Certificate, group, and implementation metadata are retained for pure-PQC and hybrid runs.
 3. **Run:** the worker executes serially. Progress is visible while active; reopen the experiment-group URL to inspect results later.
 4. **Analyze:** use the three result tabs for comparisons, CPU/transport bar charts, and individual samples. Filter cases, select a baseline, or export CSV/JSON.

@@ -1,41 +1,57 @@
-# 金融业务设置
+# 金融业务固定工作负载
 
-入口仍为 `/pqc/payment/workbench`（`PqcPaymentWorkbench`）。入口装配金融专用 Vue 3 / TypeScript 组件，不改动通用 Benchmark、TLS 设置、结果页、路由或后端契约。
+保留 01 金融业务设置 → 02 TLS 设置 → 03 实验结果、原路由和权限。下表数量是项目人为选定的可复现实验规格，不是行业或监管要求；数据均为合成数据，Receiver 只确认完整性，不执行支付、清算或风险决策。
 
-设计依据：[参考 HTML](financial_business_settings.html)、[原始实施 Plan](Financial_Business_Settings_Plan.md)。这两个文件保留用户提供的参考版本；HTML 的本地存储与交接弹窗仅属于原型，正式页面通过现有 Dataset API 保存并直接导航到 TLS 设置。
+| Profile | 每周期独立业务项 | 原始 JSON / 项 | HTTP/1.1 请求 | 实际 TLS 连接 |
+| --- | ---: | ---: | --- | --- |
+| `payment-batch-v1` | 100 笔付款指令 | 1,024 B | 1 POST × 100 项 | 1 条新连接 |
+| `clearing-exchange-v1` | 1,000 条清算明细 | 2,048 B | 10 POST × 100 项，严格顺序确认 | 同一条持久连接 |
+| `risk-query-v1` | 2,000 个独立查询 | 512 B | 2,000 POST × 1 项 | 固定 8 条持久连接，最多 8 个在途请求 |
 
-## 实现对应
+业务项、HTTP 请求和 TLS 握手分别计数。无故障时，每周期初始握手为 1 / 1 / 8。一个 POST 可承载多个业务项，也可能被 TLS 分为多条记录，不能等同于一个 TLS 记录。
 
-- P01：`web/src/features/financial-business/` 内的场景卡、业务表单、通信负载、报文预览、右侧摘要；仅替换原金融入口。
-- P02：`payload.ts` 提供三类版本化 JSON 报文、有限模板、自动 seed、条目粒度、自然/固定 UTF-8 大小、旧付款与未知载荷展示。
-- P03：`useBusinessDraft.ts` 和 `BusinessDatasetDrawer.vue` 调用现有 `createDataset`、分页 `dataset`、列表与删除接口。保存记录不可变，编辑使用新草稿；读取失败时阻止交接，不替换随机数据。
-- P04：网络和目标轮次直接编辑原 experiment store；下一步保存当前 100 条报文并选择服务器返回的 ID，然后导航 `/pqc/benchmark`。本页不写入 TLS 模式、库、KEM、认证算法、安全等级或经典组。
-- P05：样式和 SVG 来自原型，限定在 `.financial-business` 内。复用应用已有导航；窄屏摘要移至下方，表格仅在自身容器滚动。原型导航、顶栏、步骤条未重复渲染。
+风控先建立 8 条真实连接，以固定 8 并发持续发送：每条连接收到确认后立即发送下一个尚未开始的查询，直至 2,000 次完成。没有 QPS、固定间隔或时隙限制；每连接同一时间最多一个未完成请求，不使用 HTTP/1.1 pipelining。失败不自动重发，超时和取消仍有界。所有场景关闭 TLS 会话恢复和 0-RTT。
 
-## 行为与限制
+风控执行策略为 `financial-execution-2`；先前固定速率试验保留其原始策略快照，不能直接重放为新策略。业务数据格式和摘要不变，既有完整风险数据集可以用于新实验。
 
-每份 Dataset 固定 100 条报文，每轮请求仍为 100 条；每条原文最多 3072 B。粒度只改变报文内部的业务条目。目标轮次 1–100，网络为 `local` / `delay20` / `limited`，逐轮新建连接并串行执行。
+固定参数以 `benchmark/workloads.py` 为后端权威；UI 没有数量、粒度、大小、连接池或 QPS 输入。TLS 库、PQC/Hybrid、KEM、认证仍由 TLS 页面独立选择。完整周期重复采样默认 5 次，每次重放同一不可变数据集，并创建独立连接、请求 ID 和账本。重复发送量不代表新增金融交易。
 
-固定大小以 `test_extension` 字段中的 ASCII 补齐；字段无法容纳时提示增大档位，不截断业务数据。展示范围和总量均取自实际原文 UTF-8 字节；摘要按每个 TLS 算法组合、包含已选网络计算，不计协议开销或额外失败补采。
+## 数据与确认
 
-历史样本通过现有分页接口逐页读取并保留原始 Base64、字节数和 ID，不从报文反推完整生成参数。非 UTF-8 历史数据展示其 Base64，复制与导出保留原字节编码。新建编辑草稿使用当前场景保留的表单设置，不声称无损恢复历史生成配置。
+新数据为 `financial-workload-2`，执行契约为 `bench-4`。每项恰好一笔付款、一条清算明细或一个唯一查询，使用显式 `test_extension` 补齐 UTF-8 字节。自然编码超出目标时明确报错，不截断字段或更换规格。
 
-本页不执行付款、清算、风控决策或 TLS 实验，也不增加 mTLS、并发、连接池或迁移评估。
+认证且绑定所有权的上传协议为：申请上传 → 按顺序 PUT 每块 100 项 → 提交全量摘要。提交检查规模、场景、业务 ID 唯一性、大小和内容；`metadata.json` 是不可变数据集原子可见标记，半数据集不能执行。上传有效期 1 小时，每用户最多 8 个未完成会话、256 个历史会话；申请时有界清理过期块，达到预算明确拒绝。
 
-## 复现检查
+服务端有界流式读取 JSONL，客户端逐页加载原字节，验证完整序号和摘要，页面只渲染当前 5 行。新摘要包含 Profile 和版本；旧 100 项摘要、ID、原文及历史结果保持不变。旧清算/风控数据不被补齐；历史格式可查看、复制、导出和删除，不能用于新固定场景。
 
-在项目的 WSL 环境运行：
+支付外层有批次 ID、数量、总额和内容摘要。清算外层有交换 ID、块序号和从真实明细计算的借贷合计。周期上下文不可变，Receiver 使用进程安全锁登记唯一请求；缺序、重复、篡改、跨组或旧请求重放拒绝。清算断连即不完整，不重连补发；风控失效连接退休，本周期不重试业务项。
+
+## TLS 执行与资格
+
+OpenSSL+OQS / 铜锁客户端链接所选锁定前缀的静态 libcurl 和对应 libssl，保存输入摘要并校验 `ldd`。每连接由一个有界子进程拥有，libcurl CONNECT_ONLY 完成真实 TLS 验证后，在同一 socket 收发完整 HTTP/1.1 消息。openHiTLS 在真实 TLSStream 中有界处理多个请求，网关最多 16 个接入线程，承载固定 8 连接池。
+
+客户端将 ACK 与网关连接 ID、连接内请求序号、TLS 1.3、协商组、证书绑定及禁用恢复事实核对；连接变化即失败。旧 curl 路径仅用于旧协议，不伪装长连接。
+
+每个 TLS 绑定 × 场景单独验收，资格绑定运行时报告和执行源码摘要。未通过或源码变化后显示 FAIL / NOT_RUN，服务端拒绝执行。当前新客户端仅开放本地基线；受权网络命名空间助手尚未允许新客户端，时延/受限链路明确不可执行，不静默降级。旧协议网络行为保留。
+
+## 结果口径
+
+每条周期观测从实际 TLS 建连到最终确认或终止。展示确认/计划业务项、完成/计划 HTTP 请求、完整/部分周期、业务吞吐、原始净载荷及故障。取消和未发送不算成功。主要比较须固定场景、数据摘要、网络和重复次数。
+
+P50/P95 来自多个真实完整周期，小样本保留标记。新模式没有可比较的旧 curl 阶段数据，返回 null 和原因。已有 TLS 公钥 CPU 数据保留；当前新客户端未接入逐握手 CPU 追踪，缺测留空。不新增连接初始化时延、复用请求时延或冷热连接对比及对应图表和导出列。
+
+## 验证入口
+
+在项目 WSL 环境设置原 PATH、uv 私有虚拟环境后运行：
 
 ```bash
-export PATH="$PWD/.runtime/tools/node-v24.16.0-linux-x64/bin:$PWD/.runtime/tools:$PATH"
+just check
 just --justfile tests/financial-business/Justfile check
+just --justfile tests/financial-business/Justfile.fixed unit
 just --justfile tests/financial-business/Justfile browser
+just --justfile tests/financial-business/Justfile.fixed live
 ```
 
-`check` 将当前前端复制到 `/tmp/ngcc-financial-check.*`，复用现有依赖并执行项目 `just check frontend`，避免格式化其他 Agent 的源码。检查包含 Oxlint、ESLint、Oxfmt、vue-tsc 和全量前端 Vitest。
+浏览器以隔离合成 API 回归三场景及 390/768/1024/1440/1600 宽度，不能代替 TLS 验收。`live` 使用独立端口的合成 Receiver 和真实锁定 TLS 网关，保留日志、摘要和运行 ID，不重启现有应用；不能混称在线 FastAPI/登录流程的完整系统验收。
 
-`browser` 在独立端口启动真实入口组件和现有 TLS 页面，使用真实 `benchmark-api.ts` 函数及隔离的合成 Dataset transport。覆盖三场景、粒度/容量、实际大小、JSON 弹窗/复制/导出、API 错误、保存/分页复用/删除、TLS 交接和通用业务组件。检查 1600、1440、1024、768、390 像素宽度，截图及结果保存在 `.runtime/financial-review/`。测试不会启动 TLS 或访问真实业务数据；不能据此声称完成了在线后端或真实 TLS 执行验证。
-
-2026-11-05 前端门禁结果：13 个测试文件、101 项测试全部通过；类型检查通过，Oxlint 无警告和错误，ESLint 无错误。现有 cockpit / comparison / 旧 workbench 模块保留 8 条既有 ESLint 警告。日志：`.runtime/financial-check.log`。
-
-2026-11-05 导航切换修复：工作区导航壳由 `BaseLayout` 持续挂载，业务、TLS、结果页面内的壳在已有父壳时只渲染内容，路由动画仅作用于右侧内容区。保留 TLS 页按内容宽度控制窄屏操作栏的行为。新增回归检查三页往返时侧栏、顶栏始终为同一 DOM 节点，文档没有重载。更新后的前端门禁为 13 个文件、106 项测试通过，浏览器回归及 TLS 窄屏按钮检查通过；日志为 `.runtime/navigation-check.log` 和 `.runtime/navigation-browser.log`。
+本轮证据、结果与限制见 [固定场景交付记录](fixed-workloads-delivery.md)。

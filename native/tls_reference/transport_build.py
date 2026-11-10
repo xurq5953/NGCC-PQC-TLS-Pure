@@ -5,19 +5,20 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import subprocess
 import tarfile
 import tempfile
 from functools import partial
 from pathlib import Path
 
+from native import toolchain as subprocess
+from native.platform_support import environment_lock, library_name, require_linkage
 from profiles.tls.backends import reference, registered
 
 from .build import ROOT, RUNTIME, build_lock, digest, run
 
 
 def export(name: str, runtime: Path, stage: Path) -> Path:
-    dependency = next(row for row in json.loads((ROOT / ".plan/environment.lock.json").read_text())["dependencies"] if row["id"] == name)
+    dependency = next(row for row in json.loads(environment_lock().read_text())["dependencies"] if row["id"] == name)
     archive = RUNTIME / (name + "-source.tar")
     if not archive.is_file() or digest(archive) != dependency["source_archive_sha256"]:
         archive = runtime / (name + "-source.tar")
@@ -42,7 +43,7 @@ def build(backend_id: str = reference.BACKEND_ID) -> dict:
 def build_transport(backend_id: str, prefix: Path, stage: Path) -> dict:
     runtime = prefix.parent
     execute = partial(run, runtime=runtime)
-    if not (prefix / "lib/libssl.so.3").exists():
+    if not (prefix / "lib/" / library_name("ssl", 3)).exists():
         raise RuntimeError(f"Build {backend_id} TLS first")
     tls_build = digest(runtime / "build-report.json")
     source = export("curl", runtime, stage)
@@ -98,8 +99,7 @@ def build_transport(backend_id: str, prefix: Path, stage: Path) -> dict:
     linkage = {}
     for path in paths:
         value = subprocess.check_output(["ldd", str(path)], env=env, text=True)
-        if str(prefix / "lib/libssl.so.3") not in value or str(prefix / "lib/libcrypto.so.3") not in value:
-            raise RuntimeError("Transport does not load Reference TLS libraries")
+        require_linkage(value, prefix, ("libssl.so.3", "libcrypto.so.3"))
         linkage[path.name] = value
     report = {
         "schema": "reference-transport-1",

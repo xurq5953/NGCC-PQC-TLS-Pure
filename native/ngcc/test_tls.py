@@ -13,9 +13,10 @@ import re
 import signal
 import socket
 import ssl
-import subprocess
 import time
 from pathlib import Path
+
+from native import toolchain as subprocess
 
 from .registry import PILOT, ROOT, RUNTIME, digest, enabled, environment
 

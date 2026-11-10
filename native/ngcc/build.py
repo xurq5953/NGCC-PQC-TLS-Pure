@@ -10,12 +10,14 @@ import io
 import json
 import os
 import re
-import subprocess
 import sys
 import tarfile
 from pathlib import Path
 
 import yaml
+
+from native import toolchain as subprocess
+from native.platform_support import IS_MACOS, environment_lock, provider_filename, require_native_host
 
 from .modules import module_spec
 from .registry import PILOT, ROOT, RUNTIME, digest, enabled
@@ -31,7 +33,7 @@ def run(args: list[str], log: str, *, cwd: Path = ROOT, env: dict | None = None,
 
 
 def export(name: str) -> Path:
-    lock = json.loads((ROOT / ".plan/environment.lock.json").read_text())
+    lock = json.loads(environment_lock().read_text())
     dep = next(row for row in lock["dependencies"] if row["id"] == name)
     archive = subprocess.check_output(["git", "-c", "core.autocrlf=false", "-C", str(ROOT / ".runtime/upstream" / name), "archive", dep["commit"]])
     import hashlib
@@ -235,13 +237,13 @@ def finish_provider() -> dict:
     modules.mkdir(parents=True, exist_ok=True)
     import shutil
 
-    shutil.copy2(RUNTIME / "build/provider/lib/oqsprovider.so", modules / "oqsprovider.so")
+    shutil.copy2(RUNTIME / "build/provider/lib" / provider_filename(), modules / provider_filename())
     (RUNTIME / "openssl.cnf").write_text(
         "openssl_conf = ngcc_init\nconfig_diagnostics = 1\n[ngcc_init]\nproviders = provider_sect\n"
         "[provider_sect]\ndefault = default_sect\noqsprovider = oqs_sect\n[default_sect]\nactivate = 1\n"
-        f"[oqs_sect]\nmodule = {modules}/oqsprovider.so\nactivate = 1\n"
+        f"[oqs_sect]\nmodule = {modules / provider_filename()}\nactivate = 1\n"
     )
-    artifacts = [RUNTIME / "openssl.cnf", modules / "oqsprovider.so", *(prefix / "lib").glob("liboqs.so.*")]
+    artifacts = [RUNTIME / "openssl.cnf", modules / provider_filename(), *(prefix / "lib").glob("liboqs*.dylib" if IS_MACOS else "liboqs.so.*")]
     report = {
         "schema_version": 1,
         "registry_sha256": digest(PILOT / "registry.json"),
@@ -255,7 +257,8 @@ def finish_provider() -> dict:
 
 
 def build() -> dict:
-    if sys.platform != "linux":
+    require_native_host()
+    if sys.platform not in {"linux", "darwin"}:
         raise RuntimeError("C builds must run in WSL/Linux")
     rows = enabled()
     if not rows:

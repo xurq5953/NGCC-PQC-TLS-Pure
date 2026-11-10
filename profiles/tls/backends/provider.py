@@ -6,6 +6,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from native.platform_support import loader_environment
 from profiles.tls.inspection import once_per_inspection
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -61,11 +62,11 @@ def build_identity(install: Path) -> dict:
 def provider_environment(install: Path, base: dict[str, str] | None = None) -> dict[str, str]:
     env = dict(os.environ if base is None else base)
     for key in tuple(env):
-        if key.startswith(("OPENSSL_", "OQS_")) or key in {"LD_PRELOAD", "LD_LIBRARY_PATH"}:
+        if key.startswith(("OPENSSL_", "OQS_")) or key.startswith(("LD_", "DYLD_")):
             env.pop(key, None)
     env.update({
         "OPENSSL_CONF": str(install / "ssl/oqs-provider.cnf"),
         "OPENSSL_MODULES": str(install / "lib/ossl-modules"),
         "LD_LIBRARY_PATH": str(install / "lib"),
     })
-    return env
+    return loader_environment(env, install / "lib")

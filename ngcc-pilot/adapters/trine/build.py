@@ -1,15 +1,21 @@
-#!/usr/bin/env python3
 """Build the submitted TRINE Reference implementation without its KAT RNG.
 
 The source list follows upstream CMakeLists.txt's normal SHA3 target. The
 upstream Makefile still refers to meds.o although this archive has trine.c.
 """
-from pathlib import Path
+
+import sys as _platform_sys
+from pathlib import Path as _PlatformPath
+
+_platform_sys.path.insert(0, str(_PlatformPath(__file__).resolve().parents[3]))
+#!/usr/bin/env python3
 import hashlib
 import json
 import os
 import platform
-import subprocess
+from pathlib import Path
+
+from native import toolchain as subprocess
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]

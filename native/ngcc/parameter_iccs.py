@@ -8,11 +8,13 @@ import importlib.util
 import json
 import os
 import re
-import subprocess
 import sys
 import zipfile
 from collections import Counter
 from pathlib import Path
+
+from native import toolchain as subprocess
+from native.platform_support import require_native_host
 
 from .registry import PILOT, ROOT, digest
 
@@ -174,16 +176,17 @@ def prepare_builder() -> object:
     """Keep adapter changes and compiler outputs inside this owner's directory."""
     OWNER.mkdir(parents=True, exist_ok=True)
     for name in ("adapter.c", "raw_api.c"):
-        data = (SHARED / name).read_bytes()
+        data = (SHARED / name).read_bytes().replace(b'../../../native/compat/random.h', b'../../../../native/compat/random.h')
         if not (OWNER / name).exists() or (OWNER / name).read_bytes() != data:
             (OWNER / name).write_bytes(data)
     original_guard = "    if (!sig || !pk || (!msg && msg_len) || pk_len != descriptor.public_key_bytes || sig_len > descriptor.signature_bytes_max) return NGCC_ERR_INVALID;"
-    fixed = (SHARED / "adapter.c").read_text()
+    fixed = (SHARED / "adapter.c").read_text().replace('../../../native/compat/random.h', '../../../../native/compat/random.h')
     if original_guard not in fixed:
         raise RuntimeError("Reviewed signature-length ABI integration point changed")
     fixed = fixed.replace(original_guard, original_guard + "\n    if (sig_len != descriptor.signature_bytes_max) return NGCC_ERR_INVALID;")
     (OWNER / "fixed_signature_adapter.c").write_text(fixed)
     text = (SHARED / "build.py").read_text()
+    text = text.replace("_PlatformPath(__file__).resolve().parents[3]", "_PlatformPath(__file__).resolve().parents[4]")
     text = text.replace("PILOT = HERE.parents[1]", "PILOT = HERE.parents[2]")
     text = text.replace('HERE.parent / "more_signatures/build/gmp-install"', 'PILOT / "adapters/more_signatures/build/gmp-install"')
     text = text.replace('HERE.parent / "more_signatures/', 'PILOT / "adapters/more_signatures/')
@@ -222,10 +225,11 @@ def prepare_builder() -> object:
     # The parent explicitly assigned this task-specific ext4 directory. Resolve it
     # before creating source/object trees, and leave final modules in OWNER.
     stage_helpers = """
-TASK_STAGE = Path("/home/xurq/.cache/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/parameter-iccs")
+from native.platform_support import cache_root
+TASK_STAGE = cache_root() / "parameter-iccs"
 def stage_archive(row: dict) -> Path:
     import shutil
-    if TASK_STAGE.resolve().as_posix() != "/home/xurq/.cache/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/parameter-iccs":
+    if TASK_STAGE.resolve() != cache_root() / "parameter-iccs":
         raise RuntimeError("Parameter staging path differs from assigned directory")
     checksum = row["archive_sha256"]
     if not re.fullmatch(r"[a-f0-9]{64}", checksum):
@@ -314,7 +318,8 @@ def diagnostic(builder: object, row: dict, output: Path) -> dict:
 
 
 def build_parameters() -> dict:
-    if sys.platform != "linux":
+    require_native_host()
+    if sys.platform not in {"linux", "darwin"}:
         raise RuntimeError("Compile and run native C only in WSL/Linux")
     value = json.loads((OWNER / "inventory.json").read_text()) if os.environ.get("NGCC_ICCS_CHILD") else inventory()
     builder = prepare_builder()

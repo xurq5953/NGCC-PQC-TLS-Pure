@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import re
-import subprocess
 from pathlib import Path
+
+from native import toolchain as subprocess
 
 OPERATIONS = ("keygen", "sign", "verify", "encaps", "decaps", "derive")
 TRACE = re.compile(rb"^NGCC_STAGE1 ([0-9a-f]{64}) ([01])((?: [0-9]{1,18}){6})$", re.MULTILINE)

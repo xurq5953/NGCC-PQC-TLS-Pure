@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
 
+from native.platform_support import IS_MACOS
 from tools.contracts.errors import ContractError
 
 _CALLBACK_SCOPE = ContextVar("pqfin_internal_process_callbacks", default=(None, None))
@@ -32,6 +33,16 @@ def execution_callbacks(cancellation_check=None, process_observer=None):
 
 
 def _live_group(pgid: int) -> bool:
+    if IS_MACOS:
+        import psutil
+
+        for process in psutil.process_iter(["pid", "status"]):
+            try:
+                if os.getpgid(process.pid) == pgid and process.info["status"] != psutil.STATUS_ZOMBIE:
+                    return True
+            except (ProcessLookupError, psutil.NoSuchProcess):
+                continue
+        return False
     # Zombies cannot write artifacts or continue executing. Reap the direct
     # child separately; orphan zombies belong to init, not a new Run lease.
     for item in Path("/proc").iterdir():
@@ -56,6 +67,13 @@ def _child_exited(process: subprocess.Popen) -> bool:
     """Observe exit without reaping: its PID remains reserved during group cleanup."""
     if process.returncode is not None:
         return True
+    if IS_MACOS and not hasattr(os, "waitid"):
+        import psutil
+
+        try:
+            return psutil.Process(process.pid).status() == psutil.STATUS_ZOMBIE
+        except psutil.NoSuchProcess as error:
+            raise ContractError("RECOVERY_REQUIRED", "Controlled child disappeared before reaping") from error
     try:
         status = os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
     except ChildProcessError:

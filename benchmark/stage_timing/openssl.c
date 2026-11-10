@@ -23,7 +23,7 @@ static int handshake(SSL *ssl, int (*call)(SSL *)) {
     return result;
 }
 
-int pthread_create(pthread_t *thread, const pthread_attr_t *attr, void *(*entry)(void *), void *arg) {
+int NGCC_WRAP(pthread_create)(pthread_t *thread, const pthread_attr_t *attr, void *(*entry)(void *), void *arg) {
     __typeof__(&pthread_create) call = original("pthread_create");
     if (active) active->cpu_unsupported = true;
     return call(thread, attr, entry, arg);
@@ -37,38 +37,49 @@ static bool server_certverify(const unsigned char *msg, size_t size) {
     return memcmp(msg + 64, context, sizeof(context)) == 0;
 }
 
-int SSL_connect(SSL *ssl) {
+int NGCC_WRAP(SSL_connect)(SSL *ssl) {
     return handshake(ssl, original("SSL_connect"));
 }
 
-int SSL_accept(SSL *ssl) {
+int NGCC_WRAP(SSL_accept)(SSL *ssl) {
     return handshake(ssl, original("SSL_accept"));
 }
 
-int SSL_do_handshake(SSL *ssl) {
+int NGCC_WRAP(SSL_do_handshake)(SSL *ssl) {
     return handshake(ssl, original("SSL_do_handshake"));
 }
 
-int EVP_PKEY_keygen(EVP_PKEY_CTX *ctx, EVP_PKEY **key) {
+int NGCC_WRAP(EVP_PKEY_keygen)(EVP_PKEY_CTX *ctx, EVP_PKEY **key) {
     TIMED_TLS_CALL(EVP_PKEY_keygen, KEYGEN, key, !active->server, (ctx, key));
 }
 
-int EVP_DigestSign(EVP_MD_CTX *ctx, unsigned char *sig, size_t *len, const unsigned char *msg, size_t size) {
+int NGCC_WRAP(EVP_DigestSign)(EVP_MD_CTX *ctx, unsigned char *sig, size_t *len, const unsigned char *msg, size_t size) {
     TIMED_TLS_CALL(EVP_DigestSign, SIGN, sig, active->server && server_certverify(msg, size), (ctx, sig, len, msg, size));
 }
 
-int EVP_DigestVerify(EVP_MD_CTX *ctx, const unsigned char *sig, size_t len, const unsigned char *msg, size_t size) {
+int NGCC_WRAP(EVP_DigestVerify)(EVP_MD_CTX *ctx, const unsigned char *sig, size_t len, const unsigned char *msg, size_t size) {
     TIMED_TLS_CALL(EVP_DigestVerify, VERIFY, sig, !active->server && server_certverify(msg, size), (ctx, sig, len, msg, size));
 }
 
-int EVP_PKEY_encapsulate(EVP_PKEY_CTX *ctx, unsigned char *ct, size_t *ctlen, unsigned char *ss, size_t *sslen) {
+int NGCC_WRAP(EVP_PKEY_encapsulate)(EVP_PKEY_CTX *ctx, unsigned char *ct, size_t *ctlen, unsigned char *ss, size_t *sslen) {
     TIMED_TLS_CALL(EVP_PKEY_encapsulate, ENCAPS, ct && ss, active->server, (ctx, ct, ctlen, ss, sslen));
 }
 
-int EVP_PKEY_decapsulate(EVP_PKEY_CTX *ctx, unsigned char *ss, size_t *sslen, const unsigned char *ct, size_t ctlen) {
+int NGCC_WRAP(EVP_PKEY_decapsulate)(EVP_PKEY_CTX *ctx, unsigned char *ss, size_t *sslen, const unsigned char *ct, size_t ctlen) {
     TIMED_TLS_CALL(EVP_PKEY_decapsulate, DECAPS, ss, !active->server, (ctx, ss, sslen, ct, ctlen));
 }
 
-int EVP_PKEY_derive(EVP_PKEY_CTX *ctx, unsigned char *key, size_t *len) {
+int NGCC_WRAP(EVP_PKEY_derive)(EVP_PKEY_CTX *ctx, unsigned char *key, size_t *len) {
     TIMED_CALL(EVP_PKEY_derive, DERIVE, key, (ctx, key, len));
 }
+
+NGCC_INTERPOSE(pthread_create)
+NGCC_INTERPOSE(SSL_connect)
+NGCC_INTERPOSE(SSL_accept)
+NGCC_INTERPOSE(SSL_do_handshake)
+NGCC_INTERPOSE(EVP_PKEY_keygen)
+NGCC_INTERPOSE(EVP_DigestSign)
+NGCC_INTERPOSE(EVP_DigestVerify)
+NGCC_INTERPOSE(EVP_PKEY_encapsulate)
+NGCC_INTERPOSE(EVP_PKEY_decapsulate)
+NGCC_INTERPOSE(EVP_PKEY_derive)

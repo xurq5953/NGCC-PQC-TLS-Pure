@@ -14,9 +14,11 @@ from pathlib import Path
 from typing import Literal, overload
 
 from native.core.process_control import stop_group
+from native.platform_support import IS_MACOS, loader_environment
 from profiles.tls import benchmark_gateway as gateway
 from profiles.tls.backends import openhitls
 from tools.contracts.errors import ContractError
+from tools.transport import host
 from tools.transport.process import identity, stop_previous_child
 
 from .stage_trace import build_trace
@@ -55,6 +57,10 @@ def call(operation: str, *arguments: str, text: bool = False) -> dict | str:
 
 
 def capability(*, restore_runtime: bool = False) -> dict:
+    if IS_MACOS:
+        from .macos_network import capability as native_capability
+
+        return native_capability()
     try:
         facts = call("capabilities")
         reason = facts.get("reason")
@@ -97,7 +103,7 @@ def wait_client_ready(process: subprocess.Popen, argv: list[str]) -> None:
         if process.poll() is not None:
             return
         try:
-            if Path(f"/proc/{process.pid}/cmdline").read_bytes() == expected:
+            if host.command_bytes(process.pid) == expected:
                 current = identity(process.pid)
                 if current and current["uid"] == os.getuid() and current["pgid"] == process.pid:
                     return
@@ -107,6 +113,12 @@ def wait_client_ready(process: subprocess.Popen, argv: list[str]) -> None:
     raise ContractError("RECOVERY_REQUIRED", "Namespace curl did not reach its registered unprivileged command")
 
 
+def create_lease(group_id: str, store: Store, *, namespaced: bool, cancelled: Callable[[], bool] | None = None) -> NamespaceLease:
+    if IS_MACOS:
+        return MacOSLease(group_id, store, shaped=namespaced, cancelled=cancelled)
+    return NamespaceLease(group_id, store, namespaced=namespaced, cancelled=cancelled)
+
+
 class NamespaceLease:
     def __init__(self, group_id: str, store: Store, *, namespaced: bool = True, cancelled: Callable[[], bool] | None = None) -> None:
         self.group_id, self.store = uuid_text(group_id), store
@@ -114,6 +126,9 @@ class NamespaceLease:
         self.process: subprocess.Popen | None = None
         self.created = False
         self.namespaced = namespaced
+        self.shaped = namespaced
+        self.topology = "namespaces-v1" if namespaced else "loopback-v1"
+        self.server_ip = SERVER_IP if namespaced else "127.0.0.1"
         self.cancelled = cancelled
 
     def _check_cancelled(self) -> None:
@@ -156,6 +171,7 @@ class NamespaceLease:
             "identity": None,
             "namespaced": self.namespaced,
             "backend_id": backend_id,
+            "topology": self.topology,
             "configuration_sha256": hashlib.sha256(configuration).hexdigest(),
         }
         self.store.write_json(self.root / "lease.json", record)
@@ -166,7 +182,7 @@ class NamespaceLease:
             command = [str(HELPER), "server", self.group_id] if self.namespaced else argv
             env = None if self.namespaced else gateway.server_environment(backend_id)
             if env is not None and (self.root / "stage-timing.so").is_file():
-                env["LD_PRELOAD"] = str(self.root / "stage-timing.so")
+                env = loader_environment(env, preload=self.root / "stage-timing.so")
             self.process = subprocess.Popen(command, cwd=gateway.ROOT, env=env, stdin=subprocess.DEVNULL, stdout=output, stderr=output, start_new_session=True, umask=0o077)
         deadline = time.monotonic() + gateway.GATEWAY_START_TIMEOUT
         while time.monotonic() < deadline:
@@ -176,12 +192,15 @@ class NamespaceLease:
             try:
                 current = gateway.base._process_info(self.process.pid)
                 if is_hitls:
-                    cmdline = Path(f"/proc/{self.process.pid}/cmdline").read_bytes().split(b"\0")[:-1]
+                    cmdline = host.command_bytes(self.process.pid).split(b"\0")[:-1]
                     ready = cmdline == [os.fsencode(arg) for arg in argv] and config_path.with_suffix(".ready").read_text().strip() == str(self.process.pid)
                 else:
                     ready = current["exe"] == str(Path(argv[0]).resolve()) and current["command"].startswith("nginx: master process") and str(config_path) in current["command"]
                 if ready:
                     current_identity = identity(self.process.pid)
+                    if IS_MACOS and current_identity is not None:
+                        self.store.write_json(self.root / "lease.json", {**record, "identity": current_identity, "topology": self.topology})
+                        return
                     server_inode = Path(f"/proc/{self.process.pid}/ns/net").stat().st_ino
                     if self.namespaced:
                         snapshot = call("status", self.group_id)
@@ -255,6 +274,63 @@ class NamespaceLease:
             self.store.write_json(self.root / "lease.json", {"group_id": self.group_id, "created": True, "closed": True, "identity": None})
 
 
+class MacOSLease(NamespaceLease):
+    """Keep the TLS process native and shape its selected loopback ports."""
+
+    def __init__(self, group_id: str, store: Store, *, shaped: bool, cancelled: Callable[[], bool] | None = None) -> None:
+        super().__init__(group_id, store, namespaced=False, cancelled=cancelled)
+        self.shaped = shaped
+        self.topology = "dummynet-loopback-v1" if shaped else "loopback-v1"
+        self.network_created = False
+        self.network_facts: dict = {}
+
+    def start(self) -> None:
+        from .macos_network import call as native_call
+
+        if self.shaped:
+            config = self.store.read_json(self.store.group_path(self.group_id) / "config.json")
+            selected = {case["tls_profile_id"] for case in config["cases"]}
+            ports = [row["port"] for row in gateway.registry(config["draft"].get("tls_backend_id")) if row["id"] in selected]
+            # Commit intent before the privileged operation, so recovery can
+            # close a partially configured pipe even if no TLS child started.
+            self.store.write_json(self.root / "lease.json", {"group_id": self.group_id, "closed": False, "identity": None, "topology": self.topology})
+            self.network_created = True
+            self.network_facts = native_call("create", group_id=self.group_id, ports=ports)
+        super().start()
+
+    def apply(self, preset_id: str) -> dict:
+        from .macos_network import call as native_call
+
+        if not self.shaped or preset_id not in NETWORKS:
+            raise ContractError("PROFILE_UNVERIFIED", "Native network preset has no active lease")
+        value = native_call("apply", group_id=self.group_id, preset=preset_id)
+        expected = {"local": (0, None, 0), "delay20": (20, None, 0), "limited": (50, 10, 1)}[preset_id]
+        if value.get("topology") != self.topology or value.get("preset") != preset_id or tuple(value.get(key) for key in ("delay_ms_per_direction", "rate_mbit_per_direction", "loss_percent_per_direction")) != expected:
+            raise ContractError("PROFILE_UNVERIFIED", "Native kernel shaping parameters differ from the selected preset")
+        return value
+
+    def curl_command(self, call_id: str, profile_id: str) -> list[str]:
+        path = self.store.path("transport", "calls", call_id, "namespace-command.json")
+        record = self.store.read_json(path)
+        if record["profile_id"] != profile_id:
+            raise ContractError("PROFILE_MISMATCH", "Native client profile changed")
+        return record["argv"]
+
+    def close(self) -> None:
+        from .macos_network import call as native_call
+
+        active = self.created or self.network_created
+        if self.process is not None:
+            stop_group(self.process, kind="benchmark-macos-nginx")
+            self.process = None
+        if self.network_created:
+            native_call("close", group_id=self.group_id)
+            self.network_created = False
+        if active:
+            self.created = False
+            self.store.write_json(self.root / "lease.json", {"group_id": self.group_id, "closed": True, "identity": None, "topology": self.topology})
+
+
 def recover_group_network(group_id: str) -> None:
     """Called under the existing worker flock before private task cleanup."""
     store = Store()
@@ -264,6 +340,27 @@ def recover_group_network(group_id: str) -> None:
     saved = store.read_json(path)
     if saved.get("closed"):
         return
+    if IS_MACOS and saved.get("topology") == "dummynet-loopback-v1":
+        from .macos_network import call as native_call
+
+        if saved.get("identity") is not None:
+            stop_previous_child(saved)
+        elif (path.parent / "server-command.json").exists():
+            argv = store.read_json(path.parent / "server-command.json")["argv"]
+            executable = str(Path(argv[0]).resolve())
+            config = path.parent / gateway.config_name(saved.get("backend_id"))
+            for pid in host.pids():
+                try:
+                    current = host.info(pid)
+                    if current["uid"] == os.getuid() and current["exe"] == executable and current["pid"] == current["pgid"] == current["session"] and str(config) in current["command"]:
+                        owned = identity(pid)
+                        if owned is not None:
+                            stop_previous_child({"identity": owned})
+                except (OSError, ValueError):
+                    continue
+        native_call("close", group_id=group_id)
+        store.write_json(path, {**saved, "closed": True, "identity": None})
+        return
     if saved.get("namespaced") is False:
         if saved.get("identity") is not None:
             stop_previous_child(saved)
@@ -271,7 +368,7 @@ def recover_group_network(group_id: str) -> None:
             config = path.parent / gateway.config_name(saved.get("backend_id"))
             argv = store.read_json(path.parent / "server-command.json")["argv"]
             executable = str(Path(argv[0]).resolve())
-            for proc in Path("/proc").iterdir():
+            for proc in (Path("/proc") / str(pid) for pid in host.pids()):
                 if not proc.name.isdecimal():
                     continue
                 try:

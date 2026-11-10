@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from collections.abc import Iterable
 
+from native.platform_support import assert_native_binary
+
 from .registry import PILOT, digest
 
 
@@ -21,6 +23,7 @@ def reference_modules(rows: Iterable[dict]) -> list[dict]:
         module = PILOT / row["module"]
         if not module.is_file() or digest(module) != row["module_sha256"]:
             raise RuntimeError("Reference module checksum mismatch: " + row["id"])
+        assert_native_binary(module)
         selected.append({**row, "module": str(module)})
     return selected
 

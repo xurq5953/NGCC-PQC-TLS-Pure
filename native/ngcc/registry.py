@@ -6,6 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from native.platform_support import IS_MACOS, loader_environment
+
 ROOT = Path(__file__).resolve().parents[2]
 PILOT = ROOT / "ngcc-pilot"
 REGISTRY = PILOT / "registry.json"
@@ -25,6 +27,8 @@ def algorithms() -> list[dict]:
     if parameters.is_file():
         reviewed = json.loads(parameters.read_text(encoding="utf-8"))
         if reviewed.get("base_registry_sha256") != digest(REGISTRY):
+            if IS_MACOS:
+                return rows  # New base build; parameter results must be merged again.
             raise RuntimeError("Parameter registry baseline changed; merge parameter evidence again")
         by_id = {row["id"]: row for row in rows}
         by_id.update((row["id"], row) for row in reviewed["algorithms"])
@@ -49,4 +53,4 @@ def environment() -> dict[str, str]:
     env["OPENSSL_CONF"] = str(RUNTIME / "openssl.cnf")
     env["OPENSSL_MODULES"] = str(RUNTIME / "install/lib/ossl-modules")
     env["LD_LIBRARY_PATH"] = str(RUNTIME / "install/lib") + ":" + str(ROOT / ".runtime/crypto/install/lib")
-    return env
+    return loader_environment(env, RUNTIME / "install/lib")

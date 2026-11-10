@@ -1,0 +1,62 @@
+{
+  "schema": "apple-silicon-migration-static-checks-1",
+  "date": "2026-11-10",
+  "development_host": "Windows with WSL Linux x86_64",
+  "target": "macos-arm64",
+  "executed_runtime_tests": 0,
+  "apple_hardware_validation": "pending",
+  "checks": [
+    {
+      "command": "just --justfile scripts/macos/Justfile lint",
+      "status": "passed",
+      "scope": "Full Ruff and formatting checks for the eight new Python migration modules"
+    },
+    {
+      "command": "just --justfile scripts/macos/Justfile typecheck",
+      "status": "passed",
+      "python_platform": "Darwin",
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "command": "just typecheck backend",
+      "status": "passed",
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "command": "just --justfile scripts/macos/Justfile static",
+      "status": "passed",
+      "parsed_python_files": 151,
+      "other_checks": ["Ruff syntax and name checks on changed Python files", "Bash syntax checks", "Node --check on migrated browser scripts"]
+    },
+    {
+      "command": "just --justfile scripts/macos/Justfile c-syntax",
+      "status": "passed",
+      "translation_units": 13,
+      "mode": "WSL cc -fsyntax-only, without linking or executing C programs",
+      "apple_sdk_compilation": "not_performed"
+    },
+    {
+      "command": "git diff --check",
+      "status": "passed"
+    }
+  ],
+  "target_acceptance_inventory": {
+    "file": "test-inventory.json",
+    "python_test_files": 81,
+    "declared_python_test_functions": 588,
+    "native_c_test_files": 6,
+    "frontend_test_files": 23,
+    "browser_scripts": 11,
+    "ngcc_base_records": 75,
+    "ngcc_parameter_records": 376,
+    "nist_parameter_records": 23,
+    "status": "pending_on_mac"
+  },
+  "network_topology_difference": {
+    "macos": {"topology": "dummynet-loopback-v1", "queue_limit_packets": 100, "mtu": "actual lo0 MTU recorded at runtime"},
+    "linux": {"topology": "namespaces-v1", "queue_limit_packets": 1000, "mtu": 1500},
+    "performance_results_are_not_cross_platform_equivalent": true
+  }
+}

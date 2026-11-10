@@ -3,7 +3,7 @@
 #include "kem.h"
 #include <errno.h>
 #include <string.h>
-#include <sys/random.h>
+#include "../../../native/compat/random.h"
 
 /* get_seeds consumes exactly two seed_t values. Supply OS entropy before
  * entering upstream, whose randombytes return value is intentionally ignored. */

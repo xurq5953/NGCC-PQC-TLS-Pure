@@ -1,6 +1,6 @@
 #include "os_random.h"
 #include <errno.h>
-#include <sys/random.h>
+#include "../../../native/compat/random.h"
 
 void ngcc_other_secure_zero(void *data, size_t length) {
     volatile unsigned char *p = data;

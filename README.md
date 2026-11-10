@@ -4,6 +4,8 @@
 
 [English](README.en.md) · [部署指南](docs/portable-deployment.md) · [金融业务设置](docs/financial-business/README.md) · [CPU 计量说明](docs/benchmark/tls-crypto-cpu-measurement.md)
 
+Apple M 芯片直接运行 macOS ARM64 的源码迁移入口与逐项测试清单见 [Apple Silicon 原生迁移](docs/apple-silicon/README.md)。该路径目前完成迁移与静态检查，Apple 硬件上的构建和运行验收仍待执行；下述 linux/amd64 运行包入口继续保留。
+
 ## 主要功能
 
 - **业务设置**：提供企业支付、清算数据交换、风控接口调用三类固定合成负载，可预览 JSON、查看精确字节数、保存及复用不可变数据集。

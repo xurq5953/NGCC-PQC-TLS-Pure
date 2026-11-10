@@ -1,11 +1,17 @@
-#!/usr/bin/env python3
 """Build the two NGCC reference adapters without CMake or network access."""
+
+import sys as _platform_sys
+from pathlib import Path as _PlatformPath
+
+_platform_sys.path.insert(0, str(_PlatformPath(__file__).resolve().parents[3]))
+#!/usr/bin/env python3
 import argparse
 import hashlib
 import json
 import os
 from pathlib import Path
-import subprocess
+
+from native import toolchain as subprocess
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]

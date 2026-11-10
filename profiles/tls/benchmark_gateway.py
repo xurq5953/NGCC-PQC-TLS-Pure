@@ -21,7 +21,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from native.core.process_control import stop_group
+from native.platform_support import IS_MACOS
 from tools.contracts.errors import ContractError
+from tools.transport import host
 from tools.transport.curl import _safe_environment
 
 from . import gateway as base
@@ -469,11 +471,15 @@ def activate_selected_profiles(profile_ids: set[str]) -> None:
                 raise ContractError("PROFILE_UNVERIFIED", "所选签名的 TLS 网关配置检查失败")
             status()
             ports = [int(port) for port in re.findall(rb"listen 127\.0\.0\.1:(\d+) ssl;", configuration)]
-            soft, hard = resource.prlimit(state["pid"], resource.RLIMIT_NOFILE)
-            required = max(soft, len(ports) + 256)
-            if required > hard:
-                raise ContractError("PROFILE_UNVERIFIED", "当前文件句柄上限不足以启用所选 TLS 组合")
-            resource.prlimit(state["pid"], resource.RLIMIT_NOFILE, (required, hard))
+            if IS_MACOS:
+                if len(ports) + 256 > record.get("nofile_limit", 0):
+                    raise ContractError("PROFILE_UNVERIFIED", "共享网关的文件句柄额度不足，请使用独立实验网关")
+            else:
+                soft, hard = resource.prlimit(state["pid"], resource.RLIMIT_NOFILE)
+                required = max(soft, len(ports) + 256)
+                if required > hard:
+                    raise ContractError("PROFILE_UNVERIFIED", "当前文件句柄上限不足以启用所选 TLS 组合")
+                resource.prlimit(state["pid"], resource.RLIMIT_NOFILE, (required, hard))
             store.write(RUNTIME / "nginx.conf", configuration)
             store.write_json(owner_path, {**record, "configuration_sha256": hashlib.sha256(configuration).hexdigest(), "ports": ports})
             os.kill(state["pid"], signal.SIGHUP)
@@ -501,7 +507,18 @@ def _socket_facts() -> dict:
 
 def _require_dead_gateway(identity: dict, ports: list[int]) -> None:
     pid = identity["pid"]
-    if Path(f"/proc/{pid}").exists():
+    if IS_MACOS:
+        if host.exists(pid):
+            raise ContractError("RECOVERY_REQUIRED", "Gateway PID, group or session remains live")
+        for candidate in host.pids():
+            try:
+                if os.getpgid(candidate) == pid or os.getsid(candidate) == pid:
+                    raise ContractError("RECOVERY_REQUIRED", "Gateway process group or session remains live")
+            except ProcessLookupError:
+                continue
+        host.require_no_listeners(RUNTIME / "receiver.sock", ports)
+        return
+    if host.exists(pid):
         raise ContractError("RECOVERY_REQUIRED", "Recorded gateway PID is present or reused; preserving its records")
     for entry in Path("/proc").iterdir():
         if not entry.name.isdecimal():
@@ -536,7 +553,7 @@ def recover_dead_owner() -> dict:
         pid = identity.get("pid")
         if type(pid) is not int or pid <= 1 or identity.get("pgid") != pid or identity.get("session") != pid or not str(identity.get("starttime", "")).isdecimal():
             raise ContractError("RECOVERY_REQUIRED", "Gateway owner identity is invalid")
-        if Path(f"/proc/{pid}").exists():
+        if host.exists(pid):
             return {"status": "unchanged"}  # status() must validate live/reused identities.
         if identity.get("exe") not in _shared_master_executables() or not identity.get("command", "").startswith("nginx: master process") or str(RUNTIME / "nginx.conf") not in identity["command"]:
             raise ContractError("RECOVERY_REQUIRED", "Dead gateway executable or configuration identity differs")
@@ -652,7 +669,7 @@ def start(*, relay_only: bool = False) -> dict:
     binary = ROOT / ".runtime/crypto/install/nginx/sbin/nginx" if relay_only else runtime_binary("nginx/sbin/nginx")
     soft_limit, hard_limit = resource.getrlimit(resource.RLIMIT_NOFILE)
     listener_limit = max(soft_limit, len(listeners) + 256)
-    if listener_limit > hard_limit:
+    if hard_limit != resource.RLIM_INFINITY and listener_limit > hard_limit:
         raise ContractError("PROFILE_UNVERIFIED", "当前文件句柄上限不足以启动已适配 TLS 组合")
 
     def configure_limits() -> None:
@@ -700,6 +717,7 @@ def start(*, relay_only: bool = False) -> dict:
                 "receiver_socket": _socket_facts(),
                 "ports": configured_ports,
                 "relay_only": relay_only,
+                "nofile_limit": listener_limit,
             },
         )
         _PROCESS = process
@@ -725,7 +743,7 @@ def status() -> dict:
         or str(RUNTIME / "nginx.conf") not in current["command"]
         or current["pgid"] != current["pid"]
         or current["session"] != current["pid"]
-        or Path(f"/proc/{owner['pid']}").stat().st_uid != os.getuid()
+        or host.info(owner["pid"])["uid"] != os.getuid()
         or hashlib.sha256(_store().read(RUNTIME / "nginx.conf")).hexdigest() != record["configuration_sha256"]
         or _socket_facts() != record.get("receiver_socket")
         or record.get("receiver_socket", {}).get("mode") != 0o600

@@ -11,7 +11,12 @@ fi
 tar -xJf "$archive" --strip-components=1 -C "$base/gmp-source"
 cd "$base/gmp-build"
 if [[ ! -f Makefile ]]; then
-    CFLAGS='-O2 -march=x86-64 -mno-avx -mno-avx2 -mno-aes -mno-pclmul -fno-tree-vectorize -fno-tree-slp-vectorize' "$base/gmp-source/configure" --disable-assembly --disable-shared --enable-static --with-pic --prefix="$base/gmp-install" > "$base/gmp-configure.log" 2>&1
+    flags='-O2 -march=x86-64 -mno-avx -mno-avx2 -mno-aes -mno-pclmul -fno-tree-vectorize -fno-tree-slp-vectorize'
+    if [[ $(uname -s) == Darwin ]]; then
+        [[ $(uname -m) == arm64 ]] || { echo 'Use a native ARM64 terminal, without Rosetta' >&2; exit 1; }
+        flags='-O2 -arch arm64 -fno-vectorize -fno-slp-vectorize'
+    fi
+    CFLAGS="$flags" "$base/gmp-source/configure" --disable-assembly --disable-shared --enable-static --with-pic --prefix="$base/gmp-install" > "$base/gmp-configure.log" 2>&1
 fi
 make -j4 > "$base/gmp-build.log" 2>&1
 make install > "$base/gmp-install.log" 2>&1

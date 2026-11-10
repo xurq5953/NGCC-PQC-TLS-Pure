@@ -1,17 +1,23 @@
 """Build isolated official C reference modules, then exercise the ABI in WSL."""
-
 from __future__ import annotations
+
+import sys as _platform_sys
+from pathlib import Path as _PlatformPath
+
+_platform_sys.path.insert(0, str(_PlatformPath(__file__).resolve().parents[2]))
 
 import hashlib
 import io
 import json
-import subprocess
 import sys
 import tarfile
 import zipfile
 from pathlib import Path
 
 from catalog import REGISTRY, ROOT, RUNTIME, SOURCES, declarations
+
+from native import toolchain as subprocess
+from native.platform_support import require_native_host
 
 HERE = Path(__file__).resolve().parent
 
@@ -163,7 +169,8 @@ def check(row: dict) -> None:
 
 def main() -> None:
     action = sys.argv[1] if len(sys.argv) > 1 else "build"
-    if not sys.platform.startswith("linux"):
+    require_native_host()
+    if sys.platform not in {"linux", "darwin"}:
         raise RuntimeError("C builds and tests must run in WSL")
     prepare()
     native = ROOT / ".runtime/crypto/install"

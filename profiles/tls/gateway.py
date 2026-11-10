@@ -23,17 +23,20 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from native.platform_support import IS_MACOS, LOCAL, data_root, environment_lock
+from tools.transport import host
+
 ROOT = Path(__file__).resolve().parents[2]
 _PROCESS: subprocess.Popen | None = None
 _PROJECT_ID = "75254d37-4d73-4381-a770-e906c23fa76c"
-_LOCK_PATH = ROOT / ".plan/environment.lock.json"
-_BINDING_PATH = ROOT / ".plan/repo_binding.local.json"
+_LOCK_PATH = environment_lock()
+_BINDING_PATH = LOCAL / "repo_binding.local.json" if IS_MACOS else ROOT / ".plan/repo_binding.local.json"
 _PROJECT_PATH = ROOT / ".plan/project.json"
 _P01_EVIDENCE_PATH = ROOT / ".plan/evidence/P01.json"
 _PROFILE_PATH = ROOT / "profiles/tls/profiles.json"
 _TEMPLATE_PATH = ROOT / "deploy/pqfin-tls/nginx.conf.template"
-_TLS_BASE = Path("/home/xurq/.local/state/ngcc-pqfin") / _PROJECT_ID / "tls-base"
-RUNTIME = Path("/home/xurq/.local/state/ngcc-pqfin") / _PROJECT_ID / "tls-payments"
+_TLS_BASE = data_root() / "tls-base"
+RUNTIME = data_root() / "tls-payments"
 _EXPECTED_P01_TLS_EVIDENCE_SHA256 = "a12c04b221f07096a280b3f1111f44120bfee969c581c96f8950dfd7136b5d97"
 _EXPECTED_CERTIFICATE_SHA256 = {
     "ca.pem": "cf3c8afaa5909397d8ecea62390944672ffadb5b75cb126e8183648f88602603",
@@ -91,13 +94,13 @@ def _environment() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     lock = _read_json(_LOCK_PATH)
     binding = _read_json(_BINDING_PATH)
     project = _read_json(_PROJECT_PATH)
-    if lock.get("status") != "FROZEN" or lock.get("runtime_kind") != "wsl":
+    if lock.get("status") != "FROZEN" or lock.get("runtime_kind") != ("macos-arm64" if IS_MACOS else "wsl"):
         raise RuntimeError("P01 environment lock is not frozen WSL")
     if project.get("project_id") != _PROJECT_ID or lock.get("project_id") != _PROJECT_ID:
         raise RuntimeError("P01 project identity mismatch")
     if binding.get("runtime_repo_root") != str(ROOT) or lock.get("runtime_repo_root") != str(ROOT):
         raise RuntimeError("P01 runtime repository binding mismatch")
-    expected_data = Path.home() / ".local/state/ngcc-pqfin" / _PROJECT_ID
+    expected_data = data_root()
     if Path(binding.get("runtime_data_root", "")) != expected_data:
         raise RuntimeError("P01 private runtime binding mismatch")
     if Path(lock.get("runtime_data_root", "")) != expected_data:
@@ -170,6 +173,12 @@ def _locked_binary(name: str, lock: dict[str, Any]) -> Path:
 
 
 def _frozen_artifact_hash(relative_path: str) -> str:
+    if IS_MACOS:
+        name = Path(relative_path).name
+        value = _read_json(_LOCK_PATH).get("local_certificates", {}).get(name)
+        if name not in {"ca.pem", "server.pem"} or not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
+            raise RuntimeError("Local macOS certificate provenance is unavailable")
+        return value
     evidence = _read_json(_P01_EVIDENCE_PATH)
     if evidence.get("status") != "PASS" or evidence.get("project_id") != _PROJECT_ID:
         raise RuntimeError("P01 TLS artifact evidence is not a matching PASS record")
@@ -493,6 +502,8 @@ def init() -> dict[str, Any]:
 
 
 def _process_info(pid: int) -> dict[str, Any]:
+    if IS_MACOS:
+        return host.gateway_info(pid)
     proc = Path("/proc") / str(pid)
     fields = (proc / "stat").read_text(encoding="ascii").rpartition(")")[2].split()
     return {
@@ -600,7 +611,7 @@ def stop() -> dict[str, Any]:
     os.killpg(process["pgid"], signal.SIGTERM)
     for _ in range(100):
         active = False
-        for proc in Path("/proc").iterdir():
+        for proc in (Path("/proc") / str(pid) for pid in host.pids()):
             if not proc.name.isdigit():
                 continue
             try:

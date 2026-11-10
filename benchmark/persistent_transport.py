@@ -7,13 +7,14 @@ import os
 import select
 import shlex
 import struct
-import subprocess
 import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
 
+from native import toolchain as subprocess
 from native.core.process_control import stop_group
+from native.platform_support import library_name, require_linkage
 from profiles.tls import benchmark_gateway as gateway
 from tools.contracts.boundary import normalize_control
 from tools.contracts.canonical_encoding import load_json
@@ -31,8 +32,8 @@ def client_binary(profile: dict, store: Store) -> Path:
     """Link libcurl.a and libssl from the exact registered curl prefix, in WSL."""
     curl, _, _ = gateway.client_material(profile["id"])
     prefix = curl.parent.parent
-    artifacts = [SOURCE, prefix / "lib/libcurl.a", prefix / "lib/libssl.so.3", prefix / "lib/libcrypto.so.3"]
-    if sys.platform != "linux" or any(not path.is_file() for path in artifacts):
+    artifacts = [SOURCE, prefix / "lib/libcurl.a", prefix / "lib/" / library_name("ssl", 3), prefix / "lib/" / library_name("crypto", 3)]
+    if sys.platform not in {"linux", "darwin"} or any(not path.is_file() for path in artifacts):
         raise ContractError("PROFILE_UNVERIFIED", "Persistent client requires the locked Linux libcurl/TLS prefix")
     checksum = hashlib.sha256(b"".join(hashlib.sha256(path.read_bytes()).digest() for path in artifacts)).hexdigest()
     root = store.path("clients", checksum)
@@ -67,9 +68,10 @@ def client_binary(profile: dict, store: Store) -> Path:
         if hashlib.sha256(binary.read_bytes()).hexdigest() != saved["binary_sha256"]:
             raise ContractError("CONTENT_CONFLICT", "Persistent client executable changed")
         linked = subprocess.run(["ldd", str(binary)], env=gateway.process_environment(profile["id"]), capture_output=True, text=True, timeout=10).stdout
-        for library in ("libssl.so.3", "libcrypto.so.3"):
-            if f"{library} => {prefix / 'lib' / library}" not in linked:
-                raise ContractError("PROFILE_UNVERIFIED", "Persistent client linked a different TLS library")
+        try:
+            require_linkage(linked, prefix, ("libssl.so.3", "libcrypto.so.3"))
+        except RuntimeError as error:
+            raise ContractError("PROFILE_UNVERIFIED", "Persistent client linked a different TLS library") from error
     return binary
 
 

@@ -12,7 +12,9 @@ import sys
 from pathlib import Path
 from uuid import uuid4
 
-PRIVATE_ROOT = Path("/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c")
+from native.platform_support import data_root
+
+PRIVATE_ROOT = data_root()
 INITIAL = PRIVATE_ROOT / "framework/project/migrations/app_system/0001_initial.py"
 INCREMENT = Path(__file__).parent / "migrations/0002_pqc_business.py"
 

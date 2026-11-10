@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 
 from native.core.process_control import stop_group
+from tools.transport import host
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("p07_bank_runtime", ROOT / "deploy/pqfin-tls/bank_runtime.py")
@@ -63,7 +64,7 @@ def start() -> dict:
         raise RuntimeError("P07 bank startup requires an explicit recovery audit")
     if bank.status()["status"] == "running":
         recorded = json.loads(bank.read(bank.APPLICATION / "process.json"))
-        cmd = Path("/proc", str(recorded["pid"]), "cmdline").read_bytes()
+        cmd = host.command_bytes(recorded["pid"])
         if b"worker.pqc.entrypoint:app" not in cmd:
             raise RuntimeError("Existing bank entrypoint is P05; stop it explicitly before P07 startup")
         return bank.status()
@@ -72,7 +73,7 @@ def start() -> dict:
     path = bank.APPLICATION / "process.json"
     if path.exists():
         old = json.loads(bank.read(path))
-        if Path("/proc", str(old["pid"])).exists():
+        if host.exists(old["pid"]):
             raise RuntimeError("Old bank PID is still present; refusing a new startup")
         if json.loads(bank.read(path)) != old:
             raise RuntimeError("Bank process identity changed during the stale check")

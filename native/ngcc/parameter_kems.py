@@ -6,10 +6,12 @@ import hashlib
 import json
 import os
 import re
-import subprocess
 import sys
 import zipfile
 from pathlib import Path
+
+from native import toolchain as subprocess
+from native.platform_support import require_native_host, target_definition
 
 from .registry import PILOT, ROOT, digest
 
@@ -175,6 +177,7 @@ def parameter_specs(base: dict, source: Path) -> list[dict]:
 def copy_glue(origin: Path, output: Path, replacements: dict[str, str] | None = None) -> Path:
     destination = output / origin.name
     content = origin.read_text()
+    content = re.sub(r'#include "[^"]*native/compat/random.h"', '#include "' + str(ROOT / 'native/compat/random.h') + '"', content)
     for key, value in (replacements or {}).items():
         content = content.replace(key, value)
     destination.write_text(content)
@@ -457,7 +460,7 @@ def build_pike(base: dict, spec: dict, source: Path, output: Path) -> list[str]:
         *FLAGS,
         "-shared",
         "-pthread",
-        "-DTARGET_AMD64",
+        "-D" + target_definition(),
         "-DRADIX_64",
         "-DTARGET_OS_UNIX",
         f"-DNGCC_PIKE_LEVEL={level}",
@@ -487,7 +490,8 @@ def build_pike(base: dict, spec: dict, source: Path, output: Path) -> list[str]:
 
 
 def build_all() -> None:
-    if sys.platform != "linux":
+    require_native_host()
+    if sys.platform not in {"linux", "darwin"}:
         raise RuntimeError("Compile and test C only in WSL/Linux")
     results = []
     selected = os.environ.get("NGCC_PARAMETER_FAMILY")

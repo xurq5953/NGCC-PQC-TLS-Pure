@@ -6,6 +6,7 @@ import json
 from contextlib import ExitStack
 
 from native.core.launcher import Execution, NativeRunner
+from native.platform_support import environment_lock, library_name
 from tools.contracts.errors import ContractError
 from tools.contracts.validate import validate
 
@@ -37,8 +38,8 @@ class NgccRunner(NativeRunner):
     def _verify_provenance(self) -> None:
         try:
             proof = json.loads((self.binary.parent / "provenance.json").read_text())
-            library = ROOT / ".runtime/crypto/install/lib/libcrypto.so.3"
-            lock = json.loads((ROOT / ".plan/environment.lock.json").read_text())
+            library = ROOT / ".runtime/crypto/install/lib/" / library_name("crypto", 3)
+            lock = json.loads(environment_lock().read_text())
             if (
                 proof["manifest"] != self.manifests[0]
                 or proof["sources"] != source_snapshot(self.row)

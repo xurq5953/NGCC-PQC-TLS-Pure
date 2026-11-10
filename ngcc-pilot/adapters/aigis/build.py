@@ -1,15 +1,22 @@
-#!/usr/bin/env python3
 """Build two spec-checked Aigis pilot adapters without changing official trees."""
+#!/usr/bin/env python3
 from __future__ import annotations
+
+import sys as _platform_sys
+from pathlib import Path as _PlatformPath
+
+_platform_sys.path.insert(0, str(_PlatformPath(__file__).resolve().parents[3]))
+
 
 import argparse
 import difflib
 import hashlib
 import json
 import os
-from pathlib import Path
 import shutil
-import subprocess
+from pathlib import Path
+
+from native import toolchain as subprocess
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]

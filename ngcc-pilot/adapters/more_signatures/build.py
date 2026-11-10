@@ -1,16 +1,22 @@
 """Compile exact official non-ICCS Reference sources and isolate primitive tests."""
-
 from __future__ import annotations
+
+import sys as _platform_sys
+from pathlib import Path as _PlatformPath
+
+_platform_sys.path.insert(0, str(_PlatformPath(__file__).resolve().parents[3]))
+
 
 import argparse
 import ctypes
 import json
-import subprocess
 import sys
 import zipfile
 from pathlib import Path
 
 from security_claims import apply_claim
+
+from native import toolchain as subprocess
 
 HERE = Path(__file__).resolve().parent
 PILOT = HERE.parents[1]

@@ -12,7 +12,6 @@ import re
 import shutil
 import signal
 import stat
-import subprocess
 import sys
 import tempfile
 import threading
@@ -20,6 +19,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
+from native import toolchain as subprocess
 from native.tls_reference import handshake
 from native.tls_reference.build import ROOT, RUNTIME, digest
 from profiles.tls.backends import reference
@@ -306,7 +306,7 @@ def kill_group(process: subprocess.Popen) -> None:
 
 
 def probe(ids: list[str] | None = None) -> dict:
-    if sys.platform != "linux":
+    if sys.platform not in {"linux", "darwin"}:
         raise RuntimeError("Run native EVP and TLS checks in WSL/Linux")
     os.umask(0o077)
     build_path = RUNTIME / "provider-build-report.json"
@@ -474,7 +474,7 @@ def main() -> None:
     parser.add_argument("--secure-report", action="store_true", help="Secure the existing probe's generated material directory without running native code")
     parser.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
-    if sys.platform != "linux":
+    if sys.platform not in {"linux", "darwin"}:
         raise RuntimeError("Run native EVP and TLS probes in WSL/Linux")
     if args.secure_report:
         report = json.loads((OUTPUT / "report.json").read_text(encoding="utf-8"))

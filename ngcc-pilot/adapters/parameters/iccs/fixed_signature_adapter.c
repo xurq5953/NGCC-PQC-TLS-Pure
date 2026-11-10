@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/random.h>
+#include "../../../../native/compat/random.h"
 
 #ifdef NGCC_ICCS_RNG
 #include "drng.h"

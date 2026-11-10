@@ -7,7 +7,6 @@ import hashlib
 import json
 import os
 import re
-import subprocess
 import sys
 import tarfile
 import tempfile
@@ -15,12 +14,14 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
+from native import toolchain as subprocess
+from native.platform_support import environment_lock, library_name, openssl_target, require_native_host
 from profiles.tls.backends.provider import ProviderRuntime
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNTIME = ROOT / ".runtime/tls-reference"
 PREFIX = RUNTIME / "install"
-FLAGS = ["linux-x86_64", "shared", "no-asm", "no-ml-kem", "no-ml-dsa", "no-slh-dsa", "no-tests", "no-docs"]
+FLAGS = [openssl_target(), "shared", "no-asm", "no-ml-kem", "no-ml-dsa", "no-slh-dsa", "no-tests", "no-docs"]
 MAX_CERTIFICATE_LIST_BYTES = 4 * 1024 * 1024
 
 
@@ -30,7 +31,7 @@ def digest(path: Path) -> str:
 
 def oqs_versions(backend: ProviderRuntime) -> dict[str, str]:
     """Attest both source-lock versions against the provider loaded by this TLS binary."""
-    dependencies = json.loads((ROOT / ".plan/environment.lock.json").read_bytes())["dependencies"]
+    dependencies = json.loads(environment_lock().read_bytes())["dependencies"]
     versions = {row["id"]: row["tag"] for row in dependencies if row["id"] in {"oqs-provider", "liboqs"}}
     output = subprocess.check_output([str(backend.prefix() / "bin/openssl"), "list", "-providers", "-verbose"], env=backend.environment(), text=True, timeout=15)
     found = re.search(r"build info:\s+OQS Provider v\.(\S+)[^\n]* based on liboqs v\.(\S+)", output)
@@ -42,7 +43,8 @@ def oqs_versions(backend: ProviderRuntime) -> dict[str, str]:
 @contextmanager
 def build_lock(runtime: Path) -> Iterator[None]:
     """Serialize installs into one prefix, while different TLS stacks build independently."""
-    if sys.platform != "linux":
+    require_native_host()
+    if sys.platform not in {"linux", "darwin"}:
         raise RuntimeError("Build TLS C code in WSL/Linux")
     import fcntl
 
@@ -101,7 +103,7 @@ def build() -> dict:
 
 
 def _build() -> dict:
-    lock = json.loads((ROOT / ".plan/environment.lock.json").read_text())
+    lock = json.loads(environment_lock().read_text())
     dependency = next(row for row in lock["dependencies"] if row["id"] == "openssl")
     RUNTIME.mkdir(parents=True, exist_ok=True)
     archive = RUNTIME / "openssl-source.tar"
@@ -140,7 +142,7 @@ def _build() -> dict:
         "prefix": str(PREFIX),
         "build_directory": str(build_dir),
         "provider_ready": False,
-        "artifacts": {str(path.relative_to(ROOT)): digest(path) for path in (PREFIX / "bin/openssl", PREFIX / "lib/libssl.so.3", PREFIX / "lib/libcrypto.so.3")},
+        "artifacts": {str(path.relative_to(ROOT)): digest(path) for path in (PREFIX / "bin/openssl", PREFIX / "lib/" / library_name("ssl", 3), PREFIX / "lib/" / library_name("crypto", 3))},
     }
     (RUNTIME / "build-report.json").write_text(json.dumps(report, indent=2) + "\n")
     return report

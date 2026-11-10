@@ -13,6 +13,7 @@ from uuid import uuid4
 
 from benchmark.crypto_cpu import FIELDS, HYBRID_FIELDS, connection_cpu
 from benchmark.stage_trace import build_trace
+from native.platform_support import loader_environment
 from profiles.tls import benchmark_gateway as gateway
 from profiles.tls import reference_materials
 
@@ -30,7 +31,7 @@ def probe(profile: dict) -> dict:
     prefix = gateway.runtime_binary("bin/openssl", backend).parent.parent
     build_trace(directory, prefix, hitls=False)
     environment = gateway.process_environment(profile["id"])
-    environment["LD_PRELOAD"] = str(directory / "stage-timing.so")
+    environment = loader_environment(environment, preload=directory / "stage-timing.so")
     cert, key = reference_materials.paths(profile["tls_authentication_id"], backend)
     ca = reference_materials.ca_file(profile["tls_authentication_id"], backend)
     with socket.socket() as listener:

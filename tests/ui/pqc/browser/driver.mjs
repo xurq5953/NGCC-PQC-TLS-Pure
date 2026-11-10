@@ -951,7 +951,7 @@ async function main() {
   assertGate(playwrightVersion === '1.59.1', 'fixed_playwright_1_59_1', playwrightVersion);
   outcome.playwright_version = playwrightVersion;
   credentials = await readCredentials();
-  const browser = await chromium.launch({ headless: true, args:['--no-proxy-server'], env: { ...process.env, LD_LIBRARY_PATH: browserLibraryPath, FONTCONFIG_FILE: process.env.PQFIN_P08_FONT_CONFIG } });
+  const browser = await chromium.launch({ headless: true, args:['--no-proxy-server'], env: process.platform === 'darwin' ? { ...process.env } : { ...process.env, LD_LIBRARY_PATH: browserLibraryPath, FONTCONFIG_FILE: process.env.PQFIN_P08_FONT_CONFIG } });
   ownedBrowser = browser;
   try {
     const context = await browser.newContext({ viewport: VIEWPORTS[0], locale: 'zh-CN' });

@@ -138,7 +138,7 @@ def main() -> None:
     parser.add_argument("--report", type=Path, default=OUTPUT / "report.json")
     parser.add_argument("--publish-only", action="store_true", help="Publish checked runtime evidence without running curl/Nginx")
     args = parser.parse_args()
-    if not args.publish_only and sys.platform != "linux":
+    if not args.publish_only and sys.platform not in {"linux", "darwin"}:
         raise RuntimeError("Run actual curl/Nginx application verification in WSL/Linux")
     handshakes = publish(args.report)
     summary = {"handshake_report": str(RUNTIME / "handshake-report.json"), "passed_tls": len(handshakes["results"]), "runtime_failures": len(handshakes["failures"])}

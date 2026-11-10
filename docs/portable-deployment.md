@@ -1,5 +1,7 @@
 # 部署与运行（Windows、Mac、Linux）
 
+需要在 Apple M 芯片上直接运行 macOS ARM64 时，使用单独的 [原生迁移与测试清单](apple-silicon/README.md)。该路径目前仅完成源码迁移和静态检查，需在目标 Mac 验收。本文继续描述现有 linux/amd64 运行包和虚拟机部署方式。
+
 本入口用于本地演示与实验。代码通过 GitHub 迁移，已经适配的公开 NGCC / TLS 二进制通过同一个 Release 的运行包迁移；数据库、账号密码、证书私钥、历史实验和 PID / socket 记录均不随包分发。
 
 ## 支持方式

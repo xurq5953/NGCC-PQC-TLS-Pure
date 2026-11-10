@@ -1,6 +1,6 @@
 #include <errno.h>
 #include <stdint.h>
-#include <sys/random.h>
+#include "../../../native/compat/random.h"
 #include "randombytes.h"
 
 /* Replaces the KAT's process-global deterministic generator. All failures are

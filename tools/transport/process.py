@@ -9,10 +9,19 @@ import time
 from pathlib import Path
 
 from native.core.process_control import _live_group
+from native.platform_support import IS_MACOS
 from tools.contracts.errors import ContractError
+
+from .host import info
 
 
 def identity(pid: int) -> dict | None:
+    if IS_MACOS:
+        try:
+            value = info(pid)
+            return {"pid": pid, "pgid": value["pgid"], "start_time": value["starttime"], "uid": value["uid"], "command_sha256": value["command_sha256"]}
+        except (OSError, ValueError):
+            return None
     root = Path("/proc") / str(pid)
     try:
         raw = (root / "stat").read_text()

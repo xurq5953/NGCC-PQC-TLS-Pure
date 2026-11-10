@@ -5,13 +5,14 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import subprocess
 import tarfile
 import tempfile
 from functools import partial
 from pathlib import Path
 
+from native import toolchain as subprocess
 from native.nist.catalog import declarations
+from native.platform_support import environment_lock, library_name, openssl_target
 from native.tls_tongsuo import build as tongsuo
 from profiles.tls.backends.provider import NATIVE_POLICY
 
@@ -54,7 +55,7 @@ def source_archive(backend_id: str, stage: Path) -> tuple[Path, str, str]:
     if backend_id == "tongsuo":
         with build_lock(tongsuo.RUNTIME):
             return tongsuo.source_archive(stage), tongsuo.COMMIT, tongsuo.TAG
-    lock = json.loads((ROOT / ".plan/environment.lock.json").read_text())
+    lock = json.loads(environment_lock().read_text())
     dependency = next(row for row in lock["dependencies"] if row["id"] == "openssl")
     archive = RUNTIME / "openssl-source.tar"
     if not archive.exists() or digest(archive) != dependency["source_archive_sha256"]:
@@ -88,7 +89,7 @@ def build_library(backend_id: str) -> dict:
             raise RuntimeError("Pinned certificate list limit changed")
         header.write_text(content.replace(original, f"#define SSL_MAX_CERT_LIST_DEFAULT ({MAX_CERTIFICATE_LIST_BYTES})"))
         add_slh_tls_schemes(source)
-        flags = ["linux-x86_64", "shared", "no-asm", "no-tests", "--prefix=" + str(prefix), "--openssldir=" + str(prefix / "ssl"), "--libdir=lib", "-Wl,-rpath," + str(prefix / "lib")]
+        flags = [openssl_target(), "shared", "no-asm", "no-tests", "--prefix=" + str(prefix), "--openssldir=" + str(prefix / "ssl"), "--libdir=lib", "-Wl,-rpath," + str(prefix / "lib")]
         execute(["perl", "Configure", *flags], "configure", source)
         execute(["make", "-j" + str(min(os.cpu_count() or 2, 12))], "compile", source)
         (runtime / "build-report.json").unlink(missing_ok=True)
@@ -105,7 +106,7 @@ def build_library(backend_id: str) -> dict:
             "built_in_pqc": True,
             "configure_flags": flags,
             "slh_tls_codepoints": "project-registry",
-            "artifacts": {str(path.relative_to(ROOT)): digest(path) for path in (binary, prefix / "lib/libssl.so.3", prefix / "lib/libcrypto.so.3")},
+            "artifacts": {str(path.relative_to(ROOT)): digest(path) for path in (binary, prefix / "lib/" / library_name("ssl", 3), prefix / "lib/" / library_name("crypto", 3))},
         }
         (runtime / "build-report.json").write_text(json.dumps(report, indent=2) + "\n")
         return report

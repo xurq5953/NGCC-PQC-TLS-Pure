@@ -14,7 +14,13 @@ import sys
 import time
 from pathlib import Path
 
+from native.platform_support import IS_MACOS, LOCAL, data_root, loader_environment, require_native_host
+from native.platform_support import ROOT as SOURCE_ROOT
+
 from .bundle import APP, DATA, HOME, PROJECT_ID
+
+if IS_MACOS:
+    APP, DATA, HOME = str(SOURCE_ROOT), str(data_root()), str(Path.home())
 
 ROOT = Path(APP)
 STATE = Path(DATA)
@@ -42,7 +48,9 @@ def read_private(path: Path) -> str:
 
 
 def initialize_files() -> None:
-    if sys.platform != "linux" or os.getuid() != 1000 or Path(__file__).resolve().parents[2] != ROOT:
+    if IS_MACOS:
+        require_native_host()
+    elif sys.platform != "linux" or os.getuid() != 1000 or Path(__file__).resolve().parents[2] != ROOT:
         raise RuntimeError("Run this entrypoint inside the linux/amd64 appliance as UID 1000")
     private_directory(STATE)
     private_directory(PRIVATE)
@@ -62,8 +70,10 @@ def initialize_files() -> None:
     private_directory(STATE / "tls-payments/runs")
     # This is an ABI compatibility binding for the bundled build, not a new
     # claim that the destination machine passed the historical WSL evidence.
-    binding = ROOT / ".plan/repo_binding.local.json"
+    binding = LOCAL / "repo_binding.local.json" if IS_MACOS else ROOT / ".plan/repo_binding.local.json"
     if not binding.exists():
+        if IS_MACOS:
+            raise RuntimeError("Run the native macOS prepare/build steps before initializing this instance")
         write_once(binding, json.dumps({"project_id": PROJECT_ID, "runtime_repo_root": APP, "runtime_data_root": DATA, "runtime_kind": "wsl", "wsl_distro": "Ubuntu-24.04"}) + "\n")
 
 
@@ -107,7 +117,7 @@ async def provision() -> None:
 
     database = PRIVATE / "app.sqlite3"
     marker = PRIVATE / "initialized.json"
-    source_manifest = json.loads((ROOT / "portable-manifest.json").read_text())
+    source_manifest = json.loads((LOCAL / "source-manifest.json" if IS_MACOS else ROOT / "portable-manifest.json").read_text())
     revision = source_manifest["source_sha256"]
     if marker.exists():
         saved = json.loads(read_private(marker))
@@ -207,7 +217,8 @@ def serve() -> None:
 
         store = Store()
         store.write_json(store.path("admission.json"), {"accepting": False})
-        subprocess.run(["/usr/local/libexec/ngcc-network-lab/enter", "prepare-runtime"], check=True)
+        if not IS_MACOS:
+            subprocess.run(["/usr/local/libexec/ngcc-network-lab/enter", "prepare-runtime"], check=True)
         from .qualify import ensure
 
         ensure()
@@ -231,7 +242,7 @@ def serve() -> None:
         web_config = PRIVATE / "web.conf"
         web_config.write_text(nginx_configuration())
         environment = os.environ.copy()
-        environment["LD_LIBRARY_PATH"] = str(ROOT / ".runtime/crypto/install/lib")
+        environment = loader_environment(environment, ROOT / ".runtime/crypto/install/lib")
         web = spawn([str(ROOT / ".runtime/crypto/install/nginx/sbin/nginx"), "-p", str(PRIVATE), "-c", str(web_config)], env=environment)
         wait_port(19528, web, 20)
         print("NGCC ready: http://127.0.0.1:19528 ; credentials: portable/login.json in the data volume", flush=True)

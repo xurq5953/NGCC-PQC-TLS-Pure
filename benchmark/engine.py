@@ -8,6 +8,7 @@ import time
 from collections.abc import Callable
 from uuid import uuid4
 
+from native.platform_support import IS_MACOS
 from tools.contracts.errors import ContractError
 
 from . import encoding, results
@@ -89,16 +90,16 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                 from profiles.tls import benchmark_gateway
                 from profiles.tls.backends import reference
 
-                from .network import NamespaceLease, capability
+                from .network import capability, create_lease
 
                 tls_started = time.monotonic_ns()
                 preparation("tls")
                 backend_id = config["draft"].get("tls_backend_id")
                 # The installed privileged helper pins its own allowed binaries.
-                network = capability(restore_runtime=True) if backend_id in (None, reference.BACKEND_ID) else {"available": False}
+                network = capability(restore_runtime=True) if IS_MACOS or backend_id in (None, reference.BACKEND_ID) else {"available": False}
                 native_prefix = backend_id in (None, reference.BACKEND_ID) and reference.prefix().parent.name == "tls-reference-native"
                 outdated_prefix = native_prefix and network["available"] and not network.get("tls_reference_native")
-                namespaced = not fixed and network["available"] and network.get("helper_version") == "network-lab-3" and not outdated_prefix
+                namespaced = not fixed and network["available"] and network.get("helper_version") in {"network-lab-3", "macos-dummynet-1"} and not outdated_prefix
                 if not namespaced and set(draft.network_profile_ids) != {"local"}:
                     if outdated_prefix:
                         raise ContractError("PROFILE_UNVERIFIED", "已安装的隔离网络助手尚未允许原生 NIST 前缀，请更新 network_lab 助手或选择本机网络")
@@ -111,12 +112,12 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
                 for auth in sorted({row["tls_authentication_id"] for row in rows if row.get("reference")}):
                     preparation("tls")
                     benchmark_gateway.prepare_selected_authentication(auth, draft.tls_backend_id)
-                experiment_gateway = NamespaceLease(group_id, store, namespaced=namespaced, cancelled=cancelled)
+                experiment_gateway = create_lease(group_id, store, namespaced=namespaced, cancelled=cancelled)
                 preparation_started = time.monotonic_ns()
                 experiment_gateway.start()
                 if namespaced:
                     experiment_gateway.apply("local")
-                environment = {"topology": "namespaces-v1" if namespaced else "loopback-v1", "network_preparation_ms": (time.monotonic_ns() - preparation_started) / 1e6}
+                environment = {"topology": experiment_gateway.topology, "network_preparation_ms": (time.monotonic_ns() - preparation_started) / 1e6}
                 store.write_json(root / "environment.json", environment)
                 current = catalog.options(progress=preparation, tls_only=True, draft=draft, profile_ids=selected, experiment_gateway=experiment_gateway)
                 environment["tls_preparation_ms"] = (time.monotonic_ns() - tls_started) / 1e6
@@ -147,10 +148,10 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
         if dataset_checksum(payloads, config["dataset"].get("workload_profile_id")) != config["dataset"]["dataset_digest"]:
             raise ContractError("CONTENT_CONFLICT", "Immutable group dataset changed")
         topologies = {case["network_profile"]["topology"] for case in config["cases"]}
-        if len(topologies) != 1 or not topologies <= {"loopback-v1", "namespaces-v1"}:
+        if len(topologies) != 1 or not topologies <= {"loopback-v1", "namespaces-v1", "dummynet-loopback-v1"}:
             raise ContractError("PROFILE_MISMATCH", "One registered topology is required for the complete group")
         if experiment_gateway is not None:
-            network_lease = experiment_gateway if experiment_gateway.namespaced else None
+            network_lease = experiment_gateway if experiment_gateway.shaped else None
         elif topologies == {"namespaces-v1"}:
             from .network import NamespaceLease
 

@@ -1,6 +1,10 @@
 """Adapt original ICCS Reference submissions without repairing algorithm implementations."""
-
 from __future__ import annotations
+
+import sys as _platform_sys
+from pathlib import Path as _PlatformPath
+
+_platform_sys.path.insert(0, str(_PlatformPath(__file__).resolve().parents[3]))
 
 import argparse
 import concurrent.futures
@@ -10,10 +14,12 @@ import json
 import platform
 import re
 import shlex
-import subprocess
 import sys
 import zipfile
 from pathlib import Path
+
+from native import toolchain as subprocess
+from native.platform_support import cmake_exports, require_native_host
 
 HERE = Path(__file__).resolve().parent
 PILOT = HERE.parents[1]
@@ -106,7 +112,7 @@ def extract(row: dict) -> Path:
             def windows(path: Path) -> str:
                 return subprocess.check_output(["wslpath", "-w", str(path)], text=True).strip()
 
-            extracted = execute(["/mnt/c/Program Files/7-Zip/7z.exe", "x", windows(nested), "-o" + windows(destination), "-y"], cwd=ROOT)
+            extracted = execute(["7zz", "x", str(nested), "-o" + str(destination), "-y"] if platform.system() == "Darwin" else ["/mnt/c/Program Files/7-Zip/7z.exe", "x", windows(nested), "-o" + windows(destination), "-y"], cwd=ROOT)
             save(HERE / "evidence/dove-extract.json", extracted)
             if extracted["exit_code"]:
                 raise RuntimeError("Nested official Reference RAR extraction failed")
@@ -393,7 +399,7 @@ add_library(adapter MODULE "{source}/SIG_AlgorithmInstance.c" "{source}/drng.c" 
 target_include_directories(adapter PRIVATE "{source}" "{source}/sqisigntriangle/include" "{source}/sqisigntriangle/src/nistapi/lvl1" "{PILOT}/include")
 target_compile_definitions(adapter PRIVATE {definition_text})
 target_link_libraries(adapter PRIVATE sqisign_lvl1_test_nistapi pthread)
-target_link_options(adapter PRIVATE "-Wl,-z,defs" "-Wl,--version-script={export}")
+{cmake_exports("adapter", export)}
 set_target_properties(adapter PROPERTIES PREFIX "")
 '''
     (project / "CMakeLists.txt").write_text(code)
@@ -517,7 +523,8 @@ def main() -> None:
                 outcomes.append(outcome)
                 save(PILOT / "reports/iccs-materials.json", {"results": outcomes})
         return
-    if platform.system() != "Linux" and args.action != "discover":
+    require_native_host()
+    if platform.system() not in {"Linux", "Darwin"} and args.action != "discover":
         raise RuntimeError("Compile and run C in WSL/Linux")
     if args.action == "discover":
         print("ICCS candidates:", len(discover()))

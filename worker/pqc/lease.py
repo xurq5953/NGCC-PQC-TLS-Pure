@@ -12,8 +12,10 @@ from typing import Any
 
 from app.business.pqc.orchestration import runtime_files as files
 from native.core.process_control import _live_group
+from native.platform_support import IS_MACOS
 from tools.contracts.canonical_encoding import load_json
 from tools.contracts.errors import ContractError
+from tools.transport import host
 from tools.transport.process import identity as identity
 from tools.transport.process import stop_previous_child as stop_previous_child
 
@@ -22,13 +24,13 @@ def process_workspace(event: dict) -> dict:
     proc = Path("/proc") / str(event["pid"])
     kind = event["kind"]
     if kind == "native":
-        workspace = (proc / "cwd").resolve(strict=True)
+        workspace = Path(host.info(event["pid"])["cwd"])
         from native.core.launcher import PRIVATE_ROOT
 
         if workspace.parent != PRIVATE_ROOT or not workspace.name.startswith("task-"):
             raise ContractError("RECOVERY_REQUIRED", "Native child workspace escaped the controlled task root")
     elif kind in {"curl", "openhitls"}:
-        argv = (proc / "cmdline").read_bytes().split(b"\0")
+        argv = host.command_bytes(event["pid"]).split(b"\0")
         workspace = Path(os.fsdecode(argv[argv.index(b"--output") + 1])).parent
         from profiles.tls.gateway import RUNTIME
 
@@ -115,14 +117,14 @@ def discover_prepared(saved: dict) -> None:
     """
     for prepared in saved.get("pending_launches", []):
         matches = []
-        for proc in Path("/proc").iterdir():
+        for proc in (Path("/proc") / str(pid) for pid in host.pids()):
             if not proc.name.isdecimal():
                 continue
             current = identity(int(proc.name))
             inherited_output = False
             if current is not None and current["uid"] == os.getuid():
                 try:
-                    for fd in (proc / "fd").iterdir():
+                    for fd in (() if IS_MACOS else (proc / "fd").iterdir()):
                         if Path(os.readlink(fd)).parent == Path(prepared["workspace"]["path"]):
                             inherited_output = True
                             break

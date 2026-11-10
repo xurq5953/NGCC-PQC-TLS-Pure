@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
-#include <sys/random.h>
+#include "../../../native/compat/random.h"
 #include "randombytes.h"
 #include "os_random.h"
 

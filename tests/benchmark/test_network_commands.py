@@ -17,6 +17,7 @@ from benchmark.store import Store
 from native.core.process_control import stop_group
 from profiles.tls import benchmark_gateway as gateway
 from tools.contracts.errors import ContractError
+from tools.transport import host
 from tools.transport.curl import _new_call_dir
 
 
@@ -126,8 +127,8 @@ class NetworkCommandTests(unittest.TestCase):
                 )
                 wait_client_ready(process, argv)
                 self.assertIsNone(process.poll(), "The launcher must still be the actual curl process")
-                self.assertEqual(Path(f"/proc/{process.pid}/exe").resolve(), binary.resolve())
-                self.assertEqual(Path(f"/proc/{process.pid}/cmdline").read_bytes(), b"\0".join(os.fsencode(arg) for arg in argv) + b"\0")
+                self.assertEqual(Path(host.info(process.pid)["exe"]).resolve(), binary.resolve())
+                self.assertEqual(host.command_bytes(process.pid), b"\0".join(os.fsencode(arg) for arg in argv) + b"\0")
                 output, _ = process.communicate(timeout=5)
                 self.assertEqual(process.returncode, 28, "The local TCP fixture intentionally never responds to TLS")
                 self.assertEqual(output, b'audit={"empty":"","line":"value"}\n')

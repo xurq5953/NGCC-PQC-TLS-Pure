@@ -9,8 +9,9 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from benchmark.crypto_cpu import FIELDS, HYBRID_FIELDS, read_cpu
-from benchmark.network import NamespaceLease, capability
+from benchmark.network import capability, create_lease
 from benchmark.store import Store
+from native.platform_support import loader_environment
 from profiles.tls import benchmark_gateway as gateway
 from profiles.tls import reference_materials
 from tools.transport.curl import _new_call_dir
@@ -23,7 +24,7 @@ def probe(profile: dict, network: str) -> dict:
     group_id = str(uuid4())
     root = store.group_path(group_id)
     store.write_json(root / "config.json", {"owner_id": "cpu-namespace-fixture", "draft": {"tls_backend_id": profile["tls_backend_id"]}, "cases": [{"tls_profile_id": profile["id"]}]})
-    lease = NamespaceLease(group_id, store)
+    lease = create_lease(group_id, store, namespaced=True)
     cert, key = reference_materials.paths(profile["tls_authentication_id"], profile["tls_backend_id"])
     ca = reference_materials.ca_file(profile["tls_authentication_id"], profile["tls_backend_id"])
     prefix = gateway.runtime_binary("bin/curl", profile["tls_backend_id"]).parent.parent
@@ -34,7 +35,7 @@ pid "{lease.root}/nginx.pid";
 error_log stderr info;
 events {{ worker_connections 128; }}
 http {{ access_log off; server {{
-listen 10.231.0.6:{profile["port"]} ssl;
+listen {lease.server_ip}:{profile["port"]} ssl;
 ssl_certificate "{cert}";
 ssl_certificate_key "{key}";
 ssl_protocols TLSv1.3;
@@ -75,14 +76,15 @@ location / {{ root "{lease.root}"; }}
             "--max-time",
             "30",
             "--resolve",
-            f"localhost:{profile['port']}:10.231.0.6",
+            f"localhost:{profile['port']}:{lease.server_ip}",
             "--output",
             str(call / "body.bin"),
             f"https://localhost:{profile['port']}/",
         ]
         store.write_json(call / "namespace-command.json", {"profile_id": profile["id"], "argv": args})
         packet = {"group_id": group_id, "case_id": str(uuid4()), "repeat_index": 1, "request_id": str(uuid4())}
-        process = subprocess.Popen(lease.curl_command(call.name, profile["id"]), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        environment = None if lease.namespaced else loader_environment(gateway.process_environment(profile["id"]), preload=lease.root / "stage-timing.so")
+        process = subprocess.Popen(lease.curl_command(call.name, profile["id"]), stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment)
         _, stderr = process.communicate(timeout=40)
         if process.returncode or (call / "body.bin").read_bytes() != b"cpu-namespace-fixture":
             raise RuntimeError("Namespace TLS request failed: " + stderr.decode(errors="replace")[-1000:])
@@ -90,7 +92,7 @@ location / {{ root "{lease.root}"; }}
         expected = {**HYBRID_FIELDS, **{k: v for k, v in FIELDS.items() if k.startswith("tls_")}} if profile.get("tls_mode") == "hybrid" else FIELDS
         assert trace["trace_status"] == "verified", trace
         assert all(trace[role].get(key) is not None for key, (role, _) in expected.items()), trace
-        return {"network": network, "topology": observation["topology"], "profile": profile["id"], "trace": trace, "qdisc_count": len(observation["qdiscs"])}
+        return {"network": network, "topology": observation["topology"], "profile": profile["id"], "trace": trace, "queue_count": len(observation.get("qdiscs", observation.get("pipe_ids", [])))}
     finally:
         if process is not None and process.poll() is None:
             process.kill()

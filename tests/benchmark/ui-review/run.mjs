@@ -13,9 +13,9 @@ const { createServer } = await load('vite');
 const { default: vue } = await load('@vitejs/plugin-vue');
 const { default: uno } = await load('unocss/vite');
 const { presetWind3 } = await load('unocss');
-const binding = JSON.parse(await readFile(path.join(root, '.plan/repo_binding.local.json'), 'utf8'));
+const binding = JSON.parse(await readFile(path.join(root, (process.platform === 'darwin' ? '.runtime/macos/repo_binding.local.json' : '.plan/repo_binding.local.json')), 'utf8'));
 const browserRoot = path.join(binding.runtime_data_root, 'framework/p08-stage');
-process.env.PLAYWRIGHT_BROWSERS_PATH ??= path.join(browserRoot, 'browsers');
+process.env.PLAYWRIGHT_BROWSERS_PATH ??= process.platform === 'darwin' ? path.join(root, '.runtime/macos/browsers') : path.join(browserRoot, 'browsers');
 const { chromium, expect } = require('@playwright/test');
 const pure = process.env.VITE_PQC_PAYMENT_ENABLED === 'false';
 const tlsOnly = process.env.PQC_UI_TLS_RESULTS_ONLY === '1';
@@ -56,7 +56,7 @@ try {
   await server.listen();
   const address = server.httpServer.address();
   const origin = `http://127.0.0.1:${address.port}`;
-  browser = await chromium.launch({ headless: true, args: ['--no-proxy-server'], env: {
+  browser = await chromium.launch({ headless: true, args: ['--no-proxy-server'], env: process.platform === 'darwin' ? { ...process.env } : {
     ...process.env, LD_LIBRARY_PATH: path.join(browserRoot, 'browser-libs/usr/lib/x86_64-linux-gnu'), FONTCONFIG_FILE: path.join(browserRoot, 'browser-fonts/fonts.conf')
   } });
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'zh-CN' });

@@ -5,6 +5,8 @@ import json
 import os
 from pathlib import Path
 
+from native.platform_support import loader_environment
+
 from .provider import BUILD_REPORTS, ROOT, verified_report
 
 BACKEND_ID = "openhitls"
@@ -21,7 +23,7 @@ def environment(base: dict[str, str] | None = None) -> dict[str, str]:
         if name.startswith(("OPENSSL_", "OQS_", "HITLS_", "LD_")):
             env.pop(name)
     env["LD_LIBRARY_PATH"] = str(prefix() / "lib")
-    return env
+    return loader_environment(env, prefix() / "lib")
 
 
 def validation() -> dict:

@@ -27,17 +27,17 @@ const reportPrefix =
   (ops ? 'ops' : morning ? 'morning-atlas' : iccs ? 'iccs' : aigis ? 'aigis' : 'reference');
 if (!/^[a-z0-9-]+$/.test(reportPrefix)) throw new Error('Invalid UI report prefix');
 const require = createRequire(new URL('../../web/package.json', import.meta.url));
-const binding = JSON.parse(await readFile(path.join(root, '.plan/repo_binding.local.json'), 'utf8'));
+const binding = JSON.parse(await readFile(path.join(root, (process.platform === 'darwin' ? '.runtime/macos/repo_binding.local.json' : '.plan/repo_binding.local.json')), 'utf8'));
 const actor = JSON.parse(
-  await readFile(path.join(binding.runtime_data_root, 'tls-payments/application-p10-main/actor.json'), 'utf8')
+  await readFile(path.join(binding.runtime_data_root, (process.platform === 'darwin' ? 'portable/login.json' : 'tls-payments/application-p10-main/actor.json')), 'utf8')
 );
 const stage = path.join(binding.runtime_data_root, 'framework/p08-stage');
-process.env.PLAYWRIGHT_BROWSERS_PATH ??= path.join(stage, 'browsers');
+process.env.PLAYWRIGHT_BROWSERS_PATH ??= process.platform === 'darwin' ? path.join(root, '.runtime/macos/browsers') : path.join(stage, 'browsers');
 const { chromium, expect } = require('@playwright/test');
 const browser = await chromium.launch({
   headless: true,
   args: ['--no-proxy-server'],
-  env: {
+  env: process.platform === 'darwin' ? { ...process.env } : {
     ...process.env,
     LD_LIBRARY_PATH: path.join(stage, 'browser-libs/usr/lib/x86_64-linux-gnu'),
     FONTCONFIG_FILE: path.join(stage, 'browser-fonts/fonts.conf')

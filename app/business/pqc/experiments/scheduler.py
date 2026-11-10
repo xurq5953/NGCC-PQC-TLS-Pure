@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-from pathlib import Path
 from uuid import UUID
 
 from tortoise.transactions import in_transaction
@@ -16,6 +15,7 @@ from app.business.pqc.orchestration import repository as runs
 from app.business.pqc.orchestration import runtime_files as files
 from app.business.pqc.orchestration.artifacts import assemble_result, publish_result
 from app.utils import get_db_conn
+from native.platform_support import environment_lock
 from tools.contracts.errors import ContractError
 from worker.pqc.lease import SingleWorkerLease
 
@@ -132,7 +132,7 @@ async def close_unstarted(lease: SingleWorkerLease, case: ExperimentCase, *, rea
                 state,
                 timings=timings,
                 curve=[],
-                environment_digest=hashlib.sha256((Path(__file__).resolve().parents[4] / ".plan/environment.lock.json").read_bytes()).hexdigest(),
+                environment_digest=hashlib.sha256(environment_lock().read_bytes()).hexdigest(),
                 build_ids=[],
                 error=ContractError(reason, "Run closed before execution; input files were not confirmed or used").as_dict(),
             )

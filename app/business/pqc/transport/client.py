@@ -23,6 +23,8 @@ from typing import Any, Literal, NoReturn
 from urllib.parse import urlsplit
 
 from native.core.process_control import stop_group, wait_process
+from native.platform_support import IS_MACOS, environment_lock
+from native.platform_support import data_root as native_data_root
 from profiles.tls import gateway
 from tools.contracts.canonical_encoding import decode_payload, encode_record, load_json
 from tools.contracts.errors import ContractError
@@ -300,14 +302,14 @@ def _runtime_root() -> Path:
         raise ContractError("KEY_REF_INVALID", "P05 runtime root must be owned mode 0700")
 
     project_root = gateway.ROOT
-    lock = _load_frozen_json(project_root / ".plan/environment.lock.json")
-    binding = _load_frozen_json(project_root / ".plan/repo_binding.local.json")
+    lock = _load_frozen_json(environment_lock())
+    binding = _load_frozen_json(gateway._BINDING_PATH)
     project = _load_frozen_json(project_root / ".plan/project.json")
     data_root = Path(lock.get("runtime_data_root", ""))
-    expected_data_root = Path.home() / ".local/state/ngcc-pqfin" / _PROJECT_ID
+    expected_data_root = native_data_root()
     if (
         lock.get("status") != "FROZEN"
-        or lock.get("runtime_kind") != "wsl"
+        or lock.get("runtime_kind") != ("macos-arm64" if IS_MACOS else "wsl")
         or lock.get("project_id") != _PROJECT_ID
         or project.get("project_id") != _PROJECT_ID
         or binding.get("runtime_repo_root") != str(project_root)
@@ -456,7 +458,7 @@ def _check_profile(profile_id: str) -> tuple[dict[str, Any], str, Path, Path, Pa
         raise ContractError("PROFILE_UNVERIFIED", "Registered TLS profile does not match the frozen transport policy")
 
     root = gateway.ROOT
-    lock = _load_frozen_json(root / ".plan/environment.lock.json")
+    lock = _load_frozen_json(environment_lock())
     binary_path = Path(lock.get("native_build", {}).get("curl", {}).get("path", ""))
     expected_binary = root / ".runtime/crypto/install/bin/curl"
     if binary_path != expected_binary:

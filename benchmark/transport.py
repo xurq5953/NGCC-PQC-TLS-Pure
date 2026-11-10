@@ -9,6 +9,7 @@ from collections.abc import Callable
 from typing import Any
 
 from native.core.process_control import stop_group, wait_process
+from native.platform_support import loader_environment
 from profiles.tls.backends import openhitls
 from profiles.tls.inspection import inspection
 from tools.contracts.boundary import normalize_control
@@ -77,7 +78,7 @@ def send_packet(
         for name in ("body.bin", "response.headers", "curl.stats", "curl.stderr"):
             _create_private_output(call_dir / name, call_dir)
         if client_kind == "openhitls":
-            if experiment_gateway is None or network_lease is not None:
+            if experiment_gateway is None or (network_lease is not None and network_lease.namespaced):
                 raise ContractError("PROFILE_UNVERIFIED", "openHiTLS 需要本机实验网关")
             from native.tls_hitls.transport import request_command
 
@@ -108,7 +109,7 @@ def send_packet(
                 "--tls13-ciphers",
                 profile.get("cipher", "TLS_AES_128_GCM_SHA256"),
                 "--resolve",
-                f"localhost:{profile['port']}:" + ("10.231.0.6" if network_lease is not None else "127.0.0.1"),
+                f"localhost:{profile['port']}:" + (network_lease.server_ip if network_lease is not None else "127.0.0.1"),
                 "--cacert",
                 str(ca),
                 "--noproxy",
@@ -146,8 +147,8 @@ def send_packet(
                 store.write_json(call_dir / "namespace-command.json", {"profile_id": profile["id"], "argv": argv})
             command = network_lease.curl_command(call_dir.name, profile["id"]) if network_lease is not None else argv
             env = gateway.process_environment(profile["id"])
-            if experiment_gateway is not None and network_lease is None and (experiment_gateway.root / "stage-timing.so").is_file():
-                env["LD_PRELOAD"] = str(experiment_gateway.root / "stage-timing.so")
+            if experiment_gateway is not None and (network_lease is None or not network_lease.namespaced) and (experiment_gateway.root / "stage-timing.so").is_file():
+                env = loader_environment(env, preload=experiment_gateway.root / "stage-timing.so")
             process = subprocess.Popen(command, cwd=gateway.ROOT, env=env, stdin=subprocess.DEVNULL, stdout=output, stderr=stderr, start_new_session=True, umask=0o077)
             try:
                 if network_lease is not None:

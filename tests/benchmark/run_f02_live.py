@@ -9,6 +9,7 @@ import urllib.error
 import urllib.request
 from uuid import uuid4
 
+from native.platform_support import IS_MACOS
 from profiles.tls.gateway import RUNTIME
 from tools.contracts.boundary import normalize_control
 
@@ -20,9 +21,14 @@ TERMINAL = {"completed", "completed_with_failures", "failed", "cancelled", "inte
 class Client:
     def __init__(self) -> None:
         self.token = ""
-        from worker.pqc.runtime import bank
+        if IS_MACOS:
+            from deploy.portable.runtime import PRIVATE, read_private
 
-        credentials = json.loads(bank.read(RUNTIME / "application-p10-main/actor.json"))
+            credentials = json.loads(read_private(PRIVATE / "login.json"))
+        else:
+            from worker.pqc.runtime import bank
+
+            credentials = json.loads(bank.read(RUNTIME / "application-p10-main/actor.json"))
         data = self.call("POST", "/api/v1/auth/login", {"userName": credentials["username"], "password": credentials["password"]})
         credentials.clear()
         self.token = data["token"]

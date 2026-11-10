@@ -1,11 +1,17 @@
 """Build SQIsign2D-push12's supplied ref target with a no-assembly GMP."""
 
+import sys as _platform_sys
+from pathlib import Path as _PlatformPath
+
+_platform_sys.path.insert(0, str(_PlatformPath(__file__).resolve().parents[3]))
 import ctypes
 import json
-import subprocess
 import sys
 
 from build import HERE, PILOT, extract, harness, write
+
+from native import toolchain as subprocess
+from native.platform_support import cmake_exports, target_definition
 
 
 def main() -> None:
@@ -45,12 +51,12 @@ project(NGCCSQISignAdapter C)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 add_subdirectory("{source}" upstream)
 add_library(adapter SHARED "{HERE / "adapter.c"}")
-set_target_properties(adapter PROPERTIES PREFIX "" OUTPUT_NAME "adapter")
+set_target_properties(adapter PROPERTIES PREFIX "" SUFFIX ".so" OUTPUT_NAME "adapter")
 target_include_directories(adapter PRIVATE "{PILOT / "include"}")
 target_compile_definitions(adapter PRIVATE NGCC_SQISIGN NGCC_GETTER={getter} NGCC_ALGORITHM="{family}"
-  NGCC_PARAMETER="lvl1" NGCC_IMPLEMENTATION="{implementation}" TARGET_AMD64 RADIX_64 TARGET_OS_UNIX)
+  NGCC_PARAMETER="lvl1" NGCC_IMPLEMENTATION="{implementation}" {target_definition()} RADIX_64 TARGET_OS_UNIX)
 target_link_libraries(adapter PRIVATE sqisign_lvl1)
-target_link_options(adapter PRIVATE "-Wl,-z,defs" "-Wl,--version-script={export}")
+{cmake_exports("adapter", export)}
 ''')
     configure = [
         "cmake",

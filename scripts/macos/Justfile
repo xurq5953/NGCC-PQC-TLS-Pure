@@ -1,0 +1,57 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+root := justfile_directory() / "../.."
+uv := env_var_or_default("UV", "uv")
+python := env_var_or_default("NGCC_PYTHON", "3.12")
+
+default:
+    @just --list
+
+# Read-only syntax audit; does not import app modules or execute tests.
+static:
+    cd "{{root}}" && "{{uv}}" run --no-sync --offline --python "{{python}}" python scripts/macos/static_check.py
+
+lint:
+    cd "{{root}}" && "{{uv}}" run --no-sync --offline --python "{{python}}" python -m ruff check native/platform_support.py native/toolchain.py native/macos.py tools/transport/host.py benchmark/macos_network.py scripts/macos/
+    cd "{{root}}" && "{{uv}}" run --no-sync --offline --python "{{python}}" python -m ruff format --check native/platform_support.py native/toolchain.py native/macos.py tools/transport/host.py benchmark/macos_network.py scripts/macos/
+
+# Development-host audit. Does not link or run C programs.
+c-syntax:
+    cd "{{root}}" && bash scripts/macos/c_syntax.sh
+
+typecheck:
+    cd "{{root}}" && "{{uv}}" run --no-sync --offline --python "{{python}}" python -m basedpyright --pythonplatform Darwin native/platform_support.py native/toolchain.py native/macos.py tools/transport/host.py benchmark/macos_network.py scripts/macos/
+
+format:
+    cd "{{root}}" && "{{uv}}" run --no-sync --offline --python "{{python}}" python -m ruff check --select I,F401 --fix native/platform_support.py native/toolchain.py native/macos.py tools/transport/host.py benchmark/macos_network.py scripts/macos/
+    cd "{{root}}" && "{{uv}}" run --no-sync --offline --python "{{python}}" python -m ruff format native/platform_support.py native/toolchain.py native/macos.py tools/transport/host.py benchmark/macos_network.py scripts/macos/
+
+# Print all target-machine build/test steps without executing them.
+plan:
+    cd "{{root}}" && "{{uv}}" run --no-project --python "{{python}}" python -m native.macos plan
+
+# Export every declared test and algorithm record, without executing any test.
+inventory:
+    cd "{{root}}" && "{{uv}}" run --no-sync --offline --python "{{python}}" python scripts/macos/export_test_inventory.py
+
+# Prepare an independent local source lock on the target Apple Silicon Mac.
+prepare:
+    cd "{{root}}" && "{{uv}}" run --python "{{python}}" python -m native.macos prepare
+
+# Build on the target Mac. Includes upstream adapter ABI self-checks.
+build:
+    cd "{{root}}" && "{{uv}}" run --python "{{python}}" python -m native.macos build
+
+# Run the test list only when explicitly invoked on the target Mac.
+verify:
+    cd "{{root}}" && "{{uv}}" run --python "{{python}}" python -m native.macos verify
+
+# Start the privileged network broker in this terminal; Ctrl+C cleans its rules.
+network:
+    cd "{{root}}" && "{{uv}}" run --python "{{python}}" python -m native.macos network
+
+# Prepare private settings; first serve creates only a fresh ORM schema.
+init:
+    cd "{{root}}" && "{{uv}}" run --python "{{python}}" python -m native.macos init
+
+serve:
+    cd "{{root}}" && "{{uv}}" run --python "{{python}}" python -m native.macos serve

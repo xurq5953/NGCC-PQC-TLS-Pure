@@ -138,15 +138,18 @@ def _options(
 
     if progress:
         progress("network")
-    network_capability = (
-        capability() if experiment_gateway is None else {"available": experiment_gateway.namespaced, "reason": None if experiment_gateway.namespaced else "NETWORK_HELPER_UPDATE_REQUIRED"}
-    )
+    network_capability = capability() if experiment_gateway is None else {
+        **getattr(experiment_gateway, "network_facts", {}),
+        "available": experiment_gateway.shaped,
+        "reason": None if experiment_gateway.shaped else "NETWORK_HELPER_UPDATE_REQUIRED",
+        "topology": experiment_gateway.topology,
+    }
     networks = [
         {
             **preset,
             "available": network_capability["available"] or preset["id"] == "local",
             "reason": None if network_capability["available"] else network_capability["reason"],
-            "topology": "namespaces-v1" if network_capability["available"] else "loopback-v1" if preset["id"] == "local" else None,
+            "topology": network_capability.get("topology", "namespaces-v1") if network_capability["available"] else "loopback-v1" if preset["id"] == "local" else None,
         }
         for preset in presets()
     ]

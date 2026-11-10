@@ -2,7 +2,7 @@
 #include <errno.h>
 #include <stdint.h>
 #include <string.h>
-#include <sys/random.h>
+#include "../../../native/compat/random.h"
 
 DRNG_ctx drng_algorithm;
 static _Thread_local int failed;

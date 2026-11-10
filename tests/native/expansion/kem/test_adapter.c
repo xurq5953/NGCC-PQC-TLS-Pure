@@ -20,7 +20,7 @@ static unsigned encaps_calls;
 static unsigned decaps_calls;
 static int fail_rand_bytes;
 
-int __real_RAND_bytes(unsigned char *buffer, int length);
+#include "../../../../native/compat/rand_interpose.h"
 
 int __wrap_RAND_bytes(unsigned char *buffer, int length) {
     if (fail_rand_bytes) {

@@ -5,10 +5,12 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import subprocess
+
+from native import toolchain as subprocess
+from native.platform_support import cache_root, data_root
 
 ROOT = Path(__file__).resolve().parents[2]
-CACHE = Path('/home/xurq/.cache/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c')
+CACHE = cache_root()
 
 
 def compile_sources():
@@ -41,7 +43,8 @@ def main():
         build = CACHE / suffix
         build.mkdir(mode=0o700, exist_ok=True)
         subprocess.run(['cmake', '-S', str(ROOT / 'native'), '-B', str(build), '-G', 'Ninja',
-                        '-DCMAKE_BUILD_TYPE=RelWithDebInfo', '-DPQFIN_SANITIZE=' + sanitize], check=True)
+                        '-DCMAKE_BUILD_TYPE=RelWithDebInfo', '-DPQFIN_SANITIZE=' + sanitize,
+                        '-DPQFIN_RUNTIME_ROOT=' + str(data_root() / 'native')], check=True)
         subprocess.run(['cmake', '--build', str(build), '--parallel', '2'], check=True)
         if compile_sources() != sources:
             raise RuntimeError('Native sources changed during the build; rerun after writes finish')

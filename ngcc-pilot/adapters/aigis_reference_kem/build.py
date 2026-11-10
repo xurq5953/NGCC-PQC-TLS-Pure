@@ -1,15 +1,21 @@
 """Build unmodified official Aigis-Enc+ I Reference C with SHA3 and OS entropy."""
-
 from __future__ import annotations
+
+import sys as _platform_sys
+from pathlib import Path as _PlatformPath
+
+_platform_sys.path.insert(0, str(_PlatformPath(__file__).resolve().parents[3]))
+
 
 import argparse
 import hashlib
 import json
 import os
 import shutil
-import subprocess
 import zipfile
 from pathlib import Path, PurePosixPath
+
+from native import toolchain as subprocess
 
 HERE = Path(__file__).resolve().parent
 PILOT = HERE.parents[1]

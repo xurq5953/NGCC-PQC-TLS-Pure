@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 import os
-import subprocess
 from pathlib import Path
 
+from native import toolchain as subprocess
+from native.platform_support import require_linkage
 from native.tls_reference.build import build_lock, digest
 
 from .socket_api import LIB, ROOT, RUNTIME
@@ -42,9 +43,7 @@ def build() -> dict:
         ]
         subprocess.run(command, check=True)
         linkage = subprocess.check_output(["ldd", str(path.with_suffix(".new"))], text=True, env={**os.environ, "LD_LIBRARY_PATH": str(LIB)})
-        for component in ("tls", "crypto", "pki", "bsl"):
-            if str(LIB / f"libhitls_{component}.so") not in linkage:
-                raise RuntimeError("Socket adapter loaded an unintended openHiTLS library")
+        require_linkage(linkage, prefix, tuple(f"libhitls_{component}.so" for component in ("tls", "crypto", "pki", "bsl")))
         path.with_suffix(".new").replace(path)
         artifacts = (path, source.with_name("transport.py"), source.with_name("socket_api.py"))
         report = {

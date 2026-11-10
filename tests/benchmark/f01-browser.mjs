@@ -8,14 +8,14 @@ import { normalizeControl } from '../../web/src/service/pqc/generated/boundary.t
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const require = createRequire(new URL('../../web/package.json', import.meta.url));
 const { chromium, expect } = require('@playwright/test');
-const binding = JSON.parse(await readFile(path.join(root, '.plan/repo_binding.local.json'), 'utf8'));
+const binding = JSON.parse(await readFile(path.join(root, (process.platform === 'darwin' ? '.runtime/macos/repo_binding.local.json' : '.plan/repo_binding.local.json')), 'utf8'));
 const dataRoot = binding.runtime_data_root;
-const actorPath = path.join(dataRoot, 'tls-payments/application-p10-main/actor.json');
+const actorPath = path.join(dataRoot, (process.platform === 'darwin' ? 'portable/login.json' : 'tls-payments/application-p10-main/actor.json'));
 const actor = JSON.parse(await readFile(actorPath, 'utf8'));
 const output = path.join(root, '.runtime/benchmark-f01');
 await mkdir(output, { recursive: true, mode: 0o700 });
 const browserStage = path.join(dataRoot, 'framework/p08-stage');
-const browser = await chromium.launch({ headless: true, args: ['--no-proxy-server'], env: { ...process.env, LD_LIBRARY_PATH: path.join(browserStage, 'browser-libs/usr/lib/x86_64-linux-gnu'), FONTCONFIG_FILE: path.join(browserStage, 'browser-fonts/fonts.conf') } });
+const browser = await chromium.launch({ headless: true, args: ['--no-proxy-server'], env: process.platform === 'darwin' ? { ...process.env } : { ...process.env, LD_LIBRARY_PATH: path.join(browserStage, 'browser-libs/usr/lib/x86_64-linux-gnu'), FONTCONFIG_FILE: path.join(browserStage, 'browser-fonts/fonts.conf') } });
 const observations = { created_datasets: 0, submitted_groups: 0, experiment_id: null, historical_group_opened: null, cases: [], layouts: [] };
 try {
   const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, locale: 'zh-CN', serviceWorkers: 'block' });

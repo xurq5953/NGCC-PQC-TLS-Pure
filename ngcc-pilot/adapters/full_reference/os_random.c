@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
-#include <sys/random.h>
+#include "../../../native/compat/random.h"
 
 static _Thread_local int failed;
 void ngcc_rng_reset(void) { failed = 0; }

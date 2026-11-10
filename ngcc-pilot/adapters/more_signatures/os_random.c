@@ -1,7 +1,7 @@
 #include <errno.h>
 #include <stdint.h>
 #include <stdlib.h>
-#include <sys/random.h>
+#include "../../../native/compat/random.h"
 
 void randombytes(uint8_t *out, size_t n) {
     while (n) {

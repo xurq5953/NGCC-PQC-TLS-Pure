@@ -6,7 +6,7 @@
 #include <limits.h>
 #include <stdlib.h>
 
-int __real_RAND_bytes(unsigned char *buffer, int length);
+#include "../../../native/compat/rand_interpose.h"
 
 int __wrap_RAND_bytes(unsigned char *buffer, int length)
 {

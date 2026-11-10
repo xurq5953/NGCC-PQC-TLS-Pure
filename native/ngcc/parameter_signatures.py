@@ -8,10 +8,12 @@ import hashlib
 import json
 import os
 import re
-import subprocess
 import sys
 import zipfile
 from pathlib import Path
+
+from native import toolchain as subprocess
+from native.platform_support import cmake_exports, require_native_host, target_definition
 
 from .parameters import reference_roots, slug
 from .registry import PILOT, ROOT, digest
@@ -279,18 +281,18 @@ def build_sqisign(base: dict, row: dict, output: Path, archive: zipfile.ZipFile)
     (output / "adapter.c").write_text((PILOT / "adapters/more_signatures/adapter.c").read_text())
     definitions = (
         f'target_compile_definitions(adapter PRIVATE NGCC_SQISIGN NGCC_GETTER={getter} NGCC_ALGORITHM="{base["family"]}" '
-        f'NGCC_PARAMETER="{row["parameter_set"]}" NGCC_IMPLEMENTATION="{implementation}" TARGET_AMD64 RADIX_64 TARGET_OS_UNIX)'
+        f'NGCC_PARAMETER="{row["parameter_set"]}" NGCC_IMPLEMENTATION="{implementation}" {target_definition()} RADIX_64 TARGET_OS_UNIX)'
     )
     cmake = f'''cmake_minimum_required(VERSION 3.16)
 project(NGCCSignatureParameter C)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 add_subdirectory("{source}" upstream)
 add_library(adapter SHARED "{output / "adapter.c"}")
-set_target_properties(adapter PROPERTIES PREFIX "" OUTPUT_NAME "adapter")
+set_target_properties(adapter PROPERTIES PREFIX "" SUFFIX ".so" OUTPUT_NAME "adapter")
 target_include_directories(adapter PRIVATE "{PILOT / "include"}")
 {definitions}
 target_link_libraries(adapter PRIVATE sqisign_{row["parameter_set"]})
-target_link_options(adapter PRIVATE "-Wl,-z,defs" "-Wl,--version-script={output / "exports.map"}")
+{cmake_exports("adapter", output / "exports.map")}
 '''
     (output / "CMakeLists.txt").write_text(cmake)
     commands = [
@@ -583,7 +585,8 @@ def main() -> None:
         rows = inspect()
         print(json.dumps({"parameters": len(rows), "families": len({row["family"] for row in rows})}))
         return
-    if sys.platform != "linux":
+    require_native_host()
+    if sys.platform not in {"linux", "darwin"}:
         raise RuntimeError("C code must be built and run in WSL/Linux")
     families = os.environ.get("NGCC_PARAMETER_FAMILIES", "").split(",")
     planned = []

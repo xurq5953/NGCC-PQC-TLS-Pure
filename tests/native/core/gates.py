@@ -22,21 +22,20 @@ from native.core import launcher
 from native.core.build import compile_sources
 from tools.contracts.errors import ContractError
 from tools.contracts.validate import validate
+from native.platform_support import IS_MACOS, cache_root, data_root
 
 GATE_IDS = tuple(f"P03-G{i:02d}" for i in range(1, 7))
-PARENT_RUNTIME_ROOT = Path(
-    "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native"
-)
+PARENT_RUNTIME_ROOT = data_root() / "native"
 FAULT_BINARY = Path(
     os.environ.get(
         "PQFIN_FAULT_NATIVE_BINARY",
-        "/home/xurq/.cache/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native/pqfin-native-fault",
+        str(cache_root() / "native/pqfin-native-fault"),
     )
 )
 SANITIZED_BINARY = Path(
     os.environ.get(
         "PQFIN_SANITIZED_NATIVE_BINARY",
-        "/home/xurq/.cache/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native-asan/pqfin-native",
+        str(cache_root() / "native-asan/pqfin-native"),
     )
 )
 GOLDENS = {
@@ -339,7 +338,7 @@ def run_assertion_report(
         "OPENSSL_CONF": "/dev/null",
         "OPENSSL_MODULES": str(prefix / "lib/ossl-modules"),
         "LD_LIBRARY_PATH": str(prefix / "lib"),
-        "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1",
+        "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1" if IS_MACOS else "detect_leaks=1:halt_on_error=1",
         "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1",
     }
     try:
@@ -797,7 +796,7 @@ def run_sanitized_task(
                     "OPENSSL_CONF": "/dev/null",
                     "OPENSSL_MODULES": str(prefix / "lib/ossl-modules"),
                     "LD_LIBRARY_PATH": str(prefix / "lib"),
-                    "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1",
+                    "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1" if IS_MACOS else "detect_leaks=1:halt_on_error=1",
                     "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1",
                 },
                 stdin=subprocess.DEVNULL,

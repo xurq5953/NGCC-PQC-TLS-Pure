@@ -1,14 +1,21 @@
 """Build non-ICCS signatures only, preserving official algorithm source bytes."""
 from __future__ import annotations
+
+import sys as _platform_sys
+from pathlib import Path as _PlatformPath
+
+_platform_sys.path.insert(0, str(_PlatformPath(__file__).resolve().parents[3]))
+
 import argparse
 import ctypes
 import hashlib
 import json
-from pathlib import Path
 import platform
-import subprocess
 import sys
 import zipfile
+from pathlib import Path
+
+from native import toolchain as subprocess
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]

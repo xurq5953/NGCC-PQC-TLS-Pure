@@ -1,15 +1,21 @@
 """Build QIMEN-PIKE's official reference SHAKE branch with an OS RNG bridge."""
-
 from __future__ import annotations
+
+import sys as _platform_sys
+from pathlib import Path as _PlatformPath
+
+_platform_sys.path.insert(0, str(_PlatformPath(__file__).resolve().parents[3]))
 
 import ctypes
 import json
-import subprocess
 import sys
 from pathlib import Path
 
 from build import write
 from extract_review import ROOTS, extract
+
+from native import toolchain as subprocess
+from native.platform_support import target_definition
 
 HERE = Path(__file__).resolve().parent
 PILOT = HERE.parents[1]
@@ -79,7 +85,7 @@ def main() -> None:
             "-fvisibility=hidden",
             "-shared",
             "-pthread",
-            "-DTARGET_AMD64",
+            "-D" + target_definition(),
             "-DRADIX_64",
             "-DTARGET_OS_UNIX",
             "-DNGCC_PIKE_LEVEL=1",

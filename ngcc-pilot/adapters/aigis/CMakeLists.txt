@@ -38,10 +38,9 @@ foreach(kind IN ITEMS sig enc)
     endif()
     target_include_directories(${target} PRIVATE "${NGCC_PILOT_ROOT}/include"
         "${CMAKE_CURRENT_SOURCE_DIR}" "${stage}")
-    target_compile_options(${target} PRIVATE -O3 -fomit-frame-pointer -march=native
-        -mno-avx512f -fPIC -fvisibility=hidden -Wall -Wextra)
-    target_link_options(${target} PRIVATE -Wl,--no-undefined
-        "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/exports_${kind}.map")
+    target_compile_options(${target} PRIVATE -O3 -fomit-frame-pointer ${NGCC_ARCH_FLAGS}
+        -fPIC -fvisibility=hidden -Wall -Wextra)
+    ngcc_exports(${target} "${CMAKE_CURRENT_SOURCE_DIR}/exports_${kind}.map")
     set_target_properties(${target} PROPERTIES C_VISIBILITY_PRESET hidden
         POSITION_INDEPENDENT_CODE ON
         LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/build"

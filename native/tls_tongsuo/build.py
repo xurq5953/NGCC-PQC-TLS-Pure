@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import json
 import os
-import subprocess
 import tarfile
 import tempfile
 from functools import partial
 from pathlib import Path
 
+from native import toolchain as subprocess
 from native.ngcc.registry import ROOT, digest
+from native.platform_support import library_name, openssl_target
 from native.tls_reference.build import MAX_CERTIFICATE_LIST_BYTES, build_lock
 from native.tls_reference.build import run as build_command
 
@@ -20,7 +21,7 @@ UPSTREAM = "https://github.com/Tongsuo-Project/Tongsuo.git"
 TAG = "8.5.0"
 COMMIT = "80cfbe3eb194a4d30da90742273c305ad4d096be"
 ARCHIVE_SHA256 = "b607cfb9b56b33ff8eea4da6152820aab2bd6de25f2f4cf84394f5cfd212ee41"
-FLAGS = ["linux-x86_64", "shared", "no-asm", "no-ml-kem", "no-ml-dsa", "no-slh-dsa", "no-tests"]
+FLAGS = [openssl_target(), "shared", "no-asm", "no-ml-kem", "no-ml-dsa", "no-slh-dsa", "no-tests"]
 run = partial(build_command, runtime=RUNTIME)
 
 
@@ -86,7 +87,7 @@ def _build(stage: Path) -> dict:
         "configure_flags": flags,
         "max_certificate_list_bytes": MAX_CERTIFICATE_LIST_BYTES,
         "pqc_implementation_policy": "official-reference-c-only",
-        "artifacts": {str(path.relative_to(ROOT)): digest(path) for path in (binary, PREFIX / "lib/libssl.so.3", PREFIX / "lib/libcrypto.so.3")},
+        "artifacts": {str(path.relative_to(ROOT)): digest(path) for path in (binary, PREFIX / "lib/" / library_name("ssl", 3), PREFIX / "lib/" / library_name("crypto", 3))},
     }
     (RUNTIME / "build-report.json").write_text(json.dumps(report, indent=2) + "\n")
     return report

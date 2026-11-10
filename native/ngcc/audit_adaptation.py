@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import ctypes
 import json
-import subprocess
 import sys
+
+from native import toolchain as subprocess
 
 from .registry import PILOT, algorithms, digest
 

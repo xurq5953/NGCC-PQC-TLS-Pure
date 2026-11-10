@@ -5,15 +5,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import subprocess
 import tarfile
 import tempfile
 from functools import partial
 from pathlib import Path
 
+from native import toolchain as subprocess
 from native.ngcc import registry
 from native.ngcc.modules import module_spec, reference_modules
 from native.nist import catalog as nist
+from native.platform_support import IS_MACOS
 from native.tls_reference.build import build_lock, digest, run
 
 ROOT = registry.ROOT
@@ -67,13 +68,15 @@ def library(stage: Path, src: Path) -> dict:
         "-DHITLS_BSL_OBJ_CUSTOM=ON",
         "-DCMAKE_INSTALL_PREFIX=" + str(PREFIX),
     ]
+    if IS_MACOS:
+        flags += ["-DCMAKE_TOOLCHAIN_FILE=" + str(src / "cmake/toolchain/arm64-darwin-apple-clang.cmake"), "-DHITLS_BSL_SAL_DARWIN=ON", "-DHITLS_BSL_SAL_LINUX=OFF"]
     build = stage / "build"
     execute(["cmake", "-S", str(src), "-B", str(build), "-G", "Ninja", *flags], "configure", stage)
     execute(["cmake", "--build", str(build), "-j", str(min(16, os.cpu_count() or 2))], "compile", stage)
     (RUNTIME / REPORT).unlink(missing_ok=True)
     # The upstream CLI installer computes hitls.hmac using paths relative to its cwd.
     execute(["cmake", "--install", str(build)], "install", build)
-    paths = [PREFIX / "bin/hitls", *(PREFIX / "lib").glob("libhitls*.so")]
+    paths = [PREFIX / "bin/hitls", *(PREFIX / "lib").glob("libhitls*.dylib" if IS_MACOS else "libhitls*.so")]
     return {
         "backend_id": "openhitls",
         "backend_version": VERSION,

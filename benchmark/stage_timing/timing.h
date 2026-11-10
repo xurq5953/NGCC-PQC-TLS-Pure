@@ -10,6 +10,15 @@
 #include <time.h>
 #include <unistd.h>
 
+#ifdef __APPLE__
+#include <mach-o/dyld-interposing.h>
+#define NGCC_WRAP(name) ngcc_##name
+#define NGCC_INTERPOSE(name) DYLD_INTERPOSE(ngcc_##name, name)
+#else
+#define NGCC_WRAP(name) name
+#define NGCC_INTERPOSE(name)
+#endif
+
 enum operation { KEYGEN, SIGN, VERIFY, ENCAPS, DECAPS, DERIVE, OP_COUNT };
 typedef struct {
     uint64_t ns[OP_COUNT];

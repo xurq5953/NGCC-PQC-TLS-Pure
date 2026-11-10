@@ -1,7 +1,7 @@
 #include <errno.h>
 #include <stdint.h>
 #include <stdlib.h>
-#include <sys/random.h>
+#include "../compat/random.h"
 
 /* The algorithm packages' deterministic KAT RNGs are never linked. */
 #ifdef NIST_SLHDSA

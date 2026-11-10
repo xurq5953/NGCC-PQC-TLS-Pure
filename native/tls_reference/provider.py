@@ -8,7 +8,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tarfile
 import tempfile
@@ -17,10 +16,12 @@ from pathlib import Path
 
 import yaml
 
+from native import toolchain as subprocess
 from native.ngcc import build as bridge
 from native.ngcc import registry as ngcc
 from native.ngcc.modules import reference_modules
 from native.nist import catalog as nist
+from native.platform_support import environment_lock, library_name, provider_filename, require_linkage
 from profiles.tls.backends.provider import ProviderRuntime
 
 from .build import ROOT, RUNTIME, build_lock, digest, oqs_versions, patch_provider
@@ -28,7 +29,7 @@ from .nist_runtime import NATIVE_FAMILIES, NATIVE_POLICY, native_algorithm
 
 
 def export_dependency(name: str, stage: Path, runtime: Path = RUNTIME) -> Path:
-    lock = json.loads((ROOT / ".plan/environment.lock.json").read_text())
+    lock = json.loads(environment_lock().read_text())
     dependency = next(row for row in lock["dependencies"] if row["id"] == name)
     archive = runtime / (name + "-source.tar")
     if not archive.is_file() or digest(archive) != dependency["source_archive_sha256"]:
@@ -258,16 +259,14 @@ def _build(nist_only: bool, runtime: Path, backend_id: str, stage: Path) -> dict
     run(["cmake", "--build", str(stage / "build/provider"), "-j4"], "provider-build")
     modules = prefix / "lib/ossl-modules"
     modules.mkdir(parents=True, exist_ok=True)
-    provider_so = stage / "build/provider/lib/oqsprovider.so"
+    provider_so = stage / "build/provider/lib" / provider_filename()
     linkage = subprocess.check_output(["ldd", str(provider_so)], text=True, env={"PATH": os.defpath, "LD_LIBRARY_PATH": str(prefix / "lib")})
-    for library in ("liboqs.so", "libcrypto.so.3"):
-        if f"=> {prefix}/lib/{library}" not in linkage:
-            raise RuntimeError(f"{backend_id} provider does not use its own {library}")
+    require_linkage(linkage, prefix, ("liboqs.so", "libcrypto.so.3"))
     # Replacing the inode allows an existing provider mapping to remain readable.
-    temporary_module = modules / "oqsprovider.so.tmp"
+    temporary_module = modules / (provider_filename() + ".tmp")
     try:
         shutil.copy2(provider_so, temporary_module)
-        temporary_module.replace(modules / "oqsprovider.so")
+        temporary_module.replace(modules / provider_filename())
     finally:
         temporary_module.unlink(missing_ok=True)
     conf = prefix / "ssl/oqs-provider.cnf"
@@ -275,9 +274,9 @@ def _build(nist_only: bool, runtime: Path, backend_id: str, stage: Path) -> dict
     conf.write_text(
         "openssl_conf = openssl_init\n[openssl_init]\nproviders = providers\n[providers]\n"
         "default = default_section\noqsprovider = oqs_section\n[default_section]\nactivate = 1\n"
-        "[oqs_section]\nactivate = 1\nmodule = " + str(modules / "oqsprovider.so") + "\n"
+        "[oqs_section]\nactivate = 1\nmodule = " + str(modules / provider_filename()) + "\n"
     )
-    paths = [conf, modules / "oqsprovider.so", prefix / "lib/liboqs.so", *[Path(row["module"]) for row in rows]]
+    paths = [conf, modules / provider_filename(), prefix / "lib/" / library_name("oqs"), *[Path(row["module"]) for row in rows]]
     implementations = [{**row, "implementation_source": "shared-module", "implementation_version": row.get("source_commit") or "archive " + row["archive_sha256"][:12]} for row in rows] + native
     report = {
         "schema": "tls-reference-provider-1",

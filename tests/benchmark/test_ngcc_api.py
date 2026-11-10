@@ -90,7 +90,7 @@ class NgccApiTests(unittest.TestCase):
 
             with (
                 patch("benchmark.network.capability", return_value={"available": False}) as capability,
-                patch("benchmark.network.NamespaceLease") as gateway_class,
+                patch("benchmark.network.create_lease") as gateway_class,
                 patch("benchmark.catalog.options", return_value={}) as options,
                 patch("benchmark.catalog.expand", return_value=ready),
                 patch("profiles.tls.benchmark_gateway.registry", return_value=[profile]),
@@ -98,6 +98,8 @@ class NgccApiTests(unittest.TestCase):
                 patch("benchmark.transport.send_packet", side_effect=send),
             ):
                 gateway_class.return_value.namespaced = False
+                gateway_class.return_value.shaped = False
+                gateway_class.return_value.topology = "loopback-v1"
                 summary = execute_group(group_id, lambda: False, store=store, managed_gateway=True)
 
             self.assertEqual(summary["confirmed_count"], 100)

@@ -5,9 +5,11 @@ from __future__ import annotations
 import json
 import platform
 import re
-import subprocess
 import zipfile
 from pathlib import Path
+
+from native import toolchain as subprocess
+from native.platform_support import environment_lock, library_name, require_native_host
 
 from .registry import PILOT, ROOT, RUNTIME, algorithms, digest
 
@@ -63,6 +65,7 @@ def source_snapshot(row: dict) -> dict[str, str]:
     """Bind the same source archive, module, glue and headers used by TLS."""
     paths = [ROOT / "native/core" / name for name in CORE_SOURCES]
     paths.extend((ROOT / "native/core/include").glob("*.h"))
+    paths.extend((ROOT / "native/compat").glob("*.h"))
     paths += [
         ROOT / "native/core/files.h",
         ROOT / "native/ngcc/native_adapter.c",
@@ -81,6 +84,9 @@ def source_snapshot(row: dict) -> dict[str, str]:
 
 
 def verify_module(row: dict) -> None:
+    from native.platform_support import assert_native_binary
+
+    assert_native_binary(PILOT / row["module"])
     if digest(PILOT / row["archive"]) != row["archive_sha256"] or digest(PILOT / row["module"]) != row["module_sha256"]:
         raise RuntimeError("NGCC source archive or module differs from the reviewed registry")
     reference = PILOT / row["upstream_root"]
@@ -98,14 +104,15 @@ def verify_module(row: dict) -> None:
 
 
 def build() -> dict:
-    if platform.system() != "Linux":
+    require_native_host()
+    if platform.system() not in {"Linux", "Darwin"}:
         raise RuntimeError("NGCC native C runners must be built in WSL/Linux")
     from native.core.launcher import PRIVATE_ROOT
     from tools.contracts.validate import validate
 
     prefix = ROOT / ".runtime/crypto/install"
-    library = prefix / "lib/libcrypto.so.3"
-    lock = json.loads((ROOT / ".plan/environment.lock.json").read_text())
+    library = prefix / "lib/" / library_name("crypto", 3)
+    lock = json.loads(environment_lock().read_text())
     if digest(library) != lock["native_artifact_sha256"].get(str(library)):
         raise RuntimeError("The existing frozen libcrypto changed")
     built = []

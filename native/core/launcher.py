@@ -12,14 +12,15 @@ from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 
+from native.core.process_control import execution_callbacks, wait_process
+from native.platform_support import assert_native_binary, cache_root, data_root, environment_lock, library_name
 from tools.contracts.canonical_encoding import load_json as strict_json_loads
 from tools.contracts.errors import ContractError
 from tools.contracts.validate import validate
-from native.core.process_control import execution_callbacks, wait_process
 
 REPO = Path(__file__).resolve().parents[2]
-PRIVATE_ROOT = Path('/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native')
-BUILD_ROOT = Path('/home/xurq/.cache/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native')
+PRIVATE_ROOT = data_root() / 'native'
+BUILD_ROOT = cache_root() / 'native'
 BINARY = BUILD_ROOT / 'pqfin-native'
 REGISTRATIONS = REPO / 'native/baseline/registrations.json'
 
@@ -42,7 +43,7 @@ def _write(path: Path, data: bytes) -> None:
 
 
 def _remove_task_workspace(workspace: Path) -> None:
-    frozen = Path('/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/native')
+    frozen = PRIVATE_ROOT
     if (workspace.resolve() != workspace or workspace.is_symlink() or not workspace.is_relative_to(frozen)
             or not workspace.name.startswith('task-') or len(workspace.name) != 37
             or any(char not in '0123456789abcdef' for char in workspace.name[5:])
@@ -101,13 +102,17 @@ class NativeRunner:
             validate('algorithm_manifest', manifest)
         if not self.binary.is_file() or self.binary.is_symlink():
             raise ContractError('NATIVE_UNAVAILABLE', 'Registered native binary has not been built')
+        try:
+            assert_native_binary(self.binary)
+        except RuntimeError as error:
+            raise ContractError('NATIVE_UNAVAILABLE', str(error)) from error
         self.binary_sha256 = hashlib.sha256(self.binary.read_bytes()).hexdigest()
         from .build import compile_sources
         provenance = strict_json_loads((BUILD_ROOT / 'build-provenance.json').read_bytes())
         if provenance['sources'] != compile_sources() or provenance['binaries'].get(self.binary.name) != self.binary_sha256:
             raise ContractError('SOURCE_UNVERIFIED', 'Native binary is not bound to the current compile sources')
-        lock = strict_json_loads((REPO / '.plan/environment.lock.json').read_bytes())
-        for name in ('libcrypto.so.3', 'liboqs.so'):
+        lock = strict_json_loads(environment_lock().read_bytes())
+        for name in (library_name("crypto", 3), library_name("oqs")):
             path = REPO / '.runtime/crypto/install/lib' / name
             if hashlib.sha256(path.read_bytes()).hexdigest() != lock['native_artifact_sha256'][str(path)]:
                 raise ContractError('SOURCE_UNVERIFIED', 'Linked native dependency differs from the frozen P01 library')
@@ -278,8 +283,8 @@ class RegistryRunner:
     """One upper-layer API for exact triples across closed native groups."""
     def __init__(self):
         self.runners = [NativeRunner(group) for group in ('baseline', 'aigis', 'kem')]
-        from native.ngcc.runner import NgccRunner, registrations
         from native.ngcc.build_native import binary_path
+        from native.ngcc.runner import NgccRunner, registrations
         self.runners.extend(NgccRunner(row) for row, _ in registrations() if binary_path(row).is_file())
         self.manifests = [manifest for runner in self.runners for manifest in runner.manifests]
         self._capabilities = [cap for runner in self.runners for cap in runner._capabilities]

@@ -7,16 +7,16 @@ import { normalizeControl } from '../../web/src/service/pqc/generated/boundary.t
 import { stageNetworkLabel } from '../../web/src/service/pqc/stage-analysis.ts';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const require = createRequire(path.join(root, 'web/package.json'));
-const binding = JSON.parse(await readFile(path.join(root, '.plan/repo_binding.local.json'), 'utf8'));
+const binding = JSON.parse(await readFile(path.join(root, (process.platform === 'darwin' ? '.runtime/macos/repo_binding.local.json' : '.plan/repo_binding.local.json')), 'utf8'));
 const stage = path.join(binding.runtime_data_root, 'framework/p08-stage');
-process.env.PLAYWRIGHT_BROWSERS_PATH ??= path.join(stage, 'browsers');
+process.env.PLAYWRIGHT_BROWSERS_PATH ??= process.platform === 'darwin' ? path.join(root, '.runtime/macos/browsers') : path.join(stage, 'browsers');
 const { chromium, expect } = require('@playwright/test');
 const live = JSON.parse(await readFile(path.join(root, '.runtime/results-cpu-live.json'), 'utf8'));
 if (!live.passed && process.env.PQC_CPU_ALLOW_PARTIAL !== '1') throw new Error('Real API CPU validation must finish first');
-const actor = JSON.parse(await readFile(path.join(binding.runtime_data_root, 'tls-payments/application-p10-main/actor.json'), 'utf8'));
+const actor = JSON.parse(await readFile(path.join(binding.runtime_data_root, (process.platform === 'darwin' ? 'portable/login.json' : 'tls-payments/application-p10-main/actor.json')), 'utf8'));
 const output = path.join(root, process.env.PQC_CPU_BROWSER_OUTPUT ?? '.runtime/results-cpu-live-browser');
 await mkdir(output, { recursive: true });
-const browser = await chromium.launch({ headless: true, args: ['--no-proxy-server'], env: { ...process.env, LD_LIBRARY_PATH: path.join(stage, 'browser-libs/usr/lib/x86_64-linux-gnu'), FONTCONFIG_FILE: path.join(stage, 'browser-fonts/fonts.conf') } });
+const browser = await chromium.launch({ headless: true, args: ['--no-proxy-server'], env: process.platform === 'darwin' ? { ...process.env } : { ...process.env, LD_LIBRARY_PATH: path.join(stage, 'browser-libs/usr/lib/x86_64-linux-gnu'), FONTCONFIG_FILE: path.join(stage, 'browser-fonts/fonts.conf') } });
 const errors = [];
 const verified = [];
 async function hoverStageTooltip(page, chart) {

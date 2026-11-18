@@ -9,7 +9,7 @@ import time
 import urllib.request
 from uuid import uuid4
 
-from .runtime import PRIVATE, read_private
+from .runtime import PRIVATE, WEB_PORT, read_private
 
 
 def run(*, reuse_only: bool = False) -> dict:
@@ -21,7 +21,7 @@ def run(*, reuse_only: bool = False) -> dict:
         headers = {"Content-Type": "application/json"}
         if token:
             headers["Authorization"] = "Bearer " + token
-        with opener.open(urllib.request.Request("http://127.0.0.1:19528" + path, data=data, headers=headers), timeout=60) as response:
+        with opener.open(urllib.request.Request(f"http://127.0.0.1:{WEB_PORT}" + path, data=data, headers=headers), timeout=60) as response:
             value = json.load(response)
         if value.get("code") != "0000":
             raise RuntimeError(f"Smoke API rejected {path}: {value.get('msg')}")

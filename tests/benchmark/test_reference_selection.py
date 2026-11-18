@@ -261,7 +261,7 @@ class ReferenceSelectionTests(unittest.TestCase):
     def test_preparation_retries_transient_handshake_and_keeps_failures_separate(self) -> None:
         from benchmark import catalog
 
-        row = next(row for row in benchmark_gateway.registry() if row["tls_authentication_id"] == "auth-nist-mldsa65")
+        row = next(row for row in reference_bindings.bindings() if row["tls_authentication_id"] == "auth-nist-mldsa65")
         profile = {"id": row["id"]}
         with (
             patch.object(benchmark_gateway, "registry", return_value=[row]),
@@ -280,7 +280,7 @@ class ReferenceSelectionTests(unittest.TestCase):
     def test_preparation_missing_material_is_reported_once_without_handshake_retry(self) -> None:
         from benchmark import catalog
 
-        row = next(row for row in benchmark_gateway.registry() if row["tls_authentication_id"] == "auth-nist-mldsa65")
+        row = next(row for row in reference_bindings.bindings() if row["tls_authentication_id"] == "auth-nist-mldsa65")
         with (
             patch.object(benchmark_gateway, "registry", return_value=[row]),
             patch.object(benchmark_gateway, "probe", side_effect=ContractError("PROFILE_UNVERIFIED", "certificate preparation failed")) as probe,

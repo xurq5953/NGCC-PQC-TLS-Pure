@@ -10,7 +10,7 @@ const statusLabels: Record<string, string> = {
   timeout: '超时',
   cancelled: '已取消'
 };
-const fixedCycle = computed(() => props.items.some(item => item.method === 'tls-business-cycle-v1'));
+const fixedCycle = computed(() => props.items.some(item => item.method === 'tls-transfer-cycle-v1'));
 const statuses = computed(() =>
   [...new Set(props.items.map(item => String(item.status)))].map(value => ({
     value,
@@ -57,10 +57,10 @@ function display(value: unknown): string {
       <NTable size="small">
         <thead>
           <tr>
-            <th>{{ fixedCycle ? '完整业务周期' : '尝试 / 目标成功轮次' }}</th>
+            <th>{{ fixedCycle ? '完整传输周期' : '尝试 / 目标成功轮次' }}</th>
             <th>状态</th>
             <th>已确认</th>
-            <th>{{ fixedCycle ? '完整业务周期耗时 (ms)' : '在线链路 (ms)' }}</th>
+            <th>{{ fixedCycle ? '完整传输周期耗时 (ms)' : '在线链路 (ms)' }}</th>
             <th>{{ fixedCycle ? '完成 / 计划 HTTP 请求' : 'TCP / TLS (ms)' }}</th>
             <th>运行证据</th>
           </tr>

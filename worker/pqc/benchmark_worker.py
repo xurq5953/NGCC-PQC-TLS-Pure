@@ -24,7 +24,7 @@ def interrupt_group(store: Store, group_id: str) -> None:
         sample = store.read_json(root / "current-sample.json")
         if sample["group_id"] != group_id or any(sample[key] != current[key] for key in ("case_id", "repeat_index", "request_id")):
             raise ContractError("RECOVERY_REQUIRED", "Interrupted repeat identity differs from its saved start")
-        if sample.get("method") == "tls-business-cycle-v1":
+        if sample.get("method") == "tls-transfer-cycle-v1":
             from benchmark.cycles import interrupted_cycle
 
             sample = interrupted_cycle(store, group_id, sample)

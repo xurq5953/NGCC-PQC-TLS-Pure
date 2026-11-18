@@ -15,7 +15,7 @@ from starlette.responses import Response
 from app.business.pqc.control_support import actor_from_user, control_keys
 from app.business.pqc.control_support import control_response as wrapped_response
 from app.utils import DependAuth, DependPermission, Fail, SchemaBase
-from benchmark import menu, uploads
+from benchmark import menu, uploads, workloads
 from benchmark.store import Store
 
 from . import service
@@ -61,9 +61,17 @@ class DatasetSource(StrictBody):
     dataset_id: UUID | None = None
 
 
+class WorkloadBody(StrictBody):
+    item_bytes: StrictInt
+    request_count: StrictInt
+    items_per_request: StrictInt
+    connection_policy: Literal["fresh", "single_keepalive", "fixed_keepalive_pool"]
+    pool_size: StrictInt
+
+
 class DraftBody(StrictBody):
-    spec_version: Literal["bench-3", "bench-4"] = "bench-3"
-    workload_profile_id: str | None = None
+    spec_version: Literal["bench-3", "bench-5"] = "bench-3"
+    workload: WorkloadBody | None = None
     tls_mode: Literal["pure_pqc", "hybrid"]
     tls_backend_id: str = Field(default="oqs-reference", min_length=1, max_length=64)
     security_level: StrictInt = Field(default=0, ge=0, le=5)
@@ -89,13 +97,12 @@ class CreateDatasetBody(StrictBody):
 
 class UploadBody(StrictBody):
     client_request_id: UUID
-    workload_profile_id: str = Field(max_length=64)
+    workload: WorkloadBody
     name: str = Field(default="", max_length=64)
-    application_metadata: dict | None = None
 
 
 class ChunkBody(StrictBody):
-    items: list[Annotated[str, Field(max_length=4096)]] = Field(min_length=100, max_length=100)
+    items: list[Annotated[str, Field(max_length=4096)]] = Field(min_length=1, max_length=100)
 
 
 class CommitBody(StrictBody):
@@ -104,8 +111,8 @@ class CommitBody(StrictBody):
 
 def draft_value(body: DraftBody) -> dict:
     value = body.model_dump(mode="json")
-    if body.spec_version == "bench-3" and body.workload_profile_id is None:
-        value.pop("workload_profile_id")
+    if body.spec_version == "bench-3" and body.workload is None:
+        value.pop("workload")
     return value
 
 
@@ -137,7 +144,11 @@ async def delete_dataset(dataset_id: UUID, user=DependAuth):
 
 @router.post("/dataset-uploads", name="pqc.bench.upload.create")
 async def begin_upload(body: UploadBody, user=DependAuth):
-    return await control_response(asyncio.to_thread(uploads.begin, Store(), actor_from_user(user).user_id, str(body.client_request_id), body.workload_profile_id, body.name, body.application_metadata))
+    async def begin() -> dict:
+        profile = workloads.parse(body.workload.model_dump())
+        return await asyncio.to_thread(uploads.begin, Store(), actor_from_user(user).user_id, str(body.client_request_id), profile, body.name)
+
+    return await control_response(begin())
 
 
 @router.put("/dataset-uploads/{upload_id}/chunks/{index}", name="pqc.bench.upload.chunk")

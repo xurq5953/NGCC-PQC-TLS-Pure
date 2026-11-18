@@ -63,14 +63,14 @@ def _options(
     bindings = []
     preparation_failures = []
     authentication_preparation: dict[tuple[str, str | None], Exception | None] = {}
-    for row in gateway.registry(draft.tls_backend_id if draft and draft.spec_version in {"bench-3", "bench-4"} else None):
+    for row in gateway.registry(draft.tls_backend_id if draft and draft.spec_version in {"bench-3", "bench-5"} else None):
         if profile_ids is not None and row["id"] not in profile_ids:
             continue
         if draft is not None and (row["key_establishment_id"] not in draft.key_establishment_ids or row["tls_authentication_id"] not in draft.tls_authentication_ids):
             continue
         if (
             draft is not None
-            and draft.spec_version in {"bench-3", "bench-4"}
+            and draft.spec_version in {"bench-3", "bench-5"}
             and (row.get("tls_mode") != draft.tls_mode or row.get("tls_backend_id") != draft.tls_backend_id or row.get("classical_group") != draft.classical_group)
         ):
             continue
@@ -138,12 +138,16 @@ def _options(
 
     if progress:
         progress("network")
-    network_capability = capability() if experiment_gateway is None else {
-        **getattr(experiment_gateway, "network_facts", {}),
-        "available": experiment_gateway.shaped,
-        "reason": None if experiment_gateway.shaped else "NETWORK_HELPER_UPDATE_REQUIRED",
-        "topology": experiment_gateway.topology,
-    }
+    network_capability = (
+        capability()
+        if experiment_gateway is None
+        else {
+            **getattr(experiment_gateway, "network_facts", {}),
+            "available": experiment_gateway.shaped,
+            "reason": None if experiment_gateway.shaped else "NETWORK_HELPER_UPDATE_REQUIRED",
+            "topology": experiment_gateway.topology,
+        }
+    )
     networks = [
         {
             **preset,
@@ -176,7 +180,7 @@ def _options(
 
 def expand(draft: Draft, catalog: dict) -> list[dict]:
     rows = []
-    if draft.spec_version in {"bench-3", "bench-4"}:
+    if draft.spec_version in {"bench-3", "bench-5"}:
         from .reference_catalog import validate
 
         validate(draft)
@@ -193,7 +197,7 @@ def expand(draft: Draft, catalog: dict) -> list[dict]:
                 if row["key_establishment_id"] == ke
                 and row["tls_authentication_id"] == auth
                 and (
-                    draft.spec_version not in {"bench-3", "bench-4"}
+                    draft.spec_version not in {"bench-3", "bench-5"}
                     or (row.get("tls_mode") == draft.tls_mode and row.get("tls_backend_id") == draft.tls_backend_id and row.get("classical_group") == draft.classical_group)
                 )
             ),
@@ -201,21 +205,13 @@ def expand(draft: Draft, catalog: dict) -> list[dict]:
         )
         if binding is None or not binding["available"]:
             raise ContractError("PROFILE_UNVERIFIED", f"TLS pairing {auth} / {ke} is unavailable: {binding['reason'] if binding else 'binding is not registered'}", "tls_authentication_ids")
-        if draft.spec_version == "bench-4":
-            from .qualification import status
-
-            qualified = status(draft.tls_backend_id, binding["id"], draft.workload_profile_id)
-            if not qualified["available"]:
-                raise ContractError("PROFILE_UNVERIFIED", qualified["reason"])
         net = next((row for row in catalog["network_profiles"] if row["id"] == network), None)
         if net is None or not net["available"]:
             reason = "需要更新本机网络助手" if net and net.get("reason") == "NETWORK_HELPER_UPDATE_REQUIRED" else "当前网络命名空间不可用"
             raise ContractError("PROFILE_UNVERIFIED", f"网络预设 {network} 暂不可用：{reason}", "network_profile_ids")
         execution_profile = binding["profile"]
-        if draft.spec_version == "bench-4":
-            from .workloads import get_profile
-
-            execution_profile = {**execution_profile, "connection_policy": get_profile(draft.workload_profile_id).connection_policy}
+        if draft.workload is not None:
+            execution_profile = {**execution_profile, "connection_policy": draft.workload.connection_policy}
         rows.append({
             **({"signature": signature.to_dict(), "capability": native["capability"]} if signature is not None else {}),
             "key_establishment_id": ke,

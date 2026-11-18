@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import tarfile
@@ -20,7 +21,7 @@ HOME = "/home/xurq"
 PROJECT_ID = "75254d37-4d73-4381-a770-e906c23fa76c"
 DATA = f"{HOME}/.local/state/ngcc-pqfin/{PROJECT_ID}"
 CACHE = f"{HOME}/.cache/ngcc-pqfin/{PROJECT_ID}"
-SCHEMA = "ngcc-portable-appliance-1"
+SCHEMA = "ngcc-pure-portable-appliance-1"
 SOURCE_DIRS = {"app", "applications", "benchmark", "contracts", "native", "profiles", "tools", "worker", "web", "deploy", "scripts", "ngcc-pilot", "tests", "docs"}
 PLAN_FILES = {".plan/environment.lock.json", ".plan/project.json"}
 REPORTS = ("build-report.json", "provider-build-report.json", "transport-build-report.json", "validation-report.json", "handshake-report.json", "application-report.json")
@@ -59,6 +60,22 @@ def source_allowed(relative: str) -> bool:
         "docker-compose.yml",
     }:
         return True
+    if (
+        relative.startswith((
+            "applications/payment/",
+            "docs/financial-business/",
+            "docs/competition/",
+            "tests/financial-business/",
+            "app/business/pqc/bank_transport/",
+            "app/business/pqc/business/",
+            "app/business/pqc/domain/",
+            "app/business/pqc/experiments/",
+            "app/business/pqc/orchestration/",
+            "web/src/features/legacy/",
+        ))
+        or relative == "app/business/pqc/legacy_entrypoint.py"
+    ):
+        return False
     if not path.parts or path.parts[0] not in SOURCE_DIRS:
         return False
     if any(
@@ -113,7 +130,7 @@ def public_prefix(source: Path, target: Path) -> None:
         copy_file(path, target / path.relative_to(source))
 
 
-def collect_notices(rows: list[dict], destination: Path) -> None:
+def collect_notices(rows: list[dict], destination: Path, runtime_source: Path) -> None:
     """Retain official distribution notices without shipping multi-GB ZIPs."""
     origins = {}
     for row in rows:
@@ -121,8 +138,8 @@ def collect_notices(rows: list[dict], destination: Path) -> None:
             origins[row["archive"]] = row
     inventory = []
     for relative, row in sorted(origins.items()):
-        archive = ROOT / "ngcc-pilot" / relative
-        if not archive.resolve().is_relative_to(ROOT / "ngcc-pilot") or sha256(archive) != row["archive_sha256"]:
+        archive = runtime_source / "ngcc-pilot" / relative
+        if not archive.resolve().is_relative_to(runtime_source / "ngcc-pilot") or sha256(archive) != row["archive_sha256"]:
             raise RuntimeError(f"Official source archive changed: {relative}")
         notices = []
         with zipfile.ZipFile(archive) as source:
@@ -140,13 +157,13 @@ def collect_notices(rows: list[dict], destination: Path) -> None:
     (destination / "origins.json").write_text(json.dumps(inventory, ensure_ascii=False, indent=2) + "\n")
 
 
-def dependency_notices(destination: Path) -> None:
-    lock = json.loads((ROOT / ".plan/environment.lock.json").read_text())
+def dependency_notices(destination: Path, runtime_source: Path) -> None:
+    lock = json.loads((runtime_source / ".plan/environment.lock.json").read_text())
     required = {"openssl", "liboqs", "oqs-provider", "curl", "nginx", "pqmagic"}
     for dependency in lock["dependencies"]:
         if dependency["id"] not in required:
             continue
-        checkout = ROOT / ".runtime/upstream" / dependency["id"]
+        checkout = runtime_source / ".runtime/upstream" / dependency["id"]
         commit = dependency["commit"]
         names = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", commit], cwd=checkout, text=True).splitlines()
         copied = 0
@@ -160,32 +177,32 @@ def dependency_notices(destination: Path) -> None:
             copied += 1
         if not copied:
             raise RuntimeError(f"No original license notices found for {dependency['id']}")
-    copy_file(ROOT / ".runtime/tls-reference/sources/openssl/LICENSE.txt", destination / "reference-openssl/LICENSE.txt")
+    copy_file(runtime_source / ".runtime/tls-reference/sources/openssl/LICENSE.txt", destination / "reference-openssl/LICENSE.txt")
 
 
-def additional_runtimes(context: Path) -> None:
+def additional_runtimes(context: Path, runtime_source: Path) -> None:
     """Ship every supported TLS backend, including headers/static client libraries."""
     application = context / "app"
     for component in TLS_COMPONENTS:
         relative = Path(".runtime") / component
-        public_prefix(ROOT / relative / "install", application / relative / "install")
+        public_prefix(runtime_source / relative / "install", application / relative / "install")
         for name in (*REPORTS, "interop-report.json"):
-            report = ROOT / relative / name
+            report = runtime_source / relative / name
             if not report.is_file():
                 continue
             copy_file(report, application / relative / name)
             for artifact, expected in json.loads(report.read_text()).get("artifacts", {}).items():
-                source = ROOT / artifact
-                if not source.resolve().is_relative_to(ROOT) or source.suffix in {".pem", ".key", ".crt"} or sha256(source) != expected:
+                source = runtime_source / artifact
+                if not source.resolve().is_relative_to(runtime_source) or source.suffix in {".pem", ".key", ".crt"} or sha256(source) != expected:
                     raise RuntimeError(f"TLS public artifact differs from its report: {artifact}")
                 copy_file(source, application / artifact)
     for relative in (".runtime/nist/lib", ".runtime/ngcc/install"):
-        public_prefix(ROOT / relative, application / relative)
-    for source in sorted((ROOT / ".runtime/nist/sources").rglob("*")):
+        public_prefix(runtime_source / relative, application / relative)
+    for source in sorted((runtime_source / ".runtime/nist/sources").rglob("*")):
         if source.is_file():
-            copy_file(source, context / "third-party-sources/nist" / source.relative_to(ROOT / ".runtime/nist/sources"))
+            copy_file(source, context / "third-party-sources/nist" / source.relative_to(runtime_source / ".runtime/nist/sources"))
     for component, filename in (("tls-hitls", "openhitls-source.tar"), ("tls-tongsuo", "tongsuo-source.tar")):
-        with tarfile.open(ROOT / ".runtime" / component / filename) as archive:
+        with tarfile.open(runtime_source / ".runtime" / component / filename) as archive:
             for member in archive:
                 name = PurePosixPath(member.name)
                 if not member.isfile() or member.size > 2 * 1024 * 1024 or not name.name.lower().startswith(("license", "licence", "copying", "notice", "copyright")):
@@ -227,22 +244,47 @@ def extract(archive: Path, destination: Path, *, checksums: bool = True) -> dict
     return verify(destination, checksums=checksums)
 
 
-def export(output: Path, *, allow_dirty: bool = False, frontend: Path | None = None) -> Path:
-    if str(ROOT) != APP:
-        raise RuntimeError("Export must run in the verified Linux build checkout; use WSL, not Windows Python")
-    status = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)
+def source_git(*args: str) -> bytes:
+    command = ["git"]
+    marker = ROOT / ".git"
+    if marker.is_file():
+        location = marker.read_text().removeprefix("gitdir: ").strip()
+        if re.match(r"^[A-Za-z]:[/\\\\]", location):
+            git_dir = subprocess.check_output(["wslpath", "-u", location], text=True).strip()
+            command.extend(["--git-dir", git_dir, "--work-tree", str(ROOT)])
+    return subprocess.check_output([*command, *args], cwd=ROOT)
+
+
+def export(output: Path, *, allow_dirty: bool = False, frontend: Path | None = None, runtime_source: Path = Path(APP), native_cache: Path = Path(CACHE) / "native") -> Path:
+    if os.name != "posix" or str(runtime_source.resolve()) != APP:
+        raise RuntimeError("Use WSL/Linux with the verified public runtime at its original ABI path")
+    runtime_source = runtime_source.resolve()
+    status = source_git("status", "--porcelain")
     if status and not allow_dirty:
         raise RuntimeError("Commit source first, or explicitly use --allow-dirty for a local review bundle")
     if output.exists():
         raise RuntimeError("Output already exists; choose a new version directory")
-    native_provenance = json.loads((Path(CACHE) / "native/build-provenance.json").read_text())
+    native_provenance = json.loads((native_cache / "build-provenance.json").read_text())
+    native_sources = {}
+    for relative, expected in native_provenance["sources"].items():
+        name = PurePosixPath(relative)
+        if name.is_absolute() or ".." in name.parts or (name.suffix not in {".c", ".h"} and name.name != "CMakeLists.txt"):
+            raise RuntimeError(f"Unexpected native proof source: {relative}")
+        candidate = ROOT / relative
+        source = candidate if candidate.is_file() else runtime_source / relative
+        if not source.resolve().is_relative_to(ROOT if source == candidate else runtime_source) or sha256(source) != expected:
+            raise RuntimeError(f"Native build proof differs from current source: {relative}. Supply a matching --native-cache.")
+        native_sources[relative] = source
+    for name in ("pqfin-native", "pqfin-kem-native", "pqfin-aigis-native"):
+        if sha256(native_cache / name) != native_provenance["binaries"].get(name):
+            raise RuntimeError(f"Native executable differs from its build proof: {name}")
     context = output / "context"
     application = context / "app"
     application.mkdir(parents=True)
     supplementary = context / "development-sources"
     supplementary.mkdir()
     (supplementary / "README.txt").write_text("Supplementary build sources are kept outside the runtime native tree to preserve its original build proof.\n")
-    names = subprocess.check_output(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=ROOT).decode().split("\0")
+    names = source_git("ls-files", "--cached", "--others", "--exclude-standard", "-z").decode().split("\0")
     source_files = {}
     for name in sorted(set(names)):
         if name and source_allowed(name) and (ROOT / name).is_file():
@@ -252,15 +294,15 @@ def export(output: Path, *, allow_dirty: bool = False, frontend: Path | None = N
             copy_file(ROOT / name, context / member)
             source_files[name] = member
     for relative in (".runtime/crypto/install", ".runtime/tls-reference/install"):
-        public_prefix(ROOT / relative, application / relative)
+        public_prefix(runtime_source / relative, application / relative)
     for report in REPORTS:
-        copy_file(ROOT / ".runtime/tls-reference" / report, application / ".runtime/tls-reference" / report)
-    copy_file(ROOT / ".runtime/crypto/build-report.json", application / ".runtime/crypto/build-report.json")
-    additional_runtimes(context)
-    provider = json.loads((ROOT / ".runtime/tls-reference/provider-build-report.json").read_text())
+        copy_file(runtime_source / ".runtime/tls-reference" / report, application / ".runtime/tls-reference" / report)
+    copy_file(runtime_source / ".runtime/crypto/build-report.json", application / ".runtime/crypto/build-report.json")
+    additional_runtimes(context, runtime_source)
+    provider = json.loads((runtime_source / ".runtime/tls-reference/provider-build-report.json").read_text())
     for relative, digest in provider["artifacts"].items():
-        source = ROOT / relative
-        if not source.resolve().is_relative_to(ROOT) or sha256(source) != digest:
+        source = runtime_source / relative
+        if not source.resolve().is_relative_to(runtime_source) or sha256(source) != digest:
             raise RuntimeError(f"Reference provider artifact changed: {relative}")
         copy_file(source, application / relative)
     # Also include every registered primitive module, including algorithms which
@@ -270,13 +312,13 @@ def export(output: Path, *, allow_dirty: bool = False, frontend: Path | None = N
     rows = algorithms()
     for row in rows:
         if row.get("module") and row.get("module_sha256"):
-            source = ROOT / "ngcc-pilot" / row["module"]
+            source = runtime_source / "ngcc-pilot" / row["module"]
             if sha256(source) != row["module_sha256"]:
                 raise RuntimeError(f"NGCC module checksum changed: {row['id']}")
             copy_file(source, application / "ngcc-pilot" / row["module"])
-    collect_notices(rows, context / "third-party-notices")
-    dependency_notices(context / "third-party-notices")
-    for path in sorted((Path(CACHE) / "native").glob("*")):
+    collect_notices(rows, context / "third-party-notices", runtime_source)
+    dependency_notices(context / "third-party-notices", runtime_source)
+    for path in sorted(native_cache.glob("*")):
         if path.is_file() and (path.name.startswith("pqfin-") or path.name.endswith(".json")):
             copy_file(path, context / "native-cache" / path.name)
     for name in ("pqfin-native", "pqfin-kem-native", "pqfin-aigis-native", "build-provenance.json"):
@@ -288,14 +330,11 @@ def export(output: Path, *, allow_dirty: bool = False, frontend: Path | None = N
     provenance = json.loads((context / "native-cache/build-provenance.json").read_text())
     if provenance != native_provenance:
         raise RuntimeError("Native build provenance changed while exporting")
-    for relative, expected in provenance["sources"].items():
-        name = PurePosixPath(relative)
-        source = ROOT / relative
-        if name.is_absolute() or ".." in name.parts or (name.suffix not in {".c", ".h"} and name.name != "CMakeLists.txt") or not source.resolve().is_relative_to(ROOT):
-            raise RuntimeError(f"Unexpected native proof source: {relative}")
-        if sha256(source) != expected:
-            raise RuntimeError(f"Native build proof differs from current source: {relative}")
-        copy_file(source, application / relative)
+    for relative, source in native_sources.items():
+        destination = application / relative
+        copy_file(source, destination)
+        if sha256(destination) != provenance["sources"][relative]:
+            raise RuntimeError(f"Native proof source changed while exporting: {relative}")
         source_files[relative] = "app/" + relative
     for name in ("Dockerfile", "entrypoint.sh", "compose.yaml"):
         copy_file(ROOT / "deploy/portable" / name, context / name)
@@ -312,7 +351,7 @@ def export(output: Path, *, allow_dirty: bool = False, frontend: Path | None = N
         "schema": SCHEMA,
         "platform": "linux/amd64",
         "abi_root": APP,
-        "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+        "source_commit": source_git("rev-parse", "HEAD").decode().strip(),
         "dirty_source": bool(status),
         "source_sha256": source_digest,
         "files": files,
@@ -320,7 +359,7 @@ def export(output: Path, *, allow_dirty: bool = False, frontend: Path | None = N
         "tls_available_ids": validation.get("tls_available_ids", []),
         "contains_private_data": False,
         "runtime_components": ["crypto", "tls-reference", *TLS_COMPONENTS, "nist", "ngcc"],
-        "fixed_workload_qualification": "fresh_instance_real_tls",
+        "transfer_qualification": "worker_real_tls_on_start",
         "prebuilt_frontend": frontend is not None,
     }
     (context / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
@@ -341,6 +380,8 @@ def main() -> None:
     create.add_argument("--output", type=Path, required=True)
     create.add_argument("--allow-dirty", action="store_true")
     create.add_argument("--frontend", type=Path)
+    create.add_argument("--native-cache", type=Path, default=Path(CACHE) / "native")
+    create.add_argument("--runtime-source", type=Path, default=Path(APP))
     check = sub.add_parser("verify")
     check.add_argument("context", type=Path)
     check.add_argument("--checksums", action=argparse.BooleanOptionalAction, default=True)
@@ -350,7 +391,7 @@ def main() -> None:
     unpack.add_argument("--checksums", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     if args.command == "export":
-        print(export(args.output.resolve(), allow_dirty=args.allow_dirty, frontend=args.frontend))
+        print(export(args.output.resolve(), allow_dirty=args.allow_dirty, frontend=args.frontend, runtime_source=args.runtime_source, native_cache=args.native_cache))
     elif args.command == "extract":
         print(json.dumps(extract(args.archive, args.destination, checksums=args.checksums)))
     else:

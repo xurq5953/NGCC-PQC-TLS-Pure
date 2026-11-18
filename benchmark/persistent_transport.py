@@ -163,12 +163,17 @@ class Session:
         self.count += 1
         evidence = gateway.read_access_event(response_id, packet, self.profile, group_id=packet["group_id"], connection_requests=self.count, event_cursor=self.event_cursor)
         if self.connection_id is not None and evidence["connection_id"] != self.connection_id:
-            raise ContractError("PROFILE_MISMATCH", "Connection changed inside a persistent business cycle")
+            raise ContractError("PROFILE_MISMATCH", "Connection changed inside a persistent transfer cycle")
         self.connection_id = evidence["connection_id"]
         value = load_json(payload)
         if not isinstance(value, dict) or value.get("code") == "4400":
             raise ContractError("RESULT_INCOMPLETE", "Authenticated receiver rejected the fixed request")
-        return {"response": normalize_control(status, value), "tls_evidence": evidence}
+        return {
+            "response": normalize_control(status, value),
+            "tls_evidence": evidence,
+            "http_request_body_bytes": len(body),
+            "http_response_body_bytes": len(payload),
+        }
 
     def close(self) -> None:
         if self.process.poll() is None:

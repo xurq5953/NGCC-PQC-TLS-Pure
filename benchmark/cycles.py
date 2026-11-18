@@ -14,7 +14,7 @@ from .cycle_protocol import make_packet, validate_ack
 from .persistent_transport import Session, client_binary
 from .store import Store, now
 from .types import canonical
-from .workloads import get_profile, validate_payloads
+from .workloads import from_snapshot, validate_payloads
 
 
 def run_cycle(
@@ -32,9 +32,9 @@ def run_cycle(
     material: tuple[Path, Path, Path] | None = None,
     clock: Callable[[], float] = time.monotonic,
 ) -> dict:
-    profile = get_profile(config["workload_profile"]["id"])
-    parsed = validate_payloads(payloads, profile.id)
-    cycle = {**context, "workload_profile_id": profile.id, "repeat_index": repeat, "cycle_id": str(uuid4())}
+    profile = from_snapshot(config["workload_profile"])
+    validate_payloads(payloads, profile)
+    cycle = {**context, "workload_profile": profile.snapshot(), "repeat_index": repeat, "cycle_id": str(uuid4())}
     root = store.group_path(config["group_id"]) / "cases" / case["case_id"] / "cycles" / str(repeat)
     store.write_json(root / "context.json", cycle)
     store.write_json(root / "ledger.json", {"closed": False, "accepted": {}, "confirmed_count": 0})
@@ -64,13 +64,15 @@ def run_cycle(
         "connection_evidence": [],
         "dataset_raw_bytes": sum(map(len, payloads)),
         "raw_payload_bytes": 0,
+        "http_request_body_bytes": 0,
+        "http_response_body_bytes": 0,
         "status": "failed",
         "error": None,
         "curl": None,
         "tls_evidence": None,
         "online_elapsed_ms": None,
         "started_at": now(),
-        "phase_data_reason": "FIXED_CYCLE_HAS_NO_COMPARABLE_LEGACY_CURL_PHASES",
+        "phase_data_reason": "TRANSFER_CYCLE_HAS_NO_COMPARABLE_LEGACY_CURL_PHASES",
         "tls_crypto_cpu": None,
     }
     sessions, pending, events, creations, owned = [], {}, [], [], []
@@ -94,6 +96,8 @@ def run_cycle(
             ack = validate_ack(packet, observation["response"])
             sample["confirmed_count"] += ack["confirmed_count"]
             sample["completed_requests"] += 1
+            sample["http_request_body_bytes"] += observation.get("http_request_body_bytes", 0)
+            sample["http_response_body_bytes"] += observation.get("http_response_body_bytes", 0)
             sample["tls_evidence"] = observation["tls_evidence"]
             event.update(
                 state="confirmed",
@@ -153,7 +157,7 @@ def run_cycle(
                         break
                     if id(available) in busy:
                         continue
-                    packet = make_packet(cycle, payloads, parsed, index)
+                    packet = make_packet(cycle, payloads, index)
                     future = executor.submit(available.send, packet)
                     pending[future] = (available, packet)
                     index += 1
@@ -174,7 +178,7 @@ def run_cycle(
             sample["error"] = None
         else:
             sample["status"] = "partial" if sample["confirmed_count"] else "failed"
-            sample["error"] = sample["error"] or ContractError("RESULT_INCOMPLETE", "Fixed business cycle did not confirm all planned items and requests").as_dict()
+            sample["error"] = sample["error"] or ContractError("RESULT_INCOMPLETE", "Transfer cycle did not confirm all planned items and requests").as_dict()
     except (ContractError, OSError, ValueError) as error:
         sample["error"] = (error if isinstance(error, ContractError) else ContractError("TLS_TRANSPORT_ERROR", str(error))).as_dict()
         sample["status"] = "cancelled" if cancelled() else "partial" if sample["confirmed_count"] else "failed"
@@ -209,11 +213,18 @@ def run_case(
 
     binary = None if case["tls_profile"].get("tls_backend_id") == "openhitls" else client_binary(case["tls_profile"], store)
     material = benchmark_gateway.client_material(case["tls_profile_id"])
+    from .qualification import record_pass
+
     samples = []
+    qualified = False
     for repeat in range(1, config["draft"]["repetitions"] + 1):
         if cancelled():
             break
         sample = run_cycle(store, config, case, context, payloads, repeat, experiment_gateway, cancelled, binary=binary, material=material)
+        if sample["status"] == "success" and not qualified:
+            evidence = record_pass(store, config["draft"]["tls_backend_id"], case["tls_profile_id"], sample)
+            sample["transfer_qualification"] = {"status": evidence["status"], "verified_at": evidence["verified_at"]}
+            qualified = True
         store.append_sample(config["group_id"], sample)
         samples.append(sample)
         store.update_status(config["group_id"], current=None)
@@ -230,7 +241,7 @@ def interrupted_cycle(store: Store, group_id: str, sample: dict) -> dict:
     context = store.read_json(root / "context.json", 256 * 1024)
     if context["cycle_id"] != sample["request_id"]:
         raise ContractError("RECOVERY_REQUIRED", "Interrupted cycle identity differs from its snapshot")
-    profile = get_profile(context["workload_profile_id"])
+    profile = from_snapshot(context["workload_profile"])
     with store.lock("cycle-" + context["cycle_id"]):
         ledger = store.read_json(root / "ledger.json")
         ledger["closed"] = True
@@ -249,6 +260,8 @@ def interrupted_cycle(store: Store, group_id: str, sample: dict) -> dict:
         online_elapsed_reason="INTERRUPTED",
         request_counts_reason="INTERRUPTED_CLIENT_STATE_UNKNOWN",
         raw_payload_bytes=confirmed * profile.item_bytes,
+        http_request_body_bytes=None,
+        http_response_body_bytes=None,
         actual_request_rate=None,
         effective_request_rate=None,
         error=ContractError("RECOVERY_REQUIRED", "Worker interrupted; durable receiver confirmations retained; client request completion and elapsed time unknown").as_dict(),

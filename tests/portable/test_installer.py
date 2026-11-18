@@ -57,7 +57,7 @@ def test_install_and_control_with_spaces(tmp_path: Path, system: str, backend: s
     commands = log.read_text()
     assert "up --detach --wait" in commands and "login.json" in commands
     if backend == "lima":
-        assert "--name=ngcc-pqc" in commands and "copy --recursive" in commands and "modprobe sch_netem" in commands
+        assert "--name=ngcc-pqc-pure" in commands and "copy --recursive" in commands and "modprobe sch_netem" in commands
 
 
 def test_bad_bundle_hash_never_starts_a_service(tmp_path: Path) -> None:

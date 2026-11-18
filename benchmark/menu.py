@@ -6,6 +6,7 @@ import itertools
 import json
 
 from native.ngcc import registry as ngcc
+from native.platform_support import is_pure_wsl
 from profiles.tls import reference_bindings
 from profiles.tls.backends import choices as backend_choices
 from profiles.tls.backends import reference, registered
@@ -40,13 +41,26 @@ def _reference_options() -> dict:
     keys = reference_catalog.choices("kem")
     auth = reference_catalog.choices("signature")
     networks = json.loads((ngcc.ROOT / "profiles/network/presets.json").read_text())["presets"]
+    shaped_available = True
+    if is_pure_wsl():
+        from .network import capability
+
+        facts = capability()
+        shaped_available = facts["available"] or facts.get("reason") in {"STATE_UNAVAILABLE", "NETEM_KERNEL_MODULE_UNAVAILABLE"}
     return {
         "spec_version": "bench-3",
         "validation": "on_start",
         "signatures": auth,
         "key_establishments": keys,
         "tls_authentications": auth,
-        "network_profiles": [{**row, "available": True, "reason": None} for row in networks],
+        "network_profiles": [
+            {
+                **row,
+                "available": shaped_available or row["id"] == "local",
+                "reason": None if shaped_available or row["id"] == "local" else "pure 尚未安装可用的独立 WSL 网络助手",
+            }
+            for row in networks
+        ],
         "limits": {"cases": 200, "repeats": 1000, "repetitions": 100},
     }
 
@@ -69,36 +83,32 @@ def options() -> dict:
         })
         if not pairs:
             backend.update(available=False, reason=backend.get("reason") or "本机尚未验证该 TLS 后端的 NGCC 握手")
-    from .qualification import statuses
-    from .workloads import WORKLOAD_PROFILES
+    from .planning import WORKLOAD_LIMITS
+    from .workloads import PRESETS
 
-    for backend in backends:
-        pairs = reference_bindings.bindings(backend["id"])
-        support = []
-        for profile in WORKLOAD_PROFILES.values():
-            evidence = statuses(backend["id"], profile.id)
-            qualified = [row for row in pairs if evidence.get(row["id"], {}).get("available")]
-            support.append({
-                "workload_profile_id": profile.id,
-                "qualified_profile_ids": [row["id"] for row in qualified],
-                "qualified_pairs": [{key: row.get(key) for key in ("key_establishment_id", "tls_authentication_id", "tls_mode", "classical_group")} for row in qualified],
-                "reason": "未列出的 TLS 组合为 NOT_RUN，不能执行该场景",
-            })
-        backend["workload_support"] = support
-
-    return {**_reference_options(), "tls_backends": backends, "workload_profiles": [profile.snapshot() for profile in WORKLOAD_PROFILES.values()]}
+    return {
+        **_reference_options(),
+        "tls_backends": backends,
+        "workload_presets": [{"preset_id": name, "workload": profile.parameters()} for name, profile in PRESETS.items()],
+        "workload_limits": dict(WORKLOAD_LIMITS),
+    }
 
 
 @inspection()
 def plan(draft: Draft) -> list[dict]:
     menu = options()
-    if draft.spec_version not in {"bench-2", "bench-3", "bench-4"}:
+    if draft.spec_version not in {"bench-2", "bench-3", "bench-5"}:
         raise ContractError("SCHEMA_INVALID", "旧版业务签名实验仅供查看，请使用 TLS 实验配置")
-    if draft.spec_version in {"bench-3", "bench-4"}:
+    if draft.spec_version in {"bench-3", "bench-5"}:
         reference_catalog.validate(draft)
         pairs = [row for row in reference_bindings.bindings(draft.tls_backend_id) if row["tls_mode"] == draft.tls_mode and row["classical_group"] == draft.classical_group]
     else:
         pairs = [row for row in bindings() if row.get("tls_backend_id", reference.BACKEND_ID) == reference.BACKEND_ID]
+    if is_pure_wsl():
+        unavailable = {row["id"]: row["reason"] for row in menu["network_profiles"] if not row["available"]}
+        for network in draft.network_profile_ids:
+            if network in unavailable:
+                raise ContractError("PROFILE_UNVERIFIED", unavailable[network], "network_profile_ids")
     rows = []
     for key, auth, network in itertools.product(draft.key_establishment_ids, draft.tls_authentication_ids, draft.network_profile_ids):
         pair = next((row for row in pairs if row["key_establishment_id"] == key and row["tls_authentication_id"] == auth), None)
@@ -106,14 +116,8 @@ def plan(draft: Draft) -> list[dict]:
             key_name = next((row["label"] for row in menu["key_establishments"] if row["id"] == key), key)
             auth_name = next((row["label"] for row in menu["tls_authentications"] if row["id"] == auth), auth)
             raise ContractError("PROFILE_UNVERIFIED", f"{key_name} 与 {auth_name} 的 TLS 组合尚未接入，请调整 KEM 或身份认证")
-        if draft.spec_version == "bench-4":
-            from .qualification import status
-
-            if network != "local":
-                raise ContractError("PROFILE_UNVERIFIED", "固定场景持久客户端尚未获网络命名空间助手授权；请选择本地基线")
-            qualification = status(draft.tls_backend_id, pair["id"], draft.workload_profile_id)
-            if not qualification["available"]:
-                raise ContractError("PROFILE_UNVERIFIED", qualification["reason"])
+        if draft.workload is not None and network != "local":
+            raise ContractError("PROFILE_UNVERIFIED", "持久传输客户端当前仅支持本地网络")
         rows.append({
             "key_establishment_id": key,
             "tls_authentication_id": auth,
@@ -121,6 +125,5 @@ def plan(draft: Draft) -> list[dict]:
             "tls_profile_id": pair["id"],
             "network_profile": {"id": network, "topology": "pending"},
             "tls_profile": {"id": pair["id"]},
-            **({"workload_profile_id": draft.workload_profile_id} if draft.spec_version == "bench-4" else {}),
         })
     return rows

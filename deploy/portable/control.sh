@@ -7,14 +7,14 @@ context="$(cat "$work/context")"
 backend="$(cat "$work/backend")"
 compose() {
     if [[ "$backend" == lima ]]; then
-        limactl shell ngcc-pqc sudo docker compose --project-directory "$context" "$@"
+        limactl shell ngcc-pqc-pure sudo docker compose --project-directory "$context" "$@"
     elif [[ "$backend" == docker ]]; then
         docker compose --project-directory "$context" "$@"
     else exit 2; fi
 }
 case "$1" in
     start)
-        if [[ "$backend" == lima ]]; then limactl start --tty=false ngcc-pqc; limactl shell ngcc-pqc sudo modprobe sch_netem; fi
+        if [[ "$backend" == lima ]]; then limactl start --tty=false ngcc-pqc-pure; limactl shell ngcc-pqc-pure sudo modprobe sch_netem; fi
         compose up --detach --wait --wait-timeout 900 ;;
     stop) compose stop ;;
     status) compose ps ;;

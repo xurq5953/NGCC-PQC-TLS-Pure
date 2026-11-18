@@ -5,16 +5,19 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import asdict, dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 from tools.contracts.errors import ContractError
+
+if TYPE_CHECKING:
+    from .workloads import Workload
 
 TRIPLE = ("algorithm_id", "parameter_set_id", "implementation_id")
 KEY_ESTABLISHMENTS = ("ke-x25519", "ke-x25519-mlkem768")
 AUTHENTICATIONS = ("auth-ecdsa-p256", "auth-mldsa65")
 NETWORKS = ("local", "delay20", "limited")
-TLS_METHODS = frozenset({"tls-curl-v1", "tls-openhitls-v1", "tls-business-cycle-v1"})
+TLS_METHODS = frozenset({"tls-curl-v1", "tls-openhitls-v1", "tls-transfer-cycle-v1"})
 TERMINAL = frozenset({"completed", "completed_with_failures", "failed", "cancelled", "interrupted"})
 FIXED_POLICY = {
     "item_count": 100,
@@ -96,12 +99,12 @@ class Draft:
     tls_backend_id: str = "oqs-reference"
     security_level: int = 0
     classical_group: str | None = "x25519"
-    workload_profile_id: str | None = None
+    workload: Workload | None = None
 
     @property
     def method(self) -> str:
-        if self.spec_version == "bench-4":
-            return "tls-business-cycle-v1"
+        if self.spec_version == "bench-5":
+            return "tls-transfer-cycle-v1"
         if self.spec_version == "bench-1":
             return "fullchain-curl-v1"
         return "tls-openhitls-v1" if self.tls_backend_id == "openhitls" else "tls-curl-v1"
@@ -117,24 +120,24 @@ class Draft:
             "repetitions": self.repetitions,
             **(
                 {"tls_mode": self.tls_mode, "tls_backend_id": self.tls_backend_id, "security_level": self.security_level, "classical_group": self.classical_group}
-                if self.spec_version in {"bench-3", "bench-4"}
+                if self.spec_version in {"bench-3", "bench-5"}
                 else {}
             ),
-            **({"workload_profile_id": self.workload_profile_id} if self.spec_version == "bench-4" else {}),
+            **({"workload": self.workload.parameters()} if self.workload is not None else {}),
         }
 
 
 def parse_draft(value: Any) -> Draft:
-    fixed = isinstance(value, dict) and value.get("spec_version") == "bench-4"
-    reference = isinstance(value, dict) and value.get("spec_version") in {"bench-3", "bench-4"}
-    tls_only = isinstance(value, dict) and value.get("spec_version") in {"bench-2", "bench-3", "bench-4"}
+    fixed = isinstance(value, dict) and value.get("spec_version") == "bench-5"
+    reference = isinstance(value, dict) and value.get("spec_version") in {"bench-3", "bench-5"}
+    tls_only = isinstance(value, dict) and value.get("spec_version") in {"bench-2", "bench-3", "bench-5"}
     fields = {"spec_version", "dataset", "key_establishment_ids", "tls_authentication_ids", "network_profile_ids", "repetitions"}
     if reference:
         fields |= {"tls_mode", "tls_backend_id", "security_level", "classical_group"}
     if fixed:
-        fields.add("workload_profile_id")
+        fields.add("workload")
     value = exact(value, fields if tls_only else fields | {"message_signatures"})
-    if value["spec_version"] not in {"bench-1", "bench-2", "bench-3", "bench-4"}:
+    if value["spec_version"] not in {"bench-1", "bench-2", "bench-3", "bench-5"}:
         raise ContractError("SCHEMA_INVALID", "Unsupported benchmark specification", "spec_version")
     data = exact(value["dataset"], {"source", "dataset_id"}, "dataset")
     if data["source"] not in ("auto", "existing"):
@@ -144,12 +147,11 @@ def parse_draft(value: Any) -> Draft:
             raise ContractError("SCHEMA_INVALID", "Automatic data cannot specify an existing ID", "dataset.dataset_id")
     else:
         uuid_text(data["dataset_id"])
+    workload = None
     if fixed:
-        from .workloads import get_profile
+        from .workloads import parse
 
-        get_profile(value["workload_profile_id"])
-        if data["source"] != "existing":
-            raise ContractError("SCHEMA_INVALID", "Fixed workloads require one frozen dataset", "dataset")
+        workload = parse(value["workload"])
     signatures = [] if tls_only else value["message_signatures"]
     if not tls_only and (not isinstance(signatures, list) or not 1 <= len(signatures) <= 200):
         raise ContractError("EMPTY_SELECTION", "Select at least one exact message signature", "message_signatures")
@@ -191,13 +193,13 @@ def parse_draft(value: Any) -> Draft:
         value.get("tls_backend_id", "oqs-reference"),
         value.get("security_level", 0),
         value.get("classical_group", "x25519"),
-        value.get("workload_profile_id"),
+        workload,
     )
     case_count = (1 if tls_only else len(draft.signatures)) * len(draft.key_establishment_ids) * len(draft.tls_authentication_ids) * len(draft.network_profile_ids)
     if case_count > 200 or case_count * repetitions > 1000:
         raise ContractError("EXPERIMENT_LIMIT_EXCEEDED", "At most 200 cases and 1000 full-chain repeats are allowed", "draft")
-    if fixed:
-        from .workloads import workload_plan
+    if workload is not None:
+        from .planning import workload_plan
 
-        workload_plan(draft.workload_profile_id, repetitions, case_count)
+        workload_plan(workload, repetitions, case_count)
     return draft

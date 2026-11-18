@@ -3,7 +3,7 @@
 FROM --platform=linux/amd64 node:24.16.0-bookworm-slim AS frontend
 WORKDIR /build/web
 COPY app/web/ ./
-ENV CI=true VITE_SERVICE_BASE_URL=/api/v1 VITE_PQC_PAYMENT_ENABLED=true VITE_PQC_LEGACY_HISTORY_ENABLED=false
+ENV CI=true VITE_SERVICE_BASE_URL=/api/v1
 RUN npm install --global pnpm@12.8.0 \
     && pnpm install --frozen-lockfile --config.verifyDepsBeforeRun=false \
     && pnpm run build

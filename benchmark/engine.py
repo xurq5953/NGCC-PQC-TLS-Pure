@@ -6,6 +6,7 @@ import base64
 import hashlib
 import time
 from collections.abc import Callable
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from native.platform_support import IS_MACOS
@@ -15,6 +16,9 @@ from . import encoding, results
 from .receiver import validate_tls_ack
 from .store import Store, now
 from .types import FIXED_POLICY, TERMINAL, digest, parse_draft
+
+if TYPE_CHECKING:
+    from .workloads import Workload
 
 ORDINARY_TRANSPORT_ERRORS = frozenset({"TLS_TRANSPORT_ERROR", "TLS_HANDSHAKE_FAILED", "TLS_CERTIFICATE_ERROR", "HTTP_ERROR", "NETWORK_TIMEOUT"})
 MAX_CONSECUTIVE_FAILURES = 10
@@ -29,7 +33,7 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
     store = Store() if store is None else store
     root = store.group_path(group_id)
     config = store.read_json(root / "config.json")
-    fixed = config["draft"].get("spec_version") == "bench-4"
+    fixed = config["draft"].get("spec_version") == "bench-5"
     status = store.read_json(root / "status.json")
     if status["status"] in TERMINAL:
         return results.summarize(config, store.samples(group_id))
@@ -63,11 +67,11 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
     experiment_gateway = None
     try:
         if fixed:
-            from .workloads import get_profile
+            from .workloads import parse
 
-            if config.get("workload_profile") != get_profile(config["draft"]["workload_profile_id"]).snapshot():
+            if config.get("workload_profile") != parse(config["draft"]["workload"]).snapshot():
                 raise ContractError("PROFILE_MISMATCH", "Frozen workload execution version changed; create a new experiment")
-        if config["draft"].get("spec_version") not in {"bench-2", "bench-3", "bench-4"}:
+        if config["draft"].get("spec_version") not in {"bench-2", "bench-3", "bench-5"}:
             raise ContractError("SCHEMA_INVALID", "Legacy message-signature experiments are read-only")
         if cancelled():
             raise ContractError("CANCELLED", "Experiment cancelled before preparation")
@@ -75,7 +79,7 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
         max_attempts = target + max(10, target)
         config["environment"]["retry_policy"] = {"target": "successful_tls_repeats", "max_consecutive_failures": MAX_CONSECUTIVE_FAILURES, "maximum_attempts_per_case": max_attempts}
         if fixed:
-            config["environment"]["retry_policy"] = {"target": "planned_independent_business_cycles", "automatic_retry": False}
+            config["environment"]["retry_policy"] = {"target": "planned_independent_transfer_cycles", "automatic_retry": False}
         store.write_json(root / "config.json", config)
         if managed_gateway or config["environment"].get("validation") == "pending":
             from . import catalog
@@ -145,7 +149,10 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
             store.write_json(root / "config.json", config)
         progress("data", 18)
         payloads = store.dataset_items(config["owner_id"], config["dataset"]["dataset_id"], historical=True)
-        if dataset_checksum(payloads, config["dataset"].get("workload_profile_id")) != config["dataset"]["dataset_digest"]:
+        from .workloads import from_snapshot
+
+        workload = from_snapshot(config["workload_profile"]) if fixed else None
+        if dataset_checksum(payloads, workload) != config["dataset"]["dataset_digest"]:
             raise ContractError("CONTENT_CONFLICT", "Immutable group dataset changed")
         topologies = {case["network_profile"]["topology"] for case in config["cases"]}
         if len(topologies) != 1 or not topologies <= {"loopback-v1", "namespaces-v1", "dummynet-loopback-v1"}:
@@ -180,7 +187,7 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
             }
             if fixed:
                 case_configuration["fixed_policy"] = config["workload_profile"]
-                case_configuration["spec_version"] = "bench-4"
+                case_configuration["spec_version"] = "bench-5"
                 case_configuration["repetitions"] = target
             context = {
                 "group_id": group_id,
@@ -352,7 +359,7 @@ def execute_group(group_id: str, stop_requested: Callable[[], bool], *, store: S
     return summary
 
 
-def dataset_checksum(payloads: tuple[bytes, ...], workload_profile_id: str | None = None) -> str:
+def dataset_checksum(payloads: tuple[bytes, ...], workload: Workload | None = None) -> str:
     from .dataset import content_digest
 
-    return content_digest(payloads, workload_profile_id)
+    return content_digest(payloads, workload)

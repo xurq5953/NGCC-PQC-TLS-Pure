@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from native.core.process_control import stop_group
-from native.platform_support import IS_MACOS
+from native.platform_support import IS_MACOS, WSL_TLS_PORT_OFFSET, is_pure_wsl, loader_environment
 from tools.contracts.errors import ContractError
 from tools.transport import host
 from tools.transport.curl import _safe_environment
@@ -63,6 +63,13 @@ def runtime_binary(relative: str, backend_id: str | None = None) -> Path:
 
 @once_per_inspection
 def registry(backend_id: str | None = None) -> list[dict]:
+    rows = _registry(backend_id)
+    if is_pure_wsl():
+        return [{**row, "port": row["port"] + WSL_TLS_PORT_OFFSET} for row in rows]
+    return rows
+
+
+def _registry(backend_id: str | None = None) -> list[dict]:
     if backend_id is not None:
         if backend_id not in registered() or (backend_id == reference.BACKEND_ID and not reference_active()):
             return []
@@ -135,7 +142,9 @@ def server_environment(backend_id: str | None) -> dict[str, str]:
 
 def _allowed_owned_ports() -> set[int]:
     # Stable reservation, independent of a pending registry or report revision.
-    return {row[2] for row in FIXED_BINDINGS.values()} | set(range(26001, 26121)) | set(range(28000, 45000))
+    offset = WSL_TLS_PORT_OFFSET if is_pure_wsl() else 0
+    ports = {row[2] for row in FIXED_BINDINGS.values()} | set(range(26001, 26121)) | set(range(28000, min(45000, 65536 - offset)))
+    return {port + offset for port in ports}
 
 
 def _shared_master_executables() -> set[str]:
@@ -301,13 +310,14 @@ def _template(token: str, network_root: Path | None = None, profile_ids: set[str
     target_root = RUNTIME if network_root is None else network_root
     if network_root is not None:
         group_config = _store().read_json(network_root.parent / "config.json")
-        if group_config.get("draft", {}).get("spec_version") == "bench-4":
+        if group_config.get("draft", {}).get("spec_version") == "bench-5":
             template = template.replace("keepalive_timeout 0;", "keepalive_timeout 30s;\n    keepalive_requests 2100;\n    keepalive_time 60s;")
     if network_root is not None and network_root != _store().group_path(network_root.parent.name) / "network":
         raise ContractError("KEY_REF_INVALID", "Namespace gateway configuration escaped its group")
     isolated = network_root is not None and namespaced
     listen_ip = "10.231.0.6" if isolated else "127.0.0.1"
-    proxy_target = f"http://unix:{RUNTIME / 'receiver.sock'}:{RECEIVER_PATH}" if isolated else "http://127.0.0.1:20999"
+    api_port = int(os.environ.get("NGCC_BENCH_API_PORT", 20999))
+    proxy_target = f"http://unix:{RUNTIME / 'receiver.sock'}:{RECEIVER_PATH}" if isolated else f"http://127.0.0.1:{api_port}"
     servers = []
     from .benchmark_materials import paths
 
@@ -373,7 +383,7 @@ def _template(token: str, network_root: Path | None = None, profile_ids: set[str
             access_log off;
             location = {RECEIVER_PATH} {{
                 limit_except POST {{ deny all; }}
-                proxy_pass http://127.0.0.1:20999;
+                proxy_pass http://127.0.0.1:{int(os.environ.get("NGCC_BENCH_API_PORT", 20999))};
                 proxy_http_version 1.1;
                 proxy_pass_request_headers off;
                 proxy_set_header Host localhost;
@@ -415,7 +425,7 @@ def namespace_configuration(group_id: str, *, namespaced: bool = True) -> bytes:
         for row in rows:
             certificate, private_key = reference_materials.paths(row["tls_authentication_id"], backend_id)
             profiles.append({**row, "certificate": str(certificate), "private_key": str(private_key)})
-        document = {"profiles": profiles, "access_log": str(group / "network/access.jsonl"), "internal_token_file": str(internal), "upstream_port": 20999}
+        document = {"profiles": profiles, "access_log": str(group / "network/access.jsonl"), "internal_token_file": str(internal), "upstream_port": int(os.environ.get("NGCC_BENCH_API_PORT", 20999))}
         return json.dumps(document, sort_keys=True).encode()
     return _template(internal.read_text().strip(), group / "network", selected, namespaced=namespaced).encode()
 
@@ -678,7 +688,7 @@ def start(*, relay_only: bool = False) -> dict:
     with (RUNTIME / "error.log").open("ab") as output:
         process = subprocess.Popen(
             [str(binary), "-p", str(RUNTIME) + "/", "-c", str(RUNTIME / "nginx.conf")],
-            env=_safe_environment() if relay_only else process_environment(),
+            env=loader_environment(_safe_environment(), binary.parents[2] / "lib") if relay_only else process_environment(),
             stdin=subprocess.DEVNULL,
             stdout=output,
             stderr=output,

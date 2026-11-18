@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Literal, overload
 
 from native.core.process_control import stop_group
-from native.platform_support import IS_MACOS, loader_environment
+from native.platform_support import IS_MACOS, is_pure_wsl, loader_environment
 from profiles.tls import benchmark_gateway as gateway
 from profiles.tls.backends import openhitls
 from tools.contracts.errors import ContractError
@@ -25,7 +25,7 @@ from .stage_trace import build_trace
 from .store import Store
 from .types import NETWORKS, uuid_text
 
-HELPER = Path("/usr/local/libexec/ngcc-network-lab/enter")
+HELPER = Path("/usr/local/libexec/ngcc-pure-network-lab/enter" if is_pure_wsl() else "/usr/local/libexec/ngcc-network-lab/enter")
 SERVER_IP = "10.231.0.6"
 
 
@@ -305,7 +305,8 @@ class MacOSLease(NamespaceLease):
             raise ContractError("PROFILE_UNVERIFIED", "Native network preset has no active lease")
         value = native_call("apply", group_id=self.group_id, preset=preset_id)
         expected = {"local": (0, None, 0), "delay20": (20, None, 0), "limited": (50, 10, 1)}[preset_id]
-        if value.get("topology") != self.topology or value.get("preset") != preset_id or tuple(value.get(key) for key in ("delay_ms_per_direction", "rate_mbit_per_direction", "loss_percent_per_direction")) != expected:
+        keys = ("delay_ms_per_direction", "rate_mbit_per_direction", "loss_percent_per_direction")
+        if value.get("topology") != self.topology or value.get("preset") != preset_id or tuple(value.get(key) for key in keys) != expected:
             raise ContractError("PROFILE_UNVERIFIED", "Native kernel shaping parameters differ from the selected preset")
         return value
 

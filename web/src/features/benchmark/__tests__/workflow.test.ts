@@ -1,19 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
-import { defineComponent, h } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { flushPromises, mount } from '@vue/test-utils';
 import type { History } from '@/service/pqc/benchmark-api';
 import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
-import BenchmarkPage from '../BenchmarkPage.vue';
-import BusinessPage from '../BusinessPage.vue';
 import SettingsPage from '../SettingsPage.vue';
 import BenchmarkRoute from '@/views/pqc/benchmark/index.vue';
 import Cockpit from '@/views/pqc/dashboard/cockpit.vue';
 
 vi.mock('@/service/pqc/benchmark-api', () => ({ preview: vi.fn() }));
 vi.mock('@/service/pqc/control-api', () => ({ PqcControlError: class extends Error {} }));
-const business = '/pqc/payment/workbench';
 const tls = '/pqc/benchmark';
 const results = '/pqc/dashboard/cockpit';
 const ID = '11111111-1111-4111-8111-111111111111';
@@ -30,21 +26,10 @@ async function render(path: string, entries: History[] = []) {
   });
   const open = vi.spyOn(store, 'openGroup').mockResolvedValue();
   const start = vi.spyOn(store, 'start');
-  const routes = (
-    [
-      ['business', business],
-      ['tls', tls],
-      ['results', results]
-    ] as const
-  ).map(([page, routePath]) => ({
-    path: routePath,
-    component:
-      page === 'tls'
-        ? BenchmarkRoute
-        : page === 'results'
-          ? Cockpit
-          : defineComponent({ setup: () => () => h(BenchmarkPage, { page }) })
-  }));
+  const routes = [
+    { path: tls, component: BenchmarkRoute },
+    { path: results, component: Cockpit }
+  ];
   const router = createRouter({ history: createMemoryHistory(), routes });
   await router.push(path);
   await router.isReady();
@@ -54,7 +39,6 @@ async function render(path: string, entries: History[] = []) {
       global: {
         plugins: [router],
         stubs: {
-          BusinessPage: true,
           SettingsPage: true,
           BenchmarkResults: true,
           NCard: { template: '<div><slot /><slot name="header-extra" /></div>' },
@@ -76,31 +60,15 @@ async function render(path: string, entries: History[] = []) {
   return { store, router, wrapper, history, open, start };
 }
 
-describe('three independent experiment routes', () => {
+describe('TLS experiment routes', () => {
   afterEach(() => vi.unstubAllEnvs());
   beforeEach(() => {
     localStorage.clear();
     setActivePinia(createPinia());
   });
 
-  it('moves between distinct pages, preserves settings on back, and opens submitted results', async () => {
-    const { store, router, wrapper, open, start } = await render(business);
-    expect(wrapper.find('.lab-navigation, .lab-tabs, .lab-header').exists()).toBe(false);
-    expect(wrapper.findComponent(BusinessPage).exists()).toBe(true);
-    store.repetitions = 20;
-    wrapper.findComponent(BusinessPage).vm.$emit('confirmed');
-    await flushPromises();
-    expect(router.currentRoute.value.path).toBe(tls);
-    expect(wrapper.findComponent(BusinessPage).exists()).toBe(false);
-    expect(wrapper.findComponent(SettingsPage).exists()).toBe(true);
-    wrapper.findComponent(SettingsPage).vm.$emit('back');
-    await flushPromises();
-    expect(router.currentRoute.value.path).toBe(business);
-    expect(store.repetitions).toBe(20);
-    store.repetitions = 10;
-    expect(store.businessConfirmed).toBe(false);
-    wrapper.findComponent(BusinessPage).vm.$emit('confirmed');
-    await flushPromises();
+  it('opens submitted results from TLS settings', async () => {
+    const { router, wrapper, open, start } = await render(tls);
     wrapper.findComponent(SettingsPage).vm.$emit('submitted', ID);
     await flushPromises();
     expect(router.currentRoute.value.path).toBe(results);
@@ -124,7 +92,6 @@ describe('three independent experiment routes', () => {
     await historyButton.trigger('click');
     expect(historyPanel.isVisible()).toBe(false);
     expect(store.initializeSettings).not.toHaveBeenCalled();
-    expect(wrapper.findComponent(BusinessPage).exists()).toBe(false);
     expect(wrapper.findComponent(SettingsPage).exists()).toBe(false);
     expect(start).not.toHaveBeenCalled();
     wrapper.unmount();
@@ -161,7 +128,6 @@ describe('three independent experiment routes', () => {
   it('opens TLS settings directly without requiring business confirmation', async () => {
     const { wrapper } = await render(tls);
     expect(wrapper.findComponent(SettingsPage).exists()).toBe(true);
-    expect(wrapper.findComponent(BusinessPage).exists()).toBe(false);
     expect(wrapper.text()).not.toContain('请先确认');
     wrapper.unmount();
   });
@@ -185,21 +151,6 @@ describe('three independent experiment routes', () => {
     const { router, wrapper, open } = await render(`${tls}?group_id=${ID}`);
     expect(router.currentRoute.value.path).toBe(results);
     expect(open).toHaveBeenCalledExactlyOnceWith(ID);
-    wrapper.unmount();
-  });
-  it('keeps generic data, TLS and results usable with payment disabled', async () => {
-    vi.stubEnv('VITE_PQC_PAYMENT_ENABLED', 'false');
-    const { wrapper, router, open, start } = await render(tls);
-    expect(wrapper.findComponent(BusinessPage).exists()).toBe(true);
-    wrapper.findComponent(BusinessPage).vm.$emit('confirmed');
-    await flushPromises();
-    expect(router.currentRoute.value.fullPath).toBe(`${tls}?step=tls`);
-    expect(wrapper.findComponent(SettingsPage).exists()).toBe(true);
-    wrapper.findComponent(SettingsPage).vm.$emit('submitted', ID);
-    await flushPromises();
-    expect(router.currentRoute.value.path).toBe(results);
-    expect(open).toHaveBeenCalledWith(ID);
-    expect(start).not.toHaveBeenCalled();
     wrapper.unmount();
   });
 });

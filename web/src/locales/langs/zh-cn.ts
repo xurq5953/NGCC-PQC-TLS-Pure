@@ -231,8 +231,6 @@ const local: App.I18n.BaseSchema = {
   route: {
     pqc: '完整链路实验',
     pqc_benchmark: 'TLS 设置',
-    pqc_payment: '模拟付款',
-    pqc_payment_workbench: '模拟付款工作台',
     pqc_dashboard: '实验结果',
     pqc_dashboard_cockpit: '实验驾驶舱',
     login: '登录',

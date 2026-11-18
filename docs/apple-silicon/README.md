@@ -32,7 +32,7 @@ just --justfile scripts/macos/Justfile build
 
 `uname -m` 与 `uv run python -c 'import platform; print(platform.machine())'` 应输出 `arm64`。构建入口拒绝 x86 Python/Rosetta；本机二进制与算法模块另检查 Mach-O ARM64 标识。`build` 在目标机器会调用原有适配器的 ABI/原语自检，可能较耗时；这一步本次没有执行。
 
-原始 `.plan/environment.lock.json` 保留为源码来源记录。新机器使用 `.runtime/macos/environment.lock.json` 和 `.runtime/macos/repo_binding.local.json`，重新记录本机产物摘要；不会把旧 WSL 产物摘要改写成本机证明。私有实例数据位于 `~/.ngcc-pqfin/75254d37-4d7/`，短路径用于满足 macOS Unix socket 长度上限；原生构建缓存位于 `~/Library/Caches/ngcc-pqfin/<项目 UUID>/`。
+原始 `.plan/environment.lock.json` 保留为源码来源记录。新机器使用 `.runtime/macos/environment.lock.json` 和 `.runtime/macos/repo_binding.local.json`，重新记录本机产物摘要；不会把旧 WSL 产物摘要改写成本机证明。私有实例数据位于 `~/.ngcc-pqfin/75254d37-pure/`，短路径用于满足 macOS Unix socket 长度上限；原生构建缓存位于 `~/Library/Caches/ngcc-pqfin/<项目 UUID>/`。
 
 如果构建或上游自检失败，保留失败日志并停止进入验收；不要把失败条目改成 pass。`.runtime/macos/inventory-coverage.json` 会列出没有覆盖的原可用算法记录，完整覆盖失败时构建入口返回非零。
 
@@ -85,7 +85,7 @@ just --justfile scripts/macos/Justfile init
 just --justfile scripts/macos/Justfile serve
 ```
 
-访问 `http://127.0.0.1:19528`。首次 serve 启动本机 Redis，使用 ORM 创建全新的独立数据库，并执行原有固定业务资格周期。已有数据库不会被删除、降级或覆盖；登录信息保存在上述私有数据目录的 `portable/login.json`，不要提交或发送该文件。
+访问 `http://127.0.0.1:19538`。首次 serve 启动本机 Redis，使用 ORM 创建全新的独立数据库。通用传输验证可在工作台发起。已有数据库不会被删除、降级或覆盖；登录信息保存在上述私有数据目录的 `portable/login.json`，不要提交或发送该文件。
 
 本机运行沿用现有应用、worker 和资格检查。日常业务仍沿用当前工作台的模式限制：新固定业务场景只支持 local；三网络模式用于既有阶段实验。新增 macOS 网络实现没有把原先受限的工作台模式擅自扩展为新的产品能力。
 

@@ -14,8 +14,8 @@ containerd:
   system: false
   user: false
 portForwards:
-  - guestPort: 19528
-    hostPort: 19528
+  - guestPort: 19538
+    hostPort: 19538
 provision:
   - mode: system
     script: |

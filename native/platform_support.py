@@ -14,6 +14,11 @@ ROOT = Path(__file__).resolve().parents[1]
 PROJECT_ID = "75254d37-4d73-4381-a770-e906c23fa76c"
 IS_MACOS = platform.system() == "Darwin"
 LOCAL = ROOT / ".runtime/macos"
+WSL_LOCAL = ROOT / ".runtime/wsl"
+WSL_BINDING = ROOT / ".plan/repo_binding.local.json"
+WSL_DATA = Path.home() / ".local/state/ngcc-pure"
+WSL_WEB_PORT, WSL_API_PORT, WSL_REDIS_PORT = 19538, 20989, 16389
+WSL_TLS_PORT_OFFSET = 21000
 
 
 def architecture() -> str:
@@ -53,20 +58,30 @@ def assert_native_binary(path: Path) -> None:
     raise RuntimeError(f"Expected a native macOS ARM64 Mach-O binary: {path}")
 
 
+def is_pure_wsl() -> bool:
+    return platform.system() == "Linux" and (WSL_LOCAL / "environment.lock.json").is_file()
+
+
 def environment_lock() -> Path:
-    return LOCAL / "environment.lock.json" if IS_MACOS else ROOT / ".plan/environment.lock.json"
+    if IS_MACOS:
+        return LOCAL / "environment.lock.json"
+    return (WSL_LOCAL if is_pure_wsl() else ROOT / ".plan") / "environment.lock.json"
 
 
 def data_root() -> Path:
+    if is_pure_wsl():
+        return WSL_DATA
     if IS_MACOS:
         # Keep Unix-domain socket paths below Darwin's 104-byte sun_path limit.
-        return Path.home() / ".ngcc-pqfin" / PROJECT_ID[:12]
+        return Path.home() / ".ngcc-pqfin" / (PROJECT_ID[:8] + "-pure")
     return Path("/home/xurq/.local/state/ngcc-pqfin") / PROJECT_ID
 
 
 def cache_root() -> Path:
+    if is_pure_wsl():
+        return Path.home() / ".cache/ngcc-pure"
     if IS_MACOS:
-        return Path.home() / "Library/Caches/ngcc-pqfin" / PROJECT_ID
+        return Path.home() / "Library/Caches/ngcc-pqfin" / (PROJECT_ID + "-pure")
     return Path("/home/xurq/.cache/ngcc-pqfin") / PROJECT_ID
 
 

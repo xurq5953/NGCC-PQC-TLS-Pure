@@ -6,14 +6,12 @@ import * as api from './benchmark-api';
 import { PqcControlError } from './control-api';
 import { contextualChoices, selectionIssues } from './tls-settings-state';
 import type { SelectionIssue } from './tls-settings-state';
-import { workloadById } from '@/features/financial-business/payload';
 
 export const signatureKey = (value: AlgorithmSelection): string =>
   `${value.algorithm_id} / ${value.parameter_set_id} / ${value.implementation_id}`;
 const message = (error: unknown): string => (error instanceof Error ? error.message : '请求失败');
 const terminal = new Set(['completed', 'completed_with_failures', 'failed', 'cancelled', 'interrupted']);
 export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
-  const businessConfirmed = ref(false);
   const datasetSource = ref<'auto' | 'existing'>('auto');
   const datasetName = ref('');
   const selectedDatasetIds = ref<string[]>([]);
@@ -41,6 +39,7 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   const datasetError = ref<string | null>(null);
   const preview = ref<api.Preview | null>(null);
   const previewLoading = ref(false);
+  let previewRevision = 0;
   const group = ref<api.Group | null>(null);
   const groupError = ref<string | null>(null);
   const history = ref<api.History[]>([]);
@@ -62,12 +61,24 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   let groupRetryAt = 0;
   let groupRetryDelay = 0;
   let pending: { id: string; fingerprint: string; draft: api.Draft } | null = null;
-  const workload = computed(() =>
-    workloadById(knownDatasets.value[selectedDatasetIds.value[0] ?? '']?.workload_profile_id)
-  );
+  const transfer = ref<api.TransferWorkload | null>(null);
+  const workload = computed(() => {
+    const value = transfer.value;
+    if (!value) return null;
+    return {
+      ...value,
+      item_count: value.request_count * value.items_per_request,
+      cycle_timeout_s: value.connection_policy === 'fixed_keepalive_pool' ? 120 : 60
+    };
+  });
+  function setTransfer(value: api.TransferWorkload | null): void {
+    transfer.value = value ? { ...value } : null;
+    selectDataset(null);
+    if (value) selectedNetworkIds.value = ['local'];
+  }
   const draft = computed<api.Draft>(() => ({
-    spec_version: workload.value ? 'bench-4' : 'bench-3',
-    ...(workload.value ? { workload_profile_id: workload.value.id } : {}),
+    spec_version: workload.value ? 'bench-5' : 'bench-3',
+    ...(transfer.value ? { workload: { ...transfer.value } } : {}),
     tls_mode: tlsMode.value,
     tls_backend_id: tlsBackendId.value,
     security_level: securityLevel.value,
@@ -81,19 +92,39 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     network_profile_ids: [...selectedNetworkIds.value],
     repetitions: repetitions.value
   }));
-  watch(
-    [datasetSource, selectedDatasetIds, repetitions],
-    () => {
-      businessConfirmed.value = false;
-    },
-    { deep: true, flush: 'sync' }
-  );
   const caseCount = computed(
     () =>
       selectedKeyEstablishmentIds.value.length *
       selectedAuthenticationIds.value.length *
       selectedNetworkIds.value.length
   );
+  const workloadBudget = computed(() => {
+    const profile = workload.value;
+    if (!profile) return null;
+    const limits = options.value?.workload_limits ?? { requests: 40000, deadline_seconds: 3600 };
+    const maxCycles = Math.min(
+      options.value?.limits?.repeats ?? 1000,
+      Math.floor(limits.requests / profile.request_count),
+      Math.floor(limits.deadline_seconds / profile.cycle_timeout_s)
+    );
+    const cycles = caseCount.value * repetitions.value;
+    return {
+      requests: cycles * profile.request_count,
+      deadlineSeconds: cycles * profile.cycle_timeout_s,
+      exceeded: cycles > maxCycles,
+      maxCycles,
+      requestLimit: limits.requests,
+      deadlineLimitSeconds: limits.deadline_seconds,
+      maxRepetitions: caseCount.value
+        ? Math.min(
+            100,
+            options.value?.limits?.repetitions ?? 100,
+            Math.floor((options.value?.limits?.repeats ?? 1000) / caseCount.value),
+            Math.floor(maxCycles / caseCount.value)
+          )
+        : 0
+    };
+  });
   const tlsBackend = computed(() => options.value?.tls_backends?.find(item => item.id === tlsBackendId.value));
   const signatureChoices = computed(() =>
     contextualChoices(
@@ -113,11 +144,13 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   );
   const networkChoices = computed(() => {
     const supported = tlsBackend.value?.network_profile_ids;
-    return (options.value?.network_profiles ?? []).map(item =>
-      supported && !supported.includes(item.id)
+    return (options.value?.network_profiles ?? []).map(item => {
+      if (workload.value && item.id !== 'local')
+        return { ...item, available: false, reason: '该传输当前仅支持本地网络' };
+      return supported && !supported.includes(item.id)
         ? { ...item, available: false, reason: '该 TLS 后端未开放此网络条件' }
-        : item
-    );
+        : item;
+    });
   });
   function selectBackend(id: string): void {
     tlsBackendId.value = id;
@@ -126,9 +159,9 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     if (backend.modes?.length && !backend.modes.includes(tlsMode.value)) tlsMode.value = backend.modes[0]!;
   }
   const datasetDescription = computed(() => {
-    if (datasetSource.value === 'auto') return '提交时自动生成 · 100条消息';
+    if (datasetSource.value === 'auto') return `提交时自动生成 · ${workload.value?.item_count ?? 100} 条消息`;
     const item = knownDatasets.value[selectedDatasetIds.value[0] ?? ''];
-    if (!item) return selectedDatasetIds.value.length ? '上次选择的数据 · 开始时检查' : '尚未选择业务数据';
+    if (!item) return selectedDatasetIds.value.length ? '上次选择的数据 · 开始时检查' : '尚未选择测试数据';
     return `${item.display_name} · ${item.item_count}条${item.deleted_at ? ' · 已删除' : ''}`;
   });
   const invalidSelections = computed(() => [
@@ -159,45 +192,55 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     if (validLimits && caseCount.value > limits.cases)
       add('limit', `候选组合超出${caseCount.value - limits.cases}组（上限${limits.cases}），请减少参数集或网络`);
     const calls = caseCount.value * repetitions.value;
-    if (validLimits && calls > limits.repeats)
+    if (validLimits && calls > limits.repeats && !workload.value)
       add(
         'limit',
-        `总调用数超出${calls - limits.repeats}次（上限${limits.repeats}），减少参数集/网络或在业务设置降低重复次数`
+        `总调用数超出${calls - limits.repeats}次（上限${limits.repeats}），减少参数集/网络或在测试方法降低重复次数`
       );
     const dataset = knownDatasets.value[selectedDatasetIds.value[0] ?? ''];
+    const datasetMatches =
+      !dataset ||
+      (!transfer.value
+        ? !dataset.workload_profile
+        : !!dataset.workload_profile &&
+          Object.entries(transfer.value).every(
+            ([key, value]) => dataset.workload_profile?.[key as keyof api.TransferWorkload] === value
+          ));
     if (
       datasetSource.value === 'existing' &&
       (selectedDatasetIds.value.length !== 1 ||
         dataset?.deleted_at ||
+        !datasetMatches ||
         (dataset && dataset.item_count !== (workload.value?.item_count ?? 100)))
     )
-      add('dataset', workload.value ? '请选择一份有效的固定场景业务数据' : '请选择一份有效的100条业务数据');
-    if (workload.value && (calls * workload.value.request_count > 40000 || calls * 60 > 3600))
-      add('limit', '超出固定场景预算：最多 40,000 次 HTTP 请求、3,600 秒周期截止时间预算');
-    if (workload.value && selectedNetworkIds.value.some(id => id !== 'local'))
-      add('network', '固定场景持久客户端尚未获网络命名空间助手授权，请选择本地基线');
+      add('dataset', workload.value ? '请选择一份有效的传输测试数据' : '请选择一份有效的 100 条协议测试数据');
+    const budget = workloadBudget.value;
+    if (budget?.exceeded)
+      add(
+        'limit',
+        `超出传输预算：当前 ${calls.toLocaleString()} / ${budget.maxCycles.toLocaleString()} 个完整周期、${budget.requests.toLocaleString()} / ${budget.requestLimit.toLocaleString()} 次 HTTP 请求、${budget.deadlineSeconds.toLocaleString()} / ${budget.deadlineLimitSeconds.toLocaleString()} 秒周期截止时间预算。${
+          budget.maxRepetitions > 0
+            ? `当前组合每组最多采样 ${budget.maxRepetitions} 次。`
+            : `即使每组采样 1 次也超限，请将算法与网络组合减少至 ${budget.maxCycles} 个以内。`
+        }`
+      );
     const backend = tlsBackend.value;
     if (!backend?.available) add('protocol', backend?.reason || '所选 TLS 库不在可用目录中');
     else if (backend.modes && !backend.modes.includes(tlsMode.value)) add('protocol', '所选 TLS 库未开放此协议模式');
-    if (workload.value) {
-      const support = backend?.workload_support?.find(row => row.workload_profile_id === workload.value?.id);
-      if (
-        !support ||
-        selectedKeyEstablishmentIds.value.some(kem =>
-          selectedAuthenticationIds.value.some(
-            auth =>
-              !support.qualified_pairs.some(
-                pair =>
-                  pair.key_establishment_id === kem &&
-                  pair.tls_authentication_id === auth &&
-                  pair.tls_mode === tlsMode.value &&
-                  pair.classical_group === (tlsMode.value === 'hybrid' ? classicalGroup.value : null)
-              )
-          )
-        )
-      )
-        add('protocol', support?.reason ?? '该 TLS 后端尚未通过此固定场景的真实连接验收（NOT_RUN）');
-    }
+    const profile = workload.value;
+    if (
+      profile &&
+      (![profile.item_bytes, profile.request_count, profile.items_per_request, profile.pool_size].every(
+        value => Number.isInteger(value) && value >= 1
+      ) ||
+        profile.item_bytes > 3072 ||
+        profile.items_per_request > 100 ||
+        profile.item_count > 2000 ||
+        profile.pool_size > Math.min(8, profile.request_count) ||
+        (profile.connection_policy !== 'fixed_keepalive_pool' && profile.pool_size !== 1) ||
+        (profile.connection_policy === 'fresh' && profile.request_count !== 1))
+    )
+      add('dataset', '传输参数超出范围。每周期最多 2,000 条消息、每条最多 3,072 B、每请求最多 100 条。');
     if (
       backend?.verified_pairs &&
       selectedKeyEstablishmentIds.value.some(kem =>
@@ -233,17 +276,30 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     );
   }
   async function makePreview(): Promise<void> {
-    // Counts are computed locally. Runtime validation starts only after submission.
-    preview.value = null;
+    if (submitReason.value || starting.value || previewLoading.value) return;
+    const revision = ++previewRevision;
+    previewLoading.value = true;
+    settingsError.value = null;
+    try {
+      const value = await api.preview(draft.value);
+      if (revision === previewRevision) preview.value = value;
+    } catch (error) {
+      if (revision === previewRevision) settingsError.value = message(error);
+    } finally {
+      if (revision === previewRevision) previewLoading.value = false;
+    }
   }
   watch(
     draft,
     () => {
+      ++previewRevision;
       preview.value = null;
       previewLoading.value = false;
       if (!starting.value) pending = null;
+      // An unresolved restored ID does not yet identify its protocol version.
+      if (datasetSource.value === 'existing' && !knownDatasets.value[selectedDatasetIds.value[0] ?? '']) return;
       try {
-        localStorage.setItem('ngcc-benchmark-bench-1-draft', JSON.stringify(draft.value));
+        localStorage.setItem('ngcc-pure-benchmark-draft', JSON.stringify(draft.value));
       } catch {
         /* optional persistence */
       }
@@ -300,17 +356,18 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     if (!initialized) {
       initialized = true;
       try {
-        const saved = JSON.parse(localStorage.getItem('ngcc-benchmark-bench-1-draft') ?? 'null') as api.Draft | null;
+        const saved = JSON.parse(localStorage.getItem('ngcc-pure-benchmark-draft') ?? 'null') as api.Draft | null;
         if (
           (saved?.spec_version === 'bench-1' ||
             saved?.spec_version === 'bench-2' ||
             saved?.spec_version === 'bench-3' ||
-            saved?.spec_version === 'bench-4') &&
+            saved?.spec_version === 'bench-5') &&
           Array.isArray(saved.key_establishment_ids) &&
           Array.isArray(saved.tls_authentication_ids) &&
           Array.isArray(saved.network_profile_ids)
         ) {
           restored = true;
+          transfer.value = saved.workload ?? null;
           datasetSource.value = saved.dataset.source;
           selectedDatasetIds.value = saved.dataset.dataset_id ? [saved.dataset.dataset_id] : [];
           selectedKeyEstablishmentIds.value = saved.key_establishment_ids;
@@ -358,20 +415,31 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     selectedNetworkIds.value = [...config.draft.network_profile_ids];
     repetitions.value = config.draft.repetitions;
     knownDatasets.value[config.dataset.dataset_id] = { ...config.dataset };
+    transfer.value = config.draft.workload ? { ...config.draft.workload } : null;
     selectDataset(config.dataset.dataset_id);
-    businessConfirmed.value = false;
     // Do not restore an older persisted draft over this explicitly chosen group.
     initialized = true;
   }
-  async function start(): Promise<string | null> {
+  async function start(verifyOnly = false): Promise<string | null> {
     if (starting.value || submitReason.value) return null;
     starting.value = true;
     startPhase.value = '提交中';
     settingsError.value = null;
-    const fingerprint = JSON.stringify(draft.value);
-    if (!pending || pending.fingerprint !== fingerprint)
-      pending = { id: crypto.randomUUID(), fingerprint, draft: JSON.parse(fingerprint) as api.Draft };
     try {
+      const datasetId = selectedDatasetIds.value[0];
+      if (datasetSource.value === 'existing' && datasetId && !knownDatasets.value[datasetId]) {
+        startPhase.value = '读取测试数据';
+        const value = await api.dataset(datasetId);
+        knownDatasets.value[datasetId] = value.metadata;
+      }
+      if (submitReason.value) {
+        settingsError.value = submitReason.value;
+        return null;
+      }
+      startPhase.value = '提交中';
+      const fingerprint = JSON.stringify(verifyOnly ? { ...draft.value, repetitions: 1 } : draft.value);
+      if (!pending || pending.fingerprint !== fingerprint)
+        pending = { id: crypto.randomUUID(), fingerprint, draft: JSON.parse(fingerprint) as api.Draft };
       const value = await api.create(pending.id, pending.draft);
       pending = null;
       return value.group_id;
@@ -489,7 +557,6 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     if (pollTimer) clearTimeout(pollTimer);
   }
   return {
-    businessConfirmed,
     datasetSource,
     datasetName,
     selectedDatasetIds,
@@ -520,6 +587,9 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     optionsError,
     datasetDescription,
     workload,
+    transfer,
+    setTransfer,
+    workloadBudget,
     invalidSelections,
     blockingIssues,
     runtimeNotices,

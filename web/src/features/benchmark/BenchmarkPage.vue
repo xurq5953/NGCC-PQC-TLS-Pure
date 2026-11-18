@@ -4,51 +4,24 @@ import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
 import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
 import SettingsPage from './SettingsPage.vue';
 import BenchmarkResults from './BenchmarkResults.vue';
-import BusinessPage from './BusinessPage.vue';
 import LabShell from './LabShell.vue';
 import TlsWorkspaceShell from './TlsWorkspaceShell.vue';
 import ExperimentProgress from './ExperimentProgress.vue';
 const store = usePqcExperimentStore();
-const props = withDefaults(
-  defineProps<{
-    page: 'business' | 'tls' | 'results';
-    formatPayload?: (value: string) => string;
-    confirmationLabel?: string;
-    prepareDataset?: () => Promise<boolean>;
-  }>(),
-  {
-    confirmationLabel: '已确认消息',
-    formatPayload: undefined,
-    prepareDataset: undefined
-  }
-);
+const props = defineProps<{ page: 'tls' | 'results' }>();
 const route = useRoute();
 const router = useRouter();
 const historyExpanded = ref(false);
 const selectedGroup = computed(() => (store.group?.group_id === route.query.group_id ? store.group : null));
 let viewActive = false;
-const paymentEnabled = import.meta.env.VITE_PQC_PAYMENT_ENABLED !== 'false';
-const paths = {
-  business: paymentEnabled ? '/pqc/payment/workbench' : '/pqc/benchmark',
-  tls: '/pqc/benchmark',
-  results: '/pqc/dashboard/cockpit'
-};
-function destination(page: 'business' | 'tls' | 'results') {
-  return { path: paths[page], query: !paymentEnabled && page !== 'results' ? { step: page } : {} };
-}
-const step = computed(() => ({ business: 1, tls: 2, results: 3 })[props.page]);
-async function confirmBusiness(): Promise<void> {
-  store.businessConfirmed = true;
-  await router.push(destination('tls'));
-}
+const paths = { tls: '/pqc/benchmark', results: '/pqc/dashboard/cockpit' };
 async function newExperiment(): Promise<void> {
-  store.businessConfirmed = false;
-  store.selectDataset(null);
-  await router.push(destination('business'));
+  store.setTransfer(null);
+  await router.push(paths.tls);
 }
 async function reuse(): Promise<void> {
   store.reuseGroup();
-  await router.push(destination('business'));
+  await router.push(paths.tls);
 }
 const terminal = new Set(['completed', 'completed_with_failures', 'failed', 'cancelled', 'interrupted']);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -77,8 +50,7 @@ async function restore(): Promise<void> {
   }
   if (props.page !== 'results') {
     store.groupError = null;
-    if (props.page === 'tls') await store.initializeSettings();
-    else store.initializeBusiness();
+    await store.initializeSettings();
     return;
   }
   const id = route.query.group_id;
@@ -126,17 +98,11 @@ onBeforeUnmount(release);
 </script>
 
 <template>
-  <SettingsPage v-if="step === 2" @back="router.push(destination('business'))" @submitted="open" />
+  <SettingsPage v-if="page === 'tls'" @submitted="open" />
   <TlsWorkspaceShell v-else :page="page">
     <LabShell class="page workspace-content">
-      <BusinessPage
-        v-if="step === 1"
-        :format-payload="formatPayload"
-        :prepare-dataset="prepareDataset"
-        @confirmed="confirmBusiness"
-      />
       <NAlert v-if="store.groupError" type="error" class="mb-4">{{ store.groupError }}</NAlert>
-      <section v-if="step === 3" data-testid="pqc-results-explorer">
+      <section data-testid="pqc-results-explorer">
         <header class="page-heading">
           <div>
             <div class="eyebrow">EXPERIMENT RESULTS</div>
@@ -171,8 +137,8 @@ onBeforeUnmount(release);
                 <div>
                   <dt>
                     {{
-                      selectedGroup.config.method === 'tls-business-cycle-v1'
-                        ? '完整 / 计划业务周期'
+                      selectedGroup.config.method === 'tls-transfer-cycle-v1'
+                        ? '完整 / 计划传输周期'
                         : '成功 / 计划调用'
                     }}
                   </dt>
@@ -183,14 +149,14 @@ onBeforeUnmount(release);
                 </div>
                 <div>
                   <dt>
-                    {{ selectedGroup.config.method === 'tls-business-cycle-v1' ? '失败 / 部分周期' : '失败 / 超时' }}
+                    {{ selectedGroup.config.method === 'tls-transfer-cycle-v1' ? '失败 / 部分周期' : '失败 / 超时' }}
                   </dt>
                   <dd>
                     {{ selectedGroup.summary.failed }}
                     <small class="lab-muted text-sm">
                       /
                       {{
-                        selectedGroup.config.method === 'tls-business-cycle-v1'
+                        selectedGroup.config.method === 'tls-transfer-cycle-v1'
                           ? (selectedGroup.summary.partial ?? 0)
                           : selectedGroup.summary.timeout
                       }}
@@ -198,9 +164,7 @@ onBeforeUnmount(release);
                   </dd>
                 </div>
                 <div>
-                  <dt>
-                    {{ selectedGroup.config.method === 'tls-business-cycle-v1' ? '已确认业务项' : confirmationLabel }}
-                  </dt>
+                  <dt>已确认消息</dt>
                   <dd>{{ selectedGroup.summary.confirmed_count }}</dd>
                 </div>
               </dl>
@@ -208,7 +172,7 @@ onBeforeUnmount(release);
               <NAlert v-if="selectedGroup.error" type="error" class="mb-4">
                 {{ selectedGroup.error.error_code }} · {{ selectedGroup.error.message }}
               </NAlert>
-              <BenchmarkResults :confirmation-label="confirmationLabel">
+              <BenchmarkResults confirmation-label="已确认消息">
                 <template #group-status>
                   <div class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
                     <span class="lab-muted break-all">实验组 {{ selectedGroup.group_id }}</span>

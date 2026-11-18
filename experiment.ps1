@@ -10,10 +10,10 @@ if ([string]::IsNullOrEmpty($Action)) {
 }
 $bindingPath = Join-Path $PSScriptRoot '.plan/repo_binding.local.json'
 if (-not (Test-Path -LiteralPath $bindingPath -PathType Leaf)) {
-    throw 'Missing repository binding. See docs/phase1/USAGE.md.'
+    throw 'Missing pure WSL repository binding. See docs/wsl-native.md.'
 }
 $binding = Get-Content -LiteralPath $bindingPath -Raw | ConvertFrom-Json
-if ($binding.runtime_kind -ne 'wsl' -or $binding.wsl_distro -ne 'Ubuntu-24.04') {
+if ($binding.instance -ne 'pure-wsl' -or $binding.runtime_kind -ne 'wsl' -or $binding.wsl_distro -ne 'Ubuntu-24.04') {
     throw 'The experiment requires the bound Ubuntu-24.04 WSL runtime.'
 }
 $expectedHost = [IO.Path]::GetFullPath($binding.host_repo_root).TrimEnd('\', '/')

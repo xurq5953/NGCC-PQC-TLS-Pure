@@ -311,7 +311,6 @@ describe('bench-1 adaptation of the GitHub UI', () => {
     expect(store.datasetSource).toBe('existing');
     expect(store.repetitions).toBe(7);
     expect(store.selectedNetworkIds).toEqual(['delay20']);
-    expect(store.businessConfirmed).toBe(false);
     expect(store.draft).not.toHaveProperty('message_signatures');
     expect(start).not.toHaveBeenCalled();
   });

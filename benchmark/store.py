@@ -20,6 +20,7 @@ from tools.contracts.errors import ContractError
 
 from . import dataset
 from .types import TERMINAL, Draft, canonical, digest, uuid_text
+from .workloads import Workload, from_snapshot
 
 
 def now() -> str:
@@ -150,23 +151,22 @@ class Store:
         dataset_id: str | None = None,
         seed: int | None = None,
         application_metadata: dict | None = None,
-        workload_profile_id: str | None = None,
+        workload: Workload | None = None,
     ) -> dict:
         if type(owner) is not str or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", owner):
             raise ContractError("UNAUTHORIZED", "Authenticated dataset owner is required")
         if type(name) is not str or len(name) > 64:
             raise ContractError("LIMIT_EXCEEDED", "Dataset name exceeds 64 characters")
         if items is None:
-            if workload_profile_id is not None:
-                raise ContractError("SCHEMA_INVALID", "Fixed workloads require encoded synthetic business data")
-            seed, payloads = dataset.generate(seed)
-            source, generator_version = "auto", dataset.GENERATOR_VERSION
+            seed, payloads = dataset.generate(seed, workload)
+            source = "auto"
+            generator_version = "shake256-tls-transfer-1" if workload is not None else dataset.GENERATOR_VERSION
         else:
-            payloads = dataset.validate_items(items, workload_profile_id)
+            payloads = dataset.validate_items(items, workload)
             seed, source, generator_version = None, "encoded", "encoded-1"
         identity = str(uuid4()) if dataset_id is None else uuid_text(dataset_id)
         root = self.dataset_path(identity)
-        checksum = dataset.content_digest(payloads, workload_profile_id)
+        checksum = dataset.content_digest(payloads, workload)
         metadata = {
             "dataset_id": identity,
             "owner_id": owner,
@@ -180,10 +180,8 @@ class Store:
             "created_at": now(),
             "deleted_at": None,
         }
-        if workload_profile_id is not None:
-            from .workloads import get_profile
-
-            metadata.update(workload_profile_id=workload_profile_id, profile_version=get_profile(workload_profile_id).profile_version)
+        if workload is not None:
+            metadata.update(workload_profile_id=workload.id, workload_profile=workload.snapshot())
         if (root / "metadata.json").exists():
             existing = self.dataset_summary(owner, identity)
             if existing["dataset_digest"] != checksum:
@@ -212,7 +210,8 @@ class Store:
             if hashlib.sha256(raw).hexdigest() != row["payload_digest"]:
                 raise ContractError("CONTENT_CONFLICT", "Stored dataset content changed")
             payloads.append(raw)
-        if len(payloads) != metadata["item_count"] or dataset.content_digest(payloads, metadata.get("workload_profile_id")) != metadata["dataset_digest"]:
+        workload = from_snapshot(metadata["workload_profile"]) if "workload_profile" in metadata else None
+        if len(payloads) != metadata["item_count"] or dataset.content_digest(payloads, workload) != metadata["dataset_digest"]:
             raise ContractError("CONTENT_CONFLICT", "Stored dataset digest changed")
         return tuple(payloads)
 
@@ -291,14 +290,10 @@ class Store:
             return self._previous_submission(path, self.request_fingerprint(owner, draft))
 
     def request_fingerprint(self, owner: str, draft: Draft) -> str:
-        if draft.spec_version != "bench-4":
+        if draft.workload is None or draft.dataset_id is None:
             return digest(draft.to_dict())
-        from .workloads import get_profile
-
-        assert draft.dataset_id is not None
-        assert draft.workload_profile_id is not None
         metadata = self.dataset_summary(owner, draft.dataset_id, historical=True)
-        return digest({"draft": draft.to_dict(), "dataset_digest": metadata["dataset_digest"], "workload_profile": get_profile(draft.workload_profile_id).snapshot()})
+        return digest({"draft": draft.to_dict(), "dataset_digest": metadata["dataset_digest"]})
 
     def _previous_submission(self, index_path: Path, fingerprint: str) -> dict | None:
         if not index_path.exists():
@@ -357,14 +352,12 @@ class Store:
                 }
                 self.write_json(index_path, previous)
             if draft.dataset_source == "auto":
-                metadata = self.create_dataset(owner, dataset_id=previous["dataset_id"], seed=previous["dataset_seed"])
+                metadata = self.create_dataset(owner, dataset_id=previous["dataset_id"], seed=previous["dataset_seed"], workload=draft.workload)
             else:
                 metadata = self.dataset_summary(owner, previous["dataset_id"])
                 self.dataset_items(owner, previous["dataset_id"])
-            if draft.spec_version == "bench-4" and metadata.get("workload_profile_id") != draft.workload_profile_id:
-                raise ContractError("CONTENT_CONFLICT", "Historical or different-scene data cannot execute as a fixed workload")
-            if draft.spec_version != "bench-4" and metadata.get("workload_profile_id") is not None:
-                raise ContractError("CONTENT_CONFLICT", "Versioned fixed data requires bench-4")
+            if metadata.get("workload_profile") != (draft.workload.snapshot() if draft.workload is not None else None):
+                raise ContractError("CONTENT_CONFLICT", "Dataset does not match this transfer configuration")
             identities = [{**case, "case_id": str(uuid4()), "ordinal": ordinal} for ordinal, case in enumerate(cases, 1)]
             group_id = previous["group_id"]
             config = {
@@ -379,10 +372,10 @@ class Store:
                 "environment": environment,
                 "method": draft.method,
             }
-            if draft.spec_version == "bench-4":
-                from .workloads import workload_plan
+            if draft.workload is not None:
+                from .planning import workload_plan
 
-                config.update(workload_plan(draft.workload_profile_id, draft.repetitions, len(identities)))
+                config.update(workload_plan(draft.workload, draft.repetitions, len(identities)))
             root = self.group_path(group_id)
             self.write_json(root / "config.json", config)
             self.write_json(

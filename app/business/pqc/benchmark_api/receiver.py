@@ -38,7 +38,7 @@ async def receive_packet(request: Request):
         packet = load_json(b"".join(chunks))
         from benchmark.cycle_protocol import FIELDS, receive
 
-        fixed = isinstance(packet, dict) and packet.get("spec_version") == "bench-4"
+        fixed = isinstance(packet, dict) and packet.get("spec_version") == "bench-5"
         if not fixed and trusted.connection_requests != 1:
             raise ContractError("PROFILE_MISMATCH", "Legacy experiments require one fresh connection per packet")
         exact(packet, FIELDS if fixed else {"group_id", "case_id", "repeat_index", "request_id", "records"}, "packet")

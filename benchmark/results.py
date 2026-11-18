@@ -70,7 +70,7 @@ def distribution(values: list[Any], *, unit: str = "ms", scope: str = "available
 
 
 def summarize(config: dict, samples: list[dict]) -> dict[str, Any]:
-    if config.get("draft", {}).get("spec_version") == "bench-4":
+    if config.get("draft", {}).get("spec_version") == "bench-5":
         return summarize_fixed(config, samples)
     counts = {state: sum(sample["status"] == state for sample in samples) for state in ("success", "failed", "timeout", "cancelled")}
     executed = counts["success"] + counts["failed"] + counts["timeout"]
@@ -138,7 +138,7 @@ def summarize(config: dict, samples: list[dict]) -> dict[str, Any]:
 
 
 def summarize_fixed(config: dict, samples: list[dict]) -> dict:
-    """Partial confirmations contribute to business success; unstarted work never does."""
+    """Partial confirmations contribute to transfer success; unstarted work never does."""
     from .workloads import from_snapshot
 
     profile = from_snapshot(config["workload_profile"])
@@ -151,7 +151,7 @@ def summarize_fixed(config: dict, samples: list[dict]) -> dict:
     elapsed = sum(durations) if len(durations) == len(samples) else None
     base.update(
         workload_profile=profile.snapshot(),
-        statistics_scope="complete_business_cycle_observations",
+        statistics_scope="complete_transfer_cycle_observations",
         not_run=max(0, planned - len(samples)),
         partial=sum(row["status"] == "partial" for row in samples),
         executed_repeats=sum(row["status"] != "cancelled" for row in samples),
@@ -174,15 +174,17 @@ def summarize_fixed(config: dict, samples: list[dict]) -> dict:
         throughput_elapsed_ms=elapsed,
         throughput_reason=None if elapsed else "NO_OBSERVED_CYCLE_DURATION",
         raw_payload_bytes=sum(row.get("raw_payload_bytes", 0) for row in samples),
+        http_request_body_bytes=sum(row.get("http_request_body_bytes", 0) for row in samples) if not unknown_requests else None,
+        http_response_body_bytes=sum(row.get("http_response_body_bytes", 0) for row in samples) if not unknown_requests else None,
         stage_breakdown={"p50": None, "p95": None},
-        phase_data_reason="FIXED_CYCLE_HAS_NO_COMPARABLE_LEGACY_CURL_PHASES",
+        phase_data_reason="TRANSFER_CYCLE_HAS_NO_COMPARABLE_LEGACY_CURL_PHASES",
     )
     successful_durations = [row["online_elapsed_ms"] for row in samples if row["status"] == "success" and valid_ms(row.get("online_elapsed_ms"))]
     base["single_cycle_elapsed_ms"] = successful_durations[0] if len(successful_durations) == 1 else samples[0].get("online_elapsed_ms") if len(samples) == 1 else None
     if base["metrics"]["online_elapsed_ms"]["count"] < 2:
         base["metrics"]["online_elapsed_ms"].update(p50=None, p95=None, reason="MULTIPLE_COMPLETE_CYCLES_REQUIRED")
     for field in (*METRICS, "dns_observed_ms"):
-        base["metrics"][field] = {**distribution([]), "reason": "FIXED_CYCLE_HAS_NO_COMPARABLE_LEGACY_CURL_PHASES"}
+        base["metrics"][field] = {**distribution([]), "reason": "TRANSFER_CYCLE_HAS_NO_COMPARABLE_LEGACY_CURL_PHASES"}
     for field in CPU_FIELDS:
         if not base["metrics"][field]["count"]:
             base["metrics"][field]["reason"] = "FIXED_CLIENT_NOT_INSTRUMENTED"
@@ -194,7 +196,7 @@ def relative_p50(case: dict, baseline: dict | None) -> tuple[float | None, str |
     if baseline is None:
         return None, "BASELINE_NOT_SELECTED"
     dimensions = ("dataset_digest", "method", "topology")
-    if case.get("method") == "tls-business-cycle-v1":
+    if case.get("method") == "tls-transfer-cycle-v1":
         dimensions += ("workload_profile_id", "execution_version", "network_profile_id", "repetitions")
     if any(case.get(key) != baseline.get(key) for key in dimensions):
         return None, "INCOMPARABLE_METHOD_DATA_OR_TOPOLOGY"

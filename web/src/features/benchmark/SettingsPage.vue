@@ -3,15 +3,59 @@ import { computed, ref } from 'vue';
 import { useResizeObserver } from '@vueuse/core';
 import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
 import AlgorithmPicker from './AlgorithmPicker.vue';
+import type { TransferWorkload } from '@/service/pqc/benchmark-api';
+import DatasetDrawer from './DatasetDrawer.vue';
 import ExperimentSummary from './ExperimentSummary.vue';
 import NetworkProfileSelector from './NetworkProfileSelector.vue';
 import TlsWorkspaceShell from './TlsWorkspaceShell.vue';
 import TlsIcon from './TlsIcon.vue';
 const store = usePqcExperimentStore();
-const emit = defineEmits<{ submitted: [id: string]; back: [] }>();
+const emit = defineEmits<{ submitted: [id: string] }>();
 const container = ref<HTMLElement | null>(null);
 const width = ref(1200);
 const preset = ref('default');
+const datasetDrawer = ref(false);
+const workloadNames: Record<string, string> = {
+  'single-request': '单次批量传输',
+  'single-connection': '单连接连续传输',
+  'connection-pool': '连接池并发传输'
+};
+const workloadPresets = computed(() => store.options?.workload_presets ?? []);
+const selectedWorkload = computed(() => {
+  const active = store.transfer;
+  if (!active) return 'protocol';
+  return (
+    workloadPresets.value.find(({ workload }) =>
+      Object.entries(workload).every(([key, value]) => active[key as keyof TransferWorkload] === value)
+    )?.preset_id ?? 'custom'
+  );
+});
+function selectWorkload(event: Event): void {
+  const id = (event.target as HTMLSelectElement).value;
+  if (id === 'custom') {
+    store.setTransfer(
+      store.transfer ?? {
+        item_bytes: 256,
+        request_count: 5,
+        items_per_request: 1,
+        connection_policy: 'single_keepalive',
+        pool_size: 1
+      }
+    );
+  } else {
+    store.setTransfer(workloadPresets.value.find(row => row.preset_id === id)?.workload ?? null);
+  }
+}
+function setPolicy(event: Event): void {
+  if (!store.transfer) return;
+  const connection_policy = (event.target as HTMLSelectElement).value as TransferWorkload['connection_policy'];
+  store.setTransfer({
+    ...store.transfer,
+    connection_policy,
+    pool_size: connection_policy === 'fixed_keepalive_pool' ? Math.min(store.transfer.request_count, 8) : 1,
+    request_count: connection_policy === 'fresh' ? 1 : store.transfer.request_count
+  });
+}
 useResizeObserver(container, entries => {
   width.value = entries[0]?.contentRect.width ?? 1200;
 });
@@ -46,7 +90,7 @@ function selectBackend(event: Event): void {
 }
 function locate(dimension: string): void {
   if (dimension === 'dataset') {
-    emit('back');
+    container.value?.querySelector('#workload-mode')?.scrollIntoView({ block: 'center' });
     return;
   }
   const target = container.value?.querySelector<HTMLElement>(
@@ -114,24 +158,6 @@ function applyPreset(): void {
             目录
           </button>
         </div>
-      </div>
-      <div class="business-context">
-        <span class="context-icon"><TlsIcon name="db" class="icon-sm" /></span>
-        <span class="context-data" :title="store.datasetDescription">
-          <span class="context-label">业务数据　</span>
-          <strong>{{ store.datasetSource === 'auto' ? '自动生成 · 100 条' : store.datasetDescription }}</strong>
-          <span v-if="store.datasetSource === 'auto'" class="context-hint">提交时生成</span>
-        </span>
-        <span class="context-divider"></span>
-        <span>
-          每组合
-          <span class="context-count">{{ store.repetitions }}</span>
-          次完整业务周期采样
-        </span>
-        <button class="text-button context-actions" type="button" :disabled="store.starting" @click="emit('back')">
-          查看业务设置
-          <TlsIcon name="chevron" style="width: 12px; height: 12px" />
-        </button>
       </div>
       <div v-if="store.optionsError" role="alert" class="dialog-callout error settings-error tls-catalog-alert">
         <strong>算法目录读取失败</strong>
@@ -240,8 +266,83 @@ function applyPreset(): void {
           <AlgorithmPicker />
           <section class="panel">
             <div class="section-head"><h2 class="section-title">测试方法</h2></div>
+            <fieldset class="protocol-body field" :disabled="frozen">
+              <label for="workload-mode">负载配置</label>
+              <select id="workload-mode" :value="selectedWorkload" @change="selectWorkload">
+                <option value="protocol">协议与阶段计时</option>
+                <option v-for="row in workloadPresets" :key="row.preset_id" :value="row.preset_id">
+                  {{ workloadNames[row.preset_id] ?? row.preset_id }}
+                </option>
+                <option value="custom">自定义传输</option>
+              </select>
+              <div v-if="store.transfer" class="field">
+                <label for="transfer-policy">连接方式</label>
+                <select id="transfer-policy" :value="store.transfer.connection_policy" @change="setPolicy">
+                  <option value="fresh">每周期新建连接</option>
+                  <option value="single_keepalive">单条长连接</option>
+                  <option value="fixed_keepalive_pool">固定连接池</option>
+                </select>
+                <label for="transfer-size">每条消息字节数</label>
+                <input
+                  id="transfer-size"
+                  v-model.number="store.transfer.item_bytes"
+                  type="number"
+                  min="1"
+                  max="3072"
+                  @input="store.selectDataset(null)"
+                />
+                <label for="transfer-requests">每周期请求数</label>
+                <input
+                  id="transfer-requests"
+                  v-model.number="store.transfer.request_count"
+                  type="number"
+                  min="1"
+                  max="2000"
+                  :disabled="store.transfer.connection_policy === 'fresh'"
+                  @input="store.selectDataset(null)"
+                />
+                <label for="transfer-batch">每请求消息数</label>
+                <input
+                  id="transfer-batch"
+                  v-model.number="store.transfer.items_per_request"
+                  type="number"
+                  min="1"
+                  max="100"
+                  @input="store.selectDataset(null)"
+                />
+                <template v-if="store.transfer.connection_policy === 'fixed_keepalive_pool'">
+                  <label for="transfer-pool">连接池规模</label>
+                  <input
+                    id="transfer-pool"
+                    v-model.number="store.transfer.pool_size"
+                    type="number"
+                    min="1"
+                    max="8"
+                    @input="store.selectDataset(null)"
+                  />
+                </template>
+                <p v-if="store.workload">
+                  每周期 {{ store.workload.item_count }} 条 ·
+                  {{ store.workload.item_count * store.workload.item_bytes }} B 原始载荷 ·
+                  {{ store.workload.request_count }} 次请求 · {{ store.workload.pool_size }} 条连接
+                </p>
+                <p>{{ store.datasetDescription }}</p>
+                <button
+                  v-if="store.datasetSource === 'existing'"
+                  class="btn"
+                  type="button"
+                  @click="store.selectDataset(null)"
+                >
+                  重新生成测试数据
+                </button>
+              </div>
+              <button v-else class="btn" type="button" @click="datasetDrawer = true">
+                {{ store.datasetDescription }}
+              </button>
+            </fieldset>
+            <DatasetDrawer v-model:show="datasetDrawer" />
             <div class="protocol-body field">
-              <label for="cycle-repetitions">重复测量完整业务周期</label>
+              <label for="cycle-repetitions">每组合采样次数</label>
               <input
                 id="cycle-repetitions"
                 v-model.number="store.repetitions"
@@ -251,7 +352,7 @@ function applyPreset(): void {
                 step="1"
                 :disabled="frozen"
               />
-              <p>默认 5 次。同一不可变数据集独立重放，每周期重新建立场景规定的连接；不自动补采失败业务。</p>
+              <p>同一实验组使用同一份测试数据。每个传输周期重新建立选定数量的连接。</p>
             </div>
           </section>
           <NetworkProfileSelector />
@@ -260,7 +361,7 @@ function applyPreset(): void {
           <ExperimentSummary :compact="width <= 1000" @submitted="id => emit('submitted', id)" @locate="locate" />
           <div class="summary-secondary-note">
             <strong>同一数据，逐项比较</strong>
-            本组固定 TLS 模式和业务数据；分别遍历所选签名、KEM 与网络条件。
+            本组固定 TLS 模式和测试数据；分别遍历所选签名、KEM 与网络条件。
           </div>
         </aside>
       </div>

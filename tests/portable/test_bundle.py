@@ -23,6 +23,8 @@ from deploy.portable.render_helper import render
         "deploy/phase1/public-runtime/a.so",
         "web/node_modules/package/index.js",
         "other/app.sqlite3",
+        "docs/financial-business/README.md",
+        "app/business/pqc/bank_transport/router.py",
     ],
 )
 def test_private_and_rebuild_material_is_not_source(name: str) -> None:
@@ -41,8 +43,7 @@ def test_private_and_rebuild_material_is_not_source(name: str) -> None:
         "uv.lock",
         "install.sh",
         "experiment-portable.sh",
-        "docs/financial-business/README.md",
-        "tests/benchmark/fixed_workload_live.py",
+        "tests/benchmark/test_transfer_workloads.py",
         ".env.example",
     ],
 )
@@ -147,14 +148,14 @@ def test_official_notices_are_retained_with_source_checksums(tmp_path: Path, mon
         target.writestr("Reference/LICENSE.txt", "Original third-party license")
         target.writestr("Reference/test-vectors/private.key", "public test vector, not runtime license material")
     rows = [{"module": "adapter.so", "archive": "downloads/official.zip", "archive_sha256": bundle.sha256(archive), "source_url": "https://example.org/official.zip"}]
-    bundle.collect_notices(rows, tmp_path / "notices")
+    bundle.collect_notices(rows, tmp_path / "notices", tmp_path)
     inventory = json.loads((tmp_path / "notices/origins.json").read_text())
     assert len(inventory[0]["notices"]) == 1
     notice = tmp_path / "notices" / inventory[0]["notices"][0]["notice_file"]
     assert notice.read_text() == "Original third-party license"
     archive.write_bytes(b"changed official archive")
     with pytest.raises(RuntimeError, match="archive changed"):
-        bundle.collect_notices(rows, tmp_path / "other-notices")
+        bundle.collect_notices(rows, tmp_path / "other-notices", tmp_path)
 
 
 def test_separate_build_probes_do_not_invalidate_the_baseline_runner() -> None:

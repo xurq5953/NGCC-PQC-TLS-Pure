@@ -10,20 +10,17 @@ from tools.contracts.errors import ContractError
 from .dataset import decode_item
 from .store import Store
 from .types import digest, uuid_text
-from .workloads import get_profile
+from .workloads import Workload, from_snapshot
 
 TTL = 3600
 MAX_ACTIVE = 8
 
 
-def begin(store: Store, owner: str, request_id: str, profile_id: str, name: str, application_metadata: dict | None = None) -> dict:
+def begin(store: Store, owner: str, request_id: str, profile: Workload, name: str) -> dict:
     uuid_text(request_id)
-    profile = get_profile(profile_id)
-    fingerprint = digest({"profile": profile.snapshot(), "name": name, "application_metadata": application_metadata})
-    from .types import canonical
-
-    if len(name) > 64 or len(canonical(application_metadata)) > 1024 * 1024:
-        raise ContractError("LIMIT_EXCEEDED", "Upload display metadata exceeds its bound")
+    fingerprint = digest({"profile": profile.snapshot(), "name": name})
+    if len(name) > 64:
+        raise ContractError("LIMIT_EXCEEDED", "Upload name exceeds 64 characters")
     # Validate the owner before constructing an index path.
     if not owner or len(owner) > 64 or not owner.replace("_", "").replace("-", "").isalnum():
         raise ContractError("UNAUTHORIZED", "Authenticated upload owner is required")
@@ -56,10 +53,9 @@ def begin(store: Store, owner: str, request_id: str, profile_id: str, name: str,
         state = {
             "upload_id": request_id,
             "owner_id": owner,
-            "workload_profile_id": profile_id,
+            "workload_profile": profile.snapshot(),
             "dataset_id": str(uuid4()),
             "name": name,
-            "application_metadata": application_metadata,
             "fingerprint": fingerprint,
             "next_chunk": 0,
             "expires_at": time.time() + TTL,
@@ -82,12 +78,18 @@ def _state(store: Store, owner: str, identity: str) -> tuple:
     return path, value
 
 
+def _chunks(profile: Workload) -> int:
+    return (profile.item_count + 99) // 100
+
+
 def chunk(store: Store, owner: str, identity: str, index: int, items: list[str]) -> dict:
     with store.lock("upload-" + uuid_text(identity)):
         root, value = _state(store, owner, identity)
-        profile = get_profile(value["workload_profile_id"])
-        if type(index) is not int or not 0 <= index < profile.item_count // 100 or len(items) != 100:
-            raise ContractError("LIMIT_EXCEEDED", "Uploads require exactly 100 items per ordered chunk")
+        profile = from_snapshot(value["workload_profile"])
+        if type(index) is not int or not 0 <= index < _chunks(profile):
+            raise ContractError("LIMIT_EXCEEDED", "Chunk index is outside the transfer dataset")
+        if len(items) != min(100, profile.item_count - index * 100):
+            raise ContractError("LIMIT_EXCEEDED", "Chunk size differs from its position in the dataset")
         for item in items:
             if len(decode_item(item)) != profile.item_bytes:
                 raise ContractError("CONTENT_CONFLICT", "Chunk item size differs from the fixed profile")
@@ -110,13 +112,13 @@ def commit(store: Store, owner: str, identity: str, expected_digest: str) -> dic
 
     with store.lock("upload-" + uuid_text(identity)):
         root, value = _state(store, owner, identity)
-        profile = get_profile(value["workload_profile_id"])
-        if value["next_chunk"] != profile.item_count // 100:
+        profile = from_snapshot(value["workload_profile"])
+        if value["next_chunk"] != _chunks(profile):
             raise ContractError("RESULT_INCOMPLETE", "All chunks are required before committing")
         items = tuple(decode_item(item) for index in range(value["next_chunk"]) for item in store.read_json(root / f"chunk-{index}.json")["items"])
-        if content_digest(items, profile.id) != expected_digest:
+        if content_digest(items, profile) != expected_digest:
             raise ContractError("CONTENT_CONFLICT", "Upload digest does not match the exact immutable content")
-        metadata = store.create_dataset(owner, items=items, name=value["name"], dataset_id=value["dataset_id"], application_metadata=value["application_metadata"], workload_profile_id=profile.id)
+        metadata = store.create_dataset(owner, items=items, name=value["name"], dataset_id=value["dataset_id"], workload=profile)
         value["committed"] = True
         store.write_json(root / "upload.json", value)
         return metadata

@@ -31,6 +31,17 @@ const options = {
   limits: { cases: 200, repeats: 1000, repetitions: 100 }
 } as api.Options;
 const preview = { can_execute: true, case_count: 1, planned_repeats: 5, planned_messages: 500 };
+const dataset: api.Dataset = {
+  dataset_id: ID,
+  display_name: 'Saved synthetic dataset',
+  item_count: 100,
+  raw_bytes: 102400,
+  generator_version: 'encoded-1',
+  seed: null,
+  dataset_digest: 'a'.repeat(64),
+  created_at: '2026-11-05T00:00:00Z',
+  deleted_at: null
+};
 describe('bench-1 common settings', () => {
   it('read-only analysis activation never schedules a preview POST', async () => {
     const store = usePqcExperimentStore();
@@ -109,9 +120,78 @@ describe('bench-1 common settings', () => {
     expect(vi.mocked(api.create).mock.calls[1]).toEqual(first);
     expect(api.createDataset).not.toHaveBeenCalled();
   });
+  it('restores an immutable transfer draft and verifies with one sample', async () => {
+    const workload: api.TransferWorkload = {
+      item_bytes: 17,
+      request_count: 101,
+      items_per_request: 1,
+      connection_policy: 'fixed_keepalive_pool',
+      pool_size: 2
+    };
+    const saved: api.Draft = {
+      spec_version: 'bench-5',
+      workload,
+      dataset: { source: 'existing', dataset_id: ID },
+      key_establishment_ids: ['ke-nist-mlkem768'],
+      tls_authentication_ids: ['auth-nist-mldsa65'],
+      network_profile_ids: ['local'],
+      repetitions: 5
+    };
+    localStorage.setItem('ngcc-pure-benchmark-draft', JSON.stringify(saved));
+    vi.mocked(api.dataset).mockResolvedValue({
+      metadata: { ...dataset, workload_profile: workload, item_count: 101 },
+      items: [],
+      total: 101,
+      page: 1,
+      page_size: 20
+    });
+    const store = usePqcExperimentStore();
+    await store.initializeSettings();
+    expect(store.workload?.item_count).toBe(101);
+    expect(await store.start(true)).toBe(ID);
+    expect(api.dataset).toHaveBeenCalledExactlyOnceWith(ID);
+    expect(vi.mocked(api.create).mock.calls[0]![1]).toMatchObject({ ...saved, repetitions: 1 });
+    expect(store.repetitions).toBe(5);
+  });
+  it('retains a restored dataset after a read failure and retries without substituting data', async () => {
+    const store = usePqcExperimentStore();
+    await store.initializeSettings();
+    store.selectDataset(ID);
+    vi.mocked(api.dataset).mockRejectedValueOnce(new Error('dataset unavailable')).mockResolvedValue({
+      metadata: dataset,
+      items: [],
+      total: 100,
+      page: 1,
+      page_size: 20
+    });
+    expect(await store.start()).toBeNull();
+    expect(store.settingsError).toBe('dataset unavailable');
+    expect(store.selectedDatasetIds).toEqual([ID]);
+    expect(api.create).not.toHaveBeenCalled();
+    expect(api.createDataset).not.toHaveBeenCalled();
+    expect(await store.start()).toBe(ID);
+    expect(vi.mocked(api.create).mock.calls[0]![1]).toMatchObject({
+      spec_version: 'bench-3',
+      dataset: { source: 'existing', dataset_id: ID }
+    });
+  });
+  it('rejects a pool larger than the request count', async () => {
+    const store = usePqcExperimentStore();
+    await store.initializeSettings();
+    store.setTransfer({
+      item_bytes: 32,
+      request_count: 3,
+      items_per_request: 1,
+      connection_policy: 'fixed_keepalive_pool',
+      pool_size: 4
+    });
+    expect(store.submitReason).toContain('传输参数');
+    expect(await store.start()).toBeNull();
+    expect(api.create).not.toHaveBeenCalled();
+  });
   it('enforces exact repeat limits and preserves an explicitly empty saved draft', async () => {
     localStorage.setItem(
-      'ngcc-benchmark-bench-1-draft',
+      'ngcc-pure-benchmark-draft',
       JSON.stringify({
         spec_version: 'bench-1',
         dataset: { source: 'auto', dataset_id: null },

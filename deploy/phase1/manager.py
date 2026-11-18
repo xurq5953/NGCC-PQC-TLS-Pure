@@ -519,7 +519,7 @@ class Api:
                 if _raw_now() >= deadline:
                     raise RuntimeError("Benchmark worker has not reached a safe terminal boundary")
                 time.sleep(0.2)
-        if os.environ.get("PQC_LEGACY_HISTORY_ENABLED", "true") == "false":
+        if os.environ.get("PQC_LEGACY_HISTORY_ENABLED", "false") == "false":
             return {"status": "SAFE", "safe_to_stop": True, "profile_id": config.profile, "benchmark_only": True}
         return _run_action(config, "prepare-stop")
 

@@ -33,6 +33,5 @@ export const views: Record<LastLevelRouteKey, RouteComponent | (() => Promise<Ro
   manage_user: () => import("@/views/manage/user/index.vue"),
   pqc_benchmark: () => import("@/views/pqc/benchmark/index.vue"),
   pqc_dashboard_cockpit: () => import("@/views/pqc/dashboard/cockpit/index.vue"),
-  pqc_payment_workbench: () => import("@/views/pqc/payment/workbench/index.vue"),
   "user-center": () => import("@/views/user-center/index.vue"),
 };

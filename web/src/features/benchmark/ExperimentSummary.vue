@@ -11,16 +11,22 @@ const summary = ref<HTMLElement | null>(null);
 const combinationTrigger = ref<HTMLElement | null>(null);
 const calls = computed(() => store.caseCount * store.repetitions);
 const disabled = computed(() => !!store.submitReason || store.starting || store.creating);
+const canSelectLocal = computed(
+  () =>
+    store.workload &&
+    store.selectedNetworkIds.some(id => id !== 'local') &&
+    store.networkChoices.some(item => item.id === 'local' && item.available)
+);
 const dimensionLabels: Record<string, string> = {
   signature: '定位签名',
   kem: '定位 KEM',
   network: '定位网络',
   protocol: '定位连接策略',
-  dataset: '编辑业务设置',
+  dataset: '编辑测试方法',
   limit: '调整选择'
 };
-async function start(): Promise<void> {
-  const id = await store.start();
+async function start(verifyOnly = false): Promise<void> {
+  const id = await store.start(verifyOnly);
   if (id) emit('submitted', id);
 }
 function showSummary(): void {
@@ -80,7 +86,7 @@ function showSummary(): void {
         </dd>
       </div>
       <div v-if="store.workload">
-        <dt>每周期固定规模</dt>
+        <dt>每周期负载</dt>
         <dd>
           {{ store.workload.item_count.toLocaleString() }} 项 · {{ store.workload.request_count.toLocaleString() }} POST
         </dd>
@@ -109,14 +115,24 @@ function showSummary(): void {
       </div>
       <div class="mini-row">
         <TlsIcon name="clock" />
-        <span>TLS 1.3 · {{ store.workload?.connection ?? '每次新连接 · 串行执行' }}</span>
+        <span>
+          TLS 1.3 · {{ store.workload ? `每周期 ${store.workload.pool_size} 条连接` : '每次新连接 · 串行执行' }}
+        </span>
       </div>
     </div>
     <p v-if="store.workload" class="summary-clarify">
-      {{ store.workload.id }} ·
-      {{ store.workload.pool_size === 8 ? '固定 8 并发，持续发送直至完成。' : '顺序等待确认。' }}
-      重放量不代表新增业务。截止时间预算 {{ calls * 60 }} 秒。
+      截止时间预算 {{ store.workloadBudget?.deadlineSeconds.toLocaleString() }} 秒。
     </p>
+    <button type="button" class="btn" :disabled="disabled || store.previewLoading" @click="store.makePreview()">
+      {{ store.previewLoading ? '正在预览' : '预览配置' }}
+    </button>
+    <p v-if="store.preview" class="summary-clarify" aria-live="polite">
+      服务端已接受配置 · {{ store.preview.case_count }} 组 ·
+      {{ store.preview.planned_messages.toLocaleString() }} 条消息
+    </p>
+    <button v-if="store.workload" type="button" class="btn" :disabled="disabled" @click="start(true)">
+      验证传输（每组合 1 次）
+    </button>
     <div
       id="tls-submit-status"
       class="compatibility"
@@ -132,14 +148,34 @@ function showSummary(): void {
         }}
       </span>
     </div>
-    <ul v-if="store.blockingIssues.length > 1 || store.invalidSelections.length" class="invalid-list">
-      <li v-for="(issue, index) in store.blockingIssues" :key="index">
+    <ul v-if="store.blockingIssues.length > 1" class="invalid-list">
+      <li v-for="(issue, index) in store.blockingIssues.slice(1)" :key="index">
         {{ issue.label ? `${issue.label}：` : '' }}{{ issue.message }}
         <button class="text-button" type="button" @click="emit('locate', issue.dimension)">
           {{ dimensionLabels[issue.dimension] }}
         </button>
       </li>
     </ul>
+    <div v-if="canSelectLocal || store.workloadBudget?.exceeded" class="summary-configuration">
+      <button
+        v-if="canSelectLocal"
+        class="btn btn-small"
+        type="button"
+        :disabled="store.starting || store.optionsLoading"
+        @click="store.selectedNetworkIds = ['local']"
+      >
+        仅使用本地基线
+      </button>
+      <button
+        v-if="store.workloadBudget?.exceeded && store.workloadBudget.maxRepetitions > 0"
+        class="btn btn-small"
+        type="button"
+        :disabled="store.starting || store.optionsLoading"
+        @click="store.repetitions = store.workloadBudget.maxRepetitions"
+      >
+        采样次数改为 {{ store.workloadBudget.maxRepetitions }} 次
+      </button>
+    </div>
     <button
       v-if="store.invalidSelections.length && store.options && !store.optionsLoading"
       class="text-button fix-invalid"
@@ -176,7 +212,7 @@ function showSummary(): void {
             :disabled="disabled"
             aria-describedby="tls-submit-status"
             data-testid="pqc-experiment-start"
-            @click="start"
+            @click="start()"
           >
             <TlsIcon name="play" class="icon-sm" />
             {{ store.startPhase }}

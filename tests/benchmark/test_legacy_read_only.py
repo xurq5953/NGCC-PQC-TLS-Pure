@@ -10,20 +10,20 @@ import pytest
 from tools.contracts.errors import ContractError
 
 
-@pytest.mark.parametrize("payment", [True, False])
-@pytest.mark.parametrize("module,name,argument", [
-    ("business", "create_datasets", "body"),
-    ("business", "delete_dataset", "dataset_id"),
-    ("business", "generate", "body"),
-    ("business", "freeze", "dataset_id"),
-    ("experiments", "create", "body"),
-    ("experiments", "cancel", "experiment_id"),
-    ("orchestration", "create_run", "body"),
-    ("orchestration", "cancel_run", "run_id"),
-])
-async def test_legacy_mutations_reject_before_accessing_data(monkeypatch, payment, module, name, argument):
-    support = importlib.import_module("app.business.pqc.control_support")
-    monkeypatch.setattr(support, "PAYMENT_ENABLED", payment)
+@pytest.mark.parametrize(
+    "module,name,argument",
+    [
+        ("business", "create_datasets", "body"),
+        ("business", "delete_dataset", "dataset_id"),
+        ("business", "generate", "body"),
+        ("business", "freeze", "dataset_id"),
+        ("experiments", "create", "body"),
+        ("experiments", "cancel", "experiment_id"),
+        ("orchestration", "create_run", "body"),
+        ("orchestration", "cancel_run", "run_id"),
+    ],
+)
+async def test_legacy_mutations_reject_before_accessing_data(module: str, name: str, argument: str) -> None:
     control = importlib.import_module(f"app.business.pqc.{module}.control")
     operation = getattr(control, name)
     # Deliberately no database/model fixture. Any old mutation would fail here.
@@ -31,6 +31,6 @@ async def test_legacy_mutations_reject_before_accessing_data(monkeypatch, paymen
     response = await operation(**kwargs, user=SimpleNamespace(id=42))
     body = json.loads(response.body)
     assert body["data"]["errorCode"] == "LEGACY_READ_ONLY"
-    assert body["data"]["route"] == ("/pqc/payment/workbench" if payment else "/pqc/benchmark")
+    assert body["data"]["route"] == "/pqc/benchmark"
     with pytest.raises(ContractError):
         await operation(**kwargs, user=None)

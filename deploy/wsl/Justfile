@@ -1,0 +1,8 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+set working-directory := "../.."
+
+operate action:
+    @bash deploy/wsl/run.sh '{{action}}'
+
+network-helper:
+    @bash deploy/wsl/run.sh network-helper

@@ -44,17 +44,12 @@ describe('experiment navigation in the application layout', () => {
       history: createMemoryHistory(),
       routes: [{ path: '/:pathMatch(.*)*', component: {} }]
     });
-    await router.push('/pqc/payment/workbench');
+    await router.push('/pqc/benchmark');
     await router.isReady();
     const wrapper = shallowMount(BaseLayout, {
       global: { plugins: [router], renderStubDefaultSlot: true }
     });
-    for (const path of [
-      '/pqc/payment/workbench',
-      '/pqc/benchmark',
-      '/pqc/dashboard/cockpit',
-      '/pqc/dashboard/cockpit?view=legacy'
-    ]) {
+    for (const path of ['/pqc/benchmark', '/pqc/dashboard/cockpit', '/pqc/dashboard/cockpit?view=legacy']) {
       await router.push(path);
       expect(wrapper.findComponent({ name: 'AdminLayout' }).exists()).toBe(false);
       expect(wrapper.findComponent({ name: 'GlobalContent' }).props('showPadding')).toBe(false);
@@ -66,7 +61,6 @@ describe('experiment navigation in the application layout', () => {
 
   it('keeps the same sidebar and header DOM while only route content changes', async () => {
     const entries = [
-      ['/pqc/payment/workbench', 'business', '业务设置'],
       ['/pqc/benchmark', 'tls', 'TLS 设置'],
       ['/pqc/dashboard/cockpit', 'results', '实验结果']
     ] as const;
@@ -105,15 +99,13 @@ describe('experiment navigation in the application layout', () => {
     wrapper.unmount();
   });
 
-  it('preserves the generic business step when payment is disabled', () => {
-    vi.stubEnv('VITE_PQC_PAYMENT_ENABLED', 'false');
-    expect(workspacePageForRoute({ path: '/pqc/benchmark', query: {} })).toBe('business');
+  it('opens the TLS workspace directly', () => {
+    expect(workspacePageForRoute({ path: '/pqc/benchmark', query: {} })).toBe('tls');
     expect(workspacePageForRoute({ path: '/pqc/benchmark', query: { step: 'tls' } })).toBe('tls');
     expect(workspacePageForRoute({ path: '/home', query: {} })).toBeNull();
   });
 
   it.each([
-    ['business', '业务设置'],
     ['tls', 'TLS 设置'],
     ['results', '实验结果']
   ] as const)('uses the shared navigation and breadcrumb for %s', async (page, title) => {
@@ -132,7 +124,7 @@ describe('experiment navigation in the application layout', () => {
     });
     expect(wrapper.get('.sidebar .nav-item[aria-current="page"]').text()).toBe(title);
     expect(wrapper.get('.breadcrumb .current').text()).toBe(title);
-    expect(wrapper.findAll('.sidebar .nav-item')).toHaveLength(3);
+    expect(wrapper.findAll('.sidebar .nav-item')).toHaveLength(2);
     wrapper.unmount();
   });
 });

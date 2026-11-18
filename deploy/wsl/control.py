@@ -1,0 +1,153 @@
+"""Own the pure WSL supervisor and its private service ports."""
+
+from __future__ import annotations
+
+import argparse
+import fcntl
+import json
+import os
+import signal
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from deploy.portable import runtime
+from native.platform_support import PROJECT_ID, ROOT, WSL_BINDING, WSL_DATA, environment_lock, is_pure_wsl
+from tools.transport.process import identity
+
+OWNER = WSL_DATA / "supervisor.json"
+WEB = f"http://127.0.0.1:{runtime.WEB_PORT}"
+
+
+def validate_binding() -> None:
+    if not is_pure_wsl():
+        raise RuntimeError("This launcher requires a prepared pure WSL instance")
+    binding = json.loads(WSL_BINDING.read_text())
+    lock = json.loads(environment_lock().read_text())
+    expected = {
+        "instance": "pure-wsl",
+        "project_id": PROJECT_ID,
+        "runtime_kind": "wsl",
+        "wsl_distro": "Ubuntu-24.04",
+        "runtime_repo_root": str(ROOT),
+        "runtime_data_root": str(WSL_DATA),
+    }
+    if any(binding.get(key) != value or lock.get(key) != value for key, value in expected.items()):
+        raise RuntimeError("The pure WSL binding or lock belongs to another instance")
+    if Path(sys.prefix) != Path(binding["python_environment"]):
+        raise RuntimeError("Python environment differs from the prepared WSL binding")
+    runtime.private_directory(WSL_DATA)
+
+
+def owner() -> dict | None:
+    if not OWNER.exists():
+        return None
+    recorded = json.loads(runtime.read_private(OWNER))
+    if identity(recorded["pid"]) != recorded:
+        return None
+    if recorded["uid"] != os.getuid() or recorded["pid"] != recorded["pgid"]:
+        raise RuntimeError("The recorded supervisor is outside the pure WSL session")
+    return recorded
+
+
+def ready() -> bool:
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(WEB + "/", timeout=1) as response:
+            return response.status == 200
+    except (OSError, urllib.error.URLError):
+        return False
+
+
+def start() -> None:
+    if owner() is not None:
+        if not ready():
+            raise RuntimeError("The pure supervisor is running but the workbench is unavailable. See supervisor.log.")
+        return
+    if not (runtime.WEB_ROOT / "index.html").is_file():
+        raise RuntimeError("The native WSL frontend has not been built")
+    for port in (runtime.WEB_PORT, runtime.API_PORT, runtime.REDIS_PORT):
+        with socket.socket() as probe:
+            try:
+                probe.bind(("127.0.0.1", port))
+            except OSError as error:
+                raise RuntimeError(f"Pure WSL port {port} is already in use") from error
+    OWNER.unlink(missing_ok=True)
+    with (WSL_DATA / "supervisor.log").open("ab") as output:
+        process = subprocess.Popen(
+            [sys.executable, "-m", "deploy.wsl.control", "serve"],
+            cwd=ROOT,
+            stdin=subprocess.DEVNULL,
+            stdout=output,
+            stderr=output,
+            start_new_session=True,
+        )
+    deadline = time.monotonic() + 120
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise RuntimeError(f"Pure WSL startup failed. See {WSL_DATA / 'supervisor.log'}")
+        recorded = owner()
+        if recorded and recorded["pid"] == process.pid and ready():
+            return
+        time.sleep(0.25)
+    process.terminate()
+    raise RuntimeError(f"Pure WSL startup timed out. See {WSL_DATA / 'supervisor.log'}")
+
+
+def stop() -> None:
+    recorded = owner()
+    if recorded is None:
+        OWNER.unlink(missing_ok=True)
+        return
+    try:
+        os.kill(recorded["pid"], signal.SIGTERM)
+    except ProcessLookupError:
+        return
+    deadline = time.monotonic() + 180
+    while time.monotonic() < deadline:
+        if identity(recorded["pid"]) != recorded:
+            OWNER.unlink(missing_ok=True)
+            return
+        time.sleep(0.25)
+    raise RuntimeError("The pure WSL supervisor is still stopping. See supervisor.log.")
+
+
+def serve() -> None:
+    recorded = identity(os.getpid())
+    if recorded is None or recorded["pgid"] != recorded["pid"]:
+        raise RuntimeError("The supervisor must start in its own session")
+    runtime.write_once(OWNER, json.dumps(recorded) + "\n")
+    runtime.serve()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("start", "restart", "stop", "status", "serve"))
+    action = parser.parse_args().action
+    os.umask(0o077)
+    validate_binding()
+    if action == "serve":
+        serve()
+        return
+    with (WSL_DATA / "control.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if action in {"stop", "restart"}:
+            stop()
+        if action in {"start", "restart"}:
+            start()
+        alive = owner() is not None
+        print(
+            json.dumps({
+                "status": ("running" if ready() else "unavailable") if alive else "stopped",
+                "url": WEB,
+                "data_root": str(WSL_DATA),
+                "login_file": str(runtime.PRIVATE / "login.json"),
+            })
+        )
+
+
+if __name__ == "__main__":
+    main()

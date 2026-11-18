@@ -14,17 +14,22 @@ import sys
 import time
 from pathlib import Path
 
-from native.platform_support import IS_MACOS, LOCAL, data_root, loader_environment, require_native_host
+from native.platform_support import IS_MACOS, LOCAL, WSL_API_PORT, WSL_REDIS_PORT, WSL_WEB_PORT, data_root, is_pure_wsl, loader_environment, require_native_host
 from native.platform_support import ROOT as SOURCE_ROOT
 
 from .bundle import APP, DATA, HOME, PROJECT_ID
 
-if IS_MACOS:
+NATIVE_WSL = is_pure_wsl()
+if IS_MACOS or NATIVE_WSL:
     APP, DATA, HOME = str(SOURCE_ROOT), str(data_root()), str(Path.home())
 
 ROOT = Path(APP)
 STATE = Path(DATA)
-PRIVATE = STATE / "portable"
+PRIVATE = STATE / ("instance" if NATIVE_WSL else "portable")
+WEB_PORT = WSL_WEB_PORT if NATIVE_WSL or IS_MACOS else 19528
+API_PORT = WSL_API_PORT if NATIVE_WSL or IS_MACOS else 20999
+REDIS_PORT = WSL_REDIS_PORT if NATIVE_WSL or IS_MACOS else 16379
+WEB_ROOT = STATE / "frontend" if NATIVE_WSL else ROOT / "web/dist"
 
 
 def private_directory(path: Path) -> None:
@@ -48,7 +53,7 @@ def read_private(path: Path) -> str:
 
 
 def initialize_files() -> None:
-    if IS_MACOS:
+    if IS_MACOS or NATIVE_WSL:
         require_native_host()
     elif sys.platform != "linux" or os.getuid() != 1000 or Path(__file__).resolve().parents[2] != ROOT:
         raise RuntimeError("Run this entrypoint inside the linux/amd64 appliance as UID 1000")
@@ -72,8 +77,8 @@ def initialize_files() -> None:
     # claim that the destination machine passed the historical WSL evidence.
     binding = LOCAL / "repo_binding.local.json" if IS_MACOS else ROOT / ".plan/repo_binding.local.json"
     if not binding.exists():
-        if IS_MACOS:
-            raise RuntimeError("Run the native macOS prepare/build steps before initializing this instance")
+        if IS_MACOS or NATIVE_WSL:
+            raise RuntimeError("Prepare the local native binding before initializing this instance")
         write_once(binding, json.dumps({"project_id": PROJECT_ID, "runtime_repo_root": APP, "runtime_data_root": DATA, "runtime_kind": "wsl", "wsl_distro": "Ubuntu-24.04"}) + "\n")
 
 
@@ -89,12 +94,11 @@ def configure() -> None:
         "LOGS_ROOT": str(PRIVATE / "logs"),
         "STATIC_ROOT": str(PRIVATE / "static"),
         "DB_URL": f"sqlite:///{PRIVATE / 'app.sqlite3'}?busy_timeout=5000&journal_mode=WAL",
-        "REDIS_URL": "redis://:" + settings["redis_password"] + "@127.0.0.1:16379/0",
+        "REDIS_URL": "redis://:" + settings["redis_password"] + f"@127.0.0.1:{REDIS_PORT}/0",
         "SECRET_KEY": settings["secret_key"],
         "APP_DEBUG": "false",
         "RADAR_ENABLED": "false",
-        "PQC_PAYMENT_ENABLED": "true",
-        "PQC_LEGACY_HISTORY_ENABLED": "false",
+        "NGCC_BENCH_API_PORT": str(API_PORT),
         "DEMO_MODE": "true",
         "PYTHONPATH": APP,
     })
@@ -117,8 +121,11 @@ async def provision() -> None:
 
     database = PRIVATE / "app.sqlite3"
     marker = PRIVATE / "initialized.json"
-    source_manifest = json.loads((LOCAL / "source-manifest.json" if IS_MACOS else ROOT / "portable-manifest.json").read_text())
-    revision = source_manifest["source_sha256"]
+    if NATIVE_WSL:
+        revision = "pure-wsl-schema-1"
+    else:
+        source_manifest = json.loads((LOCAL / "source-manifest.json" if IS_MACOS else ROOT / "portable-manifest.json").read_text())
+        revision = source_manifest["source_sha256"]
     if marker.exists():
         saved = json.loads(read_private(marker))
         if saved["source_sha256"] != revision:
@@ -175,10 +182,10 @@ http {{
     client_body_temp_path "{PRIVATE}/client-body";
     client_max_body_size 16m;
     server {{
-        listen 0.0.0.0:19528;
-        root "{ROOT}/web/dist";
+        listen {"127.0.0.1" if NATIVE_WSL else "0.0.0.0"}:{WEB_PORT};
+        root "{WEB_ROOT}";
         location / {{ try_files $uri $uri/ /index.html; }}
-        location /api/ {{ proxy_pass http://127.0.0.1:20999; proxy_read_timeout 120s; }}
+        location /api/ {{ proxy_pass http://127.0.0.1:{API_PORT}; proxy_read_timeout 120s; }}
     }}
 }}
 '''
@@ -207,25 +214,23 @@ def serve() -> None:
     try:
         settings = json.loads(read_private(PRIVATE / "settings.json"))
         redis_config = PRIVATE / "redis.conf"
-        redis_config.write_text(f"bind 127.0.0.1\nport 16379\nrequirepass {settings['redis_password']}\ndir {PRIVATE / 'redis'}\nsave 60 1\nappendonly yes\n")
+        redis_config.write_text(f"bind 127.0.0.1\nport {REDIS_PORT}\nrequirepass {settings['redis_password']}\ndir {PRIVATE / 'redis'}\nsave 60 1\nappendonly yes\n")
         redis_config.chmod(0o600)
-        redis = spawn([os.environ.get("NGCC_REDIS_BINARY", "/usr/bin/redis-server"), str(redis_config)])
-        wait_port(16379, redis, 20)
+        redis_binary = STATE / "tools/redis-server" if NATIVE_WSL else os.environ.get("NGCC_REDIS_BINARY", "/usr/bin/redis-server")
+        redis = spawn([str(redis_binary), str(redis_config)])
+        wait_port(REDIS_PORT, redis, 20)
         subprocess.run([sys.executable, "-m", "deploy.portable.runtime", "provision"], cwd=ROOT, check=True)
         from benchmark.store import Store
         from profiles.tls import benchmark_gateway
 
         store = Store()
         store.write_json(store.path("admission.json"), {"accepting": False})
-        if not IS_MACOS:
+        if not IS_MACOS and not NATIVE_WSL:
             subprocess.run(["/usr/local/libexec/ngcc-network-lab/enter", "prepare-runtime"], check=True)
-        from .qualify import ensure
-
-        ensure()
         benchmark_gateway.start(relay_only=True)
         relay_started = True
-        api = spawn([str(Path(sys.prefix) / "bin/granian"), "--interface", "asgi", "--host", "127.0.0.1", "--port", "20999", "--workers", "1", "deploy.portable.application:app"])
-        wait_port(20999, api)
+        api = spawn([str(Path(sys.prefix) / "bin/granian"), "--interface", "asgi", "--host", "127.0.0.1", "--port", str(API_PORT), "--workers", "1", "deploy.portable.application:app"])
+        wait_port(API_PORT, api)
         worker = spawn([sys.executable, "-m", "deploy.portable.worker"])
         ready = store.path("worker-ready.json")
         from tools.transport.process import identity
@@ -244,8 +249,8 @@ def serve() -> None:
         environment = os.environ.copy()
         environment = loader_environment(environment, ROOT / ".runtime/crypto/install/lib")
         web = spawn([str(ROOT / ".runtime/crypto/install/nginx/sbin/nginx"), "-p", str(PRIVATE), "-c", str(web_config)], env=environment)
-        wait_port(19528, web, 20)
-        print("NGCC ready: http://127.0.0.1:19528 ; credentials: portable/login.json in the data volume", flush=True)
+        wait_port(WEB_PORT, web, 20)
+        print(f"NGCC pure ready: http://127.0.0.1:{WEB_PORT} ; credentials: {PRIVATE}/login.json", flush=True)
         while not stopping:
             if any(child.poll() is not None for child in children):
                 raise RuntimeError("A required service exited; stopping this instance")

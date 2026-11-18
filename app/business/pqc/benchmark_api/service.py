@@ -39,17 +39,15 @@ def preview(owner: str, value: dict) -> dict:
     if draft.dataset_source == "existing":
         assert draft.dataset_id is not None
         metadata = Store().dataset_summary(owner, draft.dataset_id)
-        if draft.spec_version == "bench-4":
-            if metadata.get("workload_profile_id") != draft.workload_profile_id:
-                raise ContractError("CONTENT_CONFLICT", "历史格式，仅供查看/旧实验；请选择对应固定场景数据集")
-            Store().dataset_items(owner, draft.dataset_id)
+        if metadata.get("workload_profile") != (draft.workload.snapshot() if draft.workload is not None else None):
+            raise ContractError("CONTENT_CONFLICT", "所选数据集与传输配置不一致")
+        Store().dataset_items(owner, draft.dataset_id)
     cases = menu.plan(draft)
     value = {"can_execute": True, "validation": "on_start", "case_count": len(cases), "planned_repeats": len(cases) * draft.repetitions, "planned_messages": len(cases) * draft.repetitions * 100}
-    if draft.spec_version == "bench-4":
-        from benchmark.workloads import workload_plan
+    if draft.workload is not None:
+        from benchmark.planning import workload_plan
 
-        assert draft.workload_profile_id is not None
-        value.update(workload_plan(draft.workload_profile_id, draft.repetitions, len(cases)))
+        value.update(workload_plan(draft.workload, draft.repetitions, len(cases)))
     return value
 
 
@@ -109,10 +107,10 @@ def group_detail(owner: str, group_id: str, baseline_case_id: str | None = None)
     choices = menu.options()
     for case in detail["cases"]:
         case.update(dataset_digest=config["dataset"]["dataset_digest"], method=config["method"], topology=case["network_profile"]["topology"])
-        if config["draft"].get("spec_version") == "bench-4":
+        if config["draft"].get("spec_version") == "bench-5":
             case.update(
                 workload_profile_id=config["workload_profile"]["id"],
-                execution_version=config["workload_profile"].get("execution_version", "financial-execution-1"),
+                execution_version=config["workload_profile"].get("execution_version", "tls-transfer-cycle-1"),
                 repetitions=config["draft"]["repetitions"],
             )
         case["signature_label"] = next((row["label"] for row in choices["signatures"] if row["id"] == case["tls_authentication_id"]), case["tls_authentication_id"])

@@ -11,9 +11,10 @@ case "$1" in start|restart|stop|status) ;; *)
 esac
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 if [[ ! -x "$REPO_ROOT/.runtime/tools/just" ]]; then
-    printf 'Missing prepared Just tool. See docs/phase1/USAGE.md for prerequisites.\n' >&2
+    printf 'Missing prepared Just tool. See docs/wsl-native.md for first-time setup.\n' >&2
     exit 1
 fi
 cd -- "$REPO_ROOT"
-export PQC_LEGACY_HISTORY_ENABLED=false
-exec "$REPO_ROOT/.runtime/tools/just" --justfile deploy/phase1/Justfile operate "$1"
+export PATH="$REPO_ROOT/.runtime/tools:/usr/local/bin:/usr/bin:/bin"
+export UV_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1
+exec "$REPO_ROOT/.runtime/tools/just" --justfile deploy/wsl/Justfile operate "$1"

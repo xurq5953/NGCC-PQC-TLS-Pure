@@ -16,7 +16,7 @@ function configure(): void {
   void router.push({ path: '/pqc/dashboard/cockpit', query: { view: 'settings' } });
 }
 function createNew(): void {
-  void router.push(import.meta.env.VITE_PQC_PAYMENT_ENABLED !== 'false' ? '/pqc/payment/workbench' : '/pqc/benchmark');
+  void router.push('/pqc/benchmark');
 }
 </script>
 

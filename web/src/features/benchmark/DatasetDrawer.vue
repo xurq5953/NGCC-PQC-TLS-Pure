@@ -7,7 +7,7 @@ const store = usePqcExperimentStore();
 watch(show, value => {
   if (value) void store.loadDatasets();
 });
-const props = defineProps<{ formatPayload?: (value: string) => string; payment?: boolean }>();
+const props = defineProps<{ formatPayload?: (value: string) => string }>();
 const deleting = ref<string | null>(null);
 const detailId = ref<string | null>(null);
 const detailPage = ref<Awaited<ReturnType<typeof api.dataset>> | null>(null);
@@ -70,10 +70,7 @@ async function remove(id: string): Promise<void> {
           <NRadio value="existing">已有数据</NRadio>
         </NSpace>
       </NRadioGroup>
-      <p v-if="store.datasetSource === 'auto'" class="mb-4">
-        实验开始时生成 100 条测试消息，每条 256 B。
-        <span v-if="payment">模拟付款指令可在业务设置中生成。</span>
-      </p>
+      <p v-if="store.datasetSource === 'auto'" class="mb-4">实验开始时生成 100 条测试消息，每条 256 B。</p>
       <h3 class="mb-3 font-medium">已有数据</h3>
       <NInput
         v-model:value="store.datasetQuery"
@@ -100,7 +97,13 @@ async function remove(id: string): Promise<void> {
         <div v-for="item in store.datasets" :key="item.dataset_id" class="mb-4 border-b border-gray-200 pb-3">
           <NRadio
             :checked="store.datasetSource === 'existing' && store.selectedDatasetIds[0] === item.dataset_id"
-            :disabled="store.starting || store.creating || item.item_count !== 100 || !!item.deleted_at"
+            :disabled="
+              store.starting ||
+              store.creating ||
+              !!item.workload_profile ||
+              item.item_count !== 100 ||
+              !!item.deleted_at
+            "
             @update:checked="() => store.selectDataset(item.dataset_id)"
           >
             {{ item.display_name }} · {{ item.item_count }}条

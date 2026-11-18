@@ -79,7 +79,7 @@ const rows = computed(() => {
         {{
           store.submitReason
             ? `当前配置不能开始：${store.submitReason}。下面为待修正的候选组合。`
-            : `按签名参数 × KEM 参数 × 网络条件展开；所有组合共用同一份 ${store.workload?.item_count ?? 100} 项业务数据。实际运行结果由后端返回。`
+            : `按签名参数 × KEM 参数 × 网络条件展开；所有组合共用同一份 ${store.workload?.item_count ?? 100} 项测试数据。实际运行结果由后端返回。`
         }}
       </div>
       <div class="table-wrap">

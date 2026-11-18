@@ -7,16 +7,13 @@ import { workspaceShellKey } from './workspace-shell';
 import './tls-settings.css';
 const nested = inject(workspaceShellKey, false);
 provide(workspaceShellKey, true);
-const props = withDefaults(defineProps<{ compact?: boolean; page?: 'business' | 'tls' | 'results' }>(), {
+const props = withDefaults(defineProps<{ compact?: boolean; page?: 'tls' | 'results' }>(), {
   compact: false,
   page: 'tls'
 });
-const title = computed(() => ({ business: '业务设置', tls: 'TLS 设置', results: '实验结果' })[props.page]);
-const business =
-  import.meta.env.VITE_PQC_PAYMENT_ENABLED === 'false' ? '/pqc/benchmark?step=business' : '/pqc/payment/workbench';
+const title = computed(() => ({ tls: 'TLS 设置', results: '实验结果' })[props.page]);
 const navigation = [
-  { page: 'business', label: '业务设置', icon: 'db', to: business },
-  { page: 'tls', label: 'TLS 设置', icon: 'sliders', to: '/pqc/benchmark?step=tls' },
+  { page: 'tls', label: 'TLS 设置', icon: 'sliders', to: '/pqc/benchmark' },
   { page: 'results', label: '实验结果', icon: 'chart', to: '/pqc/dashboard/cockpit' }
 ];
 const themeOverrides = {
@@ -40,7 +37,7 @@ const themeOverrides = {
       <TlsIconSprite />
       <aside class="sidebar" aria-label="应用导航">
         <RouterLink
-          :to="business"
+          to="/pqc/benchmark"
           class="brand"
           aria-label="NGCC · PQC 密码实验工作台"
           style="color: inherit; text-decoration: none"

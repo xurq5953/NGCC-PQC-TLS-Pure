@@ -250,25 +250,6 @@ export const generatedRoutes: GeneratedRoute[] = [
             }
           }
         ]
-      },
-      {
-        name: 'pqc_payment',
-        path: '/pqc/payment',
-        meta: {
-          title: 'pqc_payment',
-          i18nKey: 'route.pqc_payment'
-        },
-        children: [
-          {
-            name: 'pqc_payment_workbench',
-            path: '/pqc/payment/workbench',
-            component: 'view.pqc_payment_workbench',
-            meta: {
-              title: 'pqc_payment_workbench',
-              i18nKey: 'route.pqc_payment_workbench'
-            }
-          }
-        ]
       }
     ]
   },

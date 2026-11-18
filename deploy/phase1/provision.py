@@ -147,10 +147,10 @@ async def _provision_database(paths: dict[str, Any], runtime_module) -> dict[str
         if role is None or role.data_scope != DataScopeType.self_ or role.status_type.value != "1":
             raise RuntimeError("P10 R_PQC_OPERATOR is missing, disabled, or not self-scoped")
         home = await role.by_role_home
-        if home is None or home.route_name != "pqc_payment_workbench":
+        if home is None or home.route_name != "pqc_benchmark":
             raise RuntimeError("P10 operator role home route is not the approved workbench")
         await role.fetch_related("by_role_menus", "by_role_apis", "by_role_buttons")
-        expected_menus = {"pqc", "pqc_payment_workbench", "pqc_dashboard_cockpit"}
+        expected_menus = {"pqc", "pqc_benchmark", "pqc_dashboard_cockpit"}
         actual_menus = {menu.route_name for menu in role.by_role_menus}
         expected_apis = set(API_ROUTES.values())
         actual_apis = {(api.api_method.value, api.api_path) for api in role.by_role_apis}

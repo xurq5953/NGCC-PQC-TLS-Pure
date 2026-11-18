@@ -50,7 +50,7 @@ bash install.sh --bundle ../../ngcc-portable-linux-amd64.tar.gz
 bash experiment-portable.sh login
 ```
 
-然后打开 `http://127.0.0.1:19528`。上述两个入口脚本随当前版本运行包一起打包，无需再克隆仓库。首次安装仍需联网下载 Linux 镜像、容器基础镜像和 Python / Node 依赖，因此当前运行包不属于完整离线安装镜像。M 系列 Mac 通过 x86_64 Linux 模拟运行，首次构建可能明显较慢。
+然后打开 `http://127.0.0.1:19538`。上述两个入口脚本随当前版本运行包一起打包，无需再克隆仓库。首次安装仍需联网下载 Linux 镜像、容器基础镜像和 Python / Node 依赖，因此当前运行包不属于完整离线安装镜像。M 系列 Mac 通过 x86_64 Linux 模拟运行，首次构建可能明显较慢。
 
 仅想验证包而不安装：
 
@@ -58,7 +58,7 @@ bash experiment-portable.sh login
 uv run --no-project --python 3.12 python -m deploy.portable.bundle extract /path/ngcc-portable-linux-amd64.tar.gz /tmp/ngcc-review
 ```
 
-页面：`http://127.0.0.1:19528`。首次启动随机生成本机登录密码，使用以下命令读取；请勿将输出提交到 Git：
+页面：`http://127.0.0.1:19538`。首次启动随机生成本机登录密码，使用以下命令读取；请勿将输出提交到 Git：
 
 ```bash
 bash experiment-portable.sh login
@@ -68,11 +68,11 @@ bash experiment-portable.sh stop
 bash experiment-portable.sh start
 ```
 
-安装器默认直接解包并构建容器，不要求 `SHA256SUMS` 文件，也不执行强制 SHA-256 比对。需要主动校验时，可显式指定 `--sha256 HASH`。解包仍检查文件路径、包格式和平台。端口 19528 已被占用时会报告冲突；同时运行多个实例需要配置独立端口并对应调整 Lima 转发。
+安装器默认直接解包并构建容器，不要求 `SHA256SUMS` 文件，也不执行强制 SHA-256 比对。需要主动校验时，可显式指定 `--sha256 HASH`。解包仍检查文件路径、包格式和平台。端口 19538 已被占用时会报告冲突；同时运行多个实例需要配置独立端口并对应调整 Lima 转发。
 
 ## 在维护电脑准备 Release
 
-在完成算法构建和验证的 **WSL Ubuntu 24.04 x86_64** 工作区执行。先提交需要交付的代码（包括适配器、注册表、金融设置页面与本部署代码），按项目规定先通过 `just check`；导出器默认拒绝脏工作区。
+在 **WSL Ubuntu 24.04 x86_64** 的 pure 工作树内执行。导出器从原 ABI 路径读取已验证的公开原生产物，打包当前 pure 源码。先提交需要交付的代码（包括适配器、注册表、TLS 工作台与本部署代码），按项目规定先通过 `just check`；导出器默认拒绝脏工作区。
 
 ```bash
 just --justfile deploy/portable/Justfile check
@@ -93,6 +93,8 @@ just --justfile deploy/portable/Justfile export .runtime/portable/v1.1.0
 just --justfile deploy/portable/Justfile export .runtime/portable/review --allow-dirty
 ```
 
+若本机原生工具缓存的源码摘要过期，可从同源码版本的已校验运行包提取 `native-cache/`，导出时传入 `"--allow-dirty --native-cache /path/to/native-cache"`。导出器会核对工具二进制及其完整 C 源码摘要。
+
 这种包可以本地安装，但自动发布工作流会拒绝。不可把缺失或失败的算法自动标记为可用；目标机器继续使用原注册表与验证状态，真正的实验仍由原 worker 执行。
 
 维护者把干净版本的两个产物上传到对应 GitHub Release；本次改造不会自动提交、推送或上传。随后在 GitHub Actions 手动运行 **Portable deployment** 并填写 Release tag。工作流核对包中的提交与 tag 一致，构建容器，运行一次真实实验并检查重启复用，然后发布 `ghcr.io/<owner>/<repo>:<tag>`。私有仓库通过 `gh auth login` 下载 Release。
@@ -101,15 +103,9 @@ just --justfile deploy/portable/Justfile export .runtime/portable/review --allow
 
 ## 数据与兼容性
 
-新实例的数据位于独立 Docker volume `ngcc-portable_experiment-data`，停止容器保留数据。支付、清算、风控分别固定 100 / 1,000 / 2,000 个业务项，对应 1 / 10 / 2,000 次 POST 和 1 条新连接 / 1 条持久连接 / 8 条持久连接。风控固定 8 并发持续发送直至完成，没有 QPS 节流。重复采样重放同一不可变数据集。新固定场景目前仅支持 local，旧实验保留原 local / delay20 / limited 路径。
+新实例使用独立 Docker volume `ngcc-portable-pure_experiment-data`，对外使用端口 19538。工作台可运行原有协议阶段计时，也可选择通用传输预设或自定义消息大小、请求批次和连接池规模。通用传输当前支持本地网络。CPU trace 的可用性取决于执行路径，详情见 [CPU 计量说明](benchmark/tls-crypto-cpu-measurement.md)。
 
-数据详情分页使用独立的每 IP 每分钟 600 次读取额度，跨数据集 ID 共享该额度；大数据集的 50 / 100 页读取不消耗写接口的通用额度。上传、创建和取消等写接口保留原有限额及权限校验。
-
-Receiver 仅在网关身份校验通过后，使用 Guard 原生路由级设置豁免管理 API 的通用限流和重复的报文攻击特征扫描；其余 Guard 检查保留。报文内容由实验协议精确校验摘要，流量仍受固定 8 连接、逐请求身份、2,000 项周期、请求超时和总预算约束，未认证请求在边界直接拒绝。
-
-新实例首次启动会实际执行三后端纯 PQC 与 OpenSSL/OQS Hybrid 共 12 个固定场景资格周期；通过后才开放工作台。期间会生成本机合成测试数据和真实 TLS 证据，安装等待上限为 15 分钟。代表组合为 ML-DSA-65 / ML-KEM-768，Hybrid 使用 X25519MLKEM768。其他组合保持未验证状态；不导入旧电脑的资格文件冒充新机结果。正常重启会复用与源码和运行时摘要一致的本机资格。新客户端逐握手 CPU 数据缺测，保持 null；旧实验的既有 CPU 追踪仍保留。
-
-风控执行快照为 `financial-execution-3`：保留固定 8 并发和 2,000 个查询，将周期截止上限设为 120 秒，适应完整框架链路中较慢的 openHiTLS 后端。原 60 秒快照按历史配置读取，业务数据摘要保持不变。
+首次启动初始化实例和账号。传输验证由 worker 在实际实验中完成，用户可在工作台选择每组合采样一次的验证入口。通过记录包含 TLS 后端、参数、运行时摘要、请求确认和连接证据。
 
 首次生成新库只使用当前 ORM 模型；普通启动不运行迁移，不重置账号或数据。源版本不同则拒绝复用旧卷，要求备份并显式处理迁移。不要执行 `docker compose down --volumes` 来更新版本。
 
@@ -131,21 +127,3 @@ docker compose --project-directory <已校验context目录> exec -T --user 1000 
 `smoke` 会在当前部署实例创建合成数据和一轮实验，属于显式验证操作；只应对新建的演示实例执行。原有 TLS 页面、算法实现、执行引擎及后端契约无需为 Mac 修改。
 
 Lima 跨架构依据：[官方说明](https://lima-vm.io/docs/config/multi-arch/)；uv 容器依赖管理依据：[官方文档](https://docs.astral.sh/uv/guides/integration/docker/)。
-
-## 本次改造的实测记录
-
-维护环境：Windows + WSL Ubuntu 24.04 x86_64。以下为首次本地审查包的验证记录；后续交付版本的提交号和工作区状态以包内 manifest 为准，GitHub Release 不会自动发布。
-
-| 验证 | 实际命令 / 结果 |
-| --- | --- |
-| 部署代码 Lint、格式、单测、Bash 语法 | `just --justfile deploy/portable/Justfile check`；30 项测试通过，Lint / 格式 / 语法通过 |
-| 现有网络与选择菜单回归 | `uv run python -m pytest -q tests/benchmark/test_network_commands.py tests/benchmark/test_reference_selection.py tests/benchmark/test_workflow_menus.py`；26 项测试和 7 个子测试通过 |
-| 生产前端资源 | `bash tests/portable/build-frontend.sh`；Vite prod 构建成功，使用临时副本与原锁定依赖 |
-| Mac 虚拟机配置 | 经官方 SHA256SUMS 校验的 Lima 2.2.1 执行 `limactl validate deploy/portable/lima.yaml`；通过 |
-| 从空目录实际运行 | `bash tests/portable/isolation.sh /tmp/ngcc-portable-final-review-03/context`（WSL root、独立挂载/PID/网络命名空间）；baseline / aigis / kem 共 4 个 manifest 通过原 runner 初始化；登录、真实 Dataset API、三个网络预设共确认 300 条报文 |
-| 重启 | 正常停止后重启同一隔离实例；settings / login 摘要一致，已有数据集与实验记录可读 |
-| 迁移包 | 导出 376 个注册模块；约 101 MiB；整体 SHA-256、解包与内部逐文件摘要校验通过 |
-
-该电脑没有 Docker daemon，也没有实体 Mac。因此尚未完成 Docker 镜像实际构建、Lima 虚拟机实际启动及 Intel / Apple Silicon Mac 硬件验证；上述 Linux 隔离实测不能替代这些验证。新增 GitHub Actions 手动发布流程配置为在镜像构建、真实实验与重启检查通过后才推送镜像。
-
-提交前再次通过了完整 `just check`：后端 735 项测试、49 个子测试通过，1 项跳过；前端类型检查及 106 项测试通过。Lint 无错误，保留 8 条既有前端警告。补齐了 OQS 生成器测试所需的 PyYAML、Jinja2、Tabulate 开发依赖；独立部署检查包含 32 项通过的测试。

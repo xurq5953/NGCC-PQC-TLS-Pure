@@ -84,7 +84,7 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
         return {"filename": filename + ".json", "content_type": "application/json", "content": canonical({"config": config, "summary": summarize(config, samples), "samples": samples}).decode("utf-8")}
     if representation != "csv":
         raise ContractError("UNKNOWN_FIELD", "Unsupported read-only export representation")
-    if config.get("draft", {}).get("spec_version") == "bench-4":
+    if config.get("draft", {}).get("spec_version") == "bench-5":
         target = io.StringIO(newline="")
         columns = (
             "group_id",
@@ -110,6 +110,14 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
             "initial_connections",
             "reconnections",
             "raw_payload_bytes",
+            "http_request_body_bytes",
+            "http_response_body_bytes",
+            "item_bytes",
+            "items_per_request",
+            "request_count",
+            "connection_policy",
+            "pool_size",
+            "dataset_seed",
             "online_elapsed_ms",
             "actual_request_rate",
             "effective_request_rate",
@@ -119,7 +127,12 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
         writer = csv.DictWriter(target, fieldnames=columns, extrasaction="ignore", lineterminator="\r\n")
         writer.writeheader()
         for sample in samples:
-            row = {**sample, "error_code": (sample.get("error") or {}).get("error_code")}
+            row = {
+                **config["workload_profile"],
+                **sample,
+                "dataset_seed": config["dataset"].get("seed"),
+                "error_code": (sample.get("error") or {}).get("error_code"),
+            }
             row.update({field: verified_value(sample, field) for field in CPU_FIELDS})
             writer.writerow(row)
         return {"filename": filename + ".csv", "content_type": "text/csv;charset=utf-8", "content": target.getvalue()}

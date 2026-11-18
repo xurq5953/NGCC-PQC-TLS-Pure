@@ -68,13 +68,13 @@ else
     (cd "$root" && uv run --no-project --python 3.12 python -m deploy.portable.bundle verify "$context" "$checksum_option")
 fi
 if [[ "$backend" == lima ]]; then
-    vm=ngcc-pqc
+    vm=ngcc-pqc-pure
     if ! limactl list --format '{{.Name}}' | awk -v name="$vm" '$0 == name {found=1} END {exit !found}'; then
         limactl start --name="$vm" --tty=false "$root/deploy/portable/lima.yaml"
     else
         limactl start --tty=false "$vm"
     fi
-    [[ "$(limactl shell "$vm" uname -m)" == x86_64 ]] || { echo 'Existing ngcc-pqc VM is not x86_64.' >&2; exit 2; }
+    [[ "$(limactl shell "$vm" uname -m)" == x86_64 ]] || { echo 'Existing ngcc-pqc-pure VM is not x86_64.' >&2; exit 2; }
     guest_home="$(limactl shell "$vm" printenv HOME)"
     [[ "$guest_home" == /* && "$guest_home" != *$'\n'* ]] || { echo 'Cannot determine guest home.' >&2; exit 2; }
     guest="$guest_home/.local/share/ngcc-portable/releases/$actual"
@@ -90,5 +90,5 @@ else
     printf '%s\n' "$context" > "$work/context"
 fi
 printf '%s\n' "$backend" > "$work/backend"
-echo 'Installed: http://127.0.0.1:19528'
+echo 'Installed: http://127.0.0.1:19538'
 echo 'Read the new local login with: bash experiment-portable.sh login'

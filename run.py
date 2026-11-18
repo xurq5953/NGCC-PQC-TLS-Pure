@@ -9,7 +9,7 @@ from granian.log import LogLevels
 def main():
     workers = int(os.getenv("WORKERS", min(multiprocessing.cpu_count(), 4)))
     server = Granian(
-        target="app:app",
+        target="app.business.pqc.entrypoint:app",
         address="0.0.0.0",
         port=9999,
         workers=workers,

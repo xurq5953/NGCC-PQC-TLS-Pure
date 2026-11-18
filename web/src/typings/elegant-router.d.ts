@@ -39,8 +39,6 @@ declare module "@elegant-router/types" {
     "pqc_benchmark": "/pqc/benchmark";
     "pqc_dashboard": "/pqc/dashboard";
     "pqc_dashboard_cockpit": "/pqc/dashboard/cockpit";
-    "pqc_payment": "/pqc/payment";
-    "pqc_payment_workbench": "/pqc/payment/workbench";
     "user-center": "/user-center";
   };
 
@@ -115,7 +113,6 @@ declare module "@elegant-router/types" {
     | "manage_user"
     | "pqc_benchmark"
     | "pqc_dashboard_cockpit"
-    | "pqc_payment_workbench"
     | "user-center"
   >;
 

@@ -12,7 +12,7 @@ from tools.runtime_sources import source_file
 
 from .store import Store, now
 from .types import digest
-from .workloads import get_profile
+from .workloads import from_snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -39,49 +39,8 @@ def _basis(backend_id: str) -> dict:
     }
 
 
-def identity(backend_id: str, tls_profile_id: str, workload_id: str) -> dict:
-    return {**_basis(backend_id), "tls_profile_id": tls_profile_id, "workload": get_profile(workload_id).snapshot()}
-
-
-@once_per_inspection
-def statuses(backend_id: str, workload_id: str, store: Store | None = None) -> dict:
-    """Read the evidence index once, without probing every possible TLS pairing."""
-    store = store or Store()
-    root = store.path("workload-qualifications")
-    result = {}
-    if not root.exists():
-        return result
-    basis = _basis(backend_id)
-    for index, path in enumerate(root.iterdir()):
-        if index >= 4096:
-            raise ContractError("LIMIT_EXCEEDED", "Workload qualification index exceeds its bound")
-        record = store.read_json(path)
-        binding = record.get("identity", {})
-        if binding.get("backend_id") != backend_id or binding.get("workload", {}).get("id") != workload_id:
-            continue
-        if binding != {**basis, "tls_profile_id": binding.get("tls_profile_id"), "workload": get_profile(workload_id).snapshot()}:
-            continue
-        if record.get("status") == "PASS":
-            result[binding["tls_profile_id"]] = {"status": "PASS", "available": True, "reason": None, "run_id": record["run_id"]}
-        elif record.get("status") == "FAIL":
-            result[binding["tls_profile_id"]] = {"status": "FAIL", "available": False, "reason": record["reason"]}
-    return result
-
-
-def status(backend_id: str, tls_profile_id: str, workload_id: str, store: Store | None = None) -> dict:
-    records = statuses(backend_id, workload_id, store)
-    if tls_profile_id in records:
-        return records[tls_profile_id]
-    return {"status": "NOT_RUN", "available": False, "reason": "该 TLS 组合尚未通过此固定场景的真实连接验收"}
-
-
-def record_failure(store: Store, backend_id: str, tls_profile_id: str, workload_id: str, reason: str) -> None:
-    binding = identity(backend_id, tls_profile_id, workload_id)
-    store.write_json(store.path("workload-qualifications", digest(binding) + ".json"), {"identity": binding, "status": "FAIL", "reason": reason, "verified_at": now()})
-
-
 def record_pass(store: Store, backend_id: str, tls_profile_id: str, sample: dict) -> dict:
-    profile = get_profile(sample["workload_profile_id"])
+    profile = from_snapshot(sample["workload_profile"])
     connections = sample["connection_evidence"]
     if (
         sample["status"] != "success"
@@ -101,7 +60,7 @@ def record_pass(store: Store, backend_id: str, tls_profile_id: str, sample: dict
     events = [load_json(line) for line in store.lines(path, 4 * 1024 * 1024)]
     if len(events) != profile.request_count or any(row["state"] != "confirmed" for row in events) or len({row["request_id"] for row in events}) != profile.request_count:
         raise ContractError("PROFILE_UNVERIFIED", "Qualification requires every real request and confirmation")
-    binding = identity(backend_id, tls_profile_id, profile.id)
+    binding = {**_basis(backend_id), "tls_profile_id": tls_profile_id, "workload": profile.snapshot()}
     value = {
         "identity": binding,
         "status": "PASS",

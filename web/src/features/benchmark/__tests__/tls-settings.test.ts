@@ -213,7 +213,7 @@ describe('TLS settings catalog and draft semantics', () => {
     expect(store.datasetDescription).toContain('开始时检查');
     expect(store.submitReason).toBeNull();
     store.knownDatasets['restored-id'] = { item_count: 99, display_name: 'Invalid' } as api.Dataset;
-    expect(store.submitReason).toContain('100条');
+    expect(store.submitReason).toMatch(/100\s*条/);
     expect(api.datasets).not.toHaveBeenCalled();
   });
 });

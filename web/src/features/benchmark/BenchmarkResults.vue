@@ -11,9 +11,9 @@ import StageAnalysis from './StageAnalysis.vue';
 import FixedCycleResults from './FixedCycleResults.vue';
 const props = withDefaults(defineProps<{ confirmationLabel?: string }>(), { confirmationLabel: '已确认消息' });
 const store = usePqcExperimentStore();
-const fixedCycle = computed(() => store.group?.config.method === 'tls-business-cycle-v1');
+const fixedCycle = computed(() => store.group?.config.method === 'tls-transfer-cycle-v1');
 const tlsOnly = computed(() =>
-  ['tls-curl-v1', 'tls-openhitls-v1', 'tls-business-cycle-v1'].includes(store.group?.config.method ?? '')
+  ['tls-curl-v1', 'tls-openhitls-v1', 'tls-transfer-cycle-v1'].includes(store.group?.config.method ?? '')
 );
 const tab = ref('overall');
 const axis = ref('all');
@@ -326,7 +326,7 @@ async function selectComparison(value: string): Promise<void> {
             <p class="mb-3">
               {{
                 fixedCycle
-                  ? '完整业务周期从实际 TLS 建连开始，计至最终确认或终止；每个周期仅一条观测。'
+                  ? '完整传输周期从实际 TLS 建连开始，计至最终确认或终止；每个周期仅一条观测。'
                   : 'TCP、TLS 和请求总耗时使用同一 HTTP 客户端时钟。在线耗时从实验组准备完成后开始计量。'
               }}
             </p>

@@ -22,7 +22,7 @@
 
 先按 [WSL 原生部署](docs/wsl-native.md) 准备独立运行绑定。Windows PowerShell 使用 `./experiment.ps1 start`，WSL 使用 `./experiment.sh start`。打开 [127.0.0.1:19538](http://127.0.0.1:19538)，登录凭据保存在 `~/.local/state/ngcc-pure/instance/login.json`。日常管理使用同一脚本的 `status`、`restart` 和 `stop`。
 
-WSL 原生部署使用独立的 SQLite、Redis、实验目录和端口，无需 Docker。原项目保存历史金融实验。
+WSL 原生部署使用独立的 SQLite、Redis、实验目录和端口，无需 Docker。Git 仓库、Python 环境和 TLS 运行产物均位于 pure 仓库或其专用状态目录。
 
 ## 开发检查
 

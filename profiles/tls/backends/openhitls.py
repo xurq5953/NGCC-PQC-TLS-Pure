@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 
-from native.platform_support import loader_environment
+from native.platform_support import artifact_matches, loader_environment
 
 from .provider import BUILD_REPORTS, ROOT, verified_report
 
@@ -55,7 +55,7 @@ def runtime_facts() -> dict:
         artifacts.update(report["artifacts"])
     for relative, expected in artifacts.items():
         path = ROOT / relative
-        if not path.resolve().is_relative_to(ROOT) or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+        if not path.resolve().is_relative_to(ROOT) or not path.is_file() or not artifact_matches(path, expected):
             raise ValueError("openHiTLS 运行时文件已变更")
     reports = {**proof["reports"], "validation-report.json": hashlib.sha256((runtime / "validation-report.json").read_bytes()).hexdigest()}
     return {"backend_id": BACKEND_ID, "reports": reports, "artifacts": artifacts}

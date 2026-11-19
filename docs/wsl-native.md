@@ -1,16 +1,19 @@
 # pure 在 WSL 中原生运行
 
-在已准备原项目的 Ubuntu 24.04 WSL2 中，从 `NGCC-PQC-TLS-PURE` 根目录首次执行：
+在 Ubuntu 24.04 WSL2 中使用独立的 `pure` 仓库。首次部署准备好 `uv`、`just`、Node.js、`pnpm`、Redis、`jq`，以及本地的公开 Linux amd64 TLS 运行包 `ngcc-portable-linux-amd64.tar.gz`。安装网络助手和部分阶段计时还需要 C 编译器。
+
+在仓库根目录执行：
 
 ```bash
-original="$(realpath ../NGCC-PQC-TLS)"
-export UV_PROJECT_ENVIRONMENT="$original/.venv" UV_OFFLINE=1
-"$original/.runtime/tools/uv" run --offline --no-sync python -m deploy.wsl.prepare \
-  --original "$original" \
-  --runtime-package "$original/dist/NGCC-PQC-TLS-complete-20261110-f1bfbc2/ngcc-portable-linux-amd64.tar.gz"
+install -d -m 0700 "$HOME/.local/state/ngcc-pure"
+export UV_PROJECT_ENVIRONMENT="$HOME/.local/state/ngcc-pure/python" UV_LINK_MODE=copy
+uv sync --frozen --python 3.12.15
+uv run --no-sync python -m deploy.wsl.prepare --runtime-package /path/to/ngcc-portable-linux-amd64.tar.gz
 ```
 
-准备器校验归档清单和公开 TLS 运行产物，使用锁定的 Python / 前端依赖构建工作台。Redis 可执行文件单独复制并核对摘要。现有 provider 编译产物中的 NGCC 模块路径仍引用原项目的公开算法文件。请保留原项目已验证的构建产物。
+准备器核对公开归档的文件摘要，安装 TLS 和算法模块，在 `pure` 的状态目录构建 Web 工作台。Redis 使用 WSL 中的 `redis-server`，也可通过 `--redis-server /path/to/redis-server` 指定。重新准备已有实例前，先运行 `./experiment.sh stop`。
+
+公开归档中的 ELF、配置和链接器文件有固定的构建路径。安装时将这些路径替换为 `~/.local/state/ngcc-pure/repo` 的等长路径，别名指向当前仓库。发布的构建与验证报告保持原样。验证器检查本地安装摘要，并将等长路径反向替换后核对报告中的原始摘要。
 
 在 Windows PowerShell 7 或 WSL 中使用原有命令：
 
@@ -25,18 +28,21 @@ export UV_PROJECT_ENVIRONMENT="$original/.venv" UV_OFFLINE=1
 
 ## 受限网络预设
 
-本地传输使用普通 WSL 用户权限。延迟与受限网络实验使用独立的 root 所有网络助手。该助手将实验命名空间和状态放在本实例的资源中，使用原 WSL 安装中已有的校验过的 netem 内核模块。以普通 WSL 用户准备助手：
+本地传输使用普通 WSL 用户权限。延迟与受限网络实验使用独立的 root 所有网络助手。该助手将实验命名空间和状态放在本实例的资源中，从 pure 的安装目录加载校验过的 netem 内核模块。以普通 WSL 用户准备助手：
 
 ```bash
 .runtime/tools/just --justfile deploy/wsl/Justfile network-helper
 ```
 
-用已获授权的 WSL 管理员账户安装。以下命令只写入 `/usr/local/libexec/ngcc-pure-network-lab/`，沿用准备器要求的 UID 和 GID 1000。安装前应结束当前 pure 实验。
+用已获授权的 WSL 管理员账户安装。以下命令只写入 `/usr/local/libexec/ngcc-pure-network-lab/`，沿用准备器要求的 UID 和 GID 1000。安装前应结束当前 pure 实验。准备与本机 WSL 内核匹配的已审核 `sch_netem.ko`，下述命令会校验该文件。
 
 ```bash
 stage="$HOME/.local/state/ngcc-pure/network-helper"
 target=/usr/local/libexec/ngcc-pure-network-lab
+module=/path/to/sch_netem.ko
+printf '%s  %s\n' c28f61da348b3b1f8fca3408abd9f054bfd9f8700f98341caa91b99f861472ca "$module" | sha256sum --check
 sudo install -d -o root -g root -m 0755 "$target"
+sudo install -o root -g root -m 0444 "$module" "$target/sch_netem.ko"
 sudo install -o root -g root -m 0644 "$stage/helper.sh" "$target/helper.sh"
 sudo install -o root -g 1000 -m 4750 "$stage/enter" "$target/enter"
 cmp "$stage/helper.sh" "$target/helper.sh"
@@ -51,7 +57,7 @@ stat -c '%u:%g %a %n' "$target/enter" "$target/helper.sh"
 /usr/local/libexec/ngcc-pure-network-lab/enter capabilities
 ```
 
-`capabilities` 应返回 `available: true` 和 `topology: namespaces-v1`。当前助手校验 WSL 内核版本 `5.15.167.4-microsoft-standard-WSL2` 和原安装提供的 `sch_netem.ko`。助手的状态目录为 `/run/ngcc-pure-network-lab`，实验命名空间前缀为 `ngbp-`。重新加载工作台的算法与网络目录即可选择两个预设。助手不可用时仍可运行本地基线。监督进程日志位于 `~/.local/state/ngcc-pure/supervisor.log`。
+`capabilities` 应返回 `available: true` 和 `topology: namespaces-v1`。当前助手校验 WSL 内核版本 `5.15.167.4-microsoft-standard-WSL2` 和专用安装目录内的 `sch_netem.ko`。WSL 重启后可再次执行 `prepare-runtime` 恢复网络预设。助手的状态目录为 `/run/ngcc-pure-network-lab`，实验命名空间前缀为 `ngbp-`。重新加载工作台的算法与网络目录即可选择两个预设。助手不可用时仍可运行本地基线。监督进程日志位于 `~/.local/state/ngcc-pure/supervisor.log`。
 
 ## WSL 原生实测
 
@@ -63,3 +69,7 @@ stat -c '%u:%g %a %n' "$target/enter" "$target/helper.sh"
 | `limited` | 50 ms 延迟，10 Mbit/s，1% 随机丢包 | 一次通过，确认 100/100 条消息 |
 
 两个方向的配置均从路由命名空间的 `r0` 和 `r1` 队列核对，表中列出的是内核队列参数。两组实验的客户端、路由和服务端命名空间均已回收。验收后从 Windows 访问工作台返回 HTTP 200，原项目的助手文件摘要和监听状态与验收前一致。
+
+## 独立仓库复验
+
+在独立仓库中重新准备 TLS 产物并启动后，Windows 访问工作台返回 HTTP 200。OpenSSL + OQS、铜锁和 openHiTLS 分别使用 Aigis-Enc-Plus-I-SHA3 与 Aigis-Sig-Plus-I-SHA3 完成 TLS 1.3 实验，各确认 100/100 条消息，证书与主机名校验通过。上表两种预设使用 pure 自己安装的助手再次运行，均在首次尝试确认 100/100 条消息并回收实验命名空间。

@@ -22,6 +22,7 @@ def main() -> None:
     body = (
         template
         .replace(f"{ORIGINAL}/helper.sh", f"{TARGET}/helper.sh")
+        .replace(f"{ORIGINAL}/sch_netem.ko", f"{TARGET}/sch_netem.ko")
         .replace("readonly STATE=/run/ngcc-network-lab", "readonly STATE=/run/ngcc-pure-network-lab")
         .replace("ngb-${TOKEN}", "ngbp-${TOKEN}")
     )

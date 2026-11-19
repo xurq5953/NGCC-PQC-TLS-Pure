@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from native.platform_support import is_pure_wsl
+
 ROOT = Path(__file__).resolve().parents[2]
 RUNTIME = ROOT / ".runtime/nist"
 REGISTRY = Path(__file__).with_name("registry.json")
@@ -114,5 +116,8 @@ def algorithms() -> list[dict]:
     if REGISTRY.exists():
         results = {row["id"]: row for row in json.loads(REGISTRY.read_text(encoding="utf-8"))["algorithms"]}
         for row in rows:
+            local_module = row["module"]
             row.update(results.get(row["id"], {}))
+            if is_pure_wsl():
+                row["module"] = local_module
     return rows

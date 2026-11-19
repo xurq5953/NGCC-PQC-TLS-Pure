@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import platform
 import re
@@ -17,6 +18,7 @@ LOCAL = ROOT / ".runtime/macos"
 WSL_LOCAL = ROOT / ".runtime/wsl"
 WSL_BINDING = ROOT / ".plan/repo_binding.local.json"
 WSL_DATA = Path.home() / ".local/state/ngcc-pure"
+WSL_REPO_ALIAS = WSL_DATA / "repo"
 WSL_WEB_PORT, WSL_API_PORT, WSL_REDIS_PORT = 19538, 20989, 16389
 WSL_TLS_PORT_OFFSET = 21000
 
@@ -66,6 +68,32 @@ def environment_lock() -> Path:
     if IS_MACOS:
         return LOCAL / "environment.lock.json"
     return (WSL_LOCAL if is_pure_wsl() else ROOT / ".plan") / "environment.lock.json"
+
+
+def wsl_abi_path(source_abi: str) -> bytes:
+    """Use a local alias of equal byte length so ELF offsets and strings stay intact."""
+    path = str(WSL_REPO_ALIAS).encode()
+    padding = len(source_abi.encode()) - len(path)
+    if padding < 0:
+        raise RuntimeError("The pure WSL path alias exceeds the packaged ABI path length")
+    return b"/" * padding + path
+
+
+def artifact_matches(path: Path, expected: str) -> bool:
+    """Verify native builds and byte-for-byte reversible WSL relocations."""
+    data = path.read_bytes()
+    actual = hashlib.sha256(data).hexdigest()
+    if actual == expected:
+        return True
+    if not is_pure_wsl() or not path.is_relative_to(ROOT):
+        return False
+    relocation = json.loads(environment_lock().read_bytes()).get("runtime_relocation")
+    relative = path.relative_to(ROOT).as_posix()
+    if not relocation or relocation["installed_sha256"].get(relative) != actual or WSL_REPO_ALIAS.resolve() != ROOT:
+        return False
+    source = relocation["source_abi"]
+    original = data.replace(wsl_abi_path(source), source.encode())
+    return hashlib.sha256(original).hexdigest() == expected
 
 
 def data_root() -> Path:

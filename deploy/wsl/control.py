@@ -16,7 +16,7 @@ import urllib.request
 from pathlib import Path
 
 from deploy.portable import runtime
-from native.platform_support import PROJECT_ID, ROOT, WSL_BINDING, WSL_DATA, environment_lock, is_pure_wsl
+from native.platform_support import PROJECT_ID, ROOT, WSL_BINDING, WSL_DATA, WSL_REPO_ALIAS, environment_lock, is_pure_wsl
 from tools.transport.process import identity
 
 OWNER = WSL_DATA / "supervisor.json"
@@ -41,6 +41,8 @@ def validate_binding() -> None:
     if Path(sys.prefix) != Path(binding["python_environment"]):
         raise RuntimeError("Python environment differs from the prepared WSL binding")
     runtime.private_directory(WSL_DATA)
+    if "runtime_relocation" in lock and (not WSL_REPO_ALIAS.is_symlink() or WSL_REPO_ALIAS.resolve() != ROOT):
+        raise RuntimeError("Pure WSL runtime path alias points outside this checkout")
 
 
 def owner() -> dict | None:

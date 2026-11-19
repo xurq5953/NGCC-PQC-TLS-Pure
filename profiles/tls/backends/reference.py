@@ -10,6 +10,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from native.platform_support import artifact_matches
+
 from .provider import NATIVE_POLICY, ROOT, build_identity, provider_environment, selected_prefix, verified_report
 
 BACKEND_ID = "oqs-reference"
@@ -105,7 +107,7 @@ def runtime_facts(runtime: Path | None = None) -> dict:
         artifacts.update(value.get("artifacts", {}))
     for relative, expected in artifacts.items():
         path = ROOT / relative
-        if not path.resolve().is_relative_to(ROOT) or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+        if not path.resolve().is_relative_to(ROOT) or not path.is_file() or not artifact_matches(path, expected):
             raise ValueError("Reference TLS 运行时文件已变更")
     validation_path = runtime / "validation-report.json"
     if not validation_path.is_file():

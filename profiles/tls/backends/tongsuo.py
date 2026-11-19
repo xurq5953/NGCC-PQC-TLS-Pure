@@ -6,6 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from native.platform_support import artifact_matches
+
 from .provider import BUILD_REPORTS as BUILD_REPORTS
 from .provider import NATIVE_POLICY, ROOT, build_identity, provider_environment, selected_prefix, verified_report
 from .provider import PROOF_REPORTS as PROOF_REPORTS
@@ -50,7 +52,7 @@ def build_artifacts(runtime: Path | None = None) -> dict[str, str]:
         artifacts.update(report["artifacts"])
     for relative, expected in artifacts.items():
         path = ROOT / relative
-        if not path.resolve().is_relative_to(ROOT) or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+        if not path.resolve().is_relative_to(ROOT) or not path.is_file() or not artifact_matches(path, expected):
             raise ValueError("铜锁 TLS 运行时文件已变更")
     return artifacts
 

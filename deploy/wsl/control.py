@@ -16,11 +16,12 @@ import urllib.request
 from pathlib import Path
 
 from deploy.portable import runtime
+from deploy.wsl.frontend import publish_frontend, stage_frontend
 from native.platform_support import PROJECT_ID, ROOT, WSL_BINDING, WSL_DATA, WSL_REPO_ALIAS, environment_lock, is_pure_wsl
 from tools.transport.process import identity
 
 OWNER = WSL_DATA / "supervisor.json"
-WEB = f"http://127.0.0.1:{runtime.WEB_PORT}"
+WEB = f"http://127.0.0.1:{runtime.WEB_PORT}/pqc/benchmark"
 
 
 def validate_binding() -> None:
@@ -58,7 +59,7 @@ def owner() -> dict | None:
 
 def ready() -> bool:
     try:
-        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(WEB + "/", timeout=1) as response:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(WEB, timeout=1) as response:
             return response.status == 200
     except (OSError, urllib.error.URLError):
         return False
@@ -73,6 +74,8 @@ def start() -> None:
         raise RuntimeError("The native WSL frontend has not been built")
     for port in (runtime.WEB_PORT, runtime.API_PORT, runtime.REDIS_PORT):
         with socket.socket() as probe:
+            # Closed service connections can remain in TIME_WAIT after shutdown.
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             try:
                 probe.bind(("127.0.0.1", port))
             except OSError as error:
@@ -125,6 +128,33 @@ def serve() -> None:
     runtime.serve()
 
 
+def operate(action: str) -> None:
+    if action == "stop":
+        stop()
+    elif action in {"start", "restart"}:
+        if action == "start" and owner() is not None:
+            start()
+        else:
+            with stage_frontend() as dist:
+                if action == "restart":
+                    stop()
+                if dist is not None:
+                    publish_frontend(dist)
+                start()
+
+
+def print_status() -> None:
+    alive = owner() is not None
+    running = alive and ready()
+    status = "运行中" if running else "无法访问" if alive else "已停止"
+    print("NGCC · PQC 实验工作台")
+    print(f"  运行状态  {status}")
+    if running:
+        print(f"  访问地址  {WEB}")
+    print(f"  数据目录  {WSL_DATA}")
+    print(f"  运行日志  {WSL_DATA / 'supervisor.log'}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("start", "restart", "stop", "status", "serve"))
@@ -136,19 +166,11 @@ def main() -> None:
         return
     with (WSL_DATA / "control.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        if action in {"stop", "restart"}:
-            stop()
-        if action in {"start", "restart"}:
-            start()
-        alive = owner() is not None
-        print(
-            json.dumps({
-                "status": ("running" if ready() else "unavailable") if alive else "stopped",
-                "url": WEB,
-                "data_root": str(WSL_DATA),
-                "login_file": str(runtime.PRIVATE / "login.json"),
-            })
-        )
+        try:
+            operate(action)
+            print_status()
+        except RuntimeError as error:
+            parser.exit(1, f"操作失败  {error}\n")
 
 
 if __name__ == "__main__":

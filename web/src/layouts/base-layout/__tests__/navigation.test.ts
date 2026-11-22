@@ -28,6 +28,7 @@ vi.mock('@/layouts/modules/global-menu/context', () => ({
   })
 }));
 vi.mock('@/layouts/modules/global-header/index.vue', () => ({ default: {} }));
+vi.mock('@/layouts/modules/global-header/components/user-avatar.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('@/layouts/modules/global-sider/index.vue', () => ({ default: {} }));
 vi.mock('@/layouts/modules/global-tab/index.vue', () => ({ default: {} }));
 vi.mock('@/layouts/modules/global-content/index.vue', () => ({

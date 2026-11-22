@@ -1,6 +1,7 @@
 /** Shared editable bench-1 draft and bounded reads; legacy history lives separately. */
 import { computed, ref, watch } from 'vue';
 import { defineStore } from 'pinia';
+import { getToken } from '@/store/modules/auth/shared';
 import type { AlgorithmSelection } from './generated/contracts';
 import * as api from './benchmark-api';
 import { PqcControlError } from './control-api';
@@ -12,6 +13,7 @@ export const signatureKey = (value: AlgorithmSelection): string =>
 const message = (error: unknown): string => (error instanceof Error ? error.message : '请求失败');
 const terminal = new Set(['completed', 'completed_with_failures', 'failed', 'cancelled', 'interrupted']);
 export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
+  const draftStorageKey = getToken() ? 'ngcc-pure-benchmark-draft' : 'ngcc-pure-benchmark-guest-draft';
   const datasetSource = ref<'auto' | 'existing'>('auto');
   const datasetName = ref('');
   const selectedDatasetIds = ref<string[]>([]);
@@ -299,7 +301,7 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
       // An unresolved restored ID does not yet identify its protocol version.
       if (datasetSource.value === 'existing' && !knownDatasets.value[selectedDatasetIds.value[0] ?? '']) return;
       try {
-        localStorage.setItem('ngcc-pure-benchmark-draft', JSON.stringify(draft.value));
+        localStorage.setItem(draftStorageKey, JSON.stringify(draft.value));
       } catch {
         /* optional persistence */
       }
@@ -356,7 +358,7 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     if (!initialized) {
       initialized = true;
       try {
-        const saved = JSON.parse(localStorage.getItem('ngcc-pure-benchmark-draft') ?? 'null') as api.Draft | null;
+        const saved = JSON.parse(localStorage.getItem(draftStorageKey) ?? 'null') as api.Draft | null;
         if (
           (saved?.spec_version === 'bench-1' ||
             saved?.spec_version === 'bench-2' ||

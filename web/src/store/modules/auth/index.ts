@@ -4,6 +4,7 @@ import { defineStore } from 'pinia';
 import { useLoading } from '@sa/hooks';
 import { fetchGetUserInfo, fetchImpersonate, fetchLogin } from '@/service/api';
 import { useRouterPush } from '@/hooks/common/router';
+import { router } from '@/router';
 import { localStg } from '@/utils/storage';
 import { SetupStoreId } from '@/enum';
 import { $t } from '@/locales';
@@ -54,11 +55,19 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
 
   /** Reset auth store */
   async function resetStore() {
+    const hadAccount = Boolean(getToken() || authStore.isLogin);
     recordUserId();
 
     clearAuthStorage();
 
     authStore.$reset();
+
+    if (hadAccount) {
+      tabStore.cacheTabs();
+      // Reload so cached account views and pending benchmark reads leave with the session.
+      window.location.replace(router.resolve({ name: 'root' }).href);
+      return;
+    }
 
     if (!route.meta.constant) {
       await toLogin();

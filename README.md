@@ -6,7 +6,7 @@
 
 ## 运行实验
 
-1. 登录后进入 **TLS 实验**，选择 TLS 后端、纯 PQC 或 hybrid、签名、KEM 和网络条件。可用组合由已安装运行时和验证记录决定。
+1. 打开网站直接进入 **TLS 实验**，选择 TLS 后端、纯 PQC 或 hybrid、签名、KEM 和网络条件。可用组合由已安装运行时和验证记录决定。
 2. **协议与阶段计时**沿用现有 TLS 握手、应用传输和 CPU／网络阶段测量，可自动生成或选用已有测试数据。
 3. **通用传输**提供单次批量传输、单连接连续传输和连接池并发传输，也可自行设置每条消息字节数、请求数、批大小和连接池规模。测试字节由服务端按种子生成，参数、种子和数据摘要写入该实验组。持久客户端当前支持本地网络。
 4. 点击 **开始实验**。通用传输也可用 **验证传输**为每个选定组合运行一个真实周期。完整确认后的验证记录绑定当次 TLS 运行时、配置和连接证据。
@@ -20,7 +20,7 @@
 
 ## 启动工作台
 
-先按 [WSL 原生部署](docs/wsl-native.md) 准备独立运行绑定。Windows PowerShell 使用 `./experiment.ps1 start`，WSL 使用 `./experiment.sh start`。打开 [127.0.0.1:19538](http://127.0.0.1:19538)，登录凭据保存在 `~/.local/state/ngcc-pure/instance/login.json`。日常管理使用同一脚本的 `status`、`restart` 和 `stop`。
+先按 [WSL 原生部署](docs/wsl-native.md) 准备独立运行绑定。Windows PowerShell 使用 `./experiment.ps1 start`，WSL 使用 `./experiment.sh start`。打开 [TLS 实验工作台](http://127.0.0.1:19538/pqc/benchmark) 即可运行实验。访客记录与当前浏览器绑定。账户登录页面仍可通过 `/login` 访问，登录凭据保存在 `~/.local/state/ngcc-pure/instance/login.json`。日常管理使用同一脚本的 `status`、`restart` 和 `stop`。
 
 WSL 原生部署使用独立的 SQLite、Redis、实验目录和端口，无需 Docker。Git 仓库、Python 环境和 TLS 运行产物均位于 pure 仓库或其专用状态目录。
 

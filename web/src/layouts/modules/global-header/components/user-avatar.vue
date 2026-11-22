@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { VNode } from 'vue';
+import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/store/modules/auth';
 import { useRouterPush } from '@/hooks/common/router';
 import { useSvgIcon } from '@/hooks/common/icon';
@@ -11,12 +12,9 @@ defineOptions({
 });
 
 const authStore = useAuthStore();
-const { routerPushByKey, toLogin } = useRouterPush();
+const { routerPushByKey } = useRouterPush();
 const { SvgIconVNode } = useSvgIcon();
-
-function loginOrRegister() {
-  toLogin();
-}
+const router = useRouter();
 
 type DropdownKey = 'user-center' | 'logout' | 'exit-impersonate';
 
@@ -32,17 +30,21 @@ type DropdownOption =
     };
 
 const options = computed(() => {
-  const opts: DropdownOption[] = [
-    {
-      label: $t('common.userCenter'),
-      key: 'user-center',
-      icon: SvgIconVNode({ icon: 'ph:user-circle', fontSize: 18 })
-    },
-    {
-      type: 'divider',
-      key: 'user-center-divider'
-    }
-  ];
+  const opts: DropdownOption[] = [];
+
+  if (router.hasRoute('user-center')) {
+    opts.push(
+      {
+        label: $t('common.userCenter'),
+        key: 'user-center',
+        icon: SvgIconVNode({ icon: 'ph:user-circle', fontSize: 18 })
+      },
+      {
+        type: 'divider',
+        key: 'user-center-divider'
+      }
+    );
+  }
 
   if (authStore.impersonating) {
     opts.push({
@@ -93,10 +95,7 @@ function handleDropdown(key: DropdownKey) {
 </script>
 
 <template>
-  <NButton v-if="!authStore.isLogin" quaternary @click="loginOrRegister">
-    {{ $t('page.login.common.loginOrRegister') }}
-  </NButton>
-  <NDropdown v-else placement="bottom" trigger="click" :options="options" @select="handleDropdown">
+  <NDropdown v-if="authStore.isLogin" placement="bottom" trigger="click" :options="options" @select="handleDropdown">
     <div>
       <ButtonIcon :aria-label="authStore.userInfo.nickName || authStore.userInfo.userName">
         <SvgIcon icon="ph:user-circle" class="text-icon-large" />

@@ -111,9 +111,8 @@ async function initRoute(to: RouteLocationNormalized): Promise<RouteLocationRaw 
     // initialize the auth route
     await routeStore.initAuthRoute();
 
-    // the route is captured by the "not-found" route because the auth route is not initialized
-    // after the auth route is initialized, redirect to the original route
-    if (isNotFoundRoute) {
+    // Resolve again when auth routes replace the guest route or a catch-all match.
+    if (isNotFoundRoute || (routeStore.isInitAuthRoute && to.meta.constant)) {
       const rootRoute: RouteKey = 'root';
       const path = to.redirectedFrom?.name === rootRoute ? '/' : to.fullPath;
 

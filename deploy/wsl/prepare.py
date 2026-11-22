@@ -14,6 +14,7 @@ import tempfile
 from pathlib import Path, PurePosixPath
 
 from deploy.portable.bundle import APP, SCHEMA, TLS_COMPONENTS, sha256
+from deploy.wsl.frontend import publish_frontend, stage_frontend
 from native.platform_support import PROJECT_ID, ROOT, WSL_BINDING, WSL_DATA, WSL_LOCAL, WSL_REPO_ALIAS, save_json, wsl_abi_path
 
 PACKAGE_SCHEMAS = {SCHEMA, "ngcc-portable-appliance-1"}
@@ -113,16 +114,6 @@ def install_tool(name: str, directory: Path, source: Path | None = None) -> Path
     return target
 
 
-def build_frontend() -> None:
-    with tempfile.TemporaryDirectory(dir=WSL_DATA, prefix="web-build-") as directory:
-        work = Path(directory) / "web"
-        shutil.copytree(ROOT / "web", work, ignore=shutil.ignore_patterns("node_modules", "dist", ".cache"))
-        env = dict(os.environ, CI="true", VITE_SERVICE_BASE_URL="/api/v1")
-        subprocess.run(["pnpm", "install", "--frozen-lockfile"], cwd=work, env=env, check=True)
-        subprocess.run(["pnpm", "run", "build"], cwd=work, env=env, check=True)
-        (work / "dist").replace(WSL_DATA / "frontend")
-
-
 def prepare(archive: Path, redis_server: Path | None) -> None:
     if os.name != "posix" or "microsoft" not in os.uname().release.lower():
         raise RuntimeError("Prepare this instance inside Ubuntu WSL")
@@ -144,8 +135,9 @@ def prepare(archive: Path, redis_server: Path | None) -> None:
     just = install_tool("just", tools)
     uv = install_tool("uv", tools)
     redis = install_tool("redis-server", WSL_DATA / "tools", redis_server)
-    if not (WSL_DATA / "frontend/index.html").is_file():
-        build_frontend()
+    with stage_frontend() as dist:
+        if dist is not None:
+            publish_frontend(dist)
     relocated = install_public_runtime(archive)
 
     binding = {

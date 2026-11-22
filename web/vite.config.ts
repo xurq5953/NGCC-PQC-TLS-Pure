@@ -10,6 +10,7 @@ export default defineConfig(configEnv => {
   const buildTime = getBuildTime();
 
   const enableProxy = configEnv.command === 'serve' && !configEnv.isPreview;
+  const backendOrigin = viteEnv.VITE_SERVICE_BASE_URL?.replace(/\/api\/v1$/, '') || 'http://127.0.0.1:9999';
 
   return {
     base: viteEnv.VITE_BASE_URL,
@@ -37,12 +38,16 @@ export default defineConfig(configEnv => {
       open: true,
       proxy: {
         ...createViteProxy(viteEnv, enableProxy),
+        '/api/pqc/v1/bench': {
+          target: backendOrigin,
+          changeOrigin: true
+        },
         '/static': {
-          target: viteEnv.VITE_SERVICE_BASE_URL?.replace(/\/api\/v1$/, '') || 'http://127.0.0.1:9999',
+          target: backendOrigin,
           changeOrigin: true
         },
         '/__radar': {
-          target: viteEnv.VITE_SERVICE_BASE_URL?.replace(/\/api\/v1$/, '') || 'http://127.0.0.1:9999',
+          target: backendOrigin,
           changeOrigin: true
         }
       }

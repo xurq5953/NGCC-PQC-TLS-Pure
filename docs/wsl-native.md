@@ -24,7 +24,9 @@ uv run --no-sync python -m deploy.wsl.prepare --runtime-package /path/to/ngcc-po
 | 重启 | `./experiment.ps1 restart` | `./experiment.sh restart` |
 | 停止 | `./experiment.ps1 stop` | `./experiment.sh stop` |
 
-工作台使用 [127.0.0.1:19538](http://127.0.0.1:19538)。API 和 Redis 只绑定回环地址，端口分别为 20989 和 16389。TLS 监听使用原有注册端口加 21000。数据库、Redis 数据、证书、实验文件和监督进程日志位于 `~/.local/state/ngcc-pure/`。首次启动生成的用户名和密码存放在该目录的 `instance/login.json`。本地绑定为 `.plan/repo_binding.local.json`，公开产物校验记录为 `.runtime/wsl/environment.lock.json`。
+终端显示运行状态、数据目录和日志位置，运行中会显示 [TLS 实验工作台地址](http://127.0.0.1:19538/pqc/benchmark)。重启会检查前端源码，发生变化时先构建新版，再重启服务。构建日志在 `~/.local/state/ngcc-pure/frontend-build.log`。
+
+API 和 Redis 只绑定回环地址，端口分别为 20989 和 16389。TLS 监听使用原有注册端口加 21000。数据库、Redis 数据、证书、实验文件和监督进程日志位于 `~/.local/state/ngcc-pure/`。账户登录页面仍可通过 `/login` 访问，首次启动生成的用户名和密码存放在该目录的 `instance/login.json`。本地绑定为 `.plan/repo_binding.local.json`，公开产物校验记录为 `.runtime/wsl/environment.lock.json`。
 
 ## 受限网络预设
 

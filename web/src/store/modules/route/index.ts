@@ -6,10 +6,11 @@ import type { CustomRoute, ElegantConstRoute, LastLevelRouteKey, RouteKey, Route
 import { router } from '@/router';
 import { fetchGetConstantRoutes, fetchGetUserRoutes, fetchIsRouteExist } from '@/service/api';
 import { SetupStoreId } from '@/enum';
-import { createStaticRoutes, getAuthVueRoutes } from '@/router/routes';
+import { createStaticRoutes, getAuthVueRoutes, guestHomeRoute, guestRoutes } from '@/router/routes';
 import { ROOT_ROUTE } from '@/router/routes/builtin';
 import { getRouteName, getRoutePath } from '@/router/elegant/transform';
 import { useAuthStore } from '../auth';
+import { getToken } from '../auth/shared';
 import { useTabStore } from '../tab';
 import {
   filterAuthRoutesByRoles,
@@ -39,7 +40,7 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
   const authRouteMode = ref(import.meta.env.VITE_AUTH_ROUTE_MODE);
 
   /** Home route key */
-  const routeHome = ref(import.meta.env.VITE_ROUTE_HOME);
+  const routeHome = ref<LastLevelRouteKey>(guestHomeRoute);
 
   /**
    * Set route home
@@ -159,10 +160,9 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
     } else {
       const { data, error } = await fetchGetConstantRoutes();
 
-      if (!error) {
+      if (!error && data.length) {
         addConstantRoutes(data);
       } else {
-        // if fetch constant routes failed, use static constant routes
         addConstantRoutes(staticRoute.constantRoutes);
       }
     }
@@ -180,6 +180,8 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
     if (!authStore.userInfo.userId) {
       await authStore.initUserInfo();
     }
+
+    if (!getToken()) return;
 
     if (authRouteMode.value === 'static') {
       initStaticAuthRoute();
@@ -204,6 +206,8 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
 
     handleConstantAndAuthRoutes();
 
+    setRouteHome(import.meta.env.VITE_ROUTE_HOME);
+    handleUpdateRootRouteRedirect(import.meta.env.VITE_ROUTE_HOME);
     setIsInitAuthRoute(true);
   }
 
@@ -231,7 +235,7 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
 
   /** handle constant and auth routes */
   function handleConstantAndAuthRoutes() {
-    const allRoutes = [...constantRoutes.value, ...authRoutes.value];
+    const allRoutes = [...constantRoutes.value, ...(getToken() ? authRoutes.value : guestRoutes)];
 
     const sortRoutes = sortRoutesByOrder(allRoutes);
 
@@ -268,7 +272,7 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
   }
 
   /**
-   * Update root route redirect when auth route mode is dynamic
+   * Update root route redirect to the signed-in user's home
    *
    * @param redirectKey Redirect route key
    */

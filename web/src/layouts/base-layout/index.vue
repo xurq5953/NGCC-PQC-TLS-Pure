@@ -8,6 +8,7 @@ import { useThemeStore } from '@/store/modules/theme';
 import TlsWorkspaceShell from '@/features/benchmark/TlsWorkspaceShell.vue';
 import { workspacePageForRoute } from '@/features/benchmark/workspace-shell';
 import GlobalHeader from '../modules/global-header/index.vue';
+import UserAvatar from '../modules/global-header/components/user-avatar.vue';
 import GlobalSider from '../modules/global-sider/index.vue';
 import GlobalTab from '../modules/global-tab/index.vue';
 import GlobalContent from '../modules/global-content/index.vue';
@@ -125,6 +126,9 @@ function getSiderAndCollapsedWidth(isCollapsed: boolean) {
 
 <template>
   <TlsWorkspaceShell v-if="workspacePage" :page="workspacePage">
+    <template #account>
+      <UserAvatar />
+    </template>
     <GlobalContent :show-padding="false" />
   </TlsWorkspaceShell>
   <AdminLayout

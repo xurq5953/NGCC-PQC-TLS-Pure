@@ -1,11 +1,30 @@
-/** bench-1 uses the existing authenticated request and strict response boundary. */
+/** Benchmark requests use the shared request and strict response boundary. */
+import type { CustomAxiosRequestConfig } from '@sa/axios';
+import { getToken } from '@/store/modules/auth/shared';
+import { localStg } from '@/utils/storage';
 import type { AlgorithmSelection } from './generated/contracts';
-import { control } from './control-api';
+import { control as requestControl } from './control-api';
 import type { PqcRequestOptions } from './control-api';
 
 const root = '/api/pqc/v1/bench';
 // Keep HTTP deadlines separate from the worker's runtime preparation.
 const config = { baseURL: '/', timeout: 60_000 };
+
+function control<T>(request: CustomAxiosRequestConfig, scope?: PqcRequestOptions) {
+  if (getToken()) return requestControl<T>(request, scope);
+
+  let guestToken = localStg.get('benchmarkGuestToken');
+  if (!guestToken || !/^[0-9a-f]{64}$/.test(guestToken)) {
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    guestToken = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    localStg.set('benchmarkGuestToken', guestToken);
+  }
+
+  return requestControl<T>(
+    { ...request, headers: { ...request.headers, 'X-Benchmark-Guest-Token': guestToken } },
+    scope
+  );
+}
 export interface Choice {
   topology?: string | null;
   id: string;

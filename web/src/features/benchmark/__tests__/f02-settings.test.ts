@@ -137,7 +137,7 @@ describe('bench-1 common settings', () => {
       network_profile_ids: ['local'],
       repetitions: 5
     };
-    localStorage.setItem('ngcc-pure-benchmark-draft', JSON.stringify(saved));
+    localStorage.setItem('ngcc-pure-benchmark-guest-draft', JSON.stringify(saved));
     vi.mocked(api.dataset).mockResolvedValue({
       metadata: { ...dataset, workload_profile: workload, item_count: 101 },
       items: [],
@@ -191,7 +191,7 @@ describe('bench-1 common settings', () => {
   });
   it('enforces exact repeat limits and preserves an explicitly empty saved draft', async () => {
     localStorage.setItem(
-      'ngcc-pure-benchmark-draft',
+      'ngcc-pure-benchmark-guest-draft',
       JSON.stringify({
         spec_version: 'bench-1',
         dataset: { source: 'auto', dataset_id: null },

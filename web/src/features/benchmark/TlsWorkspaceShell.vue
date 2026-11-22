@@ -85,9 +85,12 @@ const themeOverrides = {
             <span class="current">{{ title }}</span>
           </div>
           <div class="mobile-brand">NGCC · PQC</div>
-          <div class="prototype-label">
-            <span class="marker"></span>
-            <span>Reference C · 本地实验</span>
+          <div class="flex items-center gap-3">
+            <div class="prototype-label">
+              <span class="marker"></span>
+              <span>Reference C · 本地实验</span>
+            </div>
+            <slot name="account" />
           </div>
         </header>
         <nav class="workspace-mobile-nav" aria-label="实验工作区导航">

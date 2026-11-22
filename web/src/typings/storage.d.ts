@@ -18,6 +18,8 @@ declare namespace StorageType {
   }
 
   interface Local {
+    /** Browser credential for guest benchmark records */
+    benchmarkGuestToken: string;
     /** The i18n language */
     lang: App.I18n.LangType;
     /** The token */

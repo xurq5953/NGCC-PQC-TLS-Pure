@@ -1,14 +1,17 @@
-"""bench-1 controls use the original login, permission checks, and owner source."""
+"""Benchmark controls accept accounts and browser-scoped guests."""
 
 from __future__ import annotations
 
 import asyncio
+import re
 from collections.abc import Awaitable, Callable, Coroutine
+from hashlib import sha224
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.routing import APIRoute
+from fastapi.security import APIKeyHeader, OAuth2PasswordBearer
 from pydantic import ConfigDict, Field, StrictInt
 from starlette.responses import Response
 
@@ -42,10 +45,33 @@ class UploadRoute(APIRoute):
         return bounded
 
 
-router = APIRouter(prefix="/api/pqc/v1/bench", dependencies=[DependPermission], tags=["PQC benchmark"], route_class=UploadRoute)
+router = APIRouter(prefix="/api/pqc/v1/bench", tags=["PQC benchmark"], route_class=UploadRoute)
+
+_bearer = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/swagger-login", auto_error=False)
+_guest_token = APIKeyHeader(name="X-Benchmark-Guest-Token", auto_error=False)
+_authenticate_account = DependAuth.dependency
+_check_account_permission = DependPermission.dependency
+assert _authenticate_account is not None and _check_account_permission is not None
 
 
-async def control_response(work: Awaitable[Any]) -> Any:
+async def benchmark_owner(
+    request: Request,
+    token: Annotated[str | None, Depends(_bearer)],
+    guest_token: Annotated[str | None, Depends(_guest_token)],
+) -> str:
+    if "authorization" not in request.headers and guest_token and re.fullmatch(r"[0-9a-f]{64}", guest_token):
+        # The guest credential stays out of experiment files and cannot identify an account.
+        return "guest_" + sha224(bytes.fromhex(guest_token)).hexdigest()
+
+    user = await _authenticate_account(request, token)
+    await _check_account_permission(request, user)
+    return actor_from_user(user).user_id
+
+
+BenchmarkOwner = Annotated[str, Depends(benchmark_owner)]
+
+
+async def control_response(work: Awaitable[Any]) -> Response:
     async def converted() -> Any:
         return service.public_view(await work)
 
@@ -117,77 +143,76 @@ def draft_value(body: DraftBody) -> dict:
 
 
 @router.get("/options", name="pqc.bench.options")
-async def options(user=DependAuth):
-    actor_from_user(user).require_authenticated()
+async def options(_owner: BenchmarkOwner) -> Response:
     return await control_response(asyncio.to_thread(menu.options))
 
 
 @router.get("/datasets", name="pqc.bench.dataset.list")
-async def datasets(page: int = Query(1, ge=1), q: str = Query("", max_length=64), user=DependAuth):
-    return await control_response(asyncio.to_thread(Store().list_datasets, actor_from_user(user).user_id, page, q))
+async def datasets(owner: BenchmarkOwner, page: int = Query(1, ge=1), q: str = Query("", max_length=64)) -> Response:
+    return await control_response(asyncio.to_thread(Store().list_datasets, owner, page, q))
 
 
 @router.post("/datasets", name="pqc.bench.dataset.create")
-async def create_dataset(body: CreateDatasetBody, user=DependAuth):
-    return await control_response(asyncio.to_thread(service.create_dataset, actor_from_user(user).user_id, body.source, body.name, body.items, body.application_metadata))
+async def create_dataset(body: CreateDatasetBody, owner: BenchmarkOwner) -> Response:
+    return await control_response(asyncio.to_thread(service.create_dataset, owner, body.source, body.name, body.items, body.application_metadata))
 
 
 @router.get("/datasets/{dataset_id}", name="pqc.bench.dataset.get")
-async def dataset_detail(dataset_id: UUID, page: int = Query(1, ge=1, le=100), user=DependAuth):
-    return await control_response(asyncio.to_thread(service.dataset_detail, actor_from_user(user).user_id, str(dataset_id), page))
+async def dataset_detail(dataset_id: UUID, owner: BenchmarkOwner, page: int = Query(1, ge=1, le=100)) -> Response:
+    return await control_response(asyncio.to_thread(service.dataset_detail, owner, str(dataset_id), page))
 
 
 @router.delete("/datasets/{dataset_id}", name="pqc.bench.dataset.delete")
-async def delete_dataset(dataset_id: UUID, user=DependAuth):
-    return await control_response(asyncio.to_thread(Store().delete_dataset, actor_from_user(user).user_id, str(dataset_id)))
+async def delete_dataset(dataset_id: UUID, owner: BenchmarkOwner) -> Response:
+    return await control_response(asyncio.to_thread(Store().delete_dataset, owner, str(dataset_id)))
 
 
 @router.post("/dataset-uploads", name="pqc.bench.upload.create")
-async def begin_upload(body: UploadBody, user=DependAuth):
+async def begin_upload(body: UploadBody, owner: BenchmarkOwner) -> Response:
     async def begin() -> dict:
         profile = workloads.parse(body.workload.model_dump())
-        return await asyncio.to_thread(uploads.begin, Store(), actor_from_user(user).user_id, str(body.client_request_id), profile, body.name)
+        return await asyncio.to_thread(uploads.begin, Store(), owner, str(body.client_request_id), profile, body.name)
 
     return await control_response(begin())
 
 
 @router.put("/dataset-uploads/{upload_id}/chunks/{index}", name="pqc.bench.upload.chunk")
-async def upload_chunk(upload_id: UUID, index: int, body: ChunkBody, user=DependAuth):
-    return await control_response(asyncio.to_thread(uploads.chunk, Store(), actor_from_user(user).user_id, str(upload_id), index, body.items))
+async def upload_chunk(upload_id: UUID, index: int, body: ChunkBody, owner: BenchmarkOwner) -> Response:
+    return await control_response(asyncio.to_thread(uploads.chunk, Store(), owner, str(upload_id), index, body.items))
 
 
 @router.post("/dataset-uploads/{upload_id}/commit", name="pqc.bench.upload.commit")
-async def commit_upload(upload_id: UUID, body: CommitBody, user=DependAuth):
-    return await control_response(asyncio.to_thread(uploads.commit, Store(), actor_from_user(user).user_id, str(upload_id), body.dataset_digest))
+async def commit_upload(upload_id: UUID, body: CommitBody, owner: BenchmarkOwner) -> Response:
+    return await control_response(asyncio.to_thread(uploads.commit, Store(), owner, str(upload_id), body.dataset_digest))
 
 
 @router.post("/preview", name="pqc.bench.preview")
-async def preview(body: DraftBody, user=DependAuth):
-    return await control_response(asyncio.to_thread(service.preview, actor_from_user(user).user_id, draft_value(body)))
+async def preview(body: DraftBody, owner: BenchmarkOwner) -> Response:
+    return await control_response(asyncio.to_thread(service.preview, owner, draft_value(body)))
 
 
 @router.post("/experiments", name="pqc.bench.create")
-async def create(body: SubmitBody, user=DependAuth):
-    return await control_response(asyncio.to_thread(service.create, actor_from_user(user).user_id, str(body.client_request_id), draft_value(body.draft)))
+async def create(body: SubmitBody, owner: BenchmarkOwner) -> Response:
+    return await control_response(asyncio.to_thread(service.create, owner, str(body.client_request_id), draft_value(body.draft)))
 
 
 @router.get("/experiments", name="pqc.bench.list")
-async def groups(page: int = Query(1, ge=1), user=DependAuth):
-    return await control_response(asyncio.to_thread(service.list_groups, actor_from_user(user).user_id, page))
+async def groups(owner: BenchmarkOwner, page: int = Query(1, ge=1)) -> Response:
+    return await control_response(asyncio.to_thread(service.list_groups, owner, page))
 
 
 @router.get("/experiments/{group_id}", name="pqc.bench.get")
-async def detail(group_id: UUID, representation: Literal["detail", "csv", "json"] = "detail", baseline_case_id: UUID | None = None, user=DependAuth):
+async def detail(group_id: UUID, owner: BenchmarkOwner, representation: Literal["detail", "csv", "json"] = "detail", baseline_case_id: UUID | None = None) -> Response:
     if representation != "detail":
-        return await control_response(asyncio.to_thread(service.export_group, actor_from_user(user).user_id, str(group_id), representation))
-    return await control_response(asyncio.to_thread(service.group_detail, actor_from_user(user).user_id, str(group_id), str(baseline_case_id) if baseline_case_id else None))
+        return await control_response(asyncio.to_thread(service.export_group, owner, str(group_id), representation))
+    return await control_response(asyncio.to_thread(service.group_detail, owner, str(group_id), str(baseline_case_id) if baseline_case_id else None))
 
 
 @router.get("/experiments/{group_id}/samples", name="pqc.bench.samples")
-async def samples(group_id: UUID, page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100), case_id: UUID | None = None, user=DependAuth):
-    return await control_response(asyncio.to_thread(service.list_samples, actor_from_user(user).user_id, str(group_id), page, page_size, str(case_id) if case_id else None))
+async def samples(group_id: UUID, owner: BenchmarkOwner, page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100), case_id: UUID | None = None) -> Response:
+    return await control_response(asyncio.to_thread(service.list_samples, owner, str(group_id), page, page_size, str(case_id) if case_id else None))
 
 
 @router.post("/experiments/{group_id}/cancel", name="pqc.bench.cancel")
-async def cancel(group_id: UUID, user=DependAuth):
-    return await control_response(asyncio.to_thread(Store().request_cancel, actor_from_user(user).user_id, str(group_id)))
+async def cancel(group_id: UUID, owner: BenchmarkOwner) -> Response:
+    return await control_response(asyncio.to_thread(Store().request_cancel, owner, str(group_id)))

@@ -1,4 +1,4 @@
-"""Benchmark-only bindings on the existing frozen TLS stack and private CA."""
+"""Managed network bindings for the registered TLS benchmark backends."""
 
 from __future__ import annotations
 
@@ -21,29 +21,21 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from native.core.process_control import stop_group
-from native.platform_support import IS_MACOS, WSL_TLS_PORT_OFFSET, is_pure_wsl, loader_environment
+from native.platform_support import IS_MACOS, ROOT, WSL_TLS_PORT_OFFSET, is_pure_wsl, loader_environment
 from tools.contracts.errors import ContractError
 from tools.transport import host
 from tools.transport.curl import _safe_environment
 
-from . import gateway as base
-from . import ngcc, reference_bindings, reference_materials
+from . import reference_bindings, reference_materials
+from . import runtime as base
 from .backends import openhitls, reference, registered
 from .inspection import inspection, invalidate, once_per_inspection
 
 if TYPE_CHECKING:
     from benchmark.network import NamespaceLease
 
-ROOT = base.ROOT
 RUNTIME = base.RUNTIME.parent / "benchmark/gateway"
-REGISTRY = ROOT / "profiles/tls/benchmark_profiles.json"
 RECEIVER_PATH = "/api/pqc/v1/bench-receiver/packets"
-FIXED_BINDINGS = {
-    "bench-ecdsa-x25519": ("ke-x25519", "auth-ecdsa-p256", 22443, "X25519"),
-    "bench-ecdsa-x25519mlkem768": ("ke-x25519-mlkem768", "auth-ecdsa-p256", 23443, "X25519MLKEM768"),
-    "bench-mldsa65-x25519": ("ke-x25519", "auth-mldsa65", 24443, "X25519"),
-    "bench-mldsa65-x25519mlkem768": ("ke-x25519-mlkem768", "auth-mldsa65", 25443, "X25519MLKEM768"),
-}
 _SEAL = object()
 _PROCESS: subprocess.Popen | None = None
 # Loading all Reference certificates is slower than a small TLS registry,
@@ -56,9 +48,7 @@ def reference_active() -> bool:
 
 
 def runtime_binary(relative: str, backend_id: str | None = None) -> Path:
-    if backend_id is not None:
-        return registered()[backend_id].prefix() / relative
-    return (reference.prefix() if reference_active() else ROOT / ".runtime/crypto/install") / relative
+    return registered()[backend_id or reference.BACKEND_ID].prefix() / relative
 
 
 @once_per_inspection
@@ -70,30 +60,14 @@ def registry(backend_id: str | None = None) -> list[dict]:
 
 
 def _registry(backend_id: str | None = None) -> list[dict]:
-    if backend_id is not None:
-        if backend_id not in registered() or (backend_id == reference.BACKEND_ID and not reference_active()):
-            return []
-        return reference_bindings.bindings(backend_id)
-    extra = [row for key in registered() if key != reference.BACKEND_ID for row in reference_bindings.bindings(key)]
-    if reference_active():
-        return reference_bindings.bindings() + extra
-    value = json.loads(REGISTRY.read_text())
-    rows = value.get("profiles")
-    if value.get("registry_version") != 1 or not isinstance(rows, list) or len(rows) != len(FIXED_BINDINGS):
-        raise ContractError("PROFILE_UNVERIFIED", "Benchmark TLS registry is invalid")
-    seen = set()
-    for row in rows:
-        expected = FIXED_BINDINGS.get(row.get("id"))
-        if (
-            expected is None
-            or row["id"] in seen
-            or set(row) != {"id", "key_establishment_id", "tls_authentication_id", "port", "server_name", "expected_group"}
-            or row["server_name"] != "localhost"
-            or tuple(row[key] for key in ("key_establishment_id", "tls_authentication_id", "port", "expected_group")) != expected
-        ):
-            raise ContractError("PROFILE_UNVERIFIED", "TLS binding differs from its registered target")
-        seen.add(row["id"])
-    return rows + ngcc.bindings() + extra
+    backends = registered()
+    backend_ids = backends if backend_id is None else (backend_id,)
+    return [
+        row
+        for key in backend_ids
+        if key in backends and (key != reference.BACKEND_ID or reference_active())
+        for row in reference_bindings.bindings(key)
+    ]
 
 
 def profile_row(profile_id: str) -> dict | None:
@@ -103,13 +77,12 @@ def profile_row(profile_id: str) -> dict | None:
         except ValueError:
             return None
         return {**row, "port": row["port"] + (WSL_TLS_PORT_OFFSET if is_pure_wsl() else 0)}
-    # The backend is encoded in generated profile IDs; never use the request
-    # value as a module name or path. Older IDs use the historical registry.
+    # Resolve generated IDs against the registered backend inventory.
     for backend_id in registered():
         prefix = "bench-ref-" if backend_id == reference.BACKEND_ID else f"bench-{backend_id}-"
         if profile_id.startswith(prefix):
             return next((row for row in registry(backend_id) if row["id"] == profile_id), None)
-    return next((row for row in registry() if row["id"] == profile_id), None)
+    return None
 
 
 @once_per_inspection
@@ -130,16 +103,12 @@ def listening_profiles() -> list[dict]:
 
 
 def process_environment(profile_id: str | None = None) -> dict[str, str]:
-    if profile_id is not None:
-        row = profile_row(profile_id)
-        if row is None:
-            raise ContractError("PROFILE_UNVERIFIED", "Unknown benchmark TLS binding")
-        if row.get("tls_backend_id"):
-            return registered()[row["tls_backend_id"]].environment(_safe_environment())
-        return _safe_environment(ngcc=bool(row.get("ngcc")))
-    if reference_active():
+    if profile_id is None:
         return reference.environment(_safe_environment())
-    return _safe_environment(ngcc=any(row.get("ngcc") for row in registry()))
+    row = profile_row(profile_id)
+    if row is None:
+        raise ContractError("PROFILE_UNVERIFIED", "Unknown benchmark TLS binding")
+    return registered()[row["tls_backend_id"]].environment(_safe_environment())
 
 
 def server_environment(backend_id: str | None) -> dict[str, str]:
@@ -149,8 +118,7 @@ def server_environment(backend_id: str | None) -> dict[str, str]:
 def _allowed_owned_ports() -> set[int]:
     # Stable reservation, independent of a pending registry or report revision.
     offset = WSL_TLS_PORT_OFFSET if is_pure_wsl() else 0
-    ports = {row[2] for row in FIXED_BINDINGS.values()} | set(range(26001, 26121)) | set(range(28000, min(45000, 65536 - offset)))
-    return {port + offset for port in ports}
+    return {port + offset for port in range(reference.PORT_BASE, min(45000, 65536 - offset))}
 
 
 def _shared_master_executables() -> set[str]:
@@ -167,87 +135,22 @@ def _store():
 
 @once_per_inspection
 def _runtime_facts(backend_id: str | None = None, *, exploratory: bool = False) -> dict:
-    if backend_id is not None:
-        runtime = registered()[backend_id]
-        if exploratory:
-            # The build report hashes already bind the checked artifacts. Avoid
-            # copying hundreds of paths into each case of the same experiment.
-            return {key: value for key, value in runtime.runtime_facts(require_validation=False).items() if key != "artifacts"}
-        return runtime.runtime_facts()
-    if reference_active():
-        return reference.runtime_facts()
-    lock, _, _ = base._environment()
-    prefix = ROOT / ".runtime/crypto/install"
-    artifacts = {name: prefix / relative for name, relative in {"curl": "bin/curl", "openssl": "bin/openssl", "nginx": "nginx/sbin/nginx", "provider_config": "ssl/oqs-provider.cnf"}.items()}
-    checksums = {}
-    for name, path in artifacts.items():
-        expected = lock["native_artifact_sha256"].get(str(path))
-        if path.is_symlink() or path.resolve(strict=True) != path or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
-            raise ContractError("SOURCE_UNVERIFIED", "A locked TLS runtime artifact changed")
-        checksums[name] = expected
-    libraries = []
-    for path_text, checksum in lock["native_artifact_sha256"].items():
-        path = Path(path_text)
-        if path.is_relative_to(prefix / "lib"):
-            if not path.is_file() or not path.resolve().is_relative_to(prefix / "lib") or hashlib.sha256(path.read_bytes()).hexdigest() != checksum:
-                raise ContractError("SOURCE_UNVERIFIED", "A locked TLS runtime library changed or is missing")
-            libraries.append({"path": str(path), "sha256": checksum})
-    return {
-        "artifact_sha256": checksums,
-        "library_artifacts": libraries,
-        "declared_versions": {
-            name.replace("-", "_"): next((row.get("version", row.get("tag")) for row in lock["dependencies"] if row.get("id") == name), None)
-            for name in ("openssl", "curl", "nginx", "liboqs", "oqs-provider")
-        },
-        **_actual_runtime(tuple(sorted(checksums.items()))),
-    }
-
-
-@lru_cache(maxsize=4)
-def _actual_runtime(artifacts: tuple) -> dict:
-    """Query the exact verified binaries, and resolve their real shared libraries."""
-    prefix = ROOT / ".runtime/crypto/install"
-
-    def run(argv: list[str]) -> str:
-        value = subprocess.run(argv, capture_output=True, env=_safe_environment(), timeout=15)
-        if value.returncode or len(value.stdout) + len(value.stderr) > 1024 * 1024:
-            raise ContractError("SOURCE_UNVERIFIED", "Cannot inspect the locked TLS runtime")
-        return (value.stdout + value.stderr).decode(errors="strict")
-
-    versions = {
-        "openssl": run([str(prefix / "bin/openssl"), "version"]).strip(),
-        "curl": run([str(prefix / "bin/curl"), "--version"]).splitlines()[0],
-        "nginx": run([str(prefix / "nginx/sbin/nginx"), "-V"]).splitlines()[:3],
-    }
-    providers = run([str(prefix / "bin/openssl"), "list", "-providers", "-verbose"])
-    schemes = run([str(prefix / "bin/openssl"), "list", "-tls-signature-algorithms", "-tls1_3"])
-    if "mldsa65" not in schemes.lower() or "OpenSSL/3.5.9" not in versions["curl"] or "OpenSSL 3.5.9" not in versions["openssl"] or "default" not in providers:
-        raise ContractError("SOURCE_UNVERIFIED", "Locked native ML-DSA TLS capability is absent")
-    linkage = []
-    for name, relative in (("curl", "bin/curl"), ("openssl", "bin/openssl"), ("nginx", "nginx/sbin/nginx")):
-        text = run(["/usr/bin/ldd", str(prefix / relative)])
-        rows = []
-        for soname, target in re.findall(r"(lib(?:ssl|crypto|oqs)[^\s]*)\s*=>\s*(/[^\s]+)", text):
-            if not Path(target).resolve(strict=True).is_relative_to(prefix / "lib"):
-                raise ContractError("SOURCE_UNVERIFIED", "TLS binary loads a crypto library outside its locked prefix")
-            rows.append({"soname": soname, "path": str(Path(target).resolve())})
-        if name in {"curl", "openssl"} and not any(row["soname"].startswith("libssl.") for row in rows):
-            raise ContractError("SOURCE_UNVERIFIED", "TLS shared-library linkage is missing")
-        linkage.append({"binary": name, "crypto_libraries": rows, "linkage": "shared" if rows else "static_crypto_in_locked_binary"})
-    return {"versions": versions, "providers": providers.strip(), "tls_signature_algorithms": schemes.strip(), "linkage": linkage}
+    runtime = registered()[backend_id or reference.BACKEND_ID]
+    if exploratory:
+        # Build report hashes bind the checked artifacts without repeating each path for every case.
+        return {key: value for key, value in runtime.runtime_facts(require_validation=False).items() if key != "artifacts"}
+    return runtime.runtime_facts()
 
 
 def client_material(profile_id: str) -> tuple[Path, Path, Path]:
     row = profile_row(profile_id)
     if row is None:
         raise ContractError("PROFILE_UNVERIFIED", "Unknown Benchmark TLS binding")
-    backend_id = row.get("tls_backend_id")
+    backend_id = row["tls_backend_id"]
     _runtime_facts(backend_id, exploratory=bool(reference_bindings.TRIAL_PROFILE.fullmatch(profile_id)))
     headers, _ = base.credential_files()
-    if backend_id:
-        client = Path(sys.executable) if backend_id == openhitls.BACKEND_ID else runtime_binary("bin/curl", backend_id)
-        return client, reference_materials.ca_file(row["tls_authentication_id"], backend_id), headers
-    return ROOT / ".runtime/crypto/install/bin/curl", base.ca_certificate_file(), headers
+    client = Path(sys.executable) if backend_id == openhitls.BACKEND_ID else runtime_binary("bin/curl", backend_id)
+    return client, reference_materials.ca_file(row["tls_authentication_id"], backend_id), headers
 
 
 def profile_facts(profile_id: str, *, group_id: str | None = None) -> dict:
@@ -255,15 +158,11 @@ def profile_facts(profile_id: str, *, group_id: str | None = None) -> dict:
     if row is None:
         raise ContractError("PROFILE_UNVERIFIED", "Unknown Benchmark TLS binding")
     runtime = _runtime_facts(row.get("tls_backend_id"), exploratory=bool(reference_bindings.TRIAL_PROFILE.fullmatch(profile_id)))
-    if not row.get("reference") and any(item.get("ngcc") for item in registry()):
-        runtime = {**runtime, "ngcc_gateway_extension": ngcc.runtime_facts(), "client_stack": "ngcc" if row.get("ngcc") else "baseline"}
     store = _store()
     root = RUNTIME if group_id is None else store.group_path(group_id) / "network"
     config = store.read(root / config_name(row.get("tls_backend_id")), 8 * 1024 * 1024)
-    from .benchmark_materials import certificate_metadata
-
-    certificate = reference_materials.certificate_metadata(row["tls_authentication_id"], row["tls_backend_id"]) if row.get("reference") else certificate_metadata(row["tls_authentication_id"])
-    if row.get("reference") and not reference_bindings.TRIAL_PROFILE.fullmatch(profile_id):
+    certificate = reference_materials.certificate_metadata(row["tls_authentication_id"], row["tls_backend_id"])
+    if not reference_bindings.TRIAL_PROFILE.fullmatch(profile_id):
         reference.require_pqc_chain(row["tls_mode"], certificate["pqc_leaf"], certificate["pqc_ca"])
     from benchmark.types import digest
 
@@ -287,7 +186,7 @@ def profile_facts(profile_id: str, *, group_id: str | None = None) -> dict:
     }
 
 
-def resolve_profile(profile_id: str, *, require_full_chain: bool = False, group_id: str | None = None) -> dict:
+def resolve_profile(profile_id: str, *, group_id: str | None = None) -> dict:
     value = profile_facts(profile_id, group_id=group_id) if group_id else profile_facts(profile_id)
     store = _store()
     root = RUNTIME if group_id is None else store.group_path(group_id) / "network"
@@ -295,22 +194,10 @@ def resolve_profile(profile_id: str, *, require_full_chain: bool = False, group_
         probe = store.read_json(root / "bindings" / (profile_id + ".json"), 65536)
     except FileNotFoundError as error:
         raise ContractError("PROFILE_UNVERIFIED", "Benchmark binding has not passed a verified handshake") from error
-    from benchmark.types import TLS_METHODS, digest
+    from benchmark.types import digest
 
     if probe.get("profile_fingerprint") != digest(value) or probe.get("ca_hostname_verified") is not True or probe.get("actual_group") != value["expected_group"]:
         raise ContractError("PROFILE_UNVERIFIED", "Benchmark binding diagnosis is missing or stale")
-    if require_full_chain:
-        try:
-            chain = store.read_json(RUNTIME / "bindings" / (profile_id + "-fullchain.json"), 65536)
-        except FileNotFoundError as error:
-            raise ContractError("PROFILE_UNVERIFIED", "Binding awaits a real 100-message full-chain qualification") from error
-        if (
-            chain.get("profile_fingerprint") != digest(value)
-            or chain.get("confirmed_count") != 100
-            or (chain.get("method") not in TLS_METHODS and chain.get("verified_count") != 100)
-            or chain.get("status") != "success"
-        ):
-            raise ContractError("PROFILE_UNVERIFIED", "Full-chain qualification is missing or stale")
     return {**value, "probe": probe}
 
 
@@ -330,22 +217,15 @@ def _template(token: str, network_root: Path | None = None, profile_ids: set[str
     api_port = int(os.environ.get("NGCC_BENCH_API_PORT", 20999))
     proxy_target = f"http://unix:{RUNTIME / 'receiver.sock'}:{RECEIVER_PATH}" if isolated else f"http://127.0.0.1:{api_port}"
     servers = []
-    from .benchmark_materials import paths
-
     groups = {}
     selected = listening_profiles() if profile_ids is None else _selected_profiles(profile_ids)
     for row in selected:
-        key = (row["tls_authentication_id"], row.get("tls_mode"), row.get("cipher"), row.get("signature_scheme")) if row.get("reference") else (row["id"],)
+        key = (row["tls_authentication_id"], row.get("tls_mode"), row.get("cipher"), row["signature_scheme"])
         groups.setdefault(key, []).append(row)
     for profiles in groups.values():
         row = profiles[0]
-        if row.get("reference"):
-            certificate, private_key = reference_materials.paths(row["tls_authentication_id"], row.get("tls_backend_id", reference.BACKEND_ID))
-        else:
-            certificate, private_key = paths(row["tls_authentication_id"])
-        from .benchmark_materials import algorithms
-
-        scheme = row["signature_scheme"] if row.get("reference") else _signature_algorithms(algorithms()[row["tls_authentication_id"]][3])
+        certificate, private_key = reference_materials.paths(row["tls_authentication_id"], row["tls_backend_id"])
+        scheme = row["signature_scheme"]
         listeners = "\n            ".join(f"listen {listen_ip}:{port} ssl;" for port in dict.fromkeys(profile["port"] for profile in profiles))
         curves = ":".join(dict.fromkeys(profile["expected_group"] for profile in profiles))
         servers.append(f'''server {{
@@ -408,10 +288,10 @@ def _template(token: str, network_root: Path | None = None, profile_ids: set[str
             location / {{ deny all; }}
         }}""")
     mappings = "\n".join(
-        "\n".join(f'"{row["port"]}:{alias}" {row["id"]};' for alias in row.get("group_aliases", [row["expected_group"]])) if row.get("reference") else f"~^{row['port']}: {row['id']};"
+        "\n".join(f'"{row["port"]}:{alias}" {row["id"]};' for alias in row.get("group_aliases", [row["expected_group"]]))
         for row in selected
     )
-    return template.replace("@RUNTIME@", str(target_root)).replace("@TLS_BASE@", str(base.RUNTIME.parent / "tls-base")).replace("@PROFILE_MAP@", mappings).replace("@SERVERS@", "\n".join(servers))
+    return template.replace("@RUNTIME@", str(target_root)).replace("@PROFILE_MAP@", mappings).replace("@SERVERS@", "\n".join(servers))
 
 
 def _selected_profiles(profile_ids: set[str], backend_id: str | None = None) -> list[dict]:
@@ -649,9 +529,7 @@ def recover_dead_owner() -> dict:
 @inspection()
 def prepare() -> dict:
     _runtime_facts()
-    if reference_active():
-        reference_materials.prepare(validate_existing=False, include_experimental=False)
-    base.ca_certificate_file()
+    reference_materials.prepare(validate_existing=False, include_experimental=False)
     _, internal = base.credential_files()
     base._private_file(internal, boundary=base.RUNTIME)
     token = internal.read_text().strip()
@@ -805,10 +683,6 @@ def stop() -> dict:
     return {"status": "stopped"}
 
 
-def _signature_algorithms(leaf_scheme: str) -> str:
-    return ":".join(dict.fromkeys((leaf_scheme, "ecdsa_secp256r1_sha256")))
-
-
 def _certificate_verify_matches(observed: str, expected_scheme: str, private_code_point: int | None = None) -> bool:
     """OpenSSL trace prints private schemes as UNKNOWN (0xfe82)."""
     match = re.fullmatch(r"([A-Za-z0-9_-]+)(?:\s+\((0x[0-9a-fA-F]+|[0-9]+)\))?", observed.strip())
@@ -820,11 +694,9 @@ def _certificate_verify_matches(observed: str, expected_scheme: str, private_cod
 
 
 def _negotiated_group(value: str | None, profile: dict) -> str | None:
-    if profile.get("reference"):
-        if value and any(value.casefold() == alias.casefold() for alias in profile["group_aliases"]):
-            return profile["expected_group"]
-        return value
-    return ngcc.normalize_group(value)
+    if value and any(value.casefold() == alias.casefold() for alias in profile.get("group_aliases", [profile["expected_group"]])):
+        return profile["expected_group"]
+    return value
 
 
 def _probe_openhitls(facts: dict, experiment_gateway: NamespaceLease) -> dict:
@@ -881,11 +753,9 @@ def probe(profile_id: str, *, force: bool = False, group_id: str | None = None, 
         if experiment_gateway is None or experiment_gateway.namespaced:
             raise ContractError("PROFILE_UNVERIFIED", "openHiTLS 需要本机实验网关")
         return _probe_openhitls(facts, experiment_gateway)
-    from .benchmark_materials import algorithms
-
-    expected_scheme = facts["signature_scheme"] if facts.get("reference") else algorithms()[facts["tls_authentication_id"]][3]
-    binary = runtime_binary("bin/openssl", facts.get("tls_backend_id"))
-    ca = reference_materials.ca_file(facts["tls_authentication_id"], facts["tls_backend_id"]) if facts.get("reference") else base.ca_certificate_file()
+    expected_scheme = facts["signature_scheme"]
+    binary = runtime_binary("bin/openssl", facts["tls_backend_id"])
+    ca = reference_materials.ca_file(facts["tls_authentication_id"], facts["tls_backend_id"])
     argv = [
         str(binary),
         "s_client",
@@ -902,7 +772,7 @@ def probe(profile_id: str, *, force: bool = False, group_id: str | None = None, 
         "-groups",
         facts["expected_group"],
         "-sigalgs",
-        expected_scheme if facts.get("reference") else _signature_algorithms(expected_scheme),
+        expected_scheme,
         "-no_ticket",
         "-showcerts",
         "-trace",
@@ -932,8 +802,7 @@ def probe(profile_id: str, *, force: bool = False, group_id: str | None = None, 
     scheme = re.search(r"CertificateVerify,\s*Length=\d+\s+Signature Algorithm:\s*([^\n]+)", text)
     certificates = re.findall(r"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----", text, re.S)
     fingerprints = {hashlib.sha256(ssl.PEM_cert_to_DER_cert(pem)).hexdigest() for pem in certificates}
-    extra_auth = ngcc.authentication(facts["tls_authentication_id"])
-    expected_code = facts.get("signature_code_point") if facts.get("reference") else extra_auth["code_point"] if extra_auth else None
+    expected_code = facts.get("signature_code_point")
     observed = scheme[1].strip() if scheme else ""
     scheme_matches = _certificate_verify_matches(observed, expected_scheme, expected_code)
     if not scheme_matches or fingerprints != {facts["certificate"]["server_certificate_der_sha256"]}:
@@ -944,7 +813,7 @@ def probe(profile_id: str, *, force: bool = False, group_id: str | None = None, 
         "actual_group": actual_group,
         "ca_hostname_verified": True,
         "verified_at": now(),
-        "probe_certificate_verify_scheme": observed if extra_auth else expected_scheme,
+        "probe_certificate_verify_scheme": observed if facts["tls_authentication_id"].startswith("auth-ngcc-") else expected_scheme,
         "probe_certificate_verify_reason": None if scheme else "not_exposed_by_diagnostic",
         "probe_certificate_verify_code_point": expected_code,
         "peer_certificate_der_sha256": facts["certificate"]["server_certificate_der_sha256"],

@@ -1,5 +1,0 @@
-set shell := ["bash", "-euo", "pipefail", "-c"]
-set working-directory := ".."
-
-namespace-probe:
-    UV_PROJECT_ENVIRONMENT="/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/venv" PYTHONDONTWRITEBYTECODE=1 .runtime/tools/uv run --project "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/project" --no-sync --offline --python "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework/venv/bin/python" python -B .plan/p10-namespace-probe.py

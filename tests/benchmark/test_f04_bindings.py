@@ -22,7 +22,7 @@ class BindingTests(unittest.TestCase):
             runtime = Path(temporary)
             (runtime / "owner.json").write_text("{}")
             offset = gateway.WSL_TLS_PORT_OFFSET if gateway.is_pure_wsl() else 0
-            ports = [22443 + offset, 23443 + offset]
+            ports = [28000 + offset, 28100 + offset]
             configuration = "".join(f"listen 127.0.0.1:{port} ssl;\n" for port in ports).encode()
             owner = {
                 "pid": os.getpid(),
@@ -44,13 +44,6 @@ class BindingTests(unittest.TestCase):
             ):
                 self.assertEqual(gateway.status()["ports"], ports)
 
-    @patch.object(gateway, "reference_active", return_value=False)
-    def test_four_exact_bindings(self, _reference) -> None:
-        rows = [row for row in gateway.registry() if row["id"] in gateway.FIXED_BINDINGS]
-        offset = gateway.WSL_TLS_PORT_OFFSET if gateway.is_pure_wsl() else 0
-        self.assertEqual({row["port"] - offset for row in rows}, {22443, 23443, 24443, 25443})
-        self.assertEqual(len({(row["key_establishment_id"], row["tls_authentication_id"]) for row in rows}), 4)
-        self.assertTrue(all(row["server_name"] == "localhost" for row in rows))
 
     def test_unavailable_pair_cannot_be_dropped(self) -> None:
         auth_ids = ["auth-classic-ecdsa-p256", "auth-nist-mldsa65"]
@@ -75,13 +68,3 @@ class BindingTests(unittest.TestCase):
         with self.assertRaises(ContractError) as failure:
             catalog.expand(value, current)
         self.assertEqual(failure.exception.code, "PROFILE_UNVERIFIED")
-
-    def test_handshake_only_never_makes_public_binding_available(self) -> None:
-        store = unittest.mock.Mock()
-        facts = {"expected_group": "X25519"}
-        from benchmark.types import digest
-
-        store.read_json.side_effect = [{"profile_fingerprint": digest(facts), "ca_hostname_verified": True, "actual_group": "X25519"}, FileNotFoundError()]
-        with patch.object(gateway, "profile_facts", return_value=facts), patch.object(gateway, "_store", return_value=store):
-            with self.assertRaises(ContractError):
-                gateway.resolve_profile("bench-ecdsa-x25519", require_full_chain=True)

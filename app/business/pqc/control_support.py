@@ -10,11 +10,6 @@ from app.utils import Fail, Success, to_camel_case
 from tools.contracts.errors import ContractError
 
 
-def legacy_read_only() -> Any:
-    route = "/pqc/benchmark"
-    return Fail(code="4400", msg="请使用新版实验工作台", data={"errorCode": "LEGACY_READ_ONLY", "message": f"请使用 {route} 创建实验", "field": None, "route": route})
-
-
 @dataclass(frozen=True, slots=True)
 class ControlActor:
     user_id: str

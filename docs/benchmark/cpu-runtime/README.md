@@ -45,8 +45,8 @@ just --justfile tests/benchmark/Justfile results-cpu-format
 just --justfile tests/benchmark/Justfile results-check
 just --justfile tests/benchmark/Justfile results-cpu-runtime-check
 just --justfile tests/benchmark/Justfile results-cpu-namespaces
-just --justfile tests/benchmark/Justfile results-backend-check
-just --justfile tests/benchmark/Justfile ui-check
+just check backend
+just check frontend
 just --justfile tests/benchmark/Justfile results-cpu-live
 just --justfile tests/benchmark/Justfile results-cpu-live-browser
 ```

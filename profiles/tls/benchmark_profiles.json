@@ -1,9 +1,0 @@
-{
-  "registry_version": 1,
-  "profiles": [
-    {"id":"bench-ecdsa-x25519","key_establishment_id":"ke-x25519","tls_authentication_id":"auth-ecdsa-p256","port":22443,"server_name":"localhost","expected_group":"X25519"},
-    {"id":"bench-ecdsa-x25519mlkem768","key_establishment_id":"ke-x25519-mlkem768","tls_authentication_id":"auth-ecdsa-p256","port":23443,"server_name":"localhost","expected_group":"X25519MLKEM768"},
-    {"id":"bench-mldsa65-x25519","key_establishment_id":"ke-x25519","tls_authentication_id":"auth-mldsa65","port":24443,"server_name":"localhost","expected_group":"X25519"},
-    {"id":"bench-mldsa65-x25519mlkem768","key_establishment_id":"ke-x25519-mlkem768","tls_authentication_id":"auth-mldsa65","port":25443,"server_name":"localhost","expected_group":"X25519MLKEM768"}
-  ]
-}

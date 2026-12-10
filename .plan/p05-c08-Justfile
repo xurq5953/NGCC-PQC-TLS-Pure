@@ -1,7 +1,0 @@
-set shell := ["bash", "-euo", "pipefail", "-c"]
-set working-directory := ".."
-runtime := "/home/xurq/.local/state/ngcc-pqfin/75254d37-4d73-4381-a770-e906c23fa76c/framework"
-
-fmt:
-    UV_PROJECT_ENVIRONMENT="{{runtime}}/venv" PYTHONDONTWRITEBYTECODE=1 .runtime/tools/uv run --project "{{runtime}}/project" --no-sync --offline --python "{{runtime}}/venv/bin/python" python -B -m ruff check --fix app/business/pqc/transport/client.py native/core/process_control.py
-    UV_PROJECT_ENVIRONMENT="{{runtime}}/venv" PYTHONDONTWRITEBYTECODE=1 .runtime/tools/uv run --project "{{runtime}}/project" --no-sync --offline --python "{{runtime}}/venv/bin/python" python -B -m ruff format app/business/pqc/transport/client.py native/core/process_control.py

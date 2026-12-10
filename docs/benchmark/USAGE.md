@@ -1,12 +1,12 @@
 # 完整链路实验使用说明
 
-入口：[通用实验](http://127.0.0.1:19528/pqc/benchmark)。`./experiment.sh start` 和 `restart` 成功后会在当前终端显示登录网址、账号和密码；凭据来自原私有实例的actor.json，沿用原登录和权限。`status` 不显示密码。
+WSL 入口为 [TLS 实验工作台](http://127.0.0.1:19538/pqc/benchmark)。`./experiment.sh start` 和 `restart` 成功后会在终端显示运行地址。部署方式和登录说明见 [WSL 部署](../wsl-native.md)。
 
 1. 选择固定场景：支付 100 项 / 1 POST / 1 条新连接；清算 1,000 项 / 10 顺序 POST / 同一长连接；风控 2,000 查询 / 2,000 POST / 固定 8 长连接，固定 8 并发持续发送直至完成，不设 QPS 限制。原始 JSON 每项分别为 1,024 / 2,048 / 512 B。
 2. 保存不可变数据集后独立选择 TLS 库、PQC/Hybrid、KEM、认证和网络。后端以版本化 Profile 强制请求分组和连接行为。
 3. 在 TLS 测试方法设置完整周期重复采样，默认 5 次。所有组合重放同一数据，每周期独立建连，失败业务不补采；最多 40,000 HTTP 请求和 3,600 秒周期截止时间预算。每个后端×场景须有新资格，旧单请求资格不适用。
 4. 点击开始。关闭页面只停止查询；通过URL中的group_id恢复结果。明确取消保留已开始样本，其余为not_run。
-5. 在总体、阶段、详细标签查看结果；筛选、手选基线和CSV/JSON导出均只读取已有样本。
+5. 在「图表比较」「耗时与吞吐」「阶段分析」「详细数据」查看结果。筛选、基线比较和 CSV/JSON 导出均读取已有样本。
 
 所有实验使用统一的 TLS 基准契约 `tls-benchmark-v1`。「协议与阶段计时」每轮新建连接并发送一个含 100 项的请求，按目标成功轮数采样，限次补采并保留失败尝试。固定场景和自定义传输按计划执行独立周期，失败后不补采，确认率以计划传输项为分母，保留取消、部分确认和未发送的状态。统一的结果页与 CSV/JSON 导出按配置标明采样口径。
 
@@ -22,15 +22,13 @@
 
 20 ms是单向值，往返附加约40 ms。有限样本的实际丢包比例不保证恰好1%。实际拓扑、qdisc和参数保存在组/样本中；不可用预设阻止提交，不把受损网络静默降级成本地。
 
-认证可多选ECDSA P-256与ML-DSA-65，默认只选ECDSA。两种叶子共用原ECDSA P-256测试CA、SAN、365天有效期策略、serverAuth和digitalSignature，只发送一个叶子，根CA仅作信任锚。因此ML-DSA选项标为“ML-DSA叶子认证 + ECDSA CA”，不表示完整后量子信任链。
+工作台按所选 TLS 库展示支持的认证方案和密钥交换组合。实验网关按组合分配绑定，验证时检查所选信任锚和主机名。实际叶证书算法、CA 算法和连接观测见结果页的详细数据。
 
-实际使用原锁定OpenSSL3.5.9、curl8.14.0-DEV和Nginx1.28.3；四个绑定为22443/23443/24443/25443。绑定需同时通过显式CA/hostname握手诊断和100条正式curl完整链路验证才显示可用。诊断只用于环境登记，不在每组、每Case前执行预热。
+在线 P50/P95 统计成功轮次，采用 nearest-rank。协议与阶段计时的确认吞吐使用成功轮次的耗时。传输周期的吞吐使用所有已观测周期的耗时。
 
-总体的在线P50/P95只统计成功轮次；确认吞吐分母包含已执行失败轮次的耗时。分位数使用nearest-rank，不丢弃离群值；每Case默认5条样本，应按小样本观察。
+阶段指标来自同一次连接。TCP、TLS、请求总时间存在包含关系。公钥操作耗时以纳秒整数文本记录，缺测时同时保存原因。基线比较固定其他维度，相对耗时越小越快。
 
-阶段指标来自同一次curl连接；TCP、TLS、请求总时间存在包含关系，不能相加。原生Sign/Verify计算保留ns整数文本，缺测为null及原因。基线需手选，比较时固定其他维度，相对耗时越小越快。
-
-在「阶段分析」点击「选择组合」可以勾选本次实验的算法和网络条件，横向滚动查看同图对比。切换 P50 或 P95 后，每列取该组合请求总耗时达到该分位的成功轮次。颜色、耗时和百分比均来自该轮。旧版业务签名实验以在线链路总耗时为分母。
+在「阶段分析」点击「选择组合」可以勾选本次实验的算法和网络条件，横向滚动查看同图对比。切换 P50 或 P95 后，每列取该组合请求总耗时达到该分位的成功轮次。颜色、耗时和百分比均来自该轮。
 
 新实验在同一条 TLS 连接的两端以单调时钟记录实际公钥操作调用的耗时。密钥生成只含握手内的临时密钥，证书签发及长期密钥准备发生在实验前。「其他操作 / 网络传输」是总耗时扣除已测公钥操作后的余额。TCP、TLS 握手和请求确认另列，握手时间包含其中的公钥操作。历史样本或缺少计时的运行显示可用的传输阶段，缺测项显示为「—」。使用 WSL 隔离网络时，维护者需在没有活动实验时更新现有网络助手，命令为 `sudo .runtime/tools/just --justfile scripts/network_lab/Justfile update-script-reviewed`。
 
@@ -48,16 +46,12 @@ WSL内也可直接执行`./experiment.sh start`、`restart`、`stop`或`status`�
 点击「开始实验」后，worker 会检查隔离网络环境。运行目录或 netem 模块缺失时，会通过已安装的固定 helper 恢复 `/run/ngcc-network-lab` 和已安装的 netem 模块，校验内核版本、模块 SHA256 和 source version。首次安装或更新已审核 helper 时使用：
 
 ```powershell
-wsl -d Ubuntu-24.04 --user root -- bash -lc 'cd /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS; .runtime/tools/just --justfile scripts/network_lab/Justfile install-reviewed'
+wsl -d Ubuntu-24.04 --user root -- bash -lc 'cd /mnt/c/Users/59531/Documents/ClionProjects/NGCC-PQC-TLS-PURE; .runtime/tools/just --justfile scripts/network_lab/Justfile install-reviewed'
 ```
 
-公开实验启动入口只装配新版历史。`PQC_PAYMENT_ENABLED` 控制付款业务装配，对应前端构建变量为 `VITE_PQC_PAYMENT_ENABLED`。
-
-开发验收脚本在WSL仓库根目录通过项目uv运行；使用原私有虚拟环境：
+开发验收在 WSL 仓库根目录运行。依赖安装和工具配置见 [WSL 部署](../wsl-native.md)：
 
 ```bash
-export UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv"
-export UV_NO_SYNC=1 PYTHONPATH="$PWD"
 .runtime/tools/just --justfile tests/benchmark/Justfile results-check transfer-check
 ```
 

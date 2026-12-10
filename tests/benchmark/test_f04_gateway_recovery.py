@@ -27,7 +27,7 @@ class GatewayRecoveryTests(unittest.TestCase):
         self.store = Store(root)
         self.runtime = self.store.root / "gateway"
         self.store.directory(self.runtime)
-        port = 22443 + (gateway.WSL_TLS_PORT_OFFSET if gateway.is_pure_wsl() else 0)
+        port = 28000 + (gateway.WSL_TLS_PORT_OFFSET if gateway.is_pure_wsl() else 0)
         self.configuration = f"server {{ listen 127.0.0.1:{port} ssl; }}\n".encode()
         self.store.write(self.runtime / "nginx.conf", self.configuration)
         self.server = socket.socket(socket.AF_UNIX)

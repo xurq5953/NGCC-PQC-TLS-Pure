@@ -7,6 +7,7 @@ import path from 'node:path';
 import { normalizeControl } from '../../web/src/service/pqc/generated/boundary.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
+const origin = 'http://127.0.0.1:19538';
 const aigis = process.env.NGCC_UI_AIGIS === '1';
 const iccs = process.env.NGCC_UI_ICCS === '1';
 const morning = process.env.NGCC_UI_MORNING === '1';
@@ -29,19 +30,14 @@ if (!/^[a-z0-9-]+$/.test(reportPrefix)) throw new Error('Invalid UI report prefi
 const require = createRequire(new URL('../../web/package.json', import.meta.url));
 const binding = JSON.parse(await readFile(path.join(root, (process.platform === 'darwin' ? '.runtime/macos/repo_binding.local.json' : '.plan/repo_binding.local.json')), 'utf8'));
 const actor = JSON.parse(
-  await readFile(path.join(binding.runtime_data_root, (process.platform === 'darwin' ? 'portable/login.json' : 'tls-payments/application-p10-main/actor.json')), 'utf8')
+  await readFile(path.join(binding.runtime_data_root, process.platform === 'darwin' ? 'portable/login.json' : 'instance/login.json'), 'utf8')
 );
-const stage = path.join(binding.runtime_data_root, 'framework/p08-stage');
-process.env.PLAYWRIGHT_BROWSERS_PATH ??= process.platform === 'darwin' ? path.join(root, '.runtime/macos/browsers') : path.join(stage, 'browsers');
+if (process.platform === 'darwin') process.env.PLAYWRIGHT_BROWSERS_PATH ??= path.join(root, '.runtime/macos/browsers');
 const { chromium, expect } = require('@playwright/test');
 const browser = await chromium.launch({
   headless: true,
   args: ['--no-proxy-server'],
-  env: process.platform === 'darwin' ? { ...process.env } : {
-    ...process.env,
-    LD_LIBRARY_PATH: path.join(stage, 'browser-libs/usr/lib/x86_64-linux-gnu'),
-    FONTCONFIG_FILE: path.join(stage, 'browser-fonts/fonts.conf')
-  }
+  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
 });
 let page;
 try {
@@ -82,7 +78,10 @@ try {
       );
     }
   });
-  await page.goto('http://127.0.0.1:19528/login?redirect=/pqc/benchmark');
+  await page.goto(`${origin}/login?redirect=/pqc/benchmark`);
+  const catalogReply = page.waitForResponse(
+    response => new URL(response.url()).pathname === '/api/pqc/v1/bench/options'
+  );
   const form = page.locator('form').first();
   await form.locator('input:not([type="password"])').first().fill(actor.username);
   await form.locator('input[type="password"]').fill(actor.password);
@@ -90,15 +89,6 @@ try {
     .getByRole('button', { name: /确认|确定/ })
     .first()
     .click();
-  await expect(page.getByTestId('pqc-business-settings')).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByTestId('pqc-simulate')).toBeVisible();
-  expect(calls).toEqual([]);
-
-  // Enter TLS directly without confirming business settings.
-  const catalogReply = page.waitForResponse(
-    response => new URL(response.url()).pathname === '/api/pqc/v1/bench/options'
-  );
-  await page.goto('http://127.0.0.1:19528/pqc/benchmark');
   const response = await catalogReply;
   const options = normalizeControl(response.status(), await response.json());
   await response.finished();
@@ -117,7 +107,7 @@ try {
   const selectedSignature = options.signatures.find(row => row.collection === 'NGCC' && row.family === signatureFamily);
   expect(selectedKem).toBeTruthy();
   expect(selectedSignature.available).toBe(true);
-  await expect(page.getByTestId('pqc-experiment-settings')).toBeVisible();
+  await expect(page.getByTestId('pqc-experiment-settings')).toBeVisible({ timeout: 30_000 });
   const signatures = page.getByTestId('pqc-signature-cards');
   const kem = page.getByTestId('pqc-kem-menu');
   await expect(page.getByTestId('pqc-auth-menu')).toHaveCount(0);
@@ -186,18 +176,7 @@ try {
     animations: 'disabled'
   });
   await page.setViewportSize({ width: 1366, height: 900 });
-  await page.getByRole('button', { name: '编辑业务设置', exact: true }).click();
-  await expect(page.getByTestId('pqc-simulate')).toBeVisible();
-  await page.getByText('1 次', { exact: true }).click();
-  const generatedReply = page.waitForResponse(
-    reply => new URL(reply.url()).pathname === '/api/pqc/v1/bench/datasets' && reply.request().method() === 'POST'
-  );
-  await page.getByTestId('pqc-simulate').click();
-  const generatedResponse = await generatedReply;
-  const generated = normalizeControl(generatedResponse.status(), await generatedResponse.json());
-  expect(generated.item_count).toBe(100);
-  await expect(page.getByTestId('pqc-simulate')).toBeEnabled();
-  await page.getByTestId('pqc-business-next').click();
+  await page.getByLabel('每组合采样次数').fill('1');
   await expect(signatures.getByRole('button', { name: '移除 ' + selectedSignature.label, exact: true })).toBeVisible();
   expect(calls.filter(url => url.endsWith('/preview'))).toHaveLength(0);
   expect(submissions).toBe(0);
@@ -224,6 +203,7 @@ try {
   expect(progresses.some(item => item.percent < 100)).toBe(true);
   expect(progresses.at(-1).completed_repeats).toBe(expectedRepeats);
   expect(['completed', 'completed_with_failures']).toContain(latestDetail.status);
+  expect(latestDetail.config.dataset.item_count).toBe(100);
   expect(latestDetail.summary.confirmed_count).toBe(100 * expectedRepeats);
   if (allNetworks) {
     expect(latestDetail.config.draft.network_profile_ids).toEqual(['local', 'delay20', 'limited']);
@@ -271,10 +251,8 @@ try {
     menu_response_ms: Math.round(firstCatalogMs),
     submission_ms: submissionMs,
     independent_selection: true,
-    business_requires_no_catalog: true,
     preview_requests_before_start: 0,
-    simulation_button_first_render: true,
-    generated_synthetic_items: 100,
+    generated_synthetic_items: latestDetail.config.dataset.item_count,
     group_id: accepted.group_id,
     confirmed_count: latestDetail.summary.confirmed_count,
     selected_networks: latestDetail.config.draft.network_profile_ids,

@@ -26,6 +26,8 @@ uv run --no-sync python -m deploy.wsl.prepare --runtime-package /path/to/ngcc-po
 
 终端显示运行状态、数据目录和日志位置，运行中会显示 [TLS 实验工作台地址](http://127.0.0.1:19538/pqc/benchmark)。重启会检查前端源码，发生变化时先构建新版，再重启服务。构建日志在 `~/.local/state/ngcc-pure/frontend-build.log`。
 
+`start` 和 `restart` 会先初始化并验证已安装的网络助手。对运行中的工作台再次执行 `start` 也会恢复网络环境。初始化失败时，启动命令会返回错误。首次启动前请按下文安装助手。
+
 API 和 Redis 只绑定回环地址，端口分别为 20989 和 16389。TLS 监听使用原有注册端口加 21000。数据库、Redis 数据、证书、实验文件和监督进程日志位于 `~/.local/state/ngcc-pure/`。账户登录页面仍可通过 `/login` 访问，首次启动生成的用户名和密码存放在该目录的 `instance/login.json`。本地绑定为 `.plan/repo_binding.local.json`，公开产物校验记录为 `.runtime/wsl/environment.lock.json`。
 
 ## 受限网络预设
@@ -59,7 +61,7 @@ stat -c '%u:%g %a %n' "$target/enter" "$target/helper.sh"
 /usr/local/libexec/ngcc-pure-network-lab/enter capabilities
 ```
 
-`capabilities` 应返回 `available: true` 和 `topology: namespaces-v1`。当前助手校验 WSL 内核版本 `5.15.167.4-microsoft-standard-WSL2` 和专用安装目录内的 `sch_netem.ko`。WSL 重启后可再次执行 `prepare-runtime` 恢复网络预设。助手的状态目录为 `/run/ngcc-pure-network-lab`，实验命名空间前缀为 `ngbp-`。重新加载工作台的算法与网络目录即可选择两个预设。助手不可用时仍可运行本地基线。监督进程日志位于 `~/.local/state/ngcc-pure/supervisor.log`。
+`capabilities` 应返回 `available: true`、`topology: namespaces-v1` 和 `helper_version: network-lab-3`。助手会校验 WSL 内核版本 `5.15.167.4-microsoft-standard-WSL2` 和专用安装目录内的 `sch_netem.ko`。WSL 重启后，`./experiment.sh start` 会重新加载模块并创建状态目录 `/run/ngcc-pure-network-lab`。实验命名空间前缀为 `ngbp-`。监督进程日志位于 `~/.local/state/ngcc-pure/supervisor.log`。
 
 ## WSL 原生实测
 

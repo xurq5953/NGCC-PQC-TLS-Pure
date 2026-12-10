@@ -10,7 +10,6 @@ import time
 from pathlib import Path
 from typing import Any
 
-from app.business.pqc.orchestration import runtime_files as files
 from native.core.process_control import _live_group
 from native.platform_support import IS_MACOS
 from tools.contracts.canonical_encoding import load_json
@@ -19,30 +18,22 @@ from tools.transport import host
 from tools.transport.process import identity as identity
 from tools.transport.process import stop_previous_child as stop_previous_child
 
+from . import lease_files as files
+
 
 def process_workspace(event: dict) -> dict:
-    proc = Path("/proc") / str(event["pid"])
     kind = event["kind"]
-    if kind == "native":
-        workspace = Path(host.info(event["pid"])["cwd"])
-        from native.core.launcher import PRIVATE_ROOT
-
-        if workspace.parent != PRIVATE_ROOT or not workspace.name.startswith("task-"):
-            raise ContractError("RECOVERY_REQUIRED", "Native child workspace escaped the controlled task root")
-    elif kind in {"curl", "openhitls"}:
-        argv = host.command_bytes(event["pid"]).split(b"\0")
-        workspace = Path(os.fsdecode(argv[argv.index(b"--output") + 1])).parent
-        from profiles.tls.gateway import RUNTIME
-
-        if (
-            workspace.parent not in {files.RUNS.parent / "transport/calls", RUNTIME.parent / "benchmark/transport/calls"}
-            or workspace.resolve() != workspace
-            or len(workspace.name) != 32
-            or any(c not in "0123456789abcdef" for c in workspace.name)
-        ):
-            raise ContractError("RECOVERY_REQUIRED", "Curl child workspace escaped the controlled transport root")
-    else:
-        raise ContractError("RECOVERY_REQUIRED", "Unexpected controlled child kind")
+    if kind not in {"curl", "openhitls"}:
+        raise ContractError("RECOVERY_REQUIRED", "Unexpected controlled benchmark child kind")
+    argv = host.command_bytes(event["pid"]).split(b"\0")
+    workspace = Path(os.fsdecode(argv[argv.index(b"--output") + 1])).parent
+    if (
+        workspace.parent != files.RUNTIME.parent / "benchmark/transport/calls"
+        or workspace.resolve() != workspace
+        or len(workspace.name) != 32
+        or any(c not in "0123456789abcdef" for c in workspace.name)
+    ):
+        raise ContractError("RECOVERY_REQUIRED", "Benchmark client workspace escaped the controlled transport root")
     return dict(kind=kind, path=str(workspace))
 
 
@@ -92,20 +83,13 @@ def cleanup_workspaces(saved: dict) -> None:
         path = Path(entry["path"])
         if not path.exists():
             continue
-        if entry["kind"] == "native":
-            from native.core.launcher import _remove_task_workspace
+        if entry["kind"] not in {"curl", "openhitls"}:
+            raise ContractError("RECOVERY_REQUIRED", "Protected benchmark workspace kind is invalid")
+        from tools.transport.curl import _cleanup_call_dir
 
-            _remove_task_workspace(path)
-        elif entry["kind"] in {"curl", "openhitls"}:
-            from profiles.tls.gateway import RUNTIME
-            from tools.transport.curl import _cleanup_call_dir
-
-            boundary = RUNTIME.parent / "benchmark" if path.is_relative_to(RUNTIME.parent / "benchmark") else files.RUNS.parent
-            _cleanup_call_dir(path, boundary)
-            if path.exists():
-                raise ContractError("RECOVERY_REQUIRED", "Controlled curl workspace could not be safely removed")
-        else:
-            raise ContractError("RECOVERY_REQUIRED", "Protected workspace kind is invalid")
+        _cleanup_call_dir(path, files.RUNTIME.parent / "benchmark")
+        if path.exists():
+            raise ContractError("RECOVERY_REQUIRED", "Controlled benchmark workspace could not be safely removed")
 
 
 def discover_prepared(saved: dict) -> None:
@@ -178,10 +162,11 @@ class SingleWorkerLease:
                     raise ContractError("RECOVERY_REQUIRED", "Worker recovery record is not an object")
                 if identity(self.previous["worker"]["pid"]) == self.previous["worker"]:
                     raise ContractError("RECOVERY_REQUIRED", "Previous worker is still executing; lease cannot be reused")
-                if self.previous.get("kind") == "benchmark":
-                    from benchmark.network import recover_group_network
+                if self.previous.get("kind") != "benchmark":
+                    raise ContractError("RECOVERY_REQUIRED", "Worker record does not belong to a benchmark group")
+                from benchmark.network import recover_group_network
 
-                    recover_group_network(self.previous["run_id"])
+                recover_group_network(self.previous["run_id"])
                 discover_prepared(self.previous)
                 files.publish_json(self.active_path, self.previous)
                 for child in self.previous["children"]:
@@ -196,15 +181,11 @@ class SingleWorkerLease:
         if self.fd is None or os.getpid() != self.pid or identity(self.pid) != self.owner:
             raise ContractError("UNAUTHORIZED", "A current owned worker lease is required")
 
-    def begin(self, run_id: str, *, kind: str = "legacy") -> None:
+    def begin(self, run_id: str) -> None:
         self.require_owned()
         if self.previous is not None:
-            raise ContractError("RECOVERY_REQUIRED", "Recover the previous Run before executing a new one")
-        self.record = dict(worker=self.owner, run_id=run_id, children=[], workspaces=[], pending_launches=[])
-        if kind == "benchmark":
-            self.record["kind"] = "benchmark"
-        elif kind != "legacy":
-            raise ContractError("RECOVERY_REQUIRED", "Unknown worker resource kind")
+            raise ContractError("RECOVERY_REQUIRED", "Recover the previous group before executing a new one")
+        self.record = dict(kind="benchmark", worker=self.owner, run_id=run_id, children=[], workspaces=[], pending_launches=[])
         files.publish_json(self.active_path, self.record)
 
     def observe(self, event: dict) -> None:
@@ -219,17 +200,10 @@ class SingleWorkerLease:
         if event["phase"] == "prepared":
             workspace = dict(kind=event["kind"], path=event["workspace"])
             path = Path(workspace["path"])
-            from native.core.launcher import PRIVATE_ROOT
-            from profiles.tls.gateway import RUNTIME
-
-            if (
-                path.resolve() != path
-                or (workspace["kind"] == "native" and path.parent != PRIVATE_ROOT)
-                or (workspace["kind"] in {"curl", "openhitls"} and path.parent not in {files.RUNS.parent / "transport/calls", RUNTIME.parent / "benchmark/transport/calls"})
-            ):
+            if workspace["kind"] not in {"curl", "openhitls"}:
+                raise ContractError("RECOVERY_REQUIRED", "Prepared benchmark workspace kind is unknown")
+            if path.resolve() != path or path.parent != files.RUNTIME.parent / "benchmark/transport/calls":
                 raise ContractError("RECOVERY_REQUIRED", "Prepared process workspace is outside its controlled root")
-            if workspace["kind"] not in {"native", "curl", "openhitls"}:
-                raise ContractError("RECOVERY_REQUIRED", "Prepared process kind is unknown")
             self.record["pending_launches"].append(dict(workspace=workspace, command_sha256=event["command_sha256"]))
             if workspace not in self.record["workspaces"]:
                 self.record["workspaces"].append(workspace)

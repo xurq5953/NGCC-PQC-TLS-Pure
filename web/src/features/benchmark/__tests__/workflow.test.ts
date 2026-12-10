@@ -97,33 +97,30 @@ describe('TLS experiment routes', () => {
     wrapper.unmount();
   });
 
-  it.each([results, `${results}?view=legacy`, `${results}?run_id=${ID}`])(
-    'opens the newest experiment from %s and keeps explicitly selected groups',
-    async path => {
-      const latest = {
-        group_id: ID,
-        status: 'completed',
-        created_at: '2026-11-05T02:00:00Z',
-        case_count: 1,
-        planned_repeats: 1
-      };
-      const earlier = {
-        ...latest,
-        group_id: '22222222-2222-4222-8222-222222222222',
-        created_at: '2026-11-04T02:00:00Z'
-      };
-      const { router, wrapper, open, history } = await render(path, [latest, earlier]);
-      expect(history).toHaveBeenCalledExactlyOnceWith(1);
-      expect(router.currentRoute.value.query).toEqual({ group_id: ID });
-      expect(open).toHaveBeenCalledExactlyOnceWith(ID);
-      expect(wrapper.get('[data-testid="pqc-results-explorer"]').find('n-empty-stub, a').exists()).toBe(false);
-      await router.push({ path: results, query: { group_id: earlier.group_id } });
-      await flushPromises();
-      expect(router.currentRoute.value.query.group_id).toBe(earlier.group_id);
-      expect(open).toHaveBeenLastCalledWith(earlier.group_id);
-      wrapper.unmount();
-    }
-  );
+  it('opens the newest experiment and keeps explicitly selected groups', async () => {
+    const latest = {
+      group_id: ID,
+      status: 'completed',
+      created_at: '2026-11-05T02:00:00Z',
+      case_count: 1,
+      planned_repeats: 1
+    };
+    const earlier = {
+      ...latest,
+      group_id: '22222222-2222-4222-8222-222222222222',
+      created_at: '2026-11-04T02:00:00Z'
+    };
+    const { router, wrapper, open, history } = await render(results, [latest, earlier]);
+    expect(history).toHaveBeenCalledExactlyOnceWith(1);
+    expect(router.currentRoute.value.query).toEqual({ group_id: ID });
+    expect(open).toHaveBeenCalledExactlyOnceWith(ID);
+    expect(wrapper.get('[data-testid="pqc-results-explorer"]').find('n-empty-stub, a').exists()).toBe(false);
+    await router.push({ path: results, query: { group_id: earlier.group_id } });
+    await flushPromises();
+    expect(router.currentRoute.value.query.group_id).toBe(earlier.group_id);
+    expect(open).toHaveBeenLastCalledWith(earlier.group_id);
+    wrapper.unmount();
+  });
 
   it('opens TLS settings directly without requiring business confirmation', async () => {
     const { wrapper } = await render(tls);

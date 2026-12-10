@@ -36,15 +36,7 @@ const statusLabels: Record<string, string> = {
 };
 async function restore(): Promise<void> {
   if (route.path !== paths[props.page]) return;
-  if (
-    props.page !== 'results' &&
-    (route.query.group_id ||
-      route.query.view === 'history' ||
-      route.query.experiment_id ||
-      route.query.run_id ||
-      route.query.dataset_id ||
-      route.query.view === 'legacy')
-  ) {
+  if (props.page !== 'results' && (route.query.group_id || route.query.view === 'history')) {
     await router.replace({ path: paths.results, query: route.query });
     return;
   }

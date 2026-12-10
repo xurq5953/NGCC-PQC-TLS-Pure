@@ -1,5 +1,8 @@
 # Bound P01 runtime
 
+The commands below reproduce the standalone P01 bootstrap checks. For the TLS
+workbench, see the [WSL deployment guide](../../docs/wsl-native.md).
+
 Run these commands in the Ubuntu-24.04 repository root recorded by
 `.plan/repo_binding.local.json`. The local binding is not a portable source path.
 The project uses its own tools and OpenSSL; it does not replace system packages.

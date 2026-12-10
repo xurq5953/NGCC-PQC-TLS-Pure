@@ -178,7 +178,7 @@ class ReferenceSelectionTests(unittest.TestCase):
                 self.assertEqual(proof.call_args_list.count(call()), 2)
 
     def test_gateway_shares_certificate_contexts_without_mixing_tls_modes_or_losing_ports(self) -> None:
-        base = {"reference": True, "tls_authentication_id": "auth-nist-mldsa65", "signature_scheme": "mldsa65", "cipher": "TLS_AES_256_GCM_SHA384"}
+        base = {"tls_backend_id": "oqs-reference", "tls_authentication_id": "auth-nist-mldsa65", "signature_scheme": "mldsa65", "cipher": "TLS_AES_256_GCM_SHA384"}
         profiles = [
             {**base, "id": "one", "port": 31000, "tls_mode": "pure_pqc", "expected_group": "mlkem512"},
             {**base, "id": "two", "port": 31004, "tls_mode": "pure_pqc", "expected_group": "mlkem768"},

@@ -10,7 +10,6 @@ from typing import Any
 from .crypto_cpu import ALL_FIELDS as CPU_FIELDS
 from .crypto_cpu import verified_value
 from .stage_trace import OPERATIONS, complete_operations
-from .types import TLS_METHODS
 
 METRICS = ("tcp_connect_observed_ms", "tls_phase_observed_ms", "post_tls_exchange_ms", "request_total_ms")
 
@@ -19,11 +18,11 @@ def valid_ms(value: Any) -> bool:
     return type(value) in (int, float) and math.isfinite(value) and value >= 0
 
 
-def stage_breakdown(samples: list[dict], tls: bool) -> dict:
+def stage_breakdown(samples: list[dict]) -> dict:
     """Select by total duration first. Every part of a column comes from that same repeat."""
 
     def total(sample: dict) -> Any:
-        return (sample.get("curl") or {}).get("request_total_ms") if tls else sample.get("online_elapsed_ms")
+        return (sample.get("curl") or {}).get("request_total_ms")
 
     ordered = sorted((s for s in samples if s["status"] == "success" and valid_ms(total(s)) and total(s) > 0), key=total)
     result = {}
@@ -33,11 +32,11 @@ def stage_breakdown(samples: list[dict], tls: bool) -> dict:
             continue
         sample = ordered[(len(ordered) * rank + 99) // 100 - 1]
         curl = sample.get("curl") or {}
-        raw = curl.get("operations_ns") if tls else {op: sample.get(op + "_compute_ns") for op in ("sign", "verify")}
-        operations = {op: int(value) / 1e6 for op, value in (raw or {}).items() if op in OPERATIONS and type(value) is str and re.fullmatch(r"[0-9]{1,24}", value)}
+        raw = curl.get("operations_ns") or {}
+        operations = {op: int(value) / 1e6 for op, value in raw.items() if op in OPERATIONS and type(value) is str and re.fullmatch(r"[0-9]{1,24}", value)}
         elapsed = total(sample)
         transport = {key: curl[key] for key in METRICS[:3] if valid_ms(curl.get(key))}
-        complete = complete_operations(operations) if tls else {"sign", "verify"} <= operations.keys()
+        complete = complete_operations(operations)
         remainder = elapsed - sum(operations.values())
         result[f"p{rank}"] = {
             "case_id": sample.get("case_id"),
@@ -101,24 +100,18 @@ def summarize(config: dict, samples: list[dict]) -> dict[str, Any]:
 def _summarize_repeats(config: dict, samples: list[dict]) -> dict[str, Any]:
     counts = {state: sum(sample["status"] == state for sample in samples) for state in ("success", "failed", "timeout", "cancelled")}
     executed = counts["success"] + counts["failed"] + counts["timeout"]
-    success_only = config.get("method") in TLS_METHODS
-    included = [sample for sample in samples if sample["status"] == "success"] if success_only else [sample for sample in samples if sample["status"] != "cancelled"]
-    measured = included if success_only else samples
-    denominator = len(included) if success_only else executed
-    confirmed = sum(sample.get("confirmed_count", 0) for sample in included)
-    durations = [
-        sample["online_elapsed_ms"] for sample in included if type(sample.get("online_elapsed_ms")) in (int, float) and math.isfinite(sample["online_elapsed_ms"]) and sample["online_elapsed_ms"] >= 0
-    ]
+    successful = [sample for sample in samples if sample["status"] == "success"]
+    confirmed = sum(sample.get("confirmed_count", 0) for sample in successful)
+    durations = [sample["online_elapsed_ms"] for sample in successful if valid_ms(sample.get("online_elapsed_ms"))]
     total_ms = sum(durations)
-    metrics = {"online_elapsed_ms": distribution([sample.get("online_elapsed_ms") for sample in samples if sample["status"] == "success"], scope="successful_repeats")}
+    complete_duration = len(durations) == len(successful)
+    metrics = {"online_elapsed_ms": distribution(durations, scope="successful_repeats")}
     for name in METRICS:
-        metrics[name] = distribution([(sample.get("curl") or {}).get(name) for sample in measured], scope="successful_repeats" if success_only else "available_measurements")
+        metrics[name] = distribution([(sample.get("curl") or {}).get(name) for sample in successful], scope="successful_repeats")
     metrics["dns_observed_ms"] = distribution(
-        [raw["time_namelookup"] * 1000 if type(raw.get("time_namelookup")) in (int, float) else None for sample in measured for raw in [(sample.get("curl") or {}).get("raw") or {}]],
-        scope="successful_repeats" if success_only else "available_measurements",
+        [raw["time_namelookup"] * 1000 if type(raw.get("time_namelookup")) in (int, float) else None for sample in successful for raw in [(sample.get("curl") or {}).get("raw") or {}]],
+        scope="successful_repeats",
     )
-    for name in () if success_only else ("sign_compute_ns", "verify_compute_ns"):
-        metrics[name] = distribution([sample.get(name) for sample in samples], unit="ns")
     cpu_reasons = {}
     for name in CPU_FIELDS:
         metrics[name] = distribution([verified_value(sample, name) for sample in samples], unit="ns", scope="verified_successful_tls_handshakes")
@@ -134,31 +127,31 @@ def _summarize_repeats(config: dict, samples: list[dict]) -> dict[str, Any]:
         "method": config["method"],
         "planned_repeats": config["planned_repeats"],
         "started_repeats": len(samples),
-        "not_run": max(0, config["planned_repeats"] - (counts["success"] if success_only else len(samples))),
+        "not_run": max(0, config["planned_repeats"] - counts["success"]),
         "statistical_repeats": counts["success"],
         "excluded_attempts": len(samples) - counts["success"],
-        "statistics_scope": "successful_repeats" if success_only else "legacy_executed_repeats",
+        "statistics_scope": "successful_repeats",
         **counts,
         "executed_repeats": executed,
         "success_rate": counts["success"] / executed if executed else None,
         "success_rate_denominator": executed,
         "success_rate_reason": None if executed else "NO_EXECUTED_NON_CANCELLED_REPEATS",
         "confirmed_count": confirmed,
-        "confirmed_throughput": confirmed * 1000 / total_ms if total_ms > 0 and len(durations) == denominator else None,
-        "throughput_reason": None if total_ms > 0 and len(durations) == denominator else "MISSING_SUCCESSFUL_DURATION" if success_only else "MISSING_EXECUTED_DURATION",
-        "throughput_elapsed_ms": total_ms if len(durations) == denominator else None,
+        "confirmed_throughput": confirmed * 1000 / total_ms if total_ms > 0 and complete_duration else None,
+        "throughput_reason": None if total_ms > 0 and complete_duration else "MISSING_SUCCESSFUL_DURATION",
+        "throughput_elapsed_ms": total_ms if complete_duration else None,
         "metrics": metrics,
         "tls_crypto_cpu": {
             "source": "instrumented_tls_handshake",
             "clock": "CLOCK_THREAD_CPUTIME_ID",
-            "scope": "eal_operation_boundary" if config.get("draft", {}).get("tls_backend_id") == "openhitls" or config.get("method") == "tls-openhitls-v1" else "evp_operation_boundary",
+            "scope": "eal_operation_boundary" if config.get("draft", {}).get("tls_backend_id") == "openhitls" else "evp_operation_boundary",
             "kem_scope": "hybrid_combined"
             if config.get("draft", {}).get("tls_mode") == "hybrid" or any((sample.get("tls_crypto_cpu") or {}).get("kem_scope") == "hybrid_combined" for sample in samples)
             else "pure_pqc",
             "trace_status": "verified" if any(metrics[name]["count"] for name in CPU_FIELDS) else "not_instrumented",
             "missing_reasons": cpu_reasons,
         },
-        "stage_breakdown": stage_breakdown(samples, success_only),
+        "stage_breakdown": stage_breakdown(successful),
         "errors": [{"error_code": code, "count": count} for code, count in sorted(errors.items())],
         "statistics_method": "nearest-rank",
     }

@@ -45,8 +45,6 @@ def interrupt_group(store: Store, group_id: str) -> None:
 
 def recover(store: Store, lease: SingleWorkerLease) -> None:
     if lease.previous is not None:
-        if lease.previous.get("kind") != "benchmark":
-            raise ContractError("RECOVERY_REQUIRED", "A legacy execution requires its original safe recovery before the benchmark worker may start")
         group_id = lease.previous["run_id"]
         status = store.read_json(store.group_path(group_id) / "status.json")
         if status["status"] not in TERMINAL:
@@ -74,7 +72,7 @@ async def run(*, once: bool = False, stop: threading.Event | None = None) -> lis
                 group_id = store.read_json(path)["group_id"]
                 status = store.read_json(store.group_path(group_id) / "status.json")
                 if status["status"] == "queued":
-                    lease.begin(group_id, kind="benchmark")
+                    lease.begin(group_id)
                     await asyncio.to_thread(execute_group, group_id, stop.is_set, store=store, process_observer=lease.observe, managed_gateway=True)
                     lease.clear()
                     completed.append(group_id)

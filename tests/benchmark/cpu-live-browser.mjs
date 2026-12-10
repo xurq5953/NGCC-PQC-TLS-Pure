@@ -6,17 +6,17 @@ import path from 'node:path';
 import { normalizeControl } from '../../web/src/service/pqc/generated/boundary.ts';
 import { stageNetworkLabel } from '../../web/src/service/pqc/stage-analysis.ts';
 const root = fileURLToPath(new URL('../../', import.meta.url));
+const origin = 'http://127.0.0.1:19538';
 const require = createRequire(path.join(root, 'web/package.json'));
 const binding = JSON.parse(await readFile(path.join(root, (process.platform === 'darwin' ? '.runtime/macos/repo_binding.local.json' : '.plan/repo_binding.local.json')), 'utf8'));
-const stage = path.join(binding.runtime_data_root, 'framework/p08-stage');
-process.env.PLAYWRIGHT_BROWSERS_PATH ??= process.platform === 'darwin' ? path.join(root, '.runtime/macos/browsers') : path.join(stage, 'browsers');
+if (process.platform === 'darwin') process.env.PLAYWRIGHT_BROWSERS_PATH ??= path.join(root, '.runtime/macos/browsers');
 const { chromium, expect } = require('@playwright/test');
 const live = JSON.parse(await readFile(path.join(root, '.runtime/results-cpu-live.json'), 'utf8'));
 if (!live.passed && process.env.PQC_CPU_ALLOW_PARTIAL !== '1') throw new Error('Real API CPU validation must finish first');
-const actor = JSON.parse(await readFile(path.join(binding.runtime_data_root, (process.platform === 'darwin' ? 'portable/login.json' : 'tls-payments/application-p10-main/actor.json')), 'utf8'));
+const actor = JSON.parse(await readFile(path.join(binding.runtime_data_root, process.platform === 'darwin' ? 'portable/login.json' : 'instance/login.json'), 'utf8'));
 const output = path.join(root, process.env.PQC_CPU_BROWSER_OUTPUT ?? '.runtime/results-cpu-live-browser');
 await mkdir(output, { recursive: true });
-const browser = await chromium.launch({ headless: true, args: ['--no-proxy-server'], env: process.platform === 'darwin' ? { ...process.env } : { ...process.env, LD_LIBRARY_PATH: path.join(stage, 'browser-libs/usr/lib/x86_64-linux-gnu'), FONTCONFIG_FILE: path.join(stage, 'browser-fonts/fonts.conf') } });
+const browser = await chromium.launch({ headless: true, args: ['--no-proxy-server'], executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
 const errors = [];
 const verified = [];
 async function hoverStageTooltip(page, chart) {
@@ -30,7 +30,7 @@ async function hoverStageTooltip(page, chart) {
 try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 1000 }, locale: 'zh-CN' });
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('http://127.0.0.1:19528/login');
+  await page.goto(`${origin}/login`);
   const form = page.locator('form').first();
   await form.locator('input:not([type="password"])').first().fill(actor.username);
   await form.locator('input[type="password"]').fill(actor.password);
@@ -38,7 +38,7 @@ try {
   await expect(page).not.toHaveURL(/\/login/, { timeout: 30000 });
   for (const group of live.results) {
     const detailReply = page.waitForResponse(response => new URL(response.url()).pathname === `/api/pqc/v1/bench/experiments/${group.group_id}`);
-    await page.goto(`http://127.0.0.1:19528/pqc/dashboard/cockpit?group_id=${group.group_id}`);
+    await page.goto(`${origin}/pqc/dashboard/cockpit?group_id=${group.group_id}`);
     const response = await detailReply;
     const detail = normalizeControl(response.status(), await response.json());
     await expect(page.getByTestId('pqc-experiment-progress')).toHaveCount(0);

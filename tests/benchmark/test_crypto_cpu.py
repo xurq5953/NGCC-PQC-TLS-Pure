@@ -64,7 +64,7 @@ class CryptoCpuTests(unittest.TestCase):
     def test_metrics_use_independent_nearest_rank_and_preserve_large_ns(self) -> None:
         rows = [self.sample(value) for value in ("9007199254740993", "200", "100")]
         rows.append({**self.sample("999999999999999999"), "status": "failed"})
-        config = {"group_id": "g", "method": "tls-curl-v1", "planned_repeats": 3}
+        config = {"group_id": "g", "method": "tls-benchmark-v1", "planned_repeats": 3}
         summary = summarize(config, rows)
         keygen = summary["metrics"]["kem_keygen_cpu_ns"]
         self.assertEqual((keygen["count"], keygen["p50"], keygen["p95"]), (3, "200", "9007199254740993"))
@@ -75,7 +75,7 @@ class CryptoCpuTests(unittest.TestCase):
 
     def test_old_wall_traces_never_become_cpu(self) -> None:
         sample = {"status": "success", "curl": {"operations_ns": {"keygen": "100"}, "tls_phase_observed_ms": 2}}
-        summary = summarize({"group_id": "g", "method": "tls-curl-v1", "planned_repeats": 1}, [sample])
+        summary = summarize({"group_id": "g", "method": "tls-benchmark-v1", "planned_repeats": 1}, [sample])
         for name in FIELDS:
             self.assertEqual(summary["metrics"][name]["count"], 0)
             self.assertIsNone(summary["metrics"][name]["p50"])
@@ -86,7 +86,7 @@ class CryptoCpuTests(unittest.TestCase):
         sample["tls_crypto_cpu"]["scope"] = "eal_operation_boundary"
         sample["tls_crypto_cpu"]["backend"] = "openhitls"
         sample["curl"] = {"raw": {"num_connects": 1}, "exit_code": 0}
-        config = {"group_id": "g", "method": "tls-openhitls-v1", "planned_repeats": 1}
+        config = {"group_id": "g", "method": "tls-benchmark-v1", "planned_repeats": 1, "draft": {"tls_backend_id": "openhitls"}}
         result = export(config, [sample], "csv")
         rows = list(csv.DictReader(io.StringIO(result["content"])))
         self.assertEqual(rows[0]["http_num_connects"], "1")

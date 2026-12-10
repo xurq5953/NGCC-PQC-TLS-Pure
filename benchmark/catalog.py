@@ -83,7 +83,7 @@ def options(
                             progress("tls")
                         time.sleep(0.2)
             if experiment_gateway is None:
-                profile = gateway.resolve_profile(row["id"], require_full_chain=not row.get("reference"))
+                profile = gateway.resolve_profile(row["id"])
             else:
                 profile = gateway.resolve_profile(row["id"], group_id=experiment_gateway.group_id)
             bindings.append({**row, "available": True, "reason_code": None, "reason": None, "profile": profile})

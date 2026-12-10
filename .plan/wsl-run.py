@@ -11,23 +11,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 CHOICES = {
-    "experiment": (".plan/experiment-validation-Justfile", {"syntax", "quality", "recovery-tests", "cycle", "start", "restart", "stop", "status"}),
-    "ui-diagnostic": (".plan/pqc-ui-diagnostic-Justfile", {"inspect", "main-readcheck"}),
-    "p10-diagnostic": (".plan/p10-startup-diagnostic-Justfile", {"inspect", "retire-configs", "progress", "namespace-inspect", "namespace-retire", "native-inspect", "native-retire", "proc-inspect", "proc-closed-inspect", "parent-proc-probe", "parent-binding-probe", "namespace-current-retire", "namespace-bootstrap2-retire", "clean-failure-logs", "clean-demo-recovery", "namespace-browser-recovery", "redis-readiness-probe", "clean-startup-probe", "browser-syntax", "unstarted-verify-stop", "dead-state-inspect", "dead-state-retire", "dead-state-confirm"}),
     "route": ("tools/planctl.py", {"status"}),
-    "p10": ("deploy/phase1/Justfile", {"fmt", "prepare-assets", "prepare-package", "provision-main", "provision-clean", "start-demo", "stop-demo", "health-check", "status"}),
-    "p08-recovery": (".plan/p08-exact-recovery-Justfile", {"inspect", "clear"}),
-    "p09-diagnostic": (".plan/p09-diagnostic-Justfile", {"failure-inspect"}),
-    "p10-preflight": (".plan/p10-preflight-Justfile", {"namespace-probe"}),
     "framework": ("scripts/bootstrap/framework/Justfile", {"start", "stop", "status", "selftest", "doctor"}),
-    "p08": ("tests/ui/pqc/Justfile", {"fmt", "prepare", "sync", "unit", "smoke", "framework-diagnostic", "typecheck", "build", "tool-inspect", "export-routes", "generate-routes", "browser-install", "browser-curl-install", "browser-diagnose", "browser-library", "seed-actor", "seed-reconcile", "actor-cleanup", "install-status", "cleanup-failed-start"}),
-    "p09": ("tests/phase1/Justfile", {"unit", "check", "fmt", "fault-bank-start", "fault-bank-restore", "fault-bank-status"}),
-    "p05": (".plan/p05-c08-Justfile", {"fmt"}),
-    "p07": (".plan/p07-catalog-Justfile", {"fixture-token-check", "jwt-inspect", "catalog", "timeout-inspect", "restored-inspect", "timeout-monitor", "native-inspect", "native-cleanup", "clock-probe", "curl-clock-inspect", "recovery-inspect", "recovery-cleanup", "attempt-fmt"}),
-    "c08": (".plan/c08-Justfile", {"unit", "fmt"}),
-    "runs": ("tests/runs/Justfile", {"unit", "check", "fmt", "fault-bank-start", "fault-bank-restore", "fault-bank-status"}),
-    "bank": ("worker/pqc/Justfile", {"bank-start", "bank-stop", "bank-status"}),
-    "gateway": ("deploy/pqfin-tls/Justfile", {"status"}),
 }
 
 
@@ -44,8 +29,8 @@ def main() -> int:
     repo = binding["runtime_repo_root"]
     assert repo == lock["runtime_repo_root"]
     if args.kind == "verify":
-        if not re.fullmatch(r"P(?:0[1-9]|10)", args.action):
-            parser.error("a fixed Plan ID is required")
+        if not re.fullmatch(r"P0[1-4]", args.action):
+            parser.error("a registered Plan ID (P01-P04) is required")
         python = lock["runtime_data_root"] + "/framework/python/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12"
         argv = [python, "-u", "-B", "tools/planctl.py", "verify", args.action]
         if args.case:

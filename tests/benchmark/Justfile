@@ -7,21 +7,13 @@ ui-review:
 ui-unit:
     @cd "{{justfile_directory()}}/../../web" && PATH="$PWD/../.runtime/tools:$PWD/../.runtime/tools/node-v24.16.0-linux-x64/bin:$PATH" pnpm test src/features/benchmark/__tests__/redesign.test.ts src/layouts/base-layout/__tests__/navigation.test.ts
 
-pure-bundle:
-    @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run python tests/benchmark/check_pure_bundle.py
-
-# Run the same project gate on its Linux staging copy (avoids /mnt/c I/O).
-ui-check:
-    @cd "{{justfile_directory()}}/../.." && .runtime/tools/just --justfile tests/ui/pqc/Justfile sync
-    @bash "{{justfile_directory()}}/check-frontend.sh"
-
 # Focused NGCC catalog, evidence, environment and baseline gateway regression checks.
 ngcc-check:
     @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m unittest tests.benchmark.test_ngcc_api tests.benchmark.test_ngcc_bindings tests.benchmark.test_f04_bindings tests.benchmark.test_f04_gateway_recovery tests.benchmark.test_f03_gateway_log tests.benchmark.test_f02_core
 
 # Read-only current NGCC evidence and benchmark binding inventory.
 ngcc-status:
-    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -c "import json; from profiles.tls import ngcc, benchmark_gateway as g, benchmark_materials as m; a=ngcc.metadata(); b=ngcc.bindings(); print(json.dumps({'algorithms':len(a),'primitive_pass':sum(r['primitive_status']=='pass' for r in a),'evp_pass':sum(r['evp_status']=='pass' for r in a),'tls_pass':sum(r['tls_status']=='pass' for r in a),'ngcc_bindings':len(b),'all_bindings':len(g.registry()),'authentication_types':len(m.algorithms()),'profiles':[r['id'] for r in b]}))"
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -c "import json; from profiles.tls.benchmark_gateway import registry; rows=registry(); print(json.dumps({'all_bindings':len(rows),'ngcc_bindings':sum(r['ngcc'] for r in rows),'authentication_types':len({r['tls_authentication_id'] for r in rows})}))"
 
 # Real browser regression against the managed service and a retained synthetic group.
 ngcc-ui:
@@ -44,7 +36,7 @@ network-ui:
 
 # Explicit incremental leaf creation; does not start or reload a gateway.
 ngcc-materials:
-    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m profiles.tls.benchmark_materials
+    @cd "{{justfile_directory()}}/../.." && .runtime/tools/uv run --no-project python -m profiles.tls.reference_materials
 
 # Requires the existing managed worker and the selected gateway probe to be ready.
 ngcc-qualify owner_group profile:
@@ -61,8 +53,8 @@ ngcc-restore-baseline owner_group:
 ngcc-format:
     @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format benchmark/menu.py benchmark/engine.py benchmark/store.py benchmark/cycle_protocol.py benchmark/results.py benchmark/export.py app/business/pqc/benchmark_api/receiver.py
     @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix benchmark/menu.py benchmark/engine.py benchmark/store.py benchmark/cycle_protocol.py benchmark/results.py benchmark/export.py app/business/pqc/benchmark_api/receiver.py
-    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format benchmark/types.py benchmark/catalog.py benchmark/registration.py benchmark/transport.py profiles/tls/benchmark_gateway.py profiles/tls/benchmark_materials.py profiles/tls/ngcc.py profiles/tls/inspection.py tools/transport/curl.py tests/benchmark/test_ngcc_bindings.py tests/benchmark/test_ngcc_api.py tests/benchmark/qualify_ngcc.py app/business/pqc/benchmark_api/control.py app/business/pqc/benchmark_api/service.py
-    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix benchmark/types.py benchmark/catalog.py benchmark/registration.py benchmark/transport.py profiles/tls/benchmark_gateway.py profiles/tls/benchmark_materials.py profiles/tls/ngcc.py profiles/tls/inspection.py tools/transport/curl.py tests/benchmark/test_ngcc_bindings.py tests/benchmark/test_ngcc_api.py tests/benchmark/qualify_ngcc.py app/business/pqc/benchmark_api/control.py app/business/pqc/benchmark_api/service.py
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format benchmark/types.py benchmark/catalog.py benchmark/registration.py benchmark/transport.py profiles/tls/benchmark_gateway.py profiles/tls/reference_materials.py profiles/tls/inspection.py tools/transport/curl.py tests/benchmark/test_ngcc_bindings.py tests/benchmark/test_ngcc_api.py tests/benchmark/qualify_ngcc.py app/business/pqc/benchmark_api/control.py app/business/pqc/benchmark_api/service.py
+    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix benchmark/types.py benchmark/catalog.py benchmark/registration.py benchmark/transport.py profiles/tls/benchmark_gateway.py profiles/tls/reference_materials.py profiles/tls/inspection.py tools/transport/curl.py tests/benchmark/test_ngcc_bindings.py tests/benchmark/test_ngcc_api.py tests/benchmark/qualify_ngcc.py app/business/pqc/benchmark_api/control.py app/business/pqc/benchmark_api/service.py
 
 reference-check:
     @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" .runtime/tools/uv run --no-project python -m unittest tests.benchmark.test_reference_selection tests.benchmark.test_ngcc_api tests.benchmark.test_ngcc_bindings tests.benchmark.test_f02_core native.tls_reference.test_reference
@@ -111,11 +103,6 @@ results-ui-unit:
 results-format:
     @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff format benchmark/crypto_cpu.py benchmark/engine.py benchmark/export.py benchmark/results.py benchmark/transport.py tests/benchmark/test_crypto_cpu.py tests/benchmark/crypto_cpu_poc.py
     @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run ruff check --fix benchmark/crypto_cpu.py benchmark/engine.py benchmark/export.py benchmark/results.py benchmark/transport.py tests/benchmark/test_crypto_cpu.py tests/benchmark/crypto_cpu_poc.py
-
-# Prepare the fixed NGCC tool dependencies in the WSL development test venv.
-results-backend-check:
-    @cd "{{justfile_directory()}}/../.." && UV_CACHE_DIR="$PWD/.runtime/tools/uv-cache" .runtime/tools/uv pip install --python "$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv/bin/python" --offline PyYAML==6.0.2 Jinja2==3.1.5 MarkupSafe==2.1.3 tabulate==0.9.0
-    @cd "{{justfile_directory()}}/../.." && UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/just check backend
 
 results-cpu-runtime-check:
     @cd "{{justfile_directory()}}/../.." && PYTHONPATH="$PWD" UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv" UV_NO_SYNC=1 UV_OFFLINE=1 .runtime/tools/uv run python -m unittest tests.benchmark.test_openhitls tests.benchmark.test_crypto_cpu

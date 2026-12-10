@@ -9,12 +9,11 @@ import urllib.error
 import urllib.request
 from uuid import uuid4
 
-from native.platform_support import IS_MACOS
-from profiles.tls.gateway import RUNTIME
+from deploy.portable.runtime import PRIVATE, WEB_PORT, read_private
 from tools.contracts.boundary import normalize_control
 
 ROOT = "/api/pqc/v1/bench"
-ORIGIN = "http://127.0.0.1:19528"
+ORIGIN = f"http://127.0.0.1:{WEB_PORT}"
 TERMINAL = {"completed", "completed_with_failures", "failed", "cancelled", "interrupted"}
 
 
@@ -38,14 +37,7 @@ def protocol_draft(**overrides: object) -> dict:
 class Client:
     def __init__(self) -> None:
         self.token = ""
-        if IS_MACOS:
-            from deploy.portable.runtime import PRIVATE, read_private
-
-            credentials = json.loads(read_private(PRIVATE / "login.json"))
-        else:
-            from worker.pqc.runtime import bank
-
-            credentials = json.loads(bank.read(RUNTIME / "application-p10-main/actor.json"))
+        credentials = json.loads(read_private(PRIVATE / "login.json"))
         data = self.call("POST", "/api/v1/auth/login", {"userName": credentials["username"], "password": credentials["password"]})
         credentials.clear()
         self.token = data["token"]

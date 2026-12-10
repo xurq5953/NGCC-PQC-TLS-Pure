@@ -38,7 +38,7 @@ just --justfile tests/benchmark/Justfile ui-unit
 just --justfile tests/benchmark/Justfile ui-review
 ```
 
-`ui-review` 挂载真实的三个主路由与组件，使用独立的合成数据传输层，不读取账号或运行数据、不调用真实实验 API。验证业务确认、TLS 提交、结果图切换、逐轮明细、CSV 下载、1440px/390px 布局，并将截图和结果写入忽略目录 `.runtime/ui-integration-review/`。测试服务器与浏览器在结束时关闭。下方截图仍是原始 GitHub 重设计的参考，当前实现以该验证输出为准。
+`ui-review` 使用合成结果验证 TLS 结果页的进度、图表、逐轮明细和不同屏幕宽度。截图和检查结果写入 `.runtime/ui-integration-review/`。测试可使用 Playwright 安装的 Chromium，也可通过 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 指定本地可执行文件。
 
 ## 三个页面
 

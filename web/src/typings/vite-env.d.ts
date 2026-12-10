@@ -14,8 +14,6 @@ declare namespace Env {
   /** Interface for import.meta */
   // eslint-disable-next-line @typescript-eslint/no-shadow
   interface ImportMeta extends ImportMetaEnv {
-    readonly VITE_PQC_PAYMENT_ENABLED?: 'true' | 'false';
-    readonly VITE_PQC_LEGACY_HISTORY_ENABLED?: 'true' | 'false';
     /** The base url of the application */
     readonly VITE_BASE_URL: string;
     /** The title of the application */

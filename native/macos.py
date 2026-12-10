@@ -172,63 +172,6 @@ def baseline_dependencies() -> None:
         platform="macos-arm64",
     )
     save_json(environment_lock(), lock)
-    certificates()
-
-
-def certificates() -> None:
-    root = data_root() / "tls-base"
-    root.mkdir(mode=0o700, exist_ok=True)
-    lock = json.loads(environment_lock().read_text())
-    if lock.get("local_certificates"):
-        if any(digest(root / name) != value for name, value in lock["local_certificates"].items()):
-            raise RuntimeError("Local certificate changed; refusing implicit regeneration")
-        return
-    if any(root.iterdir()):
-        raise RuntimeError("Partial local certificate state; preserve it for inspection")
-    binary = ROOT / ".runtime/crypto/install/bin/openssl"
-    run([
-        str(binary),
-        "req",
-        "-x509",
-        "-newkey",
-        "ec",
-        "-pkeyopt",
-        "ec_paramgen_curve:P-256",
-        "-nodes",
-        "-keyout",
-        str(root / "ca.key"),
-        "-out",
-        str(root / "ca.pem"),
-        "-subj",
-        "/CN=NGCC macOS Local CA",
-        "-days",
-        "3650",
-    ])
-    run([str(binary), "req", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes", "-keyout", str(root / "server.key"), "-out", str(root / "server.csr"), "-subj", "/CN=localhost"])
-    extensions = root / "server.ext"
-    extensions.write_text("subjectAltName=DNS:localhost,IP:127.0.0.1\nextendedKeyUsage=serverAuth\n")
-    run([
-        str(binary),
-        "x509",
-        "-req",
-        "-in",
-        str(root / "server.csr"),
-        "-CA",
-        str(root / "ca.pem"),
-        "-CAkey",
-        str(root / "ca.key"),
-        "-CAcreateserial",
-        "-out",
-        str(root / "server.pem"),
-        "-days",
-        "3650",
-        "-extfile",
-        str(extensions),
-    ])
-    for path in root.iterdir():
-        path.chmod(0o600)
-    lock["local_certificates"] = {name: digest(root / name) for name in ("ca.pem", "server.pem")}
-    save_json(environment_lock(), lock)
 
 
 def build_steps() -> list[list[str]]:

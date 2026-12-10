@@ -11,7 +11,7 @@ from .crypto_cpu import ALL_FIELDS as CPU_FIELDS
 from .crypto_cpu import verified_value
 from .results import summarize
 from .stage_trace import OPERATIONS
-from .types import TLS_METHODS, canonical
+from .types import canonical
 
 COLUMNS = (
     "group_id",
@@ -21,9 +21,6 @@ COLUMNS = (
     "retry_index",
     "request_id",
     "dataset_digest",
-    "algorithm_id",
-    "parameter_set_id",
-    "implementation_id",
     "key_establishment_id",
     "tls_authentication_id",
     "tls_profile_id",
@@ -33,15 +30,10 @@ COLUMNS = (
     "sampling_policy",
     "status",
     "error_code",
-    "verified_count",
     "confirmed_count",
     "unknown_count",
     "online_elapsed_ms",
     "online_elapsed_reason",
-    "sign_compute_ns",
-    "sign_compute_reason",
-    "verify_compute_ns",
-    "verify_compute_reason",
     "tcp_connect_observed_ms",
     "tcp_connect_observed_ms_reason",
     "tls_phase_observed_ms",
@@ -75,7 +67,6 @@ COLUMNS = (
     "sent_chain_der_bytes",
     "sent_chain_certificates",
     "probe_certificate_verify_scheme",
-    "signature_lengths_bytes",
     "workload_profile_id",
     "planned_count",
     "planned_requests",
@@ -106,24 +97,12 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
     if representation != "csv":
         raise ContractError("UNKNOWN_FIELD", "Unsupported read-only export representation")
     target = io.StringIO(newline="")
-    legacy_fields = {
-        "algorithm_id",
-        "parameter_set_id",
-        "implementation_id",
-        "verified_count",
-        "sign_compute_ns",
-        "sign_compute_reason",
-        "verify_compute_ns",
-        "verify_compute_reason",
-        "signature_lengths_bytes",
-    }
-    columns = [name for name in COLUMNS if config.get("method") not in TLS_METHODS or name not in legacy_fields]
-    if config.get("method") in TLS_METHODS:
-        columns.extend(f"tls_{op}_ns" for op in OPERATIONS)
-        columns.extend(["tls_cpu_source", "tls_cpu_clock", "tls_cpu_scope", "tls_cpu_kem_scope", "tls_cpu_trace_status", "tls_cpu_handshake_trace_id"])
-        for field in CPU_FIELDS:
-            columns.extend([field, field + "_reason"])
-    openhitls = config.get("draft", {}).get("tls_backend_id") == "openhitls" or config.get("method") == "tls-openhitls-v1"
+    columns = list(COLUMNS)
+    columns.extend(f"tls_{op}_ns" for op in OPERATIONS)
+    columns.extend(["tls_cpu_source", "tls_cpu_clock", "tls_cpu_scope", "tls_cpu_kem_scope", "tls_cpu_trace_status", "tls_cpu_handshake_trace_id"])
+    for field in CPU_FIELDS:
+        columns.extend([field, field + "_reason"])
+    openhitls = config.get("draft", {}).get("tls_backend_id") == "openhitls"
     client_columns = {"curl_num_connects": "http_num_connects", "curl_exit_code": "http_exit_code"} if openhitls else {}
     columns = [client_columns.get(name, name) for name in columns]
     writer = csv.DictWriter(target, fieldnames=columns, extrasaction="ignore", lineterminator="\r\n")
@@ -138,7 +117,6 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
         row = {
             **(config.get("workload_profile") or sample.get("workload_profile") or {}),
             **sample,
-            **sample.get("signature", {}),
             "dataset_seed": config.get("dataset", {}).get("seed"),
             "error_code": (sample.get("error") or {}).get("error_code"),
         }
@@ -176,7 +154,6 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
             sent_chain_der_bytes=certificate.get("sent_chain_der_bytes"),
             sent_chain_certificates=certificate.get("sent_chain_certificates"),
             probe_certificate_verify_scheme=profile.get("probe", {}).get("probe_certificate_verify_scheme"),
-            signature_lengths_bytes=";".join(str(value) for value in sample.get("signature_lengths", [])),
         )
         for original, public_name in client_columns.items():
             row[public_name] = row.pop(original)

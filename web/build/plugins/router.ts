@@ -2,13 +2,9 @@ import type { RouteMeta } from 'vue-router';
 import ElegantVueRouter from '@elegant-router/vue/vite';
 import type { RouteKey } from '@elegant-router/types';
 
-export function setupElegantRouter(viteEnv: Env.ImportMeta) {
+export function setupElegantRouter() {
   return ElegantVueRouter({
-    pageExcludePatterns: [
-      '**/components/**',
-      ...(viteEnv.VITE_PQC_LEGACY_HISTORY_ENABLED === 'false' ? ['pqc/dashboard/modules/**'] : []),
-      ...(viteEnv.VITE_PQC_PAYMENT_ENABLED === 'false' ? ['pqc/payment/**'] : [])
-    ],
+    pageExcludePatterns: ['**/components/**'],
     layouts: {
       base: 'src/layouts/base-layout/index.vue',
       blank: 'src/layouts/blank-layout/index.vue'

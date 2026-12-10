@@ -22,10 +22,14 @@ function rate(value?: number | null): string {
       metric="online_elapsed_ms"
       :title="plannedCycles ? '完整传输周期耗时 P50 / P95 (ms)' : '在线耗时 P50 / P95 (ms)'"
     />
+    <p v-if="rows.some(row => (row.summary.metrics.online_elapsed_ms?.count ?? 0) > 1)" class="mb-4 lab-muted">
+      图中横轴数字对应下方表格首列编号 #，完整配置名称见编号同行的「连接方式 / TLS 组合」。
+    </p>
     <div class="overflow-x-auto">
       <NTable size="small">
         <thead>
           <tr>
+            <th>#</th>
             <th>连接方式 / TLS 组合</th>
             <th>{{ plannedCycles ? '每周期负载' : '每次尝试负载' }}</th>
             <th>传输确认</th>
@@ -41,12 +45,17 @@ function rate(value?: number | null): string {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="row in rows" :key="row.case_id">
+          <tr v-for="(row, index) in rows" :key="row.case_id">
+            <td class="whitespace-nowrap font-medium">{{ index + 1 }}</td>
             <td>
               {{ row.summary.workload_profile?.pool_size }} 条连接
               <span v-if="plannedCycles">· {{ row.summary.workload_profile?.item_bytes }} B/条</span>
               <br />
               {{ row.signature_label }} · {{ row.kem_label }}
+              <br />
+              <small class="lab-muted">
+                {{ row.key_establishment_id }} · {{ row.tls_authentication_id }} / {{ row.network_profile_id }}
+              </small>
             </td>
             <td>
               {{ row.summary.workload_profile?.item_count.toLocaleString() }} 项 /

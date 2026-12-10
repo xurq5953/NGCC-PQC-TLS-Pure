@@ -12,7 +12,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from profiles.tls import gateway
+from native.platform_support import ROOT
 from tools.contracts.errors import ContractError
 
 _MAX_PACKET_BYTES = 16 * 1024 * 1024
@@ -79,11 +79,7 @@ def _check_private_file(path: Path, *, boundary: Path, max_bytes: int) -> os.sta
     return info
 
 
-def _safe_environment(*, ngcc: bool = False) -> dict[str, str]:
-    if ngcc:
-        from native.ngcc.registry import environment as ngcc_environment
-
-        return ngcc_environment()
+def _safe_environment() -> dict[str, str]:
     environment = dict(os.environ)
     for key in tuple(environment):
         lowered = key.lower()
@@ -97,7 +93,7 @@ def _safe_environment(*, ngcc: bool = False) -> dict[str, str]:
             or key.startswith("OPENSSL_")
         ):
             environment.pop(key, None)
-    prefix = gateway.ROOT / ".runtime/crypto/install"
+    prefix = ROOT / ".runtime/crypto/install"
     environment["OPENSSL_CONF"] = str(prefix / "ssl/oqs-provider.cnf")
     environment["OPENSSL_MODULES"] = str(prefix / "lib/ossl-modules")
     return environment

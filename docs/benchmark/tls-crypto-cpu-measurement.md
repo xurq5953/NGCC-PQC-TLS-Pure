@@ -73,15 +73,14 @@ just --justfile tests/benchmark/Justfile results-check
 just --justfile tests/benchmark/Justfile results-cpu-poc
 just --justfile tests/benchmark/Justfile results-cpu-runtime-check
 just --justfile tests/benchmark/Justfile results-cpu-namespaces
-just --justfile tests/benchmark/Justfile results-backend-check
-just --justfile tests/benchmark/Justfile ui-check
-PQC_UI_TLS_RESULTS_ONLY=1 just --justfile tests/benchmark/Justfile ui-review
-PQC_UI_TLS_RESULTS_ONLY=1 PQC_UI_BASELINE=1 just --justfile tests/benchmark/Justfile ui-review
+just check backend
+just check frontend
+just --justfile tests/benchmark/Justfile ui-review
 ```
 
-CPU 证据输出 `.runtime/results-cpu-poc/result.json`；完整长页对照在 `.runtime/results-review-before/` 与 `.runtime/results-review-after/`，各含三标签的 1440、768、375px 截图。浏览器同时覆盖 1366、1024px，测试数据均为隔离合成数据，不能作为 TLS 实测报告。独立测试不需要迁移或修改权限种子。本次经用户确认，已通过现有 main 生命周期更新前端并安全重启 API/worker，然后使用真实 API 创建新的合成测试实验验证完整流程。
+CPU 证据输出 `.runtime/results-cpu-poc/result.json`。合成数据浏览器检查输出 `.runtime/ui-integration-review/`，覆盖五种屏幕宽度和四个结果标签。
 
-首次交付的证据快照保存于 `docs/benchmark/results-stage-columns/`，当前真实运行服务证据在 `docs/benchmark/cpu-runtime/`。全量后端门禁原始 venv 缺少 NGCC 测试使用的 PyYAML；`results-backend-check` 在 WSL 开发测试 venv 补齐仓库已有 NGCC recipe 的四项固定工具依赖，然后运行原有 `just check backend`；依赖清单不变，不升级已有应用依赖。
+首次交付的证据快照保存于 `docs/benchmark/results-stage-columns/`，真实运行服务的历史证据在 `docs/benchmark/cpu-runtime/`。
 
 ## 实际实验链路验收
 

@@ -91,7 +91,7 @@ class ManagedOpenHiTLSTest(unittest.TestCase):
             })
             group_id = store.submit("fixture", str(uuid4()), draft, menu.plan(draft), {"validation": "pending", "method": draft.method})["group_id"]
             with lease.SingleWorkerLease() as owner:
-                owner.begin(group_id, kind="benchmark")
+                owner.begin(group_id)
                 summary = engine.execute_group(group_id, lambda: False, store=store, process_observer=owner.observe, managed_gateway=True)
                 owner.clear()
             self.assertEqual(summary["confirmed_count"], 100, store.read_json(store.group_path(group_id) / "status.json"))
@@ -121,7 +121,7 @@ class ManagedOpenHiTLSTest(unittest.TestCase):
             })
             group_id = store.submit("fixture", str(uuid4()), transfer, menu.plan(transfer), {"validation": "pending"})["group_id"]
             with lease.SingleWorkerLease() as owner:
-                owner.begin(group_id, kind="benchmark")
+                owner.begin(group_id)
                 summary = engine.execute_group(group_id, lambda: False, store=store, process_observer=owner.observe, managed_gateway=True)
                 owner.clear()
             self.assertEqual(summary["confirmed_count"], 2, store.read_json(store.group_path(group_id) / "status.json"))

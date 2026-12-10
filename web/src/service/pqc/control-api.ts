@@ -1,4 +1,4 @@
-/** Shared authenticated control request; independent of the optional legacy APIs. */
+/** Shared authenticated control request. */
 import type { CustomAxiosRequestConfig } from '@sa/axios';
 import { ContractBoundaryError, normalizeControl } from '@/service/pqc/generated/boundary';
 import { request } from '@/service/request';

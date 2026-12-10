@@ -65,6 +65,17 @@ def ready() -> bool:
         return False
 
 
+def prepare_network() -> None:
+    from benchmark.network import prepare_runtime
+
+    try:
+        facts = prepare_runtime()
+    except (OSError, ValueError) as error:
+        raise RuntimeError(f"WSL 网络助手初始化失败，请检查 docs/wsl-native.md 中的助手安装和内核模块。{error}") from error
+    if facts.get("helper_version") != "network-lab-3":
+        raise RuntimeError("WSL 网络助手需要 network-lab-3，请按 docs/wsl-native.md 更新助手。")
+
+
 def start() -> None:
     if owner() is not None:
         if not ready():
@@ -132,6 +143,7 @@ def operate(action: str) -> None:
     if action == "stop":
         stop()
     elif action in {"start", "restart"}:
+        prepare_network()
         if action == "start" and owner() is not None:
             start()
         else:

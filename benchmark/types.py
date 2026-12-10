@@ -18,7 +18,6 @@ BENCHMARK_VERSION = "tls-benchmark-v1"
 ExperimentVersion = Literal["tls-benchmark-v1"]
 SamplingPolicy = Literal["successful_repeats", "planned_cycles"]
 NETWORKS = ("local", "delay20", "limited")
-TLS_METHODS = frozenset({BENCHMARK_VERSION, "tls-curl-v1", "tls-openhitls-v1", "tls-transfer-cycle-v1"})
 TERMINAL = frozenset({"completed", "completed_with_failures", "failed", "cancelled", "interrupted"})
 FIXED_POLICY = {
     "item_count": 100,

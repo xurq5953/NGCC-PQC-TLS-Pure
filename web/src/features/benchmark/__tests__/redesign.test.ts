@@ -46,7 +46,7 @@ function row(id = 'one'): Case {
   };
 }
 
-describe('bench-1 adaptation of the GitHub UI', () => {
+describe('benchmark presentation helpers', () => {
   beforeEach(() => {
     localStorage.clear();
     setActivePinia(createPinia());

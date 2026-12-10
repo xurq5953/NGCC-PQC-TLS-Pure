@@ -16,7 +16,7 @@ from benchmark.reference_catalog import algorithms
 from tools.contracts.errors import ContractError
 from tools.transport.curl import _safe_environment
 
-from . import gateway as base
+from . import runtime as base
 from .backends import openhitls, reference, registered
 from .inspection import inspection, invalidate, once_per_inspection
 

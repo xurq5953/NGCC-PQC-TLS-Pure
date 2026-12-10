@@ -42,7 +42,7 @@ const dataset: api.Dataset = {
   created_at: '2026-11-05T00:00:00Z',
   deleted_at: null
 };
-describe('bench-1 common settings', () => {
+describe('benchmark settings and results store', () => {
   it('read-only analysis activation never schedules a preview POST', async () => {
     const store = usePqcExperimentStore();
     await store.initializeSettings();
@@ -196,9 +196,9 @@ describe('bench-1 common settings', () => {
     localStorage.setItem(
       'ngcc-pure-benchmark-guest-draft',
       JSON.stringify({
-        spec_version: 'bench-1',
+        spec_version: 'tls-benchmark-v1',
+        sampling_policy: 'successful_repeats',
         dataset: { source: 'auto', dataset_id: null },
-        message_signatures: [],
         key_establishment_ids: [],
         tls_authentication_ids: ['auth-ecdsa-p256'],
         network_profile_ids: ['local'],
@@ -207,7 +207,6 @@ describe('bench-1 common settings', () => {
     );
     const store = usePqcExperimentStore();
     await store.initializeSettings();
-    expect(store.draft).not.toHaveProperty('message_signatures');
     expect(store.selectedKeyEstablishmentIds).toEqual([]);
     expect(await store.start()).toBeNull();
     store.repetitions = 101;

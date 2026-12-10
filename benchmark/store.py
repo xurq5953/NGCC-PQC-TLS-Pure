@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from profiles.tls import gateway
+from profiles.tls import runtime
 from tools.contracts.canonical_encoding import load_json
 from tools.contracts.errors import ContractError
 
@@ -29,10 +29,10 @@ def now() -> str:
 
 class Store:
     def __init__(self, data_root: Path | None = None) -> None:
-        self.data_root = gateway.RUNTIME.parent if data_root is None else data_root
+        self.data_root = runtime.RUNTIME.parent if data_root is None else data_root
         if not self.data_root.is_absolute() or self.data_root.resolve(strict=True) != self.data_root or self.data_root.is_symlink():
             raise ContractError("KEY_REF_INVALID", "Benchmark data root must be canonical")
-        gateway._private_dir(self.data_root, boundary=self.data_root.parent)
+        runtime._private_dir(self.data_root, boundary=self.data_root.parent)
         self.root = self.data_root / "benchmark"
 
     def path(self, *parts: str) -> Path:
@@ -46,7 +46,7 @@ class Store:
     def directory(self, path: Path) -> None:
         if not path.is_relative_to(self.root) or path.resolve() != path:
             raise ContractError("KEY_REF_INVALID", "Benchmark directory escaped its boundary")
-        gateway._ensure_private_tree(path, boundary=self.data_root)
+        runtime._ensure_private_tree(path, boundary=self.data_root)
 
     def read(self, path: Path, maximum: int = 16 * 1024 * 1024) -> bytes:
         if path.resolve() != path or not path.is_relative_to(self.root):

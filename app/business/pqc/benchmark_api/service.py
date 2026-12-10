@@ -8,7 +8,7 @@ from typing import Any
 from benchmark import menu, results
 from benchmark.dataset import decode_item
 from benchmark.store import Store
-from benchmark.types import parse_draft, uuid_text
+from benchmark.types import BENCHMARK_VERSION, parse_draft, uuid_text
 from tools.contracts.errors import ContractError
 
 
@@ -87,9 +87,16 @@ def dataset_detail(owner: str, dataset_id: str, page: int) -> dict:
     }
 
 
+def current_config(store: Store, owner: str, group_id: str) -> dict:
+    config = store.group_config(owner, group_id)
+    if config.get("draft", {}).get("spec_version") != BENCHMARK_VERSION:
+        raise ContractError("EXPERIMENT_NOT_FOUND", "Experiment is unavailable to this owner")
+    return config
+
+
 def group_detail(owner: str, group_id: str, baseline_case_id: str | None = None) -> dict:
     store = Store()
-    config = store.group_config(owner, group_id)
+    config = current_config(store, owner, group_id)
     status = store.read_json(store.group_path(group_id) / "status.json")
     samples = store.samples(group_id)
     detail = {
@@ -106,8 +113,8 @@ def group_detail(owner: str, group_id: str, baseline_case_id: str | None = None)
         raise ContractError("NOT_DECLARED", "Baseline case is outside this experiment")
     choices = menu.options()
     for case in detail["cases"]:
-        case.update(dataset_digest=config["dataset"]["dataset_digest"], method=config["method"], topology=case["network_profile"]["topology"])
-        if config["draft"].get("spec_version") == "bench-5":
+        case.update(dataset_digest=config["dataset"]["dataset_digest"], method=config["method"], topology=case["network_profile"]["topology"], sampling_policy=config["draft"]["sampling_policy"])
+        if config["draft"]["sampling_policy"] == "planned_cycles":
             case.update(
                 workload_profile_id=config["workload_profile"]["id"],
                 execution_version=config["workload_profile"].get("execution_version", "tls-transfer-cycle-1"),
@@ -125,7 +132,7 @@ def export_group(owner: str, group_id: str, representation: str) -> dict:
     from benchmark.export import export
 
     store = Store()
-    config = store.group_config(owner, group_id)
+    config = current_config(store, owner, group_id)
     return export(config, store.samples(group_id), representation)
 
 
@@ -136,7 +143,7 @@ def list_groups(owner: str, page: int) -> dict:
     if parent.exists():
         for entry in parent.iterdir():
             try:
-                value = store.group_config(owner, entry.name)
+                value = current_config(store, owner, entry.name)
             except ContractError as error:
                 if error.code == "EXPERIMENT_NOT_FOUND":
                     continue
@@ -149,7 +156,7 @@ def list_groups(owner: str, page: int) -> dict:
 
 def list_samples(owner: str, group_id: str, page: int, page_size: int, case_id: str | None) -> dict:
     store = Store()
-    config = store.group_config(owner, group_id)
+    config = current_config(store, owner, group_id)
     if case_id is not None:
         uuid_text(case_id)
         if not any(case["case_id"] == case_id for case in config["cases"]):

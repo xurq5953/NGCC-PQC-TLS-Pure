@@ -29,6 +29,9 @@ def authentication(identity: str, backend_id: str = reference.BACKEND_ID) -> dic
     inventory = algorithms() if backend_id == reference.BACKEND_ID else algorithms(backend_id)
     row = next((row for row in inventory if row["kind"] == "signature" and row["id"] == identity and row["available"]), None)
     if row is None:
+        inventory = algorithms(backend_id, exploratory=True)
+        row = next((row for row in inventory if row["kind"] == "signature" and row["id"] == identity and row["available"]), None)
+    if row is None:
         raise ContractError("PROFILE_UNVERIFIED", "Reference signature is unavailable")
     return row
 
@@ -296,7 +299,7 @@ def prepare(authentication_ids: list[str] | None = None, *, backend_id: str = re
             record = {
                 "schema": "iccs-certificate-ready-1",
                 "backend_id": backend_id,
-                "module_sha256": row["module_sha256"],
+                "module_sha256": row.get("module_sha256"),
                 "artifacts": {path.name: _material_hash(path, directory) for path in files},
             }
             store.write_json(directory / (identity + ".ready.json"), record)

@@ -21,7 +21,7 @@ ROOT = gateway.ROOT
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--authentication-id", choices=("auth-ecdsa-p256", "auth-mldsa65"), default="auth-ecdsa-p256")
+    parser.add_argument("--authentication-id", choices=("auth-classic-ecdsa-p256", "auth-nist-mldsa65"), default="auth-classic-ecdsa-p256")
     authentication_id = parser.parse_args().authentication_id
     install()
     configure_bound_test_process()
@@ -69,19 +69,7 @@ def main() -> None:
             raise RuntimeError("Pure test API readiness deadline exceeded")
         live.ORIGIN = "http://127.0.0.1:20999"
         client = live.Client()
-        options = client.call("GET", live.ROOT + "/options")
-        signature = next(
-            row["selection"] for row in options["signatures"] if row["selection"]["algorithm_id"] == "ml-dsa" and row["selection"]["parameter_set_id"] == "65" and row["capability"]["available"]
-        )
-        draft = {
-            "spec_version": "bench-1",
-            "dataset": {"source": "auto", "dataset_id": None},
-            "message_signatures": [signature],
-            "key_establishment_ids": ["ke-x25519-mlkem768"],
-            "tls_authentication_ids": [authentication_id],
-            "network_profile_ids": ["local"],
-            "repetitions": 1,
-        }
+        draft = live.protocol_draft(tls_authentication_ids=[authentication_id], repetitions=1)
         with store.lock():
             store.write_json(store.path("admission.json"), {"accepting": True})
         admitted = client.call("POST", live.ROOT + "/experiments", {"client_request_id": str(uuid4()), "draft": draft})

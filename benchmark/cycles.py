@@ -6,11 +6,10 @@ import time
 from collections.abc import Callable
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from pathlib import Path
-from uuid import uuid4
 
 from tools.contracts.errors import ContractError
 
-from .cycle_protocol import make_packet, validate_ack
+from .cycle_protocol import close_cycle, make_packet, open_cycle, validate_ack
 from .persistent_transport import Session, client_binary
 from .store import Store, now
 from .types import canonical
@@ -34,10 +33,7 @@ def run_cycle(
 ) -> dict:
     profile = from_snapshot(config["workload_profile"])
     validate_payloads(payloads, profile)
-    cycle = {**context, "workload_profile": profile.snapshot(), "repeat_index": repeat, "cycle_id": str(uuid4())}
-    root = store.group_path(config["group_id"]) / "cases" / case["case_id"] / "cycles" / str(repeat)
-    store.write_json(root / "context.json", cycle)
-    store.write_json(root / "ledger.json", {"closed": False, "accepted": {}, "confirmed_count": 0})
+    root, cycle = open_cycle(store, {**context, "group_id": config["group_id"], "case_id": case["case_id"]}, repeat, profile)
     sample = {
         **{key: case[key] for key in ("case_id", "key_establishment_id", "tls_authentication_id", "tls_profile_id", "network_profile_id")},
         "group_id": config["group_id"],
@@ -45,6 +41,7 @@ def run_cycle(
         "request_id": cycle["cycle_id"],
         "dataset_digest": context["dataset_digest"],
         "method": config["method"],
+        "sampling_policy": "planned_cycles",
         "topology": case["network_profile"]["topology"],
         "workload_profile_id": profile.id,
         "workload_profile": profile.snapshot(),
@@ -72,7 +69,7 @@ def run_cycle(
         "tls_evidence": None,
         "online_elapsed_ms": None,
         "started_at": now(),
-        "phase_data_reason": "TRANSFER_CYCLE_HAS_NO_COMPARABLE_LEGACY_CURL_PHASES",
+        "phase_data_reason": "TRANSFER_CYCLE_PHASES_NOT_MEASURED",
         "tls_crypto_cpu": None,
     }
     sessions, pending, events, creations, owned = [], {}, [], [], []
@@ -190,10 +187,7 @@ def run_cycle(
             sample["connection_evidence"].append({"connection_id": session.connection_id, "request_count": session.count})
             session.close()
         sample["initial_connections"] = len(owned)
-        with store.lock("cycle-" + cycle["cycle_id"]):
-            ledger = store.read_json(root / "ledger.json")
-            ledger["closed"] = True
-            store.write_json(root / "ledger.json", ledger)
+        close_cycle(store, root, cycle)
         sample["online_elapsed_ms"] = (clock() - started) * 1000
         sample["online_elapsed_reason"] = None
         sample["unknown_count"] = profile.item_count - sample["confirmed_count"]
@@ -242,10 +236,7 @@ def interrupted_cycle(store: Store, group_id: str, sample: dict) -> dict:
     if context["cycle_id"] != sample["request_id"]:
         raise ContractError("RECOVERY_REQUIRED", "Interrupted cycle identity differs from its snapshot")
     profile = from_snapshot(context["workload_profile"])
-    with store.lock("cycle-" + context["cycle_id"]):
-        ledger = store.read_json(root / "ledger.json")
-        ledger["closed"] = True
-        store.write_json(root / "ledger.json", ledger)
+    ledger = close_cycle(store, root, context)
     confirmed = ledger["confirmed_count"]
     if type(confirmed) is not int or not 0 <= confirmed <= profile.item_count:
         raise ContractError("RECOVERY_REQUIRED", "Interrupted confirmation ledger is invalid")

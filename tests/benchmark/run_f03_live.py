@@ -13,7 +13,7 @@ from uuid import uuid4
 
 from benchmark.network import call
 from benchmark.store import Store
-from tests.benchmark.run_f02_live import ROOT, Client
+from tests.benchmark.run_f02_live import ROOT, Client, protocol_draft
 
 
 def diagnose() -> None:
@@ -36,24 +36,10 @@ def diagnose() -> None:
 
 def run(cancel: bool, existing_group: str | None = None) -> None:
     client = Client()
-    options = client.call("GET", ROOT + "/options")
-    networks = options["network_profiles"]
-    assert {row["id"] for row in networks if row["available"] and row["topology"] == "namespaces-v1"} == {"local", "delay20", "limited"}
-    signature = next(
-        row["selection"] for row in options["signatures"] if row["selection"]["algorithm_id"] == "ml-dsa" and row["selection"]["parameter_set_id"] == "65" and row["capability"]["available"]
-    )
-    draft = {
-        "spec_version": "bench-1",
-        "dataset": {"source": "auto", "dataset_id": None},
-        "message_signatures": [signature],
-        "key_establishment_ids": ["ke-x25519", "ke-x25519-mlkem768"],
-        "tls_authentication_ids": ["auth-ecdsa-p256"],
-        "network_profile_ids": ["local", "delay20", "limited"],
-        "repetitions": 5,
-    }
     if existing_group is None:
+        draft = protocol_draft(network_profile_ids=["local", "delay20", "limited"])
         preview = client.call("POST", ROOT + "/preview", draft)
-        assert preview["case_count"] == 6 and preview["planned_repeats"] == 30
+        assert preview["case_count"] == 3 and preview["planned_repeats"] == 15
         group_id = client.call("POST", ROOT + "/experiments", {"client_request_id": str(uuid4()), "draft": draft})["group_id"]
     else:
         assert not cancel
@@ -68,17 +54,18 @@ def run(cancel: bool, existing_group: str | None = None) -> None:
         client.call("POST", ROOT + "/experiments/" + group_id + "/cancel", {})
     group = client.wait(group_id)
     samples = client.call("GET", ROOT + "/experiments/" + group_id + "/samples?page_size=100")["items"]
-    assert len(group["cases"]) == 6
+    planned = 30 if existing_group else 15
+    assert len(group["cases"]) == planned // 5
     assert all(sample["topology"] == "namespaces-v1" for sample in samples)
     assert all(len(sample["network_observation"]["qdiscs"]) == 2 for sample in samples)
     if cancel:
-        assert group["status"] == "cancelled" and len(samples) < 30
+        assert group["status"] == "cancelled" and group["summary"]["success"] < planned
     else:
         assert group["status"] in {"completed", "completed_with_failures"}, group.get("error")
-        assert len(samples) == 30
+        assert group["summary"]["success"] + group["summary"]["not_run"] == planned
         assert {sample["network_profile_id"] for sample in samples} == {"local", "delay20", "limited"}
-        assert {sample["tls_evidence"]["actual_group"] for sample in samples if sample["status"] == "success"} == {"X25519", "X25519MLKEM768"}
-    assert group["summary"]["not_run"] == 30 - len(samples)
+        groups = {"X25519", "X25519MLKEM768"} if existing_group else {"X25519MLKEM768"}
+        assert {sample["tls_evidence"]["actual_group"] for sample in samples if sample["status"] == "success"} == groups
     csv_export = client.call("GET", ROOT + "/experiments/" + group_id + "?representation=csv")
     rows = list(csv.DictReader(io.StringIO(csv_export["content"])))
     assert len(rows) == len(samples)
@@ -93,7 +80,7 @@ def run(cancel: bool, existing_group: str | None = None) -> None:
         json.dumps({
             "group_id": group_id,
             "status": group["status"],
-            "case_count": 6,
+            "case_count": len(group["cases"]),
             "summary": group["summary"],
             "started_sample_count": len(samples),
             "network_lease_closed": True,

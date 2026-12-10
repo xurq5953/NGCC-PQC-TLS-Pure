@@ -60,7 +60,7 @@ def record_pass(store: Store, backend_id: str, tls_profile_id: str, sample: dict
     events = [load_json(line) for line in store.lines(path, 4 * 1024 * 1024)]
     if len(events) != profile.request_count or any(row["state"] != "confirmed" for row in events) or len({row["request_id"] for row in events}) != profile.request_count:
         raise ContractError("PROFILE_UNVERIFIED", "Qualification requires every real request and confirmation")
-    binding = {**_basis(backend_id), "tls_profile_id": tls_profile_id, "workload": profile.snapshot()}
+    binding = {**_basis(backend_id), "tls_profile_id": tls_profile_id, "network_profile_id": sample["network_profile_id"], "workload": profile.snapshot()}
     value = {
         "identity": binding,
         "status": "PASS",

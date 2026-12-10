@@ -363,7 +363,7 @@ def preflight() -> None:
         source = {item["id"]: item for item in inventory}
         if representative and all(source[key]["collection"] == "经典" or source[key]["source_id"] in good for key in (sig, kem)):
             selected.append(row)
-    current = catalog.options(tls_only=True, profile_ids={row["id"] for row in selected})
+    current = catalog.options(profile_ids={row["id"] for row in selected})
     report = document()
     report.update({
         "coverage": "Each algorithm with a baseline peer; three RFC 10024 groups and two ECDSA choices; not all Cartesian pairings",
@@ -419,7 +419,8 @@ def run(*, local_only: bool = False) -> None:
         previous = next((row for row in report["groups"] if row["name"] == name), None)
         if previous is None:
             draft = {
-                "spec_version": "bench-3",
+                "spec_version": "tls-benchmark-v1",
+                "sampling_policy": "successful_repeats",
                 "dataset": {"source": "auto", "dataset_id": None},
                 "key_establishment_ids": kems,
                 "tls_authentication_ids": signatures,

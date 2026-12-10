@@ -20,7 +20,8 @@ def run(client: Client, profile: dict) -> dict:
     networks = ["local", "delay20", "limited"] if profile["tls_backend_id"] == "oqs-reference" else ["local"]
     mode = profile["tls_mode"]
     draft = {
-        "spec_version": "bench-3",
+        "spec_version": "tls-benchmark-v1",
+        "sampling_policy": "successful_repeats",
         "dataset": {"source": "auto", "dataset_id": None},
         "key_establishment_ids": [profile["key_establishment_id"]],
         "tls_authentication_ids": [profile["tls_authentication_id"]],

@@ -2,20 +2,15 @@
 import { computed, ref, watch } from 'vue';
 import type { Case } from '@/service/pqc/benchmark-api';
 import { exportGroup } from '@/service/pqc/benchmark-api';
-import { usePqcExperimentStore, signatureKey } from '@/service/pqc/experiment-store';
-import MetricChart from './MetricChart.vue';
-import BenchmarkComparison from './BenchmarkComparison.vue';
+import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
 import TlsResultCharts from './TlsResultCharts.vue';
 import SampleDetails from './SampleDetails.vue';
 import StageAnalysis from './StageAnalysis.vue';
 import FixedCycleResults from './FixedCycleResults.vue';
 const props = withDefaults(defineProps<{ confirmationLabel?: string }>(), { confirmationLabel: '已确认消息' });
 const store = usePqcExperimentStore();
-const fixedCycle = computed(() => store.group?.config.method === 'tls-transfer-cycle-v1');
-const tlsOnly = computed(() =>
-  ['tls-curl-v1', 'tls-openhitls-v1', 'tls-transfer-cycle-v1'].includes(store.group?.config.method ?? '')
-);
-const tab = ref('overall');
+const fixedCycle = computed(() => store.group?.config.draft.sampling_policy === 'planned_cycles');
+const tab = ref(fixedCycle.value ? 'performance' : 'overall');
 const axis = ref('all');
 const fixed = ref<Record<string, string>>({});
 const filtersExpanded = ref(false);
@@ -24,7 +19,6 @@ const outcome = ref<string | null>(null);
 const exportError = ref<string | null>(null);
 const exporting = ref(false);
 const dimensions = computed(() => [
-  ...(store.group?.config.method === 'fullchain-curl-v1' ? [{ key: 'signature', label: '旧版消息签名' }] : []),
   { key: 'ke', label: 'KEM' },
   { key: 'auth', label: '签名算法' },
   { key: 'network', label: '网络' },
@@ -35,6 +29,17 @@ const axisOptions = computed(() => [
   ...dimensions.value.map(item => ({ label: `比较${item.label}`, value: item.key }))
 ]);
 const all = computed(() => store.group?.cases ?? []);
+const caseErrors = computed(() =>
+  all.value.flatMap(item => (item.error ? [{ id: item.case_id, label: label(item), ...item.error }] : []))
+);
+const executionStages: Record<string, string> = {
+  tls_binding: 'TLS 算法接入',
+  network: '网络准备',
+  certificate: '证书准备',
+  gateway: '网关启动',
+  handshake: 'TLS 握手',
+  transport: '传输'
+};
 function certificate(item: Case): Record<string, unknown> {
   return (item.tls_profile.certificate as Record<string, unknown>) ?? {};
 }
@@ -42,17 +47,13 @@ function probe(item: Case): Record<string, unknown> {
   return (item.tls_profile.probe as Record<string, unknown>) ?? {};
 }
 function dimension(item: Case, key: string): string {
-  return key === 'signature'
-    ? item.signature
-      ? signatureKey(item.signature)
-      : ''
-    : key === 'ke'
-      ? item.key_establishment_id
-      : key === 'auth'
-        ? item.tls_authentication_id
-        : key === 'network'
-          ? item.network_profile_id
-          : item.topology;
+  return key === 'ke'
+    ? item.key_establishment_id
+    : key === 'auth'
+      ? item.tls_authentication_id
+      : key === 'network'
+        ? item.network_profile_id
+        : item.topology;
 }
 function choices(key: string): { label: string; value: string }[] {
   return [...new Set(all.value.map(item => dimension(item, key)))].map(value => ({ label: value, value }));
@@ -76,7 +77,8 @@ const visible = computed(() =>
       ) &&
       (outcome.value === null ||
         (outcome.value === 'success' && item.summary.success > 0) ||
-        (outcome.value === 'failure' && item.summary.failed + item.summary.timeout > 0) ||
+        (outcome.value === 'failure' &&
+          (item.error || item.summary.failed + item.summary.timeout + (item.summary.partial ?? 0) > 0)) ||
         (outcome.value === 'unfinished' && item.summary.not_run + item.summary.cancelled > 0))
   )
 );
@@ -84,13 +86,10 @@ function resetFilters(): void {
   filters.value = {};
   outcome.value = null;
 }
-watch(
-  () => store.group?.group_id,
-  () => {
-    resetFilters();
-    if (fixedCycle.value && tab.value === 'stages') tab.value = 'overall';
-  }
-);
+watch(() => store.group?.group_id, resetFilters);
+watch(fixedCycle, planned => {
+  if (planned && (tab.value === 'overall' || tab.value === 'stages')) tab.value = 'performance';
+});
 const baselineOptions = computed(() => visible.value.map(item => ({ label: label(item), value: item.case_id })));
 function label(item: Case): string {
   return `${item.signature_label ?? item.tls_authentication_id} · ${item.kem_label ?? item.key_establishment_id} · ${item.network_profile_id}`;
@@ -105,11 +104,6 @@ watch(
     if (store.group) void store.openGroup(store.group.group_id, store.samplePage?.page ?? 1);
   }
 );
-function metric(item: Case, name: string, percentile: 'p50' | 'p95' = 'p50'): string {
-  const value = item.summary.metrics[name]?.[percentile];
-  return typeof value === 'number' ? value.toFixed(3) : (value ?? '—');
-}
-const rate = (value: number | null): string => (value === null ? '—' : `${(value * 100).toFixed(1)}%`);
 async function exportData(kind: 'csv' | 'json'): Promise<void> {
   if (!store.group || exporting.value) return;
   exporting.value = true;
@@ -140,7 +134,6 @@ async function selectComparison(value: string): Promise<void> {
 
 <template>
   <section v-if="store.group" class="lab-panel">
-    <NAlert v-if="!tlsOnly" type="info" class="mb-4">旧版实验包含业务消息签名，计时口径与当前 TLS 实验不同。</NAlert>
     <div class="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <button
         type="button"
@@ -206,62 +199,24 @@ async function selectComparison(value: string): Promise<void> {
     </div>
     <NAlert v-if="exportError" type="error" class="mb-3">{{ exportError }}</NAlert>
     <NTabs v-model:value="tab" type="line" animated>
-      <NTabPane name="overall" tab="图表比较" display-directive="show:lazy">
-        <FixedCycleResults v-if="fixedCycle" :rows="visible" />
-        <TlsResultCharts
-          v-else-if="tlsOnly"
-          :group-id="store.group.group_id"
-          :rows="visible"
-          @details="selectComparison"
-        />
-        <BenchmarkComparison v-else :rows="visible" @select="selectComparison" />
-        <MetricChart
-          v-if="!tlsOnly && axis === 'auth'"
-          :rows="visible"
-          metric="tls_phase_observed_ms"
-          title="TLS身份认证阶段 P50 / P95"
-        />
-        <details v-if="!fixedCycle" class="mt-4">
-          <summary class="cursor-pointer lab-muted mb-3">组合指标表 · 在线耗时、吞吐与成功率</summary>
-          <div class="overflow-x-auto">
-            <NTable size="small">
-              <thead>
-                <tr>
-                  <th>组合配置</th>
-                  <th>在线P50 / P95 (ms)</th>
-                  <th>确认吞吐 (条/s)</th>
-                  <th>尝试成功率</th>
-                  <th>成功/失败/超时/取消/未执行</th>
-                  <th>有效成功样本</th>
-                  <th>相对耗时，越小越快</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="item in visible" :key="item.case_id">
-                  <td>{{ label(item) }}</td>
-                  <td>{{ metric(item, 'online_elapsed_ms') }} / {{ metric(item, 'online_elapsed_ms', 'p95') }}</td>
-                  <td>{{ item.summary.confirmed_throughput?.toFixed(2) ?? '—' }}</td>
-                  <td>{{ rate(item.summary.success_rate) }} ({{ item.summary.success_rate_denominator }}轮)</td>
-                  <td>
-                    {{ item.summary.success }}/{{ item.summary.failed }}/{{ item.summary.timeout }}/{{
-                      item.summary.cancelled
-                    }}/{{ item.summary.not_run }}
-                  </td>
-                  <td>
-                    {{ item.summary.metrics.online_elapsed_ms?.count
-                    }}{{ item.summary.metrics.online_elapsed_ms?.small_sample ? ' · 小样本' : '' }}
-                  </td>
-                  <td>{{ item.relative_elapsed?.toFixed(3) ?? '—' }}</td>
-                </tr>
-              </tbody>
-            </NTable>
-          </div>
-        </details>
+      <NTabPane v-if="!fixedCycle" name="overall" tab="图表比较" display-directive="show:lazy">
+        <TlsResultCharts :group-id="store.group.group_id" :rows="visible" @details="selectComparison" />
+      </NTabPane>
+      <NTabPane name="performance" tab="耗时与吞吐" display-directive="show:lazy">
+        <FixedCycleResults :rows="visible" :planned-cycles="fixedCycle" />
       </NTabPane>
       <NTabPane v-if="!fixedCycle" name="stages" tab="阶段分析" display-directive="show:lazy">
-        <StageAnalysis :key="store.group.group_id" :rows="visible" :tls="tlsOnly" />
+        <StageAnalysis :key="store.group.group_id" :rows="visible" :tls="true" />
       </NTabPane>
       <NTabPane name="details" tab="详细数据" display-directive="show:lazy">
+        <details v-if="caseErrors.length" class="mb-4" open>
+          <summary>{{ caseErrors.length }} 个组合出现运行错误</summary>
+          <ul class="mt-2 space-y-2">
+            <li v-for="item in caseErrors" :key="item.id">
+              {{ item.label }} · {{ executionStages[item.stage] ?? item.stage }} · {{ item.message }}
+            </li>
+          </ul>
+        </details>
         <NAlert v-if="store.group.config.environment?.tls_preparation_failures?.length" type="warning" class="mb-4">
           <p>TLS 准备期间的失败尝试（不计入性能统计）：</p>
           <p v-for="(attempt, index) in store.group.config.environment.tls_preparation_failures" :key="index">

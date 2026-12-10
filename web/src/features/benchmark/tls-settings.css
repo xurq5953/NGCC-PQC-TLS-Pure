@@ -515,8 +515,11 @@
     letter-spacing: 0.02em;
     color: var(--subtle);
   }
-  .protocol-panel {
+  .protocol-panel,
+  .method-panel {
     padding: 18px 20px;
+  }
+  .protocol-panel {
     container: protocol/inline-size;
   }
   .protocol-body {
@@ -569,11 +572,11 @@
   }
   .protocol-fields {
     display: grid;
-    grid-template-columns: 0.95fr 1.15fr 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
   .protocol-fields.pure {
-    grid-template-columns: 1fr 1.3fr;
+    grid-template-columns: 1fr;
   }
   .field label,
   .field-label {
@@ -583,19 +586,21 @@
     margin-bottom: 7px;
   }
   .field select,
+  .field input[type='number'],
+  .field .method-dataset,
   .field-readonly {
     width: 100%;
     min-height: 35px;
     border: 1px solid var(--border);
     border-radius: 6px;
     background: #fff;
+    color: var(--text);
     padding: 7px 8px;
     font-size: 12px;
     min-width: 0;
   }
   .field select {
     padding-right: 21px;
-    color: var(--text);
   }
   .field-readonly {
     background: #f7f9fc;
@@ -631,6 +636,39 @@
   .protocol-foot strong {
     font-weight: 500;
     color: #526c96;
+  }
+  .method-editor {
+    display: grid;
+    gap: 12px;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .method-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    gap: 10px 12px;
+  }
+  .method-dataset {
+    justify-content: space-between;
+    text-align: left;
+    font-weight: 400;
+  }
+  .method-dataset span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .method-dataset .icon {
+    color: var(--muted);
+  }
+  .method-details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    font-size: 12px;
+    color: var(--muted);
   }
   .algorithm-grid {
     display: grid;
@@ -1886,26 +1924,23 @@
     .context-icon {
       display: none !important;
     }
-    .protocol-panel {
+    .protocol-panel,
+    .method-panel {
       padding: 16px;
     }
     .protocol-fields {
       grid-template-columns: 1fr 1fr;
     }
-    .protocol-fields .field:first-child {
-      grid-column: 1/-1;
-    }
     .protocol-fields.pure {
-      grid-template-columns: 1fr 1fr;
-    }
-    .protocol-fields.pure .field:first-child {
-      grid-column: auto;
+      grid-template-columns: 1fr;
     }
     .field label,
     .field-label {
       font-size: 12px;
     }
     .field select,
+    .field input[type='number'],
+    .field .method-dataset,
     .field-readonly {
       font-size: 12px;
       min-height: 37px;

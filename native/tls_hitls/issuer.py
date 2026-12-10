@@ -26,4 +26,5 @@ def for_signature(row: dict) -> tuple[CertificateIssuer, str]:
     if row["family"] in {"ML-DSA", "SLH-DSA"}:
         name = row["family"] + "-" + row["parameter_set"].upper()
         return CertificateIssuer(ROOT / ".runtime/crypto/install", "openssl.cnf"), name
-    return CertificateIssuer(ROOT / ".runtime/tls-reference/install", "oqs-provider.cnf"), row["tls_name"]
+    key_type = row["openssl_name"] if row.get("curve") else row["tls_name"]
+    return CertificateIssuer(ROOT / ".runtime/tls-reference/install", "oqs-provider.cnf"), key_type

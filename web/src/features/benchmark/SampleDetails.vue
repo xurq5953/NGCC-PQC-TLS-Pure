@@ -10,7 +10,7 @@ const statusLabels: Record<string, string> = {
   timeout: '超时',
   cancelled: '已取消'
 };
-const fixedCycle = computed(() => props.items.some(item => item.method === 'tls-transfer-cycle-v1'));
+const fixedCycle = computed(() => props.items.some(item => item.sampling_policy === 'planned_cycles'));
 const statuses = computed(() =>
   [...new Set(props.items.map(item => String(item.status)))].map(value => ({
     value,

@@ -70,8 +70,35 @@ def distribution(values: list[Any], *, unit: str = "ms", scope: str = "available
 
 
 def summarize(config: dict, samples: list[dict]) -> dict[str, Any]:
-    if config.get("draft", {}).get("spec_version") == "bench-5":
+    policy = config.get("draft", {}).get("sampling_policy")
+    if policy == "planned_cycles":
         return summarize_fixed(config, samples)
+    result = _summarize_repeats(config, samples)
+    if policy == "successful_repeats":
+        from .workloads import PROTOCOL_WORKLOAD
+
+        planned = config["planned_repeats"]
+        observed = sum(row["status"] != "cancelled" for row in samples)
+        complete = sum(row.get("completed_requests") or 0 for row in samples)
+        planned_items = PROTOCOL_WORKLOAD.item_count * planned
+        successful = [row for row in samples if row["status"] == "success"]
+        result.update(
+            workload_profile=PROTOCOL_WORKLOAD.snapshot(),
+            sampling_policy=policy,
+            planned_count=planned_items,
+            planned_requests=planned,
+            completed_requests=complete,
+            attempt_success_rate=result["success"] / observed if observed else None,
+            confirmation_rate=result["confirmed_count"] / planned_items if planned_items else None,
+            raw_payload_bytes=sum(row.get("raw_payload_bytes", 0) for row in successful),
+        )
+        for field in ("http_request_body_bytes", "http_response_body_bytes"):
+            measured = [row[field] for row in successful if row.get(field) is not None]
+            result[field] = sum(measured) if measured else None
+    return result
+
+
+def _summarize_repeats(config: dict, samples: list[dict]) -> dict[str, Any]:
     counts = {state: sum(sample["status"] == state for sample in samples) for state in ("success", "failed", "timeout", "cancelled")}
     executed = counts["success"] + counts["failed"] + counts["timeout"]
     success_only = config.get("method") in TLS_METHODS
@@ -124,7 +151,7 @@ def summarize(config: dict, samples: list[dict]) -> dict[str, Any]:
         "tls_crypto_cpu": {
             "source": "instrumented_tls_handshake",
             "clock": "CLOCK_THREAD_CPUTIME_ID",
-            "scope": "eal_operation_boundary" if config.get("method") == "tls-openhitls-v1" else "evp_operation_boundary",
+            "scope": "eal_operation_boundary" if config.get("draft", {}).get("tls_backend_id") == "openhitls" or config.get("method") == "tls-openhitls-v1" else "evp_operation_boundary",
             "kem_scope": "hybrid_combined"
             if config.get("draft", {}).get("tls_mode") == "hybrid" or any((sample.get("tls_crypto_cpu") or {}).get("kem_scope") == "hybrid_combined" for sample in samples)
             else "pure_pqc",
@@ -142,7 +169,7 @@ def summarize_fixed(config: dict, samples: list[dict]) -> dict:
     from .workloads import from_snapshot
 
     profile = from_snapshot(config["workload_profile"])
-    base = summarize({**config, "draft": {**config["draft"], "spec_version": "bench-3"}}, samples)
+    base = _summarize_repeats(config, samples)
     planned = config["planned_repeats"]
     confirmed = sum(row.get("confirmed_count", 0) for row in samples)
     unknown_requests = any(row.get("request_counts_reason") for row in samples)
@@ -151,6 +178,7 @@ def summarize_fixed(config: dict, samples: list[dict]) -> dict:
     elapsed = sum(durations) if len(durations) == len(samples) else None
     base.update(
         workload_profile=profile.snapshot(),
+        sampling_policy="planned_cycles",
         statistics_scope="complete_transfer_cycle_observations",
         not_run=max(0, planned - len(samples)),
         partial=sum(row["status"] == "partial" for row in samples),
@@ -167,6 +195,7 @@ def summarize_fixed(config: dict, samples: list[dict]) -> dict:
         not_started_requests=None if unknown_requests else sum(row.get("not_started_requests") or 0 for row in samples) + max(0, planned - len(samples)) * profile.request_count,
         request_counts_reason="INTERRUPTED_CLIENT_STATE_UNKNOWN" if unknown_requests else None,
         success_rate=confirmed / (profile.item_count * planned) if planned else None,
+        confirmation_rate=confirmed / (profile.item_count * planned) if planned else None,
         success_rate_denominator=profile.item_count * planned,
         cycle_success_rate=base["success"] / planned if planned else None,
         confirmed_throughput=confirmed * 1000 / elapsed if elapsed else None,
@@ -177,14 +206,14 @@ def summarize_fixed(config: dict, samples: list[dict]) -> dict:
         http_request_body_bytes=sum(row.get("http_request_body_bytes", 0) for row in samples) if not unknown_requests else None,
         http_response_body_bytes=sum(row.get("http_response_body_bytes", 0) for row in samples) if not unknown_requests else None,
         stage_breakdown={"p50": None, "p95": None},
-        phase_data_reason="TRANSFER_CYCLE_HAS_NO_COMPARABLE_LEGACY_CURL_PHASES",
+        phase_data_reason="TRANSFER_CYCLE_PHASES_NOT_MEASURED",
     )
     successful_durations = [row["online_elapsed_ms"] for row in samples if row["status"] == "success" and valid_ms(row.get("online_elapsed_ms"))]
     base["single_cycle_elapsed_ms"] = successful_durations[0] if len(successful_durations) == 1 else samples[0].get("online_elapsed_ms") if len(samples) == 1 else None
     if base["metrics"]["online_elapsed_ms"]["count"] < 2:
         base["metrics"]["online_elapsed_ms"].update(p50=None, p95=None, reason="MULTIPLE_COMPLETE_CYCLES_REQUIRED")
     for field in (*METRICS, "dns_observed_ms"):
-        base["metrics"][field] = {**distribution([]), "reason": "TRANSFER_CYCLE_HAS_NO_COMPARABLE_LEGACY_CURL_PHASES"}
+        base["metrics"][field] = {**distribution([]), "reason": "TRANSFER_CYCLE_PHASES_NOT_MEASURED"}
     for field in CPU_FIELDS:
         if not base["metrics"][field]["count"]:
             base["metrics"][field]["reason"] = "FIXED_CLIENT_NOT_INSTRUMENTED"
@@ -195,8 +224,8 @@ def summarize_fixed(config: dict, samples: list[dict]) -> dict:
 def relative_p50(case: dict, baseline: dict | None) -> tuple[float | None, str | None]:
     if baseline is None:
         return None, "BASELINE_NOT_SELECTED"
-    dimensions = ("dataset_digest", "method", "topology")
-    if case.get("method") == "tls-transfer-cycle-v1":
+    dimensions = ("dataset_digest", "method", "topology", "sampling_policy")
+    if case.get("sampling_policy") == "planned_cycles":
         dimensions += ("workload_profile_id", "execution_version", "network_profile_id", "repetitions")
     if any(case.get(key) != baseline.get(key) for key in dimensions):
         return None, "INCOMPARABLE_METHOD_DATA_OR_TOPOLOGY"

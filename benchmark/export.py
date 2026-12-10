@@ -30,6 +30,7 @@ COLUMNS = (
     "network_profile_id",
     "topology",
     "method",
+    "sampling_policy",
     "status",
     "error_code",
     "verified_count",
@@ -75,6 +76,26 @@ COLUMNS = (
     "sent_chain_certificates",
     "probe_certificate_verify_scheme",
     "signature_lengths_bytes",
+    "workload_profile_id",
+    "planned_count",
+    "planned_requests",
+    "sent_requests",
+    "completed_requests",
+    "failed_requests",
+    "timeout_requests",
+    "skipped_requests",
+    "not_started_requests",
+    "initial_connections",
+    "reconnections",
+    "raw_payload_bytes",
+    "item_bytes",
+    "items_per_request",
+    "request_count",
+    "connection_policy",
+    "pool_size",
+    "dataset_seed",
+    "actual_request_rate",
+    "effective_request_rate",
 )
 
 
@@ -84,58 +105,6 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
         return {"filename": filename + ".json", "content_type": "application/json", "content": canonical({"config": config, "summary": summarize(config, samples), "samples": samples}).decode("utf-8")}
     if representation != "csv":
         raise ContractError("UNKNOWN_FIELD", "Unsupported read-only export representation")
-    if config.get("draft", {}).get("spec_version") == "bench-5":
-        target = io.StringIO(newline="")
-        columns = (
-            "group_id",
-            "case_id",
-            "repeat_index",
-            "dataset_digest",
-            "workload_profile_id",
-            "key_establishment_id",
-            "tls_authentication_id",
-            "tls_profile_id",
-            "network_profile_id",
-            "status",
-            "planned_count",
-            "confirmed_count",
-            "unknown_count",
-            "planned_requests",
-            "sent_requests",
-            "completed_requests",
-            "failed_requests",
-            "timeout_requests",
-            "skipped_requests",
-            "not_started_requests",
-            "initial_connections",
-            "reconnections",
-            "raw_payload_bytes",
-            "http_request_body_bytes",
-            "http_response_body_bytes",
-            "item_bytes",
-            "items_per_request",
-            "request_count",
-            "connection_policy",
-            "pool_size",
-            "dataset_seed",
-            "online_elapsed_ms",
-            "actual_request_rate",
-            "effective_request_rate",
-            "error_code",
-            *CPU_FIELDS,
-        )
-        writer = csv.DictWriter(target, fieldnames=columns, extrasaction="ignore", lineterminator="\r\n")
-        writer.writeheader()
-        for sample in samples:
-            row = {
-                **config["workload_profile"],
-                **sample,
-                "dataset_seed": config["dataset"].get("seed"),
-                "error_code": (sample.get("error") or {}).get("error_code"),
-            }
-            row.update({field: verified_value(sample, field) for field in CPU_FIELDS})
-            writer.writerow(row)
-        return {"filename": filename + ".csv", "content_type": "text/csv;charset=utf-8", "content": target.getvalue()}
     target = io.StringIO(newline="")
     legacy_fields = {
         "algorithm_id",
@@ -154,7 +123,8 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
         columns.extend(["tls_cpu_source", "tls_cpu_clock", "tls_cpu_scope", "tls_cpu_kem_scope", "tls_cpu_trace_status", "tls_cpu_handshake_trace_id"])
         for field in CPU_FIELDS:
             columns.extend([field, field + "_reason"])
-    client_columns = {"curl_num_connects": "http_num_connects", "curl_exit_code": "http_exit_code"} if config.get("method") == "tls-openhitls-v1" else {}
+    openhitls = config.get("draft", {}).get("tls_backend_id") == "openhitls" or config.get("method") == "tls-openhitls-v1"
+    client_columns = {"curl_num_connects": "http_num_connects", "curl_exit_code": "http_exit_code"} if openhitls else {}
     columns = [client_columns.get(name, name) for name in columns]
     writer = csv.DictWriter(target, fieldnames=columns, extrasaction="ignore", lineterminator="\r\n")
     writer.writeheader()
@@ -165,7 +135,13 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
         case = next((case for case in config.get("cases", []) if case["case_id"] == sample["case_id"]), {})
         profile = case.get("tls_profile", {})
         certificate = profile.get("certificate", {})
-        row = {**sample, **sample.get("signature", {}), "error_code": (sample.get("error") or {}).get("error_code")}
+        row = {
+            **(config.get("workload_profile") or sample.get("workload_profile") or {}),
+            **sample,
+            **sample.get("signature", {}),
+            "dataset_seed": config.get("dataset", {}).get("seed"),
+            "error_code": (sample.get("error") or {}).get("error_code"),
+        }
         cpu = sample.get("tls_crypto_cpu") or {}
         for field in ("source", "clock", "scope", "kem_scope", "trace_status", "handshake_trace_id"):
             row["tls_cpu_" + field] = cpu.get(field)
@@ -180,8 +156,8 @@ def export(config: dict, samples: list[dict], representation: str) -> dict:
         for name in ("time_namelookup", "time_connect", "time_appconnect", "time_starttransfer", "time_total"):
             row[name + "_s"] = raw.get(name)
         row.update(
-            http_request_body_bytes=raw.get("size_upload"),
-            http_response_body_bytes=raw.get("size_download"),
+            http_request_body_bytes=sample.get("http_request_body_bytes", raw.get("size_upload")),
+            http_response_body_bytes=sample.get("http_response_body_bytes", raw.get("size_download")),
             curl_num_connects=raw.get("num_connects"),
             curl_exit_code=curl.get("exit_code"),
             actual_tls_group=tls.get("actual_group"),

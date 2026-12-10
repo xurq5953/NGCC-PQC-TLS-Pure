@@ -42,20 +42,24 @@ def backend() -> dict:
     }
 
 
-def runtime_facts() -> dict:
+def runtime_facts(*, require_validation: bool = True) -> dict:
     runtime = prefix().parent
-    proof = validation()
-    if not proof:
+    proof = validation() if require_validation else None
+    if require_validation and not proof:
         raise ValueError("openHiTLS 握手或应用报告与当前构建不匹配")
     artifacts = {}
+    reports = {}
     for name in BUILD_REPORTS:
-        report = json.loads((runtime / name).read_bytes())
+        content = (runtime / name).read_bytes()
+        report = json.loads(content)
         if report["backend_id"] != BACKEND_ID or not report["artifacts"]:
             raise ValueError("openHiTLS 构建报告缺少运行时产物")
         artifacts.update(report["artifacts"])
+        reports[name] = hashlib.sha256(content).hexdigest()
     for relative, expected in artifacts.items():
         path = ROOT / relative
         if not path.resolve().is_relative_to(ROOT) or not path.is_file() or not artifact_matches(path, expected):
             raise ValueError("openHiTLS 运行时文件已变更")
-    reports = {**proof["reports"], "validation-report.json": hashlib.sha256((runtime / "validation-report.json").read_bytes()).hexdigest()}
+    if proof:
+        reports = {**proof["reports"], "validation-report.json": hashlib.sha256((runtime / "validation-report.json").read_bytes()).hexdigest()}
     return {"backend_id": BACKEND_ID, "reports": reports, "artifacts": artifacts}

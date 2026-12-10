@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import base64
 import copy
 import hashlib
 import os
@@ -10,25 +9,29 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from uuid import UUID, uuid4
 
 from benchmark import dataset, encoding
-from benchmark.native import compute_ns
-from benchmark.receiver import validate_ack, verify_packet
+from benchmark.cycle_protocol import confirm, make_packet, validate_ack
+from benchmark.engine import execute_group
 from benchmark.store import Store
 from benchmark.types import parse_draft
+from benchmark.workloads import PROTOCOL_WORKLOAD
 from tools.contracts.errors import ContractError
-
-SIGNATURE = {"algorithm_id": "ml-dsa", "parameter_set_id": "65", "implementation_id": "liboqs-auto"}
 
 
 def draft() -> dict:
     return {
-        "spec_version": "bench-1",
+        "spec_version": "tls-benchmark-v1",
+        "sampling_policy": "successful_repeats",
         "dataset": {"source": "auto", "dataset_id": None},
-        "message_signatures": [dict(SIGNATURE)],
-        "key_establishment_ids": ["ke-x25519-mlkem768"],
-        "tls_authentication_ids": ["auth-ecdsa-p256"],
+        "tls_mode": "hybrid",
+        "tls_backend_id": "oqs-reference",
+        "security_level": 0,
+        "classical_group": "x25519",
+        "key_establishment_ids": ["ke-nist-mlkem768"],
+        "tls_authentication_ids": ["auth-classic-ecdsa-p256"],
         "network_profile_ids": ["local"],
         "repetitions": 5,
     }
@@ -42,14 +45,15 @@ class CoreTests(unittest.TestCase):
             store = Store(data_root)
             selection = parse_draft(draft())
             request_id = str(uuid4())
-            accepted = store.submit("owner1", request_id, selection, [{"signature": SIGNATURE}], {})
+            cases = [{"tls_profile_id": "fixture"}]
+            accepted = store.submit("owner1", request_id, selection, cases, {})
             self.assertEqual(store.submit("owner1", request_id, selection, [], {}), accepted)
             self.assertEqual(store.list_datasets("owner1")["total"], 1)
             store.path("active.json").unlink()
             self.assertEqual(store.previous_submission("owner1", request_id, selection), accepted)
             self.assertTrue(store.path("active.json").exists())
             with self.assertRaises(ContractError) as busy:
-                store.submit("owner2", str(uuid4()), selection, [{"signature": SIGNATURE}], {})
+                store.submit("owner2", str(uuid4()), selection, cases, {})
             self.assertEqual(busy.exception.code, "EXPERIMENT_BUSY")
             with self.assertRaises(ContractError) as conflict:
                 store.previous_submission("owner1", request_id, parse_draft({**draft(), "repetitions": 1}))
@@ -58,7 +62,11 @@ class CoreTests(unittest.TestCase):
 
     def test_strict_draft_and_repetition_limits(self) -> None:
         self.assertEqual(parse_draft(draft()).repetitions, 5)
-        for key in ("warmup", "fault", "test_mode", "custom_network", "count", "message_size", "arbitrary_url"):
+        for version in ("bench-1", "bench-2", "bench-3", "bench-4", "bench-5"):
+            with self.subTest(version=version), self.assertRaises(ContractError) as failure:
+                parse_draft({**draft(), "spec_version": version})
+            self.assertEqual(failure.exception.field, "spec_version")
+        for key in ("warmup", "fault", "test_mode", "custom_network", "count", "message_size", "arbitrary_url", "message_signatures"):
             with self.subTest(key=key), self.assertRaises(ContractError):
                 parse_draft({**draft(), key: 0})
         for count in (True, 0, 101, 1.5):
@@ -66,6 +74,26 @@ class CoreTests(unittest.TestCase):
                 parse_draft({**draft(), "repetitions": count})
         with self.assertRaises(ContractError):
             parse_draft({**draft(), "dataset": {"source": "auto", "dataset_id": str(uuid4())}})
+
+    def test_queued_legacy_groups_cannot_run(self) -> None:
+        for version in ("bench-1", "bench-2", "bench-3", "bench-4", "bench-5"):
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as temporary:
+                store = Store(Path(temporary))
+                selection = parse_draft(draft())
+                accepted = store.submit("owner1", str(uuid4()), selection, [{"tls_profile_id": "fixture"}], {})
+                group_id = accepted["group_id"]
+                root = store.group_path(group_id)
+                config = store.group_config("owner1", group_id)
+                config["draft"]["spec_version"] = version
+                store.write_json(root / "config.json", config)
+                with patch("benchmark.transport.send_packet") as send:
+                    summary = execute_group(group_id, lambda: False, store=store)
+                send.assert_not_called()
+                self.assertEqual(summary["started_repeats"], 0)
+                status = store.read_json(root / "status.json")
+                self.assertEqual(status["status"], "failed")
+                self.assertEqual(status["error"]["error_code"], "SCHEMA_INVALID")
+                self.assertEqual(store.group_config("owner1", group_id), config)
 
     def test_data_is_fixed_and_digest_depends_only_on_raw_bytes(self) -> None:
         seed, items = dataset.generate(7)
@@ -84,7 +112,7 @@ class CoreTests(unittest.TestCase):
         group_id, case_id = str(uuid4()), str(uuid4())
         raw = b"hello"
         payload = encoding.encode(group_id, case_id, 2, 9, "ab" * 32, "cd" * 32, raw)
-        expected = b"NGCC-BENCH-1\0" + UUID(group_id).bytes + UUID(case_id).bytes + struct.pack(">II", 2, 9) + bytes.fromhex("ab" * 32) + bytes.fromhex("cd" * 32) + struct.pack(">I", 5) + raw
+        expected = encoding.PREFIX + UUID(group_id).bytes + UUID(case_id).bytes + struct.pack(">II", 2, 9) + bytes.fromhex("ab" * 32) + bytes.fromhex("cd" * 32) + struct.pack(">I", 5) + raw
         self.assertEqual(payload, expected)
         self.assertEqual(encoding.decode(payload)["raw_payload"], raw)
         with self.assertRaises(ContractError):
@@ -92,68 +120,36 @@ class CoreTests(unittest.TestCase):
         self.assertNotEqual(payload, encoding.encode(group_id, case_id, 3, 9, "ab" * 32, "cd" * 32, raw))
 
     def packet(self) -> tuple[dict, dict]:
-        group_id, case_id, request_id = str(uuid4()), str(uuid4()), str(uuid4())
+        group_id, case_id, cycle_id = str(uuid4()), str(uuid4()), str(uuid4())
         items = dataset.generate(9)[1]
         context = {
             "group_id": group_id,
             "case_id": case_id,
-            "request_id": request_id,
+            "cycle_id": cycle_id,
             "repeat_index": 1,
             "repetitions": 5,
             "dataset_digest": dataset.content_digest(items),
             "config_digest": "ca" * 32,
             "payload_digests": [hashlib.sha256(raw).hexdigest() for raw in items],
-            "tls_profile_id": "bench-ecdsa-x25519",
+            "tls_profile_id": "fixture",
+            "workload_profile": PROTOCOL_WORKLOAD.snapshot(),
         }
-        rows = [
-            {
-                "item_index": index,
-                "payload_b64": base64.b64encode(encoding.encode(group_id, case_id, 1, index, context["dataset_digest"], context["config_digest"], raw)).decode(),
-                "signature_b64": "YWJj",
-            }
-            for index, raw in enumerate(items, 1)
-        ]
-        return {key: context[key] for key in ("group_id", "case_id", "request_id", "repeat_index")} | {"records": rows}, context
+        return make_packet(context, items, 1), context
 
-    def test_complete_confirmation_and_bad_signature(self) -> None:
+    def test_confirmation_binds_all_items_to_the_registered_request(self) -> None:
         packet, context = self.packet()
-        response = verify_packet(packet, context, context["tls_profile_id"], lambda messages, signatures: ([True] * 100, "1200", None))
-        self.assertTrue(validate_ack(packet, response)["success"])
-        bad = verify_packet(packet, context, context["tls_profile_id"], lambda messages, signatures: ([False, *([True] * 99)], "1300", None))
-        summary = validate_ack(packet, bad)
-        self.assertFalse(summary["success"])
-        self.assertEqual(summary["confirmed_count"], 99)
-
-    def test_missing_duplicate_and_changed_identity_never_confirm(self) -> None:
-        packet, context = self.packet()
-        response = verify_packet(packet, context, context["tls_profile_id"], lambda messages, signatures: ([True] * 100, "1200", None))
-        for alteration in ("missing", "duplicate", "identity", "payload", "boolean"):
+        profile = context["tls_profile_id"]
+        response = confirm(packet, context, profile)
+        self.assertEqual(validate_ack(packet, response)["confirmed_count"], 100)
+        for field, value in (("confirmed", False), ("payload_digest", "ff" * 32), ("item_index", 2)):
             changed = copy.deepcopy(response)
-            if alteration == "missing":
-                changed["items"].pop()
-            elif alteration == "duplicate":
-                changed["items"][0] = dict(changed["items"][1])
-            elif alteration == "identity":
-                changed["request_id"] = str(uuid4())
-            elif alteration == "boolean":
-                changed["items"][0]["confirmed"] = 1
-            else:
-                changed["items"][0]["payload_digest"] = "ff" * 32
-            with self.subTest(alteration=alteration), self.assertRaises(ContractError):
+            changed["items"][0][field] = value
+            with self.subTest(field=field), self.assertRaises(ContractError):
                 validate_ack(packet, changed)
-        changed = copy.deepcopy(packet)
-        changed["repeat_index"] = 2
         with self.assertRaises(ContractError):
-            verify_packet(changed, context, context["tls_profile_id"], lambda messages, signatures: ([True] * 100, "1200", None))
-        changed = copy.deepcopy(packet)
-        changed["records"][0] = dict(changed["records"][1])
+            confirm({**packet, "repeat_index": 2}, context, profile)
         with self.assertRaises(ContractError):
-            verify_packet(changed, context, context["tls_profile_id"], lambda messages, signatures: ([True] * 100, "1200", None))
-
-    def test_compute_timing_uses_integer_text_without_wall_clock_estimates(self) -> None:
-        value = (1 << 53) + 1
-        self.assertEqual(compute_ns({"items": [{"sign_compute_ns": value, "timing_reasons": {"sign_compute_ns": None}}]}, "sign_compute_ns"), (str(value), None))
-        self.assertEqual(compute_ns({"items": [{"sign_compute_ns": None, "timing_reasons": {"sign_compute_ns": "NOT_MEASURED"}}], "native_wall_ms": 1}, "sign_compute_ns"), (None, "NOT_MEASURED"))
+            confirm({**packet, "records": packet["records"][:-1] + packet["records"][:1]}, context, profile)
 
     def test_storage_owner_soft_delete_and_content_integrity(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

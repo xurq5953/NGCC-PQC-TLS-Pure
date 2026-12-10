@@ -91,7 +91,7 @@ def require_pqc_chain(tls_mode: str, leaf_is_pqc: bool, ca_is_pqc: bool) -> None
         raise ValueError("纯 PQC 模式需要 PQC 身份认证签名和 PQC CA 证书链")
 
 
-def runtime_facts(runtime: Path | None = None) -> dict:
+def runtime_facts(runtime: Path | None = None, *, require_validation: bool = True) -> dict:
     """Explicit post-start verification; never called from backend catalog."""
     runtime = runtime or prefix().parent
     reports = {}
@@ -109,6 +109,8 @@ def runtime_facts(runtime: Path | None = None) -> dict:
         path = ROOT / relative
         if not path.resolve().is_relative_to(ROOT) or not path.is_file() or not artifact_matches(path, expected):
             raise ValueError("Reference TLS 运行时文件已变更")
+    if not require_validation:
+        return {"backend_id": BACKEND_ID, "reports": reports, "artifacts": artifacts, "implementation": build_identity(runtime / "install")["implementation"]}
     validation_path = runtime / "validation-report.json"
     if not validation_path.is_file():
         raise ValueError("Reference TLS 握手及应用验证尚未完成")

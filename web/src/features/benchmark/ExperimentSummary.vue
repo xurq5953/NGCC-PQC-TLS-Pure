@@ -11,12 +11,6 @@ const summary = ref<HTMLElement | null>(null);
 const combinationTrigger = ref<HTMLElement | null>(null);
 const calls = computed(() => store.caseCount * store.repetitions);
 const disabled = computed(() => !!store.submitReason || store.starting || store.creating);
-const canSelectLocal = computed(
-  () =>
-    store.workload &&
-    store.selectedNetworkIds.some(id => id !== 'local') &&
-    store.networkChoices.some(item => item.id === 'local' && item.available)
-);
 const dimensionLabels: Record<string, string> = {
   signature: '定位签名',
   kem: '定位 KEM',
@@ -156,16 +150,7 @@ function showSummary(): void {
         </button>
       </li>
     </ul>
-    <div v-if="canSelectLocal || store.workloadBudget?.exceeded" class="summary-configuration">
-      <button
-        v-if="canSelectLocal"
-        class="btn btn-small"
-        type="button"
-        :disabled="store.starting || store.optionsLoading"
-        @click="store.selectedNetworkIds = ['local']"
-      >
-        仅使用本地基线
-      </button>
+    <div v-if="store.workloadBudget?.exceeded" class="summary-configuration">
       <button
         v-if="store.workloadBudget?.exceeded && store.workloadBudget.maxRepetitions > 0"
         class="btn btn-small"
@@ -183,7 +168,7 @@ function showSummary(): void {
       :disabled="store.starting"
       @click="store.removeInvalidSelections()"
     >
-      移除不兼容选择
+      移除失效目录项
     </button>
     <div v-if="store.settingsError" role="alert" class="dialog-callout error settings-error">
       <strong>创建实验失败</strong>

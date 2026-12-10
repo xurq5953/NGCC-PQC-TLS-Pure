@@ -70,7 +70,7 @@ function catalog(): api.Options {
       },
       { id: 'custom', label: 'Custom', available: true }
     ],
-    limits: { cases: 200, repeats: 1000, repetitions: 100 }
+    limits: { repeats: 1000, repetitions: 100 }
   };
 }
 async function ready() {
@@ -94,13 +94,12 @@ describe('TLS settings catalog and draft semantics', () => {
       label: 'Tongsuo TLS',
       available: true,
       modes: ['pure_pqc'],
-      key_establishments: choices(['k1', 'k2']),
-      tls_authentications: choices(['s1', 's2']),
+      key_establishments: [...data.key_establishments, ...choices(['k1', 'k2'])],
+      tls_authentications: [...data.signatures, ...choices(['s1', 's2'])],
       verified_pairs: [
         { key_establishment_id: 'k1', tls_authentication_id: 's1' },
         { key_establishment_id: 'k2', tls_authentication_id: 's2' }
-      ],
-      network_profile_ids: ['local']
+      ]
     });
     vi.mocked(api.options).mockResolvedValueOnce(data);
     const store = await ready();
@@ -108,12 +107,12 @@ describe('TLS settings catalog and draft semantics', () => {
     const wrapper = mount(SettingsPage);
     await wrapper.get('select[aria-labelledby="backend-label"]').setValue('tongsuo');
     expect(store.draft).toMatchObject({
-      tls_mode: 'pure_pqc',
+      tls_mode: 'hybrid',
       key_establishment_ids: ['ke-nist-mlkem768'],
       tls_authentication_ids: ['auth-nist-mldsa65'],
       network_profile_ids: ['custom']
     });
-    expect(store.submitReason).toContain('握手验证');
+    expect(store.submitReason).toBeNull();
     await wrapper.get('select[aria-label="切换配置方案"]').setValue('0');
     expect(store.draft).toMatchObject({
       tls_backend_id: 'tongsuo',
@@ -124,28 +123,28 @@ describe('TLS settings catalog and draft semantics', () => {
       network_profile_ids: ['local']
     });
     expect(store.submitReason).toBeNull();
-    expect(store.networkChoices.find(item => item.id === 'custom')?.available).toBe(false);
+    expect(store.networkChoices.find(item => item.id === 'custom')?.available).toBe(true);
     store.selectedAuthenticationIds = ['s2'];
-    expect(store.submitReason).toContain('握手验证');
+    expect(store.submitReason).toBeNull();
     store.selectedKeyEstablishmentIds = ['k2'];
     expect(store.submitReason).toBeNull();
     wrapper.unmount();
   });
-  it('keeps incompatible and missing selections counted and allows restoring their context', async () => {
+  it('keeps cross-mode choices and flags only missing directory items', async () => {
     const store = await ready();
     store.selectedAuthenticationIds.push('classic', 'gone');
     store.tlsMode = 'pure_pqc';
     await nextTick();
     expect(store.selectedAuthenticationIds).toEqual(['auth-nist-mldsa65', 'classic', 'gone']);
     expect(store.caseCount).toBe(3);
-    expect(store.invalidSelections.map(item => item.id)).toEqual(['classic', 'gone']);
+    expect(store.invalidSelections.map(item => item.id)).toEqual(['gone']);
     expect(store.draft.classical_group).toBeNull();
     store.tlsMode = 'hybrid';
     expect(store.invalidSelections.map(item => item.id)).toEqual(['gone']);
     store.removeInvalidSelections();
     expect(store.selectedAuthenticationIds).toEqual(['auth-nist-mldsa65', 'classic']);
   });
-  it('separates runtime notices from blocking security and exempts classic authentication from PQC level', async () => {
+  it('keeps availability diagnostics and old security settings from blocking combinations', async () => {
     const store = await ready();
     store.selectedAuthenticationIds = ['notice', 'classic'];
     expect(store.submitReason).toBeNull();
@@ -155,10 +154,40 @@ describe('TLS settings catalog and draft semantics', () => {
     expect(store.runtimeNotices).toHaveLength(1);
     store.selectedAuthenticationIds = ['auth-nist-mldsa65'];
     store.securityLevel = 5;
-    expect(store.invalidSelections[0].message).toContain('低于');
+    expect(store.submitReason).toBeNull();
     store.securityLevel = 0;
     store.classicalGroup = 'p384';
-    expect(store.invalidSelections[0].dimension).toBe('kem');
+    expect(store.submitReason).toBeNull();
+  });
+  it('keeps the selected network when changing the test method and accepts more than 200 cases', async () => {
+    const data = catalog();
+    data.workload_limits = { requests: 2_000_000, deadline_seconds: 120_000 };
+    data.signatures = Array.from({ length: 21 }, (_, index) => ({
+      id: `s${index}`,
+      label: `s${index}`,
+      available: false
+    }));
+    data.key_establishments = Array.from({ length: 10 }, (_, index) => ({
+      id: `k${index}`,
+      label: `k${index}`,
+      available: true
+    }));
+    vi.mocked(api.options).mockResolvedValueOnce(data);
+    const store = await ready();
+    store.selectedAuthenticationIds = data.signatures.map(item => item.id);
+    store.selectedKeyEstablishmentIds = data.key_establishments.map(item => item.id);
+    store.selectedNetworkIds = ['custom'];
+    store.repetitions = 1;
+    store.setTransfer({
+      item_bytes: 1,
+      request_count: 1,
+      items_per_request: 1,
+      connection_policy: 'fresh',
+      pool_size: 1
+    });
+    expect(store.caseCount).toBe(210);
+    expect(store.selectedNetworkIds).toEqual(['custom']);
+    expect(store.submitReason).toBeNull();
   });
   it('blocks refresh and failed refresh, retains catalog and draft, and recovers without resetting empty selections', async () => {
     const store = await ready();
@@ -261,12 +290,12 @@ describe('TLS settings controls', () => {
     expect(store.selectedAuthenticationIds).toEqual(['notice']);
     wrapper.unmount();
   });
-  it('keeps invalid checked inputs removable and missing IDs visible outside filters', async () => {
+  it('keeps checked cross-mode inputs removable and missing IDs visible outside filters', async () => {
     const store = await ready();
     store.selectedAuthenticationIds = ['classic', 'missing'];
     store.tlsMode = 'pure_pqc';
     const wrapper = mount(AlgorithmPicker);
-    const input = wrapper.get('[data-testid="pqc-signature-cards"] .parameter-row.invalid input');
+    const input = wrapper.get('[data-testid="pqc-signature-cards"] .parameter-row.selected input');
     expect(input.attributes('disabled')).toBeUndefined();
     await input.setValue(false);
     expect(store.selectedAuthenticationIds).toEqual(['missing']);

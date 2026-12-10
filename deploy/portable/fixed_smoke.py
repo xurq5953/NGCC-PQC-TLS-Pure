@@ -39,7 +39,8 @@ def run() -> dict:
         pair = next(row for row in registry(backend) if row["key_establishment_id"] == "ke-nist-mlkem768" and row["tls_authentication_id"] == "auth-nist-mldsa65" and row["tls_mode"] == mode)
         for identity, profile in workloads.items():
             draft = {
-                "spec_version": "bench-5",
+                "spec_version": "tls-benchmark-v1",
+                "sampling_policy": "planned_cycles",
                 "workload": profile.parameters(),
                 "dataset": {"source": "auto", "dataset_id": None},
                 "key_establishment_ids": [pair["key_establishment_id"]],

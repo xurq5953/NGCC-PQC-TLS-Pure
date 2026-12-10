@@ -18,6 +18,7 @@ from app.business.pqc.benchmark_api import receiver
 from benchmark import engine, menu, transport
 from benchmark.store import Store
 from benchmark.types import parse_draft
+from benchmark.workloads import Workload
 from profiles.tls import benchmark_gateway as gateway
 from profiles.tls import reference_materials
 from profiles.tls.backends import openhitls
@@ -68,18 +69,19 @@ class ManagedOpenHiTLSTest(unittest.TestCase):
             stack.callback(upstream.shutdown)
             configure = gateway.namespace_configuration
 
-            def fixture_configuration(group_id: str, *, namespaced: bool) -> bytes:
-                config = json.loads(configure(group_id, namespaced=namespaced))
+            def fixture_configuration(group_id: str, *, namespaced: bool, profile_id: str | None = None) -> bytes:
+                config = json.loads(configure(group_id, namespaced=namespaced, profile_id=profile_id))
                 config["upstream_port"] = upstream.server_port
                 return json.dumps(config).encode()
 
             stack.enter_context(patch.object(gateway, "namespace_configuration", fixture_configuration))
-            pair = next(entry for entry in openhitls.validation()["verified_pairs"] if entry["key_establishment_id"].startswith("ke-ngcc-"))
+            pair = {"key_establishment_id": "ke-nist-mlkem512", "tls_authentication_id": "auth-nist-mldsa44"}
             draft = parse_draft({
-                "spec_version": "bench-3",
+                "spec_version": "tls-benchmark-v1",
+                "sampling_policy": "successful_repeats",
                 "dataset": {"source": "auto", "dataset_id": None},
                 "key_establishment_ids": [pair["key_establishment_id"]],
-                "tls_authentication_ids": [pair["tls_authentication_id"]],
+                "tls_authentication_ids": [pair["tls_authentication_id"], "auth-classic-sm2"],
                 "network_profile_ids": ["local"],
                 "repetitions": 1,
                 "tls_backend_id": "openhitls",
@@ -93,8 +95,11 @@ class ManagedOpenHiTLSTest(unittest.TestCase):
                 summary = engine.execute_group(group_id, lambda: False, store=store, process_observer=owner.observe, managed_gateway=True)
                 owner.clear()
             self.assertEqual(summary["confirmed_count"], 100, store.read_json(store.group_path(group_id) / "status.json"))
+            self.assertEqual(store.read_json(store.group_path(group_id) / "status.json")["status"], "completed_with_failures")
+            cases = store.group_config("fixture", group_id)["cases"]
+            self.assertIn("SM2", next(case["error"]["message"] for case in cases if case["tls_authentication_id"] == "auth-classic-sm2"))
             sample = store.samples(group_id)[0]
-            self.assertEqual(sample["method"], "tls-openhitls-v1")
+            self.assertEqual(sample["method"], "tls-benchmark-v1")
             self.assertEqual(sample["curl"]["client"], "openhitls")
             self.assertTrue(sample["tls_evidence"]["client_hostname_verified"])
             self.assertEqual(sample["tls_crypto_cpu"]["trace_status"], "verified")
@@ -107,3 +112,22 @@ class ManagedOpenHiTLSTest(unittest.TestCase):
             self.assertEqual(set(point["operations_ms"]), {"keygen", "sign", "verify", "encaps", "decaps"})
             self.assertTrue(all(ms > 0 for ms in point["operations_ms"].values()))
             self.assertAlmostEqual(sum(point["operations_ms"].values()) + point["other_ms"], sample["curl"]["request_total_ms"])
+
+            transfer = parse_draft({
+                **draft.to_dict(),
+                "tls_authentication_ids": [pair["tls_authentication_id"]],
+                "sampling_policy": "planned_cycles",
+                "workload": Workload(32, 2, 1, "single_keepalive", 1).parameters(),
+            })
+            group_id = store.submit("fixture", str(uuid4()), transfer, menu.plan(transfer), {"validation": "pending"})["group_id"]
+            with lease.SingleWorkerLease() as owner:
+                owner.begin(group_id, kind="benchmark")
+                summary = engine.execute_group(group_id, lambda: False, store=store, process_observer=owner.observe, managed_gateway=True)
+                owner.clear()
+            self.assertEqual(summary["confirmed_count"], 2, store.read_json(store.group_path(group_id) / "status.json"))
+            self.assertEqual(summary["method"], "tls-benchmark-v1")
+            self.assertEqual(summary["cycle_success_rate"], 1)
+            [sample] = store.samples(group_id)
+            self.assertEqual(sample["initial_connections"], 1)
+            self.assertEqual(sample["completed_requests"], 2)
+            self.assertEqual(sample["connection_evidence"][0]["request_count"], 2)

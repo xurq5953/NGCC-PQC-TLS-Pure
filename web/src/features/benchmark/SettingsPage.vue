@@ -73,17 +73,12 @@ const verifiedPresets = computed(() =>
     };
   })
 );
-const presetChoices = computed(() =>
-  verifiedPresets.value
-    ? [
-        { id: 'default', label: '选择已验证组合', disabled: true },
-        ...verifiedPresets.value.map(({ id, label }) => ({ id, label, disabled: false }))
-      ]
-    : [
-        { id: 'default', label: '默认混合配置', disabled: false },
-        { id: 'compare', label: '纯 PQC · 8 组对比', disabled: false }
-      ]
-);
+const presetChoices = computed(() => [
+  { id: 'default', label: '自定义选择', disabled: true },
+  { id: 'hybrid', label: '默认混合配置', disabled: false },
+  { id: 'compare', label: '纯 PQC · 8 组对比', disabled: false },
+  ...(verifiedPresets.value ?? []).map(({ id, label }) => ({ id, label, disabled: false }))
+]);
 function selectBackend(event: Event): void {
   store.selectBackend((event.target as HTMLSelectElement).value);
   preset.value = 'default';
@@ -100,9 +95,8 @@ function locate(dimension: string): void {
   target?.focus({ preventScroll: true });
 }
 function applyPreset(): void {
-  if (verifiedPresets.value) {
-    const selected = verifiedPresets.value.find(item => item.id === preset.value);
-    if (!selected) return;
+  const selected = verifiedPresets.value?.find(item => item.id === preset.value);
+  if (selected) {
     store.tlsMode = 'pure_pqc';
     store.selectedKeyEstablishmentIds = [selected.pair.key_establishment_id];
     store.selectedAuthenticationIds = [selected.pair.tls_authentication_id];
@@ -175,30 +169,18 @@ function applyPreset(): void {
               <span class="section-extra reference-label">TLS 1.3</span>
             </div>
             <div class="protocol-body">
-              <div class="mode-options" role="radiogroup" aria-label="TLS 协议模式">
+              <div class="mode-options" role="radiogroup" aria-label="TLS 密钥建立模式">
                 <label class="mode-card" :class="{ selected: store.tlsMode === 'pure_pqc' }">
-                  <input
-                    v-model="store.tlsMode"
-                    type="radio"
-                    name="tls-mode"
-                    value="pure_pqc"
-                    :disabled="frozen || backend?.modes?.includes('pure_pqc') === false"
-                  />
+                  <input v-model="store.tlsMode" type="radio" name="tls-mode" value="pure_pqc" :disabled="frozen" />
                   <span>
-                    <span class="mode-name">纯 PQC TLS</span>
-                    <span class="mode-subtitle">PQC 密钥建立与认证</span>
+                    <span class="mode-name">纯 PQC 密钥建立</span>
+                    <span class="mode-subtitle">仅使用 PQC KEM</span>
                   </span>
                 </label>
                 <label class="mode-card" :class="{ selected: store.tlsMode === 'hybrid' }">
-                  <input
-                    v-model="store.tlsMode"
-                    type="radio"
-                    name="tls-mode"
-                    value="hybrid"
-                    :disabled="frozen || backend?.modes?.includes('hybrid') === false"
-                  />
+                  <input v-model="store.tlsMode" type="radio" name="tls-mode" value="hybrid" :disabled="frozen" />
                   <span>
-                    <span class="mode-name">混合 TLS</span>
+                    <span class="mode-name">混合密钥建立</span>
                     <span class="mode-subtitle">经典 + PQC 密钥建立</span>
                   </span>
                 </label>
@@ -207,13 +189,13 @@ function applyPreset(): void {
                 <div class="field">
                   <span id="backend-label" class="field-label">TLS 库</span>
                   <select
-                    v-if="backends.length > 1 || (!backend?.available && backends.some(item => item.available))"
+                    v-if="backends.length > 1"
                     :value="store.tlsBackendId"
                     aria-labelledby="backend-label"
                     :disabled="frozen"
                     @change="selectBackend"
                   >
-                    <option v-for="item in backends" :key="item.id" :value="item.id" :disabled="!item.available">
+                    <option v-for="item in backends" :key="item.id" :value="item.id">
                       {{ item.label }} {{ item.backend_version
                       }}{{ !item.available && item.reason ? ' · ' + item.reason : '' }}
                     </option>
@@ -225,15 +207,6 @@ function applyPreset(): void {
                     </span>
                     <TlsIcon name="lock" />
                   </div>
-                </div>
-                <div class="field">
-                  <label for="security-level">最低 NIST 安全类别</label>
-                  <select id="security-level" v-model.number="store.securityLevel" :disabled="frozen">
-                    <option :value="0">全部类别</option>
-                    <option v-for="level in [1, 2, 3, 4, 5]" :key="level" :value="level">
-                      类别 {{ level }} 及以上
-                    </option>
-                  </select>
                 </div>
                 <div v-if="store.tlsMode === 'hybrid'" class="field">
                   <label for="classical-group">经典密钥交换</label>
@@ -264,94 +237,128 @@ function applyPreset(): void {
             </div>
           </section>
           <AlgorithmPicker />
-          <section class="panel">
-            <div class="section-head"><h2 class="section-title">测试方法</h2></div>
-            <fieldset class="protocol-body field" :disabled="frozen">
-              <label for="workload-mode">负载配置</label>
-              <select id="workload-mode" :value="selectedWorkload" @change="selectWorkload">
-                <option value="protocol">协议与阶段计时</option>
-                <option v-for="row in workloadPresets" :key="row.preset_id" :value="row.preset_id">
-                  {{ workloadNames[row.preset_id] ?? row.preset_id }}
-                </option>
-                <option value="custom">自定义传输</option>
-              </select>
-              <div v-if="store.transfer" class="field">
-                <label for="transfer-policy">连接方式</label>
-                <select id="transfer-policy" :value="store.transfer.connection_policy" @change="setPolicy">
-                  <option value="fresh">每周期新建连接</option>
-                  <option value="single_keepalive">单条长连接</option>
-                  <option value="fixed_keepalive_pool">固定连接池</option>
-                </select>
-                <label for="transfer-size">每条消息字节数</label>
-                <input
-                  id="transfer-size"
-                  v-model.number="store.transfer.item_bytes"
-                  type="number"
-                  min="1"
-                  max="3072"
-                  @input="store.selectDataset(null)"
-                />
-                <label for="transfer-requests">每周期请求数</label>
-                <input
-                  id="transfer-requests"
-                  v-model.number="store.transfer.request_count"
-                  type="number"
-                  min="1"
-                  max="2000"
-                  :disabled="store.transfer.connection_policy === 'fresh'"
-                  @input="store.selectDataset(null)"
-                />
-                <label for="transfer-batch">每请求消息数</label>
-                <input
-                  id="transfer-batch"
-                  v-model.number="store.transfer.items_per_request"
-                  type="number"
-                  min="1"
-                  max="100"
-                  @input="store.selectDataset(null)"
-                />
-                <template v-if="store.transfer.connection_policy === 'fixed_keepalive_pool'">
-                  <label for="transfer-pool">连接池规模</label>
+          <section class="panel method-panel" aria-labelledby="method-title">
+            <div class="section-head">
+              <h2 id="method-title" class="section-title">
+                <TlsIcon name="list" />
+                测试方法
+              </h2>
+            </div>
+            <fieldset class="method-editor" :disabled="frozen" aria-labelledby="method-title">
+              <div class="method-fields">
+                <div class="field">
+                  <label for="workload-mode">负载配置</label>
+                  <select id="workload-mode" :value="selectedWorkload" @change="selectWorkload">
+                    <option value="protocol">协议与阶段计时</option>
+                    <option v-for="row in workloadPresets" :key="row.preset_id" :value="row.preset_id">
+                      {{ workloadNames[row.preset_id] ?? row.preset_id }}
+                    </option>
+                    <option value="custom">自定义传输</option>
+                  </select>
+                </div>
+                <div v-if="!store.transfer" class="field">
+                  <span id="method-dataset-label" class="field-label">测试数据</span>
+                  <button
+                    type="button"
+                    class="btn method-dataset"
+                    aria-haspopup="dialog"
+                    aria-labelledby="method-dataset-label method-dataset-value"
+                    :title="store.datasetDescription"
+                    @click="datasetDrawer = true"
+                  >
+                    <span id="method-dataset-value">{{ store.datasetDescription }}</span>
+                    <TlsIcon name="chevron" class="icon-sm" />
+                  </button>
+                </div>
+                <div class="field">
+                  <label for="cycle-repetitions">每组合采样次数</label>
                   <input
-                    id="transfer-pool"
-                    v-model.number="store.transfer.pool_size"
+                    id="cycle-repetitions"
+                    v-model.number="store.repetitions"
                     type="number"
                     min="1"
-                    max="8"
-                    @input="store.selectDataset(null)"
+                    max="100"
+                    step="1"
                   />
-                </template>
-                <p v-if="store.workload">
-                  每周期 {{ store.workload.item_count }} 条 ·
-                  {{ store.workload.item_count * store.workload.item_bytes }} B 原始载荷 ·
-                  {{ store.workload.request_count }} 次请求 · {{ store.workload.pool_size }} 条连接
-                </p>
-                <p>{{ store.datasetDescription }}</p>
-                <button
-                  v-if="store.datasetSource === 'existing'"
-                  class="btn"
-                  type="button"
-                  @click="store.selectDataset(null)"
-                >
-                  重新生成测试数据
-                </button>
+                </div>
               </div>
-              <button v-else class="btn" type="button" @click="datasetDrawer = true">
-                {{ store.datasetDescription }}
-              </button>
+              <template v-if="store.transfer">
+                <div class="method-fields">
+                  <div class="field">
+                    <label for="transfer-policy">连接方式</label>
+                    <select id="transfer-policy" :value="store.transfer.connection_policy" @change="setPolicy">
+                      <option value="fresh">每周期新建连接</option>
+                      <option value="single_keepalive">单条长连接</option>
+                      <option value="fixed_keepalive_pool">固定连接池</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="transfer-size">每条消息字节数</label>
+                    <input
+                      id="transfer-size"
+                      v-model.number="store.transfer.item_bytes"
+                      type="number"
+                      min="1"
+                      max="3072"
+                      @input="store.selectDataset(null)"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="transfer-requests">每周期请求数</label>
+                    <input
+                      id="transfer-requests"
+                      v-model.number="store.transfer.request_count"
+                      type="number"
+                      min="1"
+                      max="2000"
+                      :disabled="store.transfer.connection_policy === 'fresh'"
+                      @input="store.selectDataset(null)"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="transfer-batch">每请求消息数</label>
+                    <input
+                      id="transfer-batch"
+                      v-model.number="store.transfer.items_per_request"
+                      type="number"
+                      min="1"
+                      max="100"
+                      @input="store.selectDataset(null)"
+                    />
+                  </div>
+                  <div v-if="store.transfer.connection_policy === 'fixed_keepalive_pool'" class="field">
+                    <label for="transfer-pool">连接池规模</label>
+                    <input
+                      id="transfer-pool"
+                      v-model.number="store.transfer.pool_size"
+                      type="number"
+                      min="1"
+                      max="8"
+                      @input="store.selectDataset(null)"
+                    />
+                  </div>
+                </div>
+                <div class="method-details">
+                  <p v-if="store.workload">
+                    每周期 {{ store.workload.item_count }} 条 ·
+                    {{ store.workload.item_count * store.workload.item_bytes }} B 原始载荷 ·
+                    {{ store.workload.request_count }} 次请求 · {{ store.workload.pool_size }} 条连接
+                  </p>
+                  <p>{{ store.datasetDescription }}</p>
+                  <button
+                    v-if="store.datasetSource === 'existing'"
+                    class="btn btn-small"
+                    type="button"
+                    @click="store.selectDataset(null)"
+                  >
+                    重新生成测试数据
+                  </button>
+                </div>
+              </template>
             </fieldset>
             <DatasetDrawer v-model:show="datasetDrawer" />
-            <div class="protocol-body field">
-              <label for="cycle-repetitions">每组合采样次数</label>
-              <input
-                id="cycle-repetitions"
-                v-model.number="store.repetitions"
-                type="number"
-                min="1"
-                max="100"
-                step="1"
-                :disabled="frozen"
-              />
+            <div class="protocol-foot">
+              <TlsIcon name="info" />
               <p>同一实验组使用同一份测试数据。每个传输周期重新建立选定数量的连接。</p>
             </div>
           </section>

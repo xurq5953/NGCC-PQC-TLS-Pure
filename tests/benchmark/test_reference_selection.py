@@ -4,10 +4,10 @@ import hashlib
 import json
 import tempfile
 import unittest
-from dataclasses import replace
 from pathlib import Path
 from unittest.mock import Mock, call, patch
 
+from app.business.pqc.benchmark_api.control import DraftBody
 from app.business.pqc.benchmark_api.service import public_view
 from benchmark import menu, reference_catalog
 from benchmark.types import parse_draft
@@ -21,7 +21,8 @@ from tools.contracts.errors import ContractError
 
 def draft(**changes) -> dict:
     return {
-        "spec_version": "bench-3",
+        "spec_version": "tls-benchmark-v1",
+        "sampling_policy": "successful_repeats",
         "dataset": {"source": "auto", "dataset_id": None},
         "key_establishment_ids": ["ke-nist-mlkem768"],
         "tls_authentication_ids": ["auth-nist-mldsa65"],
@@ -36,27 +37,8 @@ def draft(**changes) -> dict:
 
 
 class ReferenceSelectionTests(unittest.TestCase):
-    def test_nist_minimum_does_not_reclassify_ngcc_parameter_strength(self) -> None:
-        rows = [
-            {"id": "auth-ngcc-own-512", "family": "Own-Sig", "kind": "signature", "available": True, "collection": "NGCC", "modes": ["pure_pqc"], "security_level": None, "security_bits": 512},
-            {
-                "id": "ke-ngcc-own-256",
-                "family": "Own-KEM",
-                "kind": "kem",
-                "available": True,
-                "collection": "NGCC",
-                "modes": ["pure_pqc"],
-                "security_level": None,
-                "security_bits": 256,
-                "tls_name": "ngcc_own_256",
-            },
-        ]
-        selection = replace(parse_draft(draft(tls_mode="pure_pqc", classical_group=None, security_level=5)), tls_authentication_ids=(rows[0]["id"],), key_establishment_ids=(rows[1]["id"],))
-        with patch.object(reference_catalog, "algorithms", return_value=rows):
-            reference_catalog.validate(selection)
-            rows[0].update(collection="NIST", security_level=1)
-            with self.assertRaises(ContractError):
-                reference_catalog.validate(selection)
+    def test_nist_minimum_is_historical_metadata_only(self) -> None:
+        self.assertEqual(menu.plan(parse_draft(draft(security_level=5))), menu.plan(parse_draft(draft(security_level=0))))
 
     def test_large_parameter_inventory_reuses_ports_by_signature_context(self) -> None:
         signatures = [{"id": f"auth-s{index}", "kind": "signature", "available": True, "modes": ["pure_pqc"], "collection": "NGCC", "tls_name": f"sig{index}"} for index in range(300)]
@@ -81,15 +63,33 @@ class ReferenceSelectionTests(unittest.TestCase):
         self.assertEqual(hybrid["key_establishment_id"], pure["key_establishment_id"])
         self.assertNotEqual(hybrid["tls_profile_id"], pure["tls_profile_id"])
 
-    def test_invalid_hybrid_strength_and_classical_pure_auth_are_rejected(self) -> None:
+    def test_unavailable_hybrid_and_sm2_auth_are_reported_at_runtime(self) -> None:
         for changes in (
             {"key_establishment_ids": ["ke-nist-mlkem512"]},
-            {"security_level": 5},
-            {"tls_mode": "pure_pqc", "classical_group": None, "tls_authentication_ids": ["auth-classic-ecdsa-p256"]},
             {"tls_authentication_ids": ["auth-classic-sm2"]},
         ):
-            with self.subTest(changes=changes), self.assertRaises(ContractError):
-                menu.plan(parse_draft(draft(**changes)))
+            with self.subTest(changes=changes):
+                case = menu.plan(parse_draft(draft(**changes)))[0]
+                with self.assertRaises(ValueError):
+                    reference_bindings.trial_binding(case["tls_profile_id"])
+
+    def test_classical_authentication_is_independent_of_pure_pqc_key_establishment(self) -> None:
+        settings = draft(tls_mode="pure_pqc", classical_group=None, tls_authentication_ids=["auth-classic-ecdsa-p256"])
+        binding = reference_bindings.trial_binding(menu.plan(parse_draft(settings))[0]["tls_profile_id"])
+        self.assertEqual(binding["signature_scheme"], "ecdsa_secp256r1_sha256")
+        self.assertEqual(binding["group_code_point"], 0x0201)
+
+    def test_more_than_200_combinations_use_only_the_total_repeat_limit(self) -> None:
+        options = menu.options()
+        keys = [item["id"] for item in options["key_establishments"][:10]]
+        auth = [item["id"] for item in options["signatures"][:21]]
+        selection = draft(key_establishment_ids=keys, tls_authentication_ids=auth)
+        self.assertEqual(len(menu.plan(parse_draft(selection))), 210)
+        self.assertEqual(len(DraftBody.model_validate(draft(tls_authentication_ids=[f"sig-{index}" for index in range(210)])).tls_authentication_ids), 210)
+        self.assertNotIn("cases", options["limits"])
+        with self.assertRaises(ContractError) as error:
+            parse_draft({**selection, "repetitions": 5})
+        self.assertEqual(error.exception.code, "EXPERIMENT_LIMIT_EXCEEDED")
 
     def test_menu_is_static_and_keeps_unavailable_algorithms(self) -> None:
         with patch("subprocess.run", side_effect=AssertionError("menu must not execute programs")):
@@ -271,7 +271,7 @@ class ReferenceSelectionTests(unittest.TestCase):
             patch.object(benchmark_gateway, "resolve_profile", return_value=profile),
             patch("benchmark.catalog.time.sleep"),
         ):
-            value = catalog.options(tls_only=True, profile_ids={row["id"]})
+            value = catalog.options(profile_ids={row["id"]})
         self.assertEqual(probe.call_count, 2)
         self.assertTrue(value["bindings"][0]["available"])
         self.assertEqual(len(value["tls_preparation_failures"]), 1)
@@ -287,7 +287,7 @@ class ReferenceSelectionTests(unittest.TestCase):
             patch.object(benchmark_gateway, "prepare_selected_authentication"),
             patch.object(benchmark_gateway, "activate_selected_profiles"),
         ):
-            value = catalog.options(tls_only=True, profile_ids={row["id"]})
+            value = catalog.options(profile_ids={row["id"]})
         self.assertEqual(probe.call_count, 1)
         self.assertFalse(value["bindings"][0]["available"])
 
@@ -331,22 +331,22 @@ class TongsuoSelectionTests(unittest.TestCase):
             menu_entry = next(row for row in menu.options()["tls_backends"] if row["id"] == "tongsuo")
             self.assertTrue(menu_entry["available"])
             self.assertEqual(menu_entry["verified_pairs"], pairs)
-            self.assertEqual(menu_entry["network_profile_ids"], ["local"])
+            self.assertNotIn("network_profile_ids", menu_entry)
             settings = draft(tls_backend_id="tongsuo", tls_mode="pure_pqc", classical_group=None, key_establishment_ids=keys[:1], tls_authentication_ids=auth[:1])
             with inspection():
                 case = menu.plan(parse_draft(settings))[0]
-                binding = next(row for row in reference_bindings.bindings("tongsuo") if row["id"] == case["tls_profile_id"])
+                binding = reference_bindings.trial_binding(case["tls_profile_id"])
                 self.assertTrue(binding["id"].startswith("bench-tongsuo-"))
                 self.assertGreaterEqual(binding["port"], 32000)
                 for changes in ({"tls_authentication_ids": auth[1:]}, {"network_profile_ids": ["delay20"]}, {"tls_mode": "hybrid", "classical_group": "x25519"}):
-                    with self.subTest(changes=changes), self.assertRaises(ContractError):
-                        menu.plan(parse_draft({**settings, **changes}))
+                    with self.subTest(changes=changes):
+                        self.assertEqual(len(menu.plan(parse_draft({**settings, **changes}))), 1)
             provider["algorithms"][0] = dict(sigs[0], module_sha256="0" * 64)
             write_reports()
             self.assertEqual(len(reference_bindings.bindings("tongsuo")), 1)
             (runtime / "handshake-report.json").write_text("{}")
             self.assertEqual(reference_bindings.bindings("tongsuo"), [])
-            self.assertFalse(next(row for row in menu.options()["tls_backends"] if row["id"] == "tongsuo")["available"])
+            self.assertTrue(next(row for row in menu.options()["tls_backends"] if row["id"] == "tongsuo")["available"])
 
 
 if __name__ == "__main__":

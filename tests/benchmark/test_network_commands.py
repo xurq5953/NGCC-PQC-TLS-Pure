@@ -12,9 +12,10 @@ from pathlib import Path
 from unittest.mock import patch
 from uuid import uuid4
 
-from benchmark.network import NamespaceLease, wait_client_ready
+from benchmark.network import HELPER, NamespaceLease, wait_client_ready
 from benchmark.store import Store
 from native.core.process_control import stop_group
+from native.platform_support import is_pure_wsl
 from profiles.tls import benchmark_gateway as gateway
 from tools.contracts.errors import ContractError
 from tools.transport import host
@@ -85,6 +86,9 @@ class NetworkCommandTests(unittest.TestCase):
         binary = gateway.runtime_binary("bin/curl")
         if not binary.is_file():
             self.skipTest("Build the locked TLS transport before the live launcher check")
+        helper = HELPER.with_name("helper.sh") if is_pure_wsl() else gateway.ROOT / "scripts/network_lab/helper.sh"
+        if not helper.is_file():
+            self.skipTest("The bound WSL network helper is not installed")
         store = Store()
         call = _new_call_dir(store.root)
         process = None
@@ -119,7 +123,7 @@ class NetworkCommandTests(unittest.TestCase):
                 ]
                 store.write_json(call / "namespace-command.json", {"profile_id": profile, "argv": argv})
                 process = subprocess.Popen(
-                    ["/bin/bash", str(gateway.ROOT / "scripts/network_lab/helper.sh"), "exec-curl", str(uuid4()), call.name, profile],
+                    ["/bin/bash", str(helper), "exec-curl", str(uuid4()), call.name, profile],
                     env=gateway.process_environment(),
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE,

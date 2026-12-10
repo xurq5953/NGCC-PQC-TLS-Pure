@@ -55,6 +55,9 @@ class Workload:
         return range(start, start + self.items_per_request)
 
 
+PROTOCOL_WORKLOAD = Workload(256, 1, 100, "fresh", 1)
+
+
 PRESETS = {
     "single-request": Workload(1024, 1, 100, "fresh", 1),
     "single-connection": Workload(2048, 10, 100, "single_keepalive", 1),

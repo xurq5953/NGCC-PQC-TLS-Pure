@@ -57,8 +57,11 @@ def build_artifacts(runtime: Path | None = None) -> dict[str, str]:
     return artifacts
 
 
-def runtime_facts() -> dict:
+def runtime_facts(*, require_validation: bool = True) -> dict:
     runtime = prefix().parent
+    if not require_validation:
+        reports = {name: hashlib.sha256((runtime / name).read_bytes()).hexdigest() for name in BUILD_REPORTS}
+        return {"backend_id": BACKEND_ID, "implementation": build_identity(prefix())["implementation"], "reports": reports, "artifacts": build_artifacts(runtime)}
     proof = validation()
     if not proof:
         raise ValueError("铜锁 TLS 运行时缺少匹配的握手与应用验证")

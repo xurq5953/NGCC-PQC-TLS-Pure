@@ -10,9 +10,9 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.business.pqc.control_support import control_keys
 from app.utils import Fail, Success, radar_log
-from benchmark.receiver import confirm_tls_packet
+from benchmark.cycle_protocol import FIELDS, receive
 from benchmark.store import Store
-from benchmark.types import exact, uuid_text
+from benchmark.types import BENCHMARK_VERSION, exact, uuid_text
 from profiles.tls.benchmark_gateway import RECEIVER_PATH, TrustedGateway, authenticate_scope, prepare_receiver
 from tools.contracts.canonical_encoding import load_json
 from tools.contracts.errors import ContractError
@@ -36,23 +36,22 @@ async def receive_packet(request: Request):
                 raise ContractError("LIMIT_EXCEEDED", "Receiver body exceeds its fixed size bound")
             chunks.append(chunk)
         packet = load_json(b"".join(chunks))
-        from benchmark.cycle_protocol import FIELDS, receive
-
-        fixed = isinstance(packet, dict) and packet.get("spec_version") == "bench-5"
-        if not fixed and trusted.connection_requests != 1:
-            raise ContractError("PROFILE_MISMATCH", "Legacy experiments require one fresh connection per packet")
-        exact(packet, FIELDS if fixed else {"group_id", "case_id", "repeat_index", "request_id", "records"}, "packet")
+        exact(packet, FIELDS, "packet")
         group_id, case_id = uuid_text(packet["group_id"]), uuid_text(packet["case_id"])
         store = Store()
         case_path = store.group_path(group_id) / "cases" / case_id
         context = store.read_json(case_path / "context.json", 256 * 1024)
         group_config = store.group_config(context["owner_id"], group_id)
+        if group_config["draft"].get("spec_version") != BENCHMARK_VERSION or packet["spec_version"] != BENCHMARK_VERSION:
+            raise ContractError("RUN_CONTEXT_MISMATCH", "Packet version differs from the registered experiment")
+        if group_config["draft"].get("sampling_policy") == "successful_repeats" and trusted.connection_requests != 1:
+            raise ContractError("PROFILE_MISMATCH", "Protocol timing requires one fresh connection per attempt")
         if not any(case["case_id"] == case_id for case in group_config["cases"]):
             raise ContractError("RUN_CONTEXT_MISMATCH", "Receiver case is not registered in this group")
         if store.read_json(store.group_path(group_id) / "status.json")["status"] != "running":
             raise ContractError("INVALID_STATE_TRANSITION", "Receiver group is not running")
 
-        result = await asyncio.to_thread(receive, store, packet, trusted.profile_id) if fixed else await asyncio.to_thread(confirm_tls_packet, packet, context, trusted.profile_id)
+        result = await asyncio.to_thread(receive, store, packet, trusted.profile_id)
         response = Success(data=control_keys(result))
         response.headers.update({"X-Bench-Group-ID": group_id, "X-Bench-Case-ID": case_id, "X-Bench-Repeat-Index": str(packet["repeat_index"]), "X-Bench-Client-Request-ID": packet["request_id"]})
         return response

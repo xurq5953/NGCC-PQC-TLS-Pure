@@ -71,7 +71,6 @@ export interface TlsBackendChoice extends Choice {
   key_establishments?: Choice[];
   tls_authentications?: Choice[];
   verified_pairs?: { key_establishment_id: string; tls_authentication_id: string }[];
-  network_profile_ids?: string[];
 }
 export interface NgccAlgorithm {
   id: string;
@@ -101,17 +100,17 @@ export interface Options {
   tls_authentications: Choice[];
   network_profiles: NetworkProfileChoice[];
   ngcc_algorithms?: NgccAlgorithm[];
-  limits: { cases: number; repeats: number; repetitions: number };
+  limits: { repeats: number; repetitions: number };
 }
 export interface Draft {
-  spec_version: 'bench-1' | 'bench-2' | 'bench-3' | 'bench-5';
+  spec_version: 'tls-benchmark-v1';
+  sampling_policy: 'successful_repeats' | 'planned_cycles';
   workload?: TransferWorkload;
   tls_mode?: 'pure_pqc' | 'hybrid';
   tls_backend_id?: string;
   security_level?: number;
   classical_group?: string | null;
   dataset: { source: 'auto' | 'existing'; dataset_id: string | null };
-  message_signatures?: AlgorithmSelection[];
   key_establishment_ids: string[];
   tls_authentication_ids: string[];
   network_profile_ids: string[];
@@ -164,6 +163,7 @@ export interface TlsCryptoCpu {
   missing_reasons: Record<string, string>;
 }
 export interface BenchmarkSample extends Record<string, unknown> {
+  sampling_policy?: Draft['sampling_policy'];
   tls_crypto_cpu?: TlsCryptoCpu | null;
 }
 export interface Preview {
@@ -180,6 +180,9 @@ export interface StageBreakdown {
   other_ms: number | null;
 }
 export interface Summary {
+  confirmation_rate?: number | null;
+  attempt_success_rate?: number | null;
+  cycle_success_rate?: number | null;
   workload_profile?: TransferWorkload & { id: string; item_count: number; execution_version: string };
   planned_count?: number;
   planned_requests?: number;
@@ -230,6 +233,7 @@ export interface Summary {
   confirmed_throughput: number | null;
 }
 export interface Case {
+  error?: { error_code: string; message: string; stage: string };
   signature_label?: string;
   kem_label?: string;
   relative_elapsed: number | null;

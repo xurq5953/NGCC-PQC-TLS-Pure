@@ -55,7 +55,7 @@ function toggle(id: string): void {
           }}
           · 丢包 {{ item.loss_percent_per_direction == null ? '参数未提供' : `${item.loss_percent_per_direction}%` }}
         </span>
-        <span v-if="!item.available" class="parameter-help error">{{ item.reason || '当前不可用' }}</span>
+        <span v-if="item.runtime_issue" class="parameter-help">{{ item.runtime_issue }}</span>
       </label>
     </div>
     <button

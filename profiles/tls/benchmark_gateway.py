@@ -79,7 +79,7 @@ def _registry(backend_id: str | None = None) -> list[dict]:
         return reference_bindings.bindings() + extra
     value = json.loads(REGISTRY.read_text())
     rows = value.get("profiles")
-    if value.get("spec_version") != "bench-1" or not isinstance(rows, list) or len(rows) != len(FIXED_BINDINGS):
+    if value.get("registry_version") != 1 or not isinstance(rows, list) or len(rows) != len(FIXED_BINDINGS):
         raise ContractError("PROFILE_UNVERIFIED", "Benchmark TLS registry is invalid")
     seen = set()
     for row in rows:
@@ -97,6 +97,12 @@ def _registry(backend_id: str | None = None) -> list[dict]:
 
 
 def profile_row(profile_id: str) -> dict | None:
+    if reference_bindings.TRIAL_PROFILE.fullmatch(profile_id):
+        try:
+            row = reference_bindings.trial_binding(profile_id)
+        except ValueError:
+            return None
+        return {**row, "port": row["port"] + (WSL_TLS_PORT_OFFSET if is_pure_wsl() else 0)}
     # The backend is encoded in generated profile IDs; never use the request
     # value as a module name or path. Older IDs use the historical registry.
     for backend_id in registered():
@@ -160,9 +166,14 @@ def _store():
 
 
 @once_per_inspection
-def _runtime_facts(backend_id: str | None = None) -> dict:
+def _runtime_facts(backend_id: str | None = None, *, exploratory: bool = False) -> dict:
     if backend_id is not None:
-        return registered()[backend_id].runtime_facts()
+        runtime = registered()[backend_id]
+        if exploratory:
+            # The build report hashes already bind the checked artifacts. Avoid
+            # copying hundreds of paths into each case of the same experiment.
+            return {key: value for key, value in runtime.runtime_facts(require_validation=False).items() if key != "artifacts"}
+        return runtime.runtime_facts()
     if reference_active():
         return reference.runtime_facts()
     lock, _, _ = base._environment()
@@ -231,7 +242,7 @@ def client_material(profile_id: str) -> tuple[Path, Path, Path]:
     if row is None:
         raise ContractError("PROFILE_UNVERIFIED", "Unknown Benchmark TLS binding")
     backend_id = row.get("tls_backend_id")
-    _runtime_facts(backend_id)
+    _runtime_facts(backend_id, exploratory=bool(reference_bindings.TRIAL_PROFILE.fullmatch(profile_id)))
     headers, _ = base.credential_files()
     if backend_id:
         client = Path(sys.executable) if backend_id == openhitls.BACKEND_ID else runtime_binary("bin/curl", backend_id)
@@ -243,7 +254,7 @@ def profile_facts(profile_id: str, *, group_id: str | None = None) -> dict:
     row = profile_row(profile_id)
     if row is None:
         raise ContractError("PROFILE_UNVERIFIED", "Unknown Benchmark TLS binding")
-    runtime = _runtime_facts(row.get("tls_backend_id"))
+    runtime = _runtime_facts(row.get("tls_backend_id"), exploratory=bool(reference_bindings.TRIAL_PROFILE.fullmatch(profile_id)))
     if not row.get("reference") and any(item.get("ngcc") for item in registry()):
         runtime = {**runtime, "ngcc_gateway_extension": ngcc.runtime_facts(), "client_stack": "ngcc" if row.get("ngcc") else "baseline"}
     store = _store()
@@ -252,7 +263,7 @@ def profile_facts(profile_id: str, *, group_id: str | None = None) -> dict:
     from .benchmark_materials import certificate_metadata
 
     certificate = reference_materials.certificate_metadata(row["tls_authentication_id"], row["tls_backend_id"]) if row.get("reference") else certificate_metadata(row["tls_authentication_id"])
-    if row.get("reference"):
+    if row.get("reference") and not reference_bindings.TRIAL_PROFILE.fullmatch(profile_id):
         reference.require_pqc_chain(row["tls_mode"], certificate["pqc_leaf"], certificate["pqc_ca"])
     from benchmark.types import digest
 
@@ -310,7 +321,7 @@ def _template(token: str, network_root: Path | None = None, profile_ids: set[str
     target_root = RUNTIME if network_root is None else network_root
     if network_root is not None:
         group_config = _store().read_json(network_root.parent / "config.json")
-        if group_config.get("draft", {}).get("spec_version") == "bench-5":
+        if group_config.get("draft", {}).get("sampling_policy") == "planned_cycles":
             template = template.replace("keepalive_timeout 0;", "keepalive_timeout 30s;\n    keepalive_requests 2100;\n    keepalive_time 60s;")
     if network_root is not None and network_root != _store().group_path(network_root.parent.name) / "network":
         raise ContractError("KEY_REF_INVALID", "Namespace gateway configuration escaped its group")
@@ -322,7 +333,7 @@ def _template(token: str, network_root: Path | None = None, profile_ids: set[str
     from .benchmark_materials import paths
 
     groups = {}
-    selected = listening_profiles() if profile_ids is None else [row for row in registry() if row["id"] in profile_ids] if profile_ids else []
+    selected = listening_profiles() if profile_ids is None else _selected_profiles(profile_ids)
     for row in selected:
         key = (row["tls_authentication_id"], row.get("tls_mode"), row.get("cipher"), row.get("signature_scheme")) if row.get("reference") else (row["id"],)
         groups.setdefault(key, []).append(row)
@@ -403,13 +414,27 @@ def _template(token: str, network_root: Path | None = None, profile_ids: set[str
     return template.replace("@RUNTIME@", str(target_root)).replace("@TLS_BASE@", str(base.RUNTIME.parent / "tls-base")).replace("@PROFILE_MAP@", mappings).replace("@SERVERS@", "\n".join(servers))
 
 
-def namespace_configuration(group_id: str, *, namespaced: bool = True) -> bytes:
+def _selected_profiles(profile_ids: set[str], backend_id: str | None = None) -> list[dict]:
+    trial_ids = {identity for identity in profile_ids if reference_bindings.TRIAL_PROFILE.fullmatch(identity)}
+    if not trial_ids:
+        return [row for row in registry(backend_id) if row["id"] in profile_ids] if profile_ids else []
+    if len(profile_ids) != 1:
+        raise ContractError("PROFILE_MISMATCH", "A trial gateway serves one selected TLS binding at a time")
+    row = profile_row(next(iter(trial_ids)))
+    return [row] if row is not None else []
+
+
+def namespace_configuration(group_id: str, *, namespaced: bool = True, profile_id: str | None = None) -> bytes:
     _, internal = base.credential_files()
     store = _store()
     group = store.group_path(group_id)
     config = store.read_json(group / "config.json")
     selected = {case["tls_profile_id"] for case in config["cases"]}
-    rows = [row for row in registry(config.get("draft", {}).get("tls_backend_id")) if row["id"] in selected]
+    if profile_id is not None:
+        if profile_id not in selected:
+            raise ContractError("PROFILE_MISMATCH", "Selected TLS binding is outside this group")
+        selected = {profile_id}
+    rows = _selected_profiles(selected, config.get("draft", {}).get("tls_backend_id"))
     ids = {row.get("tls_backend_id") for row in rows}
     if {row["id"] for row in rows} != selected or len(ids) != 1:
         raise ContractError("PROFILE_MISMATCH", "One registered TLS library is required per experiment gateway")
@@ -419,7 +444,7 @@ def namespace_configuration(group_id: str, *, namespaced: bool = True) -> bytes:
         raise ContractError("PROFILE_MISMATCH", "Selected gateway differs from the experiment TLS backend or topology")
     if namespaced and backend_id not in (None, reference.BACKEND_ID):
         raise ContractError("PROFILE_MISMATCH", "Selected backend requires a loopback experiment")
-    _runtime_facts(backend_id)
+    _runtime_facts(backend_id, exploratory=bool(profile_id and reference_bindings.TRIAL_PROFILE.fullmatch(profile_id)))
     if backend_id == openhitls.BACKEND_ID:
         profiles = []
         for row in rows:
@@ -812,7 +837,9 @@ def _probe_openhitls(facts: dict, experiment_gateway: NamespaceLease) -> dict:
     argv = probe_command(experiment_gateway.root / config_name(openhitls.BACKEND_ID), profile_id, ca)
     result = experiment_gateway.probe(profile_id, argv)
     if result.returncode:
-        raise ContractError("TLS_HANDSHAKE_FAILED", "openHiTLS 握手或证书验证失败")
+        diagnostic = result.stderr.decode(errors="replace").strip().splitlines()
+        detail = f"：{diagnostic[-1][:400]}" if diagnostic else ""
+        raise ContractError("TLS_HANDSHAKE_FAILED", "openHiTLS 握手或证书验证失败" + detail)
     try:
         observed = json.loads(result.stdout)
     except ValueError as error:
@@ -896,7 +923,9 @@ def probe(profile_id: str, *, force: bool = False, group_id: str | None = None, 
     match = re.search(r"(?:Negotiated TLS1.3 group|(?:Server|Peer) Temp Key):\s*([A-Za-z0-9_-]+)", text)
     actual_group = _negotiated_group(match[1], facts) if match else None
     if result.returncode != 0 or not ("Verification: OK" in text or "Verify return code: 0 (ok)" in text) or "TLSv1.3" not in text or actual_group != facts["expected_group"]:
-        raise ContractError("TLS_HANDSHAKE_FAILED", "Explicit CA/hostname/TLS group handshake diagnosis failed")
+        diagnostic = result.stderr.decode(errors="replace").strip().splitlines()
+        detail = f"：{diagnostic[-1][:400]}" if diagnostic else ""
+        raise ContractError("TLS_HANDSHAKE_FAILED", "TLS 握手、证书或协商组检查失败" + detail)
     from benchmark.store import now
     from benchmark.types import digest
 
@@ -1004,6 +1033,12 @@ def _receiver_catalog(epoch: tuple) -> dict:
         return {row["id"]: row for row in registry()}
 
 
+@lru_cache(maxsize=32)
+def _receiver_trial_profile(profile_id: str, epoch: tuple) -> dict | None:
+    with inspection():
+        return profile_row(profile_id)
+
+
 def prepare_receiver() -> tuple[Path, Path]:
     """Parse public bindings and validate credential locations before timed business IO."""
     _receiver_catalog(_receiver_epoch())
@@ -1015,9 +1050,14 @@ def _receiver_epoch() -> tuple:
     # Never cache credentials, ownership checks, or observed TLS connection facts.
     values = []
     for name in ("tls-reference", "tls-reference-native", "tls-tongsuo", "tls-tongsuo-native", "tls-hitls"):
-        path = ROOT / ".runtime" / name / "validation-report.json"
-        info = path.stat() if path.exists() else None
-        values.append((info.st_mtime_ns, info.st_size) if info else None)
+        for report in ("validation-report.json", "provider-build-report.json"):
+            path = ROOT / ".runtime" / name / report
+            try:
+                info = path.stat()
+            except FileNotFoundError:
+                values.append(None)
+            else:
+                values.append((info.st_mtime_ns, info.st_size))
     return tuple(values)
 
 
@@ -1042,7 +1082,8 @@ def authenticate_scope(scope: dict, *, credential_paths: tuple[Path, Path] | Non
             return headers[("x-pqfin-" + name).encode()].decode("ascii")
 
         profile_id = text("tls-profile")
-        profile = _receiver_catalog(_receiver_epoch()).get(profile_id)
+        epoch = _receiver_epoch()
+        profile = _receiver_trial_profile(profile_id, epoch) if reference_bindings.TRIAL_PROFILE.fullmatch(profile_id) else _receiver_catalog(epoch).get(profile_id)
         if profile is None:
             raise ContractError("PROFILE_UNVERIFIED", "Unknown receiver TLS binding")
         group = _negotiated_group(text("tls-group"), profile)

@@ -1,4 +1,4 @@
-"""The managed worker dispatches only the bench-1 full-chain engine."""
+"""Entry point for the managed TLS benchmark worker."""
 
 from __future__ import annotations
 

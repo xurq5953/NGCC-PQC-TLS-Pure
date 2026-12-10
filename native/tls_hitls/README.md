@@ -37,6 +37,6 @@ $J --justfile native/tls_hitls/Justfile matrix-check
 
 ## 实验范围
 
-当前工作台对 openHiTLS 开放**本机、纯 PQC、TLS 1.3**。跨库比较请选通过各自验证的签名和 KEM 组合。能力注册、TLS 握手成功和 HTTPS 请求成功分别记录；例如，公钥尺寸超过 TLS KeyShare 上限的参数可以登记原语，实验菜单仍以实际验证结果为准。
+工作台可以提交 openHiTLS 的 TLS 1.3 探索组合，历史通过记录提供配置预设。能力注册、TLS 握手成功和 HTTPS 请求成功分别记录。公钥尺寸超过 TLS KeyShare 上限的参数仍可在目录中选择，执行失败原因会记录在对应组合。当前 WSL 隔离网络助手仅登记 OpenSSL + OQS，openHiTLS 在该环境下可使用本机网络。
 
 证书签发使用项目内的 OpenSSL CLI，原生 ML-DSA/SLH-DSA 使用标准算法 OID，NGCC/Falcon 使用既有共享模块的证书编码。openHiTLS 客户端与服务端通过 `libhitls_tls` 和其 PKI 接口执行握手、收发密文、验证证书链和主机名；HTTP 请求与响应由项目的本机实验传输层处理。运行时的证书工具、TLS 库和实际选定算法版本分别留痕。

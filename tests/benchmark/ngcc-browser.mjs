@@ -247,8 +247,8 @@ try {
       animations: 'disabled'
     });
   }
-  expect(latestDetail.config.method).toBe('tls-curl-v1');
-  expect(latestDetail.config.draft.spec_version).toBe('bench-3');
+  expect(latestDetail.config.method).toBe('tls-benchmark-v1');
+  expect(latestDetail.config.draft.sampling_policy).toBe('successful_repeats');
   expect(latestDetail.config.draft.tls_mode).toBe('pure_pqc');
   expect(latestDetail.config.draft.classical_group).toBeNull();
   expect(latestDetail.cases[0].tls_profile.certificate.pqc_ca).toBe(true);

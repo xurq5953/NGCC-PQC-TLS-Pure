@@ -1,11 +1,11 @@
-/** Shared editable bench-1 draft and bounded reads; legacy history lives separately. */
+/** Editable TLS benchmark configuration and bounded result reads. */
 import { computed, ref, watch } from 'vue';
 import { defineStore } from 'pinia';
 import { getToken } from '@/store/modules/auth/shared';
 import type { AlgorithmSelection } from './generated/contracts';
 import * as api from './benchmark-api';
 import { PqcControlError } from './control-api';
-import { contextualChoices, selectionIssues } from './tls-settings-state';
+import { selectableChoices, selectionIssues } from './tls-settings-state';
 import type { SelectionIssue } from './tls-settings-state';
 
 export const signatureKey = (value: AlgorithmSelection): string =>
@@ -76,10 +76,10 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   function setTransfer(value: api.TransferWorkload | null): void {
     transfer.value = value ? { ...value } : null;
     selectDataset(null);
-    if (value) selectedNetworkIds.value = ['local'];
   }
   const draft = computed<api.Draft>(() => ({
-    spec_version: workload.value ? 'bench-5' : 'bench-3',
+    spec_version: 'tls-benchmark-v1',
+    sampling_policy: workload.value ? 'planned_cycles' : 'successful_repeats',
     ...(transfer.value ? { workload: { ...transfer.value } } : {}),
     tls_mode: tlsMode.value,
     tls_backend_id: tlsBackendId.value,
@@ -102,8 +102,8 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   );
   const workloadBudget = computed(() => {
     const profile = workload.value;
-    if (!profile) return null;
-    const limits = options.value?.workload_limits ?? { requests: 40000, deadline_seconds: 3600 };
+    const limits = options.value?.workload_limits;
+    if (!profile || !limits) return null;
     const maxCycles = Math.min(
       options.value?.limits?.repeats ?? 1000,
       Math.floor(limits.requests / profile.request_count),
@@ -129,36 +129,14 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
   });
   const tlsBackend = computed(() => options.value?.tls_backends?.find(item => item.id === tlsBackendId.value));
   const signatureChoices = computed(() =>
-    contextualChoices(
-      tlsBackend.value?.tls_authentications ?? options.value?.signatures ?? [],
-      tlsMode.value,
-      classicalGroup.value,
-      securityLevel.value
-    )
+    selectableChoices(tlsBackend.value?.tls_authentications ?? options.value?.signatures ?? [])
   );
   const kemChoices = computed(() =>
-    contextualChoices(
-      tlsBackend.value?.key_establishments ?? options.value?.key_establishments ?? [],
-      tlsMode.value,
-      classicalGroup.value,
-      securityLevel.value
-    )
+    selectableChoices(tlsBackend.value?.key_establishments ?? options.value?.key_establishments ?? [])
   );
-  const networkChoices = computed(() => {
-    const supported = tlsBackend.value?.network_profile_ids;
-    return (options.value?.network_profiles ?? []).map(item => {
-      if (workload.value && item.id !== 'local')
-        return { ...item, available: false, reason: '该传输当前仅支持本地网络' };
-      return supported && !supported.includes(item.id)
-        ? { ...item, available: false, reason: '该 TLS 后端未开放此网络条件' }
-        : item;
-    });
-  });
+  const networkChoices = computed(() => selectableChoices(options.value?.network_profiles ?? []));
   function selectBackend(id: string): void {
     tlsBackendId.value = id;
-    const backend = tlsBackend.value;
-    if (!backend?.available) return;
-    if (backend.modes?.length && !backend.modes.includes(tlsMode.value)) tlsMode.value = backend.modes[0]!;
   }
   const datasetDescription = computed(() => {
     if (datasetSource.value === 'auto') return `提交时自动生成 · ${workload.value?.item_count ?? 100} 条消息`;
@@ -183,7 +161,7 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     if (!options.value) return issues;
     const limits = options.value.limits;
     const validLimits =
-      limits && [limits.cases, limits.repeats, limits.repetitions].every(value => Number.isInteger(value) && value > 0);
+      limits && [limits.repeats, limits.repetitions].every(value => Number.isInteger(value) && value > 0);
     if (!validLimits) add('protocol', '目录未提供有效实验限额，请刷新算法目录');
     const maxRepetitions = validLimits ? Math.min(100, limits.repetitions) : 100;
     if (!Number.isInteger(repetitions.value) || repetitions.value < 1 || repetitions.value > maxRepetitions)
@@ -191,10 +169,8 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
     if (!selectedAuthenticationIds.value.length) add('signature', '请选择至少一个签名参数集');
     if (!selectedKeyEstablishmentIds.value.length) add('kem', '请选择至少一个 KEM 参数集');
     if (!selectedNetworkIds.value.length) add('network', '请选择至少一种网络条件');
-    if (validLimits && caseCount.value > limits.cases)
-      add('limit', `候选组合超出${caseCount.value - limits.cases}组（上限${limits.cases}），请减少参数集或网络`);
     const calls = caseCount.value * repetitions.value;
-    if (validLimits && calls > limits.repeats && !workload.value)
+    if (validLimits && calls > limits.repeats && !workloadBudget.value)
       add(
         'limit',
         `总调用数超出${calls - limits.repeats}次（上限${limits.repeats}），减少参数集/网络或在测试方法降低重复次数`
@@ -227,8 +203,7 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
         }`
       );
     const backend = tlsBackend.value;
-    if (!backend?.available) add('protocol', backend?.reason || '所选 TLS 库不在可用目录中');
-    else if (backend.modes && !backend.modes.includes(tlsMode.value)) add('protocol', '所选 TLS 库未开放此协议模式');
+    if (!backend) add('protocol', '所选 TLS 库不在目录中');
     const profile = workload.value;
     if (
       profile &&
@@ -243,25 +218,14 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
         (profile.connection_policy === 'fresh' && profile.request_count !== 1))
     )
       add('dataset', '传输参数超出范围。每周期最多 2,000 条消息、每条最多 3,072 B、每请求最多 100 条。');
-    if (
-      backend?.verified_pairs &&
-      selectedKeyEstablishmentIds.value.some(kem =>
-        selectedAuthenticationIds.value.some(
-          auth =>
-            !backend.verified_pairs?.some(
-              item => item.key_establishment_id === kem && item.tls_authentication_id === auth
-            )
-        )
-      )
-    )
-      add('protocol', '所选 KEM 与签名组合尚未通过该 TLS 后端的握手验证');
     issues.push(...invalidSelections.value);
     return issues;
   });
   const runtimeNotices = computed(() =>
     [
       ...signatureChoices.value.filter(item => selectedAuthenticationIds.value.includes(item.id)),
-      ...kemChoices.value.filter(item => selectedKeyEstablishmentIds.value.includes(item.id))
+      ...kemChoices.value.filter(item => selectedKeyEstablishmentIds.value.includes(item.id)),
+      ...networkChoices.value.filter(item => selectedNetworkIds.value.includes(item.id))
     ].filter(item => item.available && item.runtime_issue)
   );
   const submitReason = computed(() => blockingIssues.value[0]?.message ?? null);
@@ -360,10 +324,7 @@ export const usePqcExperimentStore = defineStore('pqc-benchmark', () => {
       try {
         const saved = JSON.parse(localStorage.getItem(draftStorageKey) ?? 'null') as api.Draft | null;
         if (
-          (saved?.spec_version === 'bench-1' ||
-            saved?.spec_version === 'bench-2' ||
-            saved?.spec_version === 'bench-3' ||
-            saved?.spec_version === 'bench-5') &&
+          saved?.dataset &&
           Array.isArray(saved.key_establishment_ids) &&
           Array.isArray(saved.tls_authentication_ids) &&
           Array.isArray(saved.network_profile_ids)

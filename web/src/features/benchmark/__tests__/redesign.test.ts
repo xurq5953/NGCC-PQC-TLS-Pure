@@ -7,6 +7,7 @@ import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
 import AlgorithmPicker from '../AlgorithmPicker.vue';
 import BenchmarkComparison from '../BenchmarkComparison.vue';
 import BenchmarkResults from '../BenchmarkResults.vue';
+import TlsResultCharts from '../TlsResultCharts.vue';
 import SampleDetails from '../SampleDetails.vue';
 import ExperimentProgress from '../ExperimentProgress.vue';
 
@@ -187,7 +188,7 @@ describe('bench-1 adaptation of the GitHub UI', () => {
     store.group = {
       group_id: 'group',
       cases: [row(), { ...row('delayed'), network_profile_id: 'delay20' }],
-      config: {}
+      config: { method: 'tls-benchmark-v1', draft: { sampling_policy: 'successful_repeats' } }
     } as typeof store.group;
     const open = vi.spyOn(store, 'openGroup').mockResolvedValue();
     const start = vi.spyOn(store, 'start');
@@ -195,7 +196,7 @@ describe('bench-1 adaptation of the GitHub UI', () => {
     const wrapper = mount(BenchmarkResults, {
       global: {
         stubs: {
-          BenchmarkComparison: true,
+          TlsResultCharts: true,
           StageAnalysis: true,
           SampleDetails: true,
           MetricChart: true,
@@ -222,11 +223,11 @@ describe('bench-1 adaptation of the GitHub UI', () => {
     await flushPromises();
     expect(
       wrapper
-        .findComponent(BenchmarkComparison)
+        .findComponent(TlsResultCharts)
         .props('rows')
         .map((item: Case) => item.case_id)
     ).toEqual(['one']);
-    wrapper.findComponent(BenchmarkComparison).vm.$emit('select', 'one');
+    wrapper.findComponent(TlsResultCharts).vm.$emit('details', 'one');
     await flushPromises();
     expect(store.sampleCaseId).toBe('one');
     expect(open).toHaveBeenCalledExactlyOnceWith('group');
@@ -293,19 +294,38 @@ describe('bench-1 adaptation of the GitHub UI', () => {
   it('reuses the exact group dataset and choices without creating an experiment', () => {
     const store = usePqcExperimentStore();
     const start = vi.spyOn(store, 'start');
+    const item = row();
     store.group = {
-      group_id: 'old',
+      group_id: 'completed',
+      status: 'completed',
+      current: null,
+      error: null,
+      summary: item.summary,
+      cases: [item],
       config: {
-        dataset: { dataset_id: 'exact-data', item_count: 100, deleted_at: null },
+        method: 'tls-benchmark-v1',
+        dataset: {
+          dataset_id: 'exact-data',
+          display_name: 'Fixture',
+          item_count: 100,
+          raw_bytes: 25600,
+          generator_version: 'fixture',
+          seed: null,
+          dataset_digest: 'fixture',
+          created_at: '2026-01-01T00:00:00Z',
+          deleted_at: null
+        },
         draft: {
-          message_signatures: [row().signature],
+          spec_version: 'tls-benchmark-v1',
+          sampling_policy: 'successful_repeats',
+          dataset: { source: 'existing', dataset_id: 'exact-data' },
           key_establishment_ids: ['ke'],
           tls_authentication_ids: ['auth'],
           network_profile_ids: ['delay20'],
           repetitions: 7
         }
       }
-    } as typeof store.group;
+    };
     store.reuseGroup();
     expect(store.selectedDatasetIds).toEqual(['exact-data']);
     expect(store.datasetSource).toBe('existing');

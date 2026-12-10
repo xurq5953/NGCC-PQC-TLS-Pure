@@ -135,11 +135,11 @@ class NamespaceLease:
         if self.cancelled is not None and self.cancelled():
             raise ContractError("CANCELLED", "Experiment gateway preparation cancelled")
 
-    def start(self) -> None:
+    def start(self, profile_id: str | None = None) -> None:
         if self.namespaced and capability()["available"] is not True:
             raise ContractError("PROFILE_UNVERIFIED", "Real namespace/netem environment is unavailable")
         self.store.directory(self.root)
-        configuration = gateway.namespace_configuration(self.group_id) if self.namespaced else gateway.namespace_configuration(self.group_id, namespaced=False)
+        configuration = gateway.namespace_configuration(self.group_id, namespaced=self.namespaced, profile_id=profile_id)
         config = self.store.read_json(self.store.group_path(self.group_id) / "config.json")
         backend_id = config.get("draft", {}).get("tls_backend_id")
         config_path = self.root / gateway.config_name(backend_id)
@@ -188,7 +188,10 @@ class NamespaceLease:
         while time.monotonic() < deadline:
             self._check_cancelled()
             if self.process.poll() is not None:
-                raise ContractError("PROFILE_UNVERIFIED", "Namespace gateway exited before readiness")
+                with (self.root / "error.log").open("rb") as log:
+                    log.seek(max(0, log.seek(0, os.SEEK_END) - 1200))
+                    detail = log.read().decode(errors="replace").strip().splitlines()
+                raise ContractError("PROFILE_UNVERIFIED", "TLS 网关启动失败" + (f"：{detail[-1]}" if detail else ""))
             try:
                 current = gateway.base._process_info(self.process.pid)
                 if is_hitls:
@@ -223,7 +226,7 @@ class NamespaceLease:
         if self.namespaced:
             self.store.write_json(self.root / "probe-command.json", {"argv": argv, "profile_id": profile_id})
             command = [str(HELPER), "probe", self.group_id, profile_id]
-        child = subprocess.Popen(command, env=gateway.process_environment(profile_id), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+        child = subprocess.Popen(command, cwd=gateway.ROOT, env=gateway.process_environment(profile_id), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
         deadline = time.monotonic() + 120
         try:
             while time.monotonic() < deadline:
@@ -284,19 +287,19 @@ class MacOSLease(NamespaceLease):
         self.network_created = False
         self.network_facts: dict = {}
 
-    def start(self) -> None:
+    def start(self, profile_id: str | None = None) -> None:
         from .macos_network import call as native_call
 
         if self.shaped:
             config = self.store.read_json(self.store.group_path(self.group_id) / "config.json")
-            selected = {case["tls_profile_id"] for case in config["cases"]}
-            ports = [row["port"] for row in gateway.registry(config["draft"].get("tls_backend_id")) if row["id"] in selected]
+            selected = {profile_id} if profile_id is not None else {case["tls_profile_id"] for case in config["cases"]}
+            ports = [row["port"] for row in gateway._selected_profiles(selected, config["draft"].get("tls_backend_id"))]
             # Commit intent before the privileged operation, so recovery can
             # close a partially configured pipe even if no TLS child started.
             self.store.write_json(self.root / "lease.json", {"group_id": self.group_id, "closed": False, "identity": None, "topology": self.topology})
             self.network_created = True
             self.network_facts = native_call("create", group_id=self.group_id, ports=ports)
-        super().start()
+        super().start(profile_id)
 
     def apply(self, preset_id: str) -> dict:
         from .macos_network import call as native_call

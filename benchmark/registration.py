@@ -11,7 +11,7 @@ from tools.contracts.errors import ContractError
 
 from . import menu
 from .store import Store, now
-from .types import TERMINAL, digest, parse_draft, uuid_text
+from .types import BENCHMARK_VERSION, TERMINAL, digest, parse_draft, uuid_text
 
 
 def qualify(owner_group: str, profile_ids: list[str] | None = None) -> dict:
@@ -20,7 +20,7 @@ def qualify(owner_group: str, profile_ids: list[str] | None = None) -> dict:
     if previous.get("draft", {}).get("dataset", {}).get("source") != "auto":
         raise ContractError("PROFILE_UNVERIFIED", "Qualification ownership must come from an existing synthetic group")
     owner = previous["owner_id"]
-    selected = [row for row in gateway.registry() if profile_ids is None or row["id"] in profile_ids]
+    selected = [row for row in gateway.registry() if row.get("reference") and (profile_ids is None or row["id"] in profile_ids)]
     if not selected or (profile_ids is not None and (len(set(profile_ids)) != len(profile_ids) or {row["id"] for row in selected} != set(profile_ids))):
         raise ContractError("PROFILE_UNVERIFIED", "Select registered TLS bindings to qualify")
     results = [_qualify_binding(store, owner, row) for row in selected]
@@ -34,15 +34,19 @@ def qualify(owner_group: str, profile_ids: list[str] | None = None) -> dict:
 
 def _qualify_binding(store: Store, owner: str, binding: dict) -> dict:
     draft = parse_draft({
-        "spec_version": "bench-3" if binding.get("reference") else "bench-2",
-        **({"tls_mode": binding["tls_mode"], "tls_backend_id": binding["tls_backend_id"], "security_level": 0, "classical_group": binding["classical_group"]} if binding.get("reference") else {}),
+        "spec_version": BENCHMARK_VERSION,
+        "sampling_policy": "successful_repeats",
+        "tls_mode": binding["tls_mode"],
+        "tls_backend_id": binding["tls_backend_id"],
+        "security_level": 0,
+        "classical_group": binding["classical_group"],
         "dataset": {"source": "auto", "dataset_id": None},
         "key_establishment_ids": [binding["key_establishment_id"]],
         "tls_authentication_ids": [binding["tls_authentication_id"]],
         "network_profile_ids": ["local"],
         "repetitions": 1,
     })
-    cases = menu.plan(draft)
+    cases = menu.plan(draft, trial=False)
     if {case["tls_profile_id"] for case in cases} != {binding["id"]}:
         raise ContractError("PROFILE_MISMATCH", "Qualification does not resolve the selected binding")
     admitted = store.submit(

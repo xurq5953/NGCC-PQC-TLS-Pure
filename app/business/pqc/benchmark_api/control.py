@@ -20,6 +20,7 @@ from app.business.pqc.control_support import control_response as wrapped_respons
 from app.utils import DependAuth, DependPermission, Fail, SchemaBase
 from benchmark import menu, uploads, workloads
 from benchmark.store import Store
+from benchmark.types import BENCHMARK_VERSION, ExperimentVersion, SamplingPolicy
 
 from . import service
 
@@ -96,15 +97,16 @@ class WorkloadBody(StrictBody):
 
 
 class DraftBody(StrictBody):
-    spec_version: Literal["bench-3", "bench-5"] = "bench-3"
+    spec_version: ExperimentVersion = BENCHMARK_VERSION
+    sampling_policy: SamplingPolicy
     workload: WorkloadBody | None = None
     tls_mode: Literal["pure_pqc", "hybrid"]
     tls_backend_id: str = Field(default="oqs-reference", min_length=1, max_length=64)
     security_level: StrictInt = Field(default=0, ge=0, le=5)
     classical_group: Literal["x25519", "p256", "p384"] | None = None
     dataset: DatasetSource
-    key_establishment_ids: list[str] = Field(min_length=1, max_length=200)
-    tls_authentication_ids: list[str] = Field(min_length=1, max_length=200)
+    key_establishment_ids: list[str] = Field(min_length=1, max_length=1000)
+    tls_authentication_ids: list[str] = Field(min_length=1, max_length=1000)
     network_profile_ids: list[str] = Field(min_length=1, max_length=3)
     repetitions: StrictInt = Field(default=5, ge=1, le=100)
 
@@ -137,7 +139,7 @@ class CommitBody(StrictBody):
 
 def draft_value(body: DraftBody) -> dict:
     value = body.model_dump(mode="json")
-    if body.spec_version == "bench-3" and body.workload is None:
+    if body.workload is None:
         value.pop("workload")
     return value
 

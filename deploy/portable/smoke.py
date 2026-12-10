@@ -44,7 +44,8 @@ def run(*, reuse_only: bool = False) -> dict:
     detail = request(root + "/datasets/" + dataset["datasetId"])
     assert detail["total"] == 100 and base64.b64decode(detail["items"][0]["payloadB64"]) == items[0]
     draft = {
-        "spec_version": "bench-3",
+        "spec_version": "tls-benchmark-v1",
+        "sampling_policy": "successful_repeats",
         "tls_mode": "pure_pqc",
         "tls_backend_id": "oqs-reference",
         "security_level": 0,

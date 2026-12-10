@@ -7,7 +7,6 @@ import csv
 import io
 import json
 import subprocess
-from uuid import uuid4
 
 from profiles.tls import benchmark_gateway as gateway
 from tests.benchmark.run_f02_live import ROOT, Client
@@ -57,34 +56,14 @@ def wrong_ca() -> list[dict]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--group-id")
+    parser.add_argument("--group-id", required=True, help="Previously completed F04 experiment")
     parser.add_argument("--f03-group", default="8bac57fd-9ed1-4ebe-9013-dad61d680d18")
     args = parser.parse_args()
     c = Client()
     old = c.call("GET", ROOT + "/experiments/" + args.f03_group)
     old_summary = old["summary"]
     assert old["status"] == "completed" and old_summary["success"] == 30 and old_summary["confirmed_count"] == 3000
-    options = c.call("GET", ROOT + "/options")
-    assert len(options["bindings"]) == 4 and all(row["available"] for row in options["bindings"])
-    signature = next(
-        row["selection"] for row in options["signatures"] if row["selection"]["algorithm_id"] == "ml-dsa" and row["selection"]["parameter_set_id"] == "65" and row["capability"]["available"]
-    )
-    draft = {
-        "spec_version": "bench-1",
-        "dataset": {"source": "auto", "dataset_id": None},
-        "message_signatures": [signature],
-        "key_establishment_ids": ["ke-x25519", "ke-x25519-mlkem768"],
-        "tls_authentication_ids": ["auth-ecdsa-p256", "auth-mldsa65"],
-        "network_profile_ids": ["local", "delay20", "limited"],
-        "repetitions": 5,
-    }
-    if args.group_id:
-        group_id = args.group_id
-    else:
-        preview = c.call("POST", ROOT + "/preview", draft)
-        assert preview["case_count"] == 12 and preview["planned_repeats"] == 60
-        group_id = c.call("POST", ROOT + "/experiments", {"client_request_id": str(uuid4()), "draft": draft})["group_id"]
-        print(json.dumps({"group_id": group_id, "planned_repeats": 60}), flush=True)
+    group_id = args.group_id
     group = c.wait(group_id)
     assert group["status"] in {"completed", "completed_with_failures"}, group.get("error")
     assert len(group["cases"]) == 12

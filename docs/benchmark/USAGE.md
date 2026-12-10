@@ -8,9 +8,9 @@
 4. 点击开始。关闭页面只停止查询；通过URL中的group_id恢复结果。明确取消保留已开始样本，其余为not_run。
 5. 在总体、阶段、详细标签查看结果；筛选、手选基线和CSV/JSON导出均只读取已有样本。
 
-新契约为 `bench-4`，确认率以计划业务项为分母，取消、部分和未发送如实保留；耗时按完整周期观测。旧 `bench-1/2/3` 数据与导出继续按原口径读取。新模式不增加连接初始化/复用请求时延；旧 curl 阶段不可用时留空。详见 [金融固定场景说明](../financial-business/README.md)。
+所有实验使用统一的 TLS 基准契约 `tls-benchmark-v1`。「协议与阶段计时」每轮新建连接并发送一个含 100 项的请求，按目标成功轮数采样，限次补采并保留失败尝试。固定场景和自定义传输按计划执行独立周期，失败后不补采，确认率以计划传输项为分母，保留取消、部分确认和未发送的状态。统一的结果页与 CSV/JSON 导出按配置标明采样口径。
 
-新客户端当前仅开放 `local`，网络命名空间助手尚未授权新客户端；其他网络明确拒绝。以下为**旧 bench-1/2/3 原始网络、认证与计量说明**，不应套用于新固定场景。
+传输实验的网络选项取决于 TLS 后端和当前可用的网络助手。以下为协议与阶段计时实验的网络及计量说明。
 
 三个网络预设均走client→router→server隔离拓扑，MTU1500、队列1000：
 
@@ -58,7 +58,7 @@ wsl -d Ubuntu-24.04 --user root -- bash -lc 'cd /mnt/c/Users/59531/Documents/Cli
 ```bash
 export UV_PROJECT_ENVIRONMENT="$(jq -r .runtime_data_root .plan/repo_binding.local.json)/framework/venv"
 export UV_NO_SYNC=1 PYTHONPATH="$PWD"
-.runtime/tools/uv run --offline python tests/benchmark/run_f04_live.py --group-id 2ea2202d-0d7c-4b8d-8faa-7da160e4b69b
+.runtime/tools/just --justfile tests/benchmark/Justfile results-check transfer-check
 ```
 
-已完成的30轮和60轮组、命令及限制见[F03交接](F03-handoff.md)和[F04交接](F04-handoff.md)。这些记录使用真实结果，不覆盖先前失败组或旧P10验收摘要。
+旧版验收的统计口径和操作记录见 [F03 交接](F03-handoff.md)和 [F04 交接](F04-handoff.md)。

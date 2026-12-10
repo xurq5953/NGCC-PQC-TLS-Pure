@@ -137,7 +137,7 @@ onBeforeUnmount(release);
                 <div>
                   <dt>
                     {{
-                      selectedGroup.config.method === 'tls-transfer-cycle-v1'
+                      selectedGroup.config.draft.sampling_policy === 'planned_cycles'
                         ? '完整 / 计划传输周期'
                         : '成功 / 计划调用'
                     }}
@@ -149,14 +149,18 @@ onBeforeUnmount(release);
                 </div>
                 <div>
                   <dt>
-                    {{ selectedGroup.config.method === 'tls-transfer-cycle-v1' ? '失败 / 部分周期' : '失败 / 超时' }}
+                    {{
+                      selectedGroup.config.draft.sampling_policy === 'planned_cycles'
+                        ? '失败 / 部分周期'
+                        : '失败 / 超时'
+                    }}
                   </dt>
                   <dd>
                     {{ selectedGroup.summary.failed }}
                     <small class="lab-muted text-sm">
                       /
                       {{
-                        selectedGroup.config.method === 'tls-transfer-cycle-v1'
+                        selectedGroup.config.draft.sampling_policy === 'planned_cycles'
                           ? (selectedGroup.summary.partial ?? 0)
                           : selectedGroup.summary.timeout
                       }}

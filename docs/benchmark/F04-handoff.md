@@ -15,7 +15,7 @@
 - 登记诊断使用显式CA/hostname验证、trace中CertificateVerify实际方案和实际叶子DER指纹；不在正式组前预热。
 - `benchmark/registration.py`仅为显式本地资格登记，通过同一Store、托管worker和唯一engine运行4Case×1轮。
 - 资格组`7142d28b-5049-4fa0-8e6d-7eb803867251`确认400条；只有诊断及100条完整链路均通过才公开available。
-- 正式命令：`uv run --offline python tests/benchmark/run_f04_live.py`（私有uv环境设置见USAGE）。
+- 历史验收复核：`uv run --offline python tests/benchmark/run_f04_live.py --group-id 2ea2202d-0d7c-4b8d-8faa-7da160e4b69b`（私有uv环境设置见USAGE）。
 - 正式组`2ea2202d-0d7c-4b8d-8faa-7da160e4b69b`：12Case/60轮/6000条确认，全部成功，runtime_id只有一个。
 - 全部使用F03的namespaces-v1与三个固定预设；结束后网络lease关闭，未补跑或替换失败样本。
 - 错误CA夹具对四个绑定全部返回curl60；它不是公开故障注入功能。
@@ -25,7 +25,7 @@
 - 锁定curl源码只取得peer signature type NID；没有把它或登记probe冒充每连接完整TLS方案实测。
 - 认证多选仍默认只选ECDSA；总体/阶段/详细沿用同一结果，认证比较固定其他维度，CSV/JSON保留认证与证书字段。
 - 最终浏览器通过认证默认/多选、认证比较、1366/820布局、两种只读下载及手动基线；分析写请求为0。
-- 纯模式命令：`uv run --offline python tests/benchmark/pure_f02_live.py --authentication-id auth-mldsa65`。
+- 当前纯模式验证命令：`uv run --offline python tests/benchmark/pure_f02_live.py --authentication-id auth-nist-mldsa65`。
 - 纯模式组`8ecda84d-a722-472b-8e4f-0759ce5f5f8e`确认100条；worker/receiver导入阻断器均为0违禁模块，未重绑定密码栈。
 - 纯前端关闭两个VITE装配开关并生成sourcemap后，`check_pure_bundle.py`验证1823个源码条目、0支付/旧历史模块。
 - 相关21项核心/统计/配对测试、前后端及扩展类型检查通过，前端40项测试通过；保留9项原有lint warning。

@@ -18,6 +18,23 @@ ORIGIN = "http://127.0.0.1:19528"
 TERMINAL = {"completed", "completed_with_failures", "failed", "cancelled", "interrupted"}
 
 
+def protocol_draft(**overrides: object) -> dict:
+    return {
+        "spec_version": "tls-benchmark-v1",
+        "sampling_policy": "successful_repeats",
+        "dataset": {"source": "auto", "dataset_id": None},
+        "tls_mode": "hybrid",
+        "tls_backend_id": "oqs-reference",
+        "security_level": 0,
+        "classical_group": "x25519",
+        "key_establishment_ids": ["ke-nist-mlkem768"],
+        "tls_authentication_ids": ["auth-classic-ecdsa-p256"],
+        "network_profile_ids": ["local"],
+        "repetitions": 5,
+        **overrides,
+    }
+
+
 class Client:
     def __init__(self) -> None:
         self.token = ""
@@ -66,22 +83,7 @@ def main() -> None:
     parser.add_argument("--cancel", action="store_true")
     args = parser.parse_args()
     client = Client()
-    options = client.call("GET", ROOT + "/options")
-    signature = next(
-        row["selection"] for row in options["signatures"] if row["selection"]["algorithm_id"] == "ml-dsa" and row["selection"]["parameter_set_id"] == "65" and row["capability"]["available"]
-    )
-    unavailable = [{key: row.get(key) for key in ("id", "reason_code", "reason")} for row in options["bindings"] if not row["available"]]
-    if unavailable:
-        raise RuntimeError("Bindings unavailable: " + json.dumps(unavailable))
-    draft = {
-        "spec_version": "bench-1",
-        "dataset": {"source": "auto", "dataset_id": None},
-        "message_signatures": [signature],
-        "key_establishment_ids": ["ke-x25519", "ke-x25519-mlkem768"],
-        "tls_authentication_ids": ["auth-ecdsa-p256"],
-        "network_profile_ids": ["local"],
-        "repetitions": 100 if args.cancel else 5,
-    }
+    draft = protocol_draft(repetitions=100 if args.cancel else 5)
     count = client.call("GET", ROOT + "/datasets")["total"]
     preview = client.call("POST", ROOT + "/preview", draft)
     assert client.call("GET", ROOT + "/datasets")["total"] == count
@@ -106,10 +108,10 @@ def main() -> None:
         assert group["summary"]["not_run"] == preview["planned_repeats"] - len(samples)
     else:
         assert group["status"] == "completed", group.get("error")
-        assert len(group["cases"]) == 2 and len(samples) == 10
+        assert len(group["cases"]) == 1 and group["summary"]["success"] == 5
         assert all(row["status"] == "success" and row["confirmed_count"] == 100 for row in samples)
-        assert {row["tls_evidence"]["actual_group"] for row in samples} == {"X25519", "X25519MLKEM768"}
-        assert len({row["request_id"] for row in samples}) == 10
+        assert {row["tls_evidence"]["actual_group"] for row in samples} == {"X25519MLKEM768"}
+        assert len({row["request_id"] for row in samples}) == 5
     print(
         json.dumps(
             {

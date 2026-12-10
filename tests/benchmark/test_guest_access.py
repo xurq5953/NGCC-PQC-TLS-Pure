@@ -39,6 +39,7 @@ async def test_guest_experiments_are_separate_from_other_visitors_and_accounts(a
         assert (await client.get(dataset, headers=OTHER_GUEST)).json()["data"]["errorCode"] == "NOT_DECLARED"
 
         draft = {
+            "samplingPolicy": "successful_repeats",
             "tlsMode": "hybrid",
             "classicalGroup": "x25519",
             "dataset": {"source": "auto"},

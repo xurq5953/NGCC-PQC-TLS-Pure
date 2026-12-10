@@ -6,6 +6,7 @@ import * as api from '@/service/pqc/benchmark-api';
 import type { Case, Group } from '@/service/pqc/benchmark-api';
 import { usePqcExperimentStore } from '@/service/pqc/experiment-store';
 import { KEM_CPU, stageValue } from '@/service/pqc/stage-analysis';
+import BenchmarkResults from '../BenchmarkResults.vue';
 import ExperimentProgress from '../ExperimentProgress.vue';
 import StageAnalysis from '../StageAnalysis.vue';
 import StageColumnChart from '../StageColumnChart.vue';
@@ -88,6 +89,58 @@ describe('result page scoped changes', () => {
   });
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('separates throughput from comparison charts and labels each sampling denominator', async () => {
+    const store = usePqcExperimentStore();
+    const item = row('case');
+    item.summary.confirmation_rate = 0.75;
+    item.summary.attempt_success_rate = 0.8;
+    item.summary.cycle_success_rate = 0.5;
+    const group = (sampling_policy: api.Draft['sampling_policy']) =>
+      ({
+        group_id: sampling_policy,
+        status: 'completed',
+        config: { method: 'tls-benchmark-v1', draft: { sampling_policy } },
+        cases: [item],
+        summary: item.summary
+      }) as Group;
+    store.group = group('successful_repeats');
+    const wrapper = mount(BenchmarkResults, {
+      global: {
+        stubs: {
+          ...global.stubs,
+          NTabs: { props: ['value'], template: '<div :data-active-tab="value"><slot /></div>' },
+          NTabPane: { props: ['name'], template: '<section :data-result-tab="name"><slot /></section>' },
+          NCollapse: slot,
+          NCollapseItem: slot,
+          NPagination: true,
+          NSwitch: true,
+          TlsResultCharts: true,
+          StageAnalysis: true,
+          SampleDetails: true
+        }
+      }
+    });
+    const performance = () => wrapper.get('[data-result-tab="performance"]');
+    const results = () => performance().get('[data-testid="fixed-cycle-results"]').text();
+    const comparison = wrapper.get('[data-result-tab="overall"]');
+    expect(comparison.findComponent(TlsResultCharts).exists()).toBe(true);
+    expect(comparison.find('[data-testid="fixed-cycle-results"]').exists()).toBe(false);
+    expect(performance().findComponent(TlsResultCharts).exists()).toBe(false);
+    expect(wrapper.get('[data-active-tab]').attributes('data-active-tab')).toBe('overall');
+    expect(results()).toContain('尝试成功率');
+    expect(results()).toContain('80.0%');
+    expect(wrapper.findComponent(StageAnalysis).exists()).toBe(true);
+    store.group = group('planned_cycles');
+    await flushPromises();
+    expect(results()).toContain('周期成功率');
+    expect(results()).toContain('50.0%');
+    expect(results()).toContain('75.0%');
+    expect(wrapper.find('[data-result-tab="overall"]').exists()).toBe(false);
+    expect(wrapper.get('[data-active-tab]').attributes('data-active-tab')).toBe('performance');
+    expect(wrapper.findComponent(StageAnalysis).exists()).toBe(false);
+    wrapper.unmount();
   });
 
   it.each([0, 1, 25, 50, 99, 100, -1, 101, Number.NaN, Number.POSITIVE_INFINITY])(

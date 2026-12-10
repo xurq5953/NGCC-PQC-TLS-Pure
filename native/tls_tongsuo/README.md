@@ -34,14 +34,14 @@ $J --justfile native/tls_tongsuo/Justfile verify --interop
 
 `verify` 默认交叉组合 Aigis-Sig+-I、BiT-128 与 Aigis-Enc+-I、NEV-C1，在铜锁上验证四组纯 PQC TLS 1.3 握手和 curl/Nginx HTTPS 请求。加上 `--interop` 需要已有 OpenSSL + OQS 前缀，还会逐组验证 OpenSSL 自连，以及两库互为客户端和服务端。检查覆盖签名和 KEM 的模块文件与摘要、实际 NamedGroup、CertificateVerify 编号、PQC CA 与叶证书、主机名和 HTTP 响应。
 
-要验证其他参数，使用 NGCC 注册表中的签名和 KEM 标识。可以重复指定 `--pair`。每次验证发布本次通过的默认组合和额外组合，旧的额外组合若仍需出现在菜单中，应一并列出。
+要验证其他参数，使用 NGCC 注册表中的签名和 KEM 标识。可以重复指定 `--pair`。每次验证发布本次通过的默认组合和额外组合。要在已验证预设中保留旧的额外组合，应一并列出。
 
 ```bash
 .runtime/tools/just --justfile native/tls_tongsuo/Justfile verify --interop \
     --pair aigis-sig-aigis-sig-ii aigis-enc-ii-sha3
 ```
 
-在实验配置的 **TLS 库** 中选择 **Tongsuo TLS**，使用 **纯 PQC** 模式和 **本机** 网络，选择验证过的签名与 KEM 组合。选择项依据铜锁自己的 `validation-report.json`。报告过期或某组验证失败时，该组合不会进入菜单。三份构建报告以及 `handshake-report.json`、`application-report.json` 均在 `.runtime/tls-tongsuo/`。本轮覆盖 TLS 1.3；混合组、TLCP、SM2 TLS 认证和网络损伤实验不在铜锁已验证范围内。
+在实验配置的 **TLS 库** 中选择 **Tongsuo TLS**。`validation-report.json` 中的通过记录可作为配置预设。工作台也可提交其他组合，并逐组记录执行结果。三份构建报告以及 `handshake-report.json`、`application-report.json` 均在对应运行时目录。当前 WSL 隔离网络助手仅登记 OpenSSL + OQS，铜锁在该环境下可使用本机网络。
 
 ## 接入另一种 TLS 库
 

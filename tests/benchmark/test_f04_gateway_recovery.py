@@ -27,7 +27,8 @@ class GatewayRecoveryTests(unittest.TestCase):
         self.store = Store(root)
         self.runtime = self.store.root / "gateway"
         self.store.directory(self.runtime)
-        self.configuration = b"server { listen 127.0.0.1:22443 ssl; }\n"
+        port = 22443 + (gateway.WSL_TLS_PORT_OFFSET if gateway.is_pure_wsl() else 0)
+        self.configuration = f"server {{ listen 127.0.0.1:{port} ssl; }}\n".encode()
         self.store.write(self.runtime / "nginx.conf", self.configuration)
         self.server = socket.socket(socket.AF_UNIX)
         self.server.bind(str(self.runtime / "receiver.sock"))
@@ -47,7 +48,7 @@ class GatewayRecoveryTests(unittest.TestCase):
             },
             "configuration_sha256": hashlib.sha256(self.configuration).hexdigest(),
             "receiver_socket": gateway._socket_facts(),
-            "ports": [22443],
+            "ports": [port],
         }
         self.save()
 

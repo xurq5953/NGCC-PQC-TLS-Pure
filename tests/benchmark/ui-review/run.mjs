@@ -95,14 +95,15 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`${origin}/pqc/dashboard/cockpit?group_id=33333333-3333-4333-8333-333333333333`);
   await expect(page.locator('.heatmap-cell')).toHaveCount(12);
-  await expect(page.locator('.n-tabs-tab')).toHaveText(['图表比较', '阶段分析', '详细数据']);
+  const resultTabs = [['图表比较', 'overall'], ['耗时与吞吐', 'performance'], ['阶段分析', 'stages'], ['详细数据', 'details']];
+  await expect(page.locator('.n-tabs-tab')).toHaveText(resultTabs.map(([name]) => name));
   const cdf = page.getByTestId('pqc-tls-cdf');
   const stages = page.getByRole('region', { name: '阶段分析', exact: true });
   const viewports = [1440, 1366, 1024, 768, 375];
   const captureTabs = async prefix => {
     for (const width of viewports) {
       await page.setViewportSize({ width, height: 1000 });
-      for (const [name, key] of [['图表比较', 'overall'], ['阶段分析', 'stages'], ['详细数据', 'details']]) {
+      for (const [name, key] of resultTabs) {
         await page.locator('.n-tabs-tab').filter({ hasText: name }).click();
         await noOverflow();
         if ([1440, 768, 375].includes(width)) await shot(`${prefix}${key}-${width}`);

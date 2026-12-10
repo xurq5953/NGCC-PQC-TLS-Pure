@@ -14,18 +14,23 @@ from app.business.pqc.benchmark_api.service import public_view
 from benchmark import menu
 from benchmark.engine import execute_group
 from benchmark.store import Store
-from benchmark.types import parse_draft
+from benchmark.types import Draft, parse_draft
 from profiles.tls.inspection import inspection, once_per_inspection
-from tests.benchmark.test_f02_core import draft as legacy_draft
+from tests.benchmark.test_f02_core import draft
 from tools.contracts.boundary import normalize_control
 from tools.contracts.errors import ContractError
 
 
-def draft() -> dict:
-    value = legacy_draft()
-    value.pop("message_signatures")
-    value["spec_version"] = "bench-2"
-    return value
+def registered_plan(selection: Draft) -> list[dict]:
+    binding = {
+        "id": "bench-ref-s0-k0-v1",
+        "key_establishment_id": selection.key_establishment_ids[0],
+        "tls_authentication_id": selection.tls_authentication_ids[0],
+        "tls_mode": selection.tls_mode,
+        "classical_group": selection.classical_group,
+    }
+    with patch("profiles.tls.reference_bindings.bindings", return_value=[binding]):
+        return menu.plan(selection, trial=False)
 
 
 class NgccApiTests(unittest.TestCase):
@@ -53,31 +58,31 @@ class NgccApiTests(unittest.TestCase):
             root.chmod(0o700)
             store = Store(root)
             selection = parse_draft(draft())
-            accepted = store.submit("owner1", str(uuid4()), selection, menu.plan(selection), {"validation": "pending"})
+            accepted = store.submit("owner1", str(uuid4()), selection, registered_plan(selection), {"validation": "pending"})
 
-            def unavailable(*, progress: Callable[[str], None], tls_only: bool, draft=None) -> dict:
-                self.assertTrue(tls_only)
+            def unavailable(*, progress: Callable[[str], None], draft: Draft, profile_ids: set[str]) -> dict:
+                self.assertEqual(draft, selection)
+                self.assertEqual(profile_ids, {"bench-ref-s0-k0-v1"})
                 progress("algorithms")
                 raise ContractError("NATIVE_UNAVAILABLE", "selected algorithm unavailable")
 
-            with patch("benchmark.catalog.options", side_effect=unavailable), patch("benchmark.native.NativeAdapter") as adapter:
+            with patch("benchmark.catalog.options", side_effect=unavailable), patch("benchmark.transport.send_packet") as send:
                 summary = execute_group(accepted["group_id"], lambda: False, store=store)
             status = store.read_json(store.group_path(accepted["group_id"]) / "status.json")
             self.assertEqual(status["status"], "failed")
             self.assertEqual(status["progress"]["percent"], 3)
             self.assertEqual(status["progress"]["phase"], "failed")
             self.assertEqual(summary["started_repeats"], 0)
-            adapter.assert_not_called()
+            send.assert_not_called()
 
     def test_managed_group_passes_its_selected_gateway_to_transport_and_closes_it(self) -> None:
-        from benchmark.receiver import confirm_tls_packet
+        from benchmark.cycle_protocol import receive
 
         with tempfile.TemporaryDirectory() as temporary:
             store = Store(Path(temporary))
             selection = parse_draft({**draft(), "repetitions": 1})
-            planned = menu.plan(selection)
+            planned = registered_plan(selection)
             group_id = store.submit("owner1", str(uuid4()), selection, planned, {"validation": "pending"})["group_id"]
-            group = store.group_path(group_id)
             profile = {"id": planned[0]["tls_profile_id"], "runtime_id": "test"}
             ready = [{**planned[0], "tls_profile": profile, "network_profile": {"id": "local", "topology": "loopback-v1"}}]
 
@@ -85,8 +90,7 @@ class NgccApiTests(unittest.TestCase):
                 self.assertEqual(registered, profile)
                 self.assertIs(kwargs["experiment_gateway"], gateway_class.return_value)
                 self.assertIsNone(kwargs["network_lease"])
-                context = store.read_json(group / "cases" / packet["case_id"] / "context.json")
-                return {"response": confirm_tls_packet(packet, context, profile["id"]), "error": None, "curl": {}, "tls_evidence": {}}
+                return {"response": receive(store, packet, profile["id"]), "error": None, "curl": {}, "tls_evidence": {}}
 
             with (
                 patch("benchmark.network.capability", return_value={"available": False}) as capability,
@@ -110,15 +114,15 @@ class NgccApiTests(unittest.TestCase):
             gateway_class.return_value.close.assert_called_once()
 
     def test_tls_engine_sends_unsigned_messages_and_has_no_message_crypto_metrics(self) -> None:
+        from benchmark.cycle_protocol import receive
         from benchmark.export import export
-        from benchmark.receiver import confirm_tls_packet
 
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             root.chmod(0o700)
             store = Store(root)
             selection = parse_draft({**draft(), "repetitions": 1})
-            cases = menu.plan(selection)
+            cases = registered_plan(selection)
             profile = {"id": cases[0]["tls_profile_id"], "runtime_id": "test"}
             cases[0].update(tls_profile=profile, network_profile={"id": "local", "topology": "loopback-v1"})
             accepted = store.submit("owner1", str(uuid4()), selection, cases, {"validation": "verified"})
@@ -128,17 +132,16 @@ class NgccApiTests(unittest.TestCase):
                 self.assertTrue(all(set(row) == {"item_index", "payload_b64"} for row in packet["records"]))
                 context = store.read_json(store.group_path(accepted["group_id"]) / "cases" / packet["case_id"] / "context.json")
                 self.assertNotIn("signature", context)
-                ack = confirm_tls_packet(packet, context, profile["id"])
+                ack = receive(store, packet, profile["id"])
                 return {"response": ack, "error": None, "curl": {}, "tls_evidence": {}}
 
             with (
                 patch("profiles.tls.benchmark_gateway.resolve_profile", return_value=profile),
                 patch("benchmark.transport.send_packet", side_effect=transport),
-                patch("benchmark.native.NativeAdapter", side_effect=AssertionError("business signature called")),
             ):
                 summary = execute_group(accepted["group_id"], lambda: False, store=store)
             self.assertEqual(summary["confirmed_count"], 100)
-            self.assertEqual(summary["method"], "tls-curl-v1")
+            self.assertEqual(summary["method"], "tls-benchmark-v1")
             self.assertNotIn("sign_compute_ns", summary["metrics"])
             sample = store.samples(accepted["group_id"])[0]
             self.assertNotIn("signature", sample)
@@ -159,15 +162,15 @@ class NgccApiTests(unittest.TestCase):
         self.assertEqual(exposed["modules"], [{"algorithm_id": "bit-128-shake", "sha256": "b" * 64}])
 
     def test_tls_failure_is_retained_and_101_attempts_supply_100_successful_repeats(self) -> None:
+        from benchmark.cycle_protocol import receive
         from benchmark.export import export
-        from benchmark.receiver import confirm_tls_packet
 
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             root.chmod(0o700)
             store = Store(root)
             selection = parse_draft({**draft(), "repetitions": 100})
-            cases = menu.plan(selection)
+            cases = registered_plan(selection)
             profile = {"id": cases[0]["tls_profile_id"], "runtime_id": "test"}
             cases[0].update(tls_profile=profile, network_profile={"id": "local", "topology": "loopback-v1"})
             accepted = store.submit("owner1", str(uuid4()), selection, cases, {"validation": "verified"})
@@ -177,8 +180,7 @@ class NgccApiTests(unittest.TestCase):
                 calls.append(packet)
                 if len(calls) == 1:
                     return {"response": None, "error": {"error_code": "TLS_HANDSHAKE_FAILED", "message": "signature failed"}, "curl": {"tls_phase_observed_ms": 9999}, "tls_evidence": None}
-                context = store.read_json(store.group_path(accepted["group_id"]) / "cases" / packet["case_id"] / "context.json")
-                return {"response": confirm_tls_packet(packet, context, profile["id"]), "error": None, "curl": {"tls_phase_observed_ms": 1}, "tls_evidence": {}}
+                return {"response": receive(store, packet, profile["id"]), "error": None, "curl": {"tls_phase_observed_ms": 1}, "tls_evidence": {}}
 
             with patch("profiles.tls.benchmark_gateway.resolve_profile", return_value=profile), patch("benchmark.transport.send_packet", side_effect=transport), patch("benchmark.engine.time.sleep"):
                 summary = execute_group(accepted["group_id"], lambda: False, store=store)
@@ -210,7 +212,7 @@ class NgccApiTests(unittest.TestCase):
                 root.chmod(0o700)
                 store = Store(root)
                 selection = parse_draft({**draft(), "repetitions": 1})
-                cases = menu.plan(selection)
+                cases = registered_plan(selection)
                 profile = {"id": cases[0]["tls_profile_id"], "runtime_id": "test"}
                 cases[0].update(tls_profile=profile, network_profile={"id": "local", "topology": "loopback-v1"})
                 accepted = store.submit("owner1", str(uuid4()), selection, cases, {"validation": "verified"})

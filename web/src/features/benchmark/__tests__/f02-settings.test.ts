@@ -28,7 +28,7 @@ const options = {
   ],
   tls_authentications: [{ id: 'auth-nist-mldsa65', available: true }],
   network_profiles: [{ id: 'local', available: true }],
-  limits: { cases: 200, repeats: 1000, repetitions: 100 }
+  limits: { repeats: 1000, repetitions: 100 }
 } as api.Options;
 const preview = { can_execute: true, case_count: 1, planned_repeats: 5, planned_messages: 500 };
 const dataset: api.Dataset = {
@@ -76,7 +76,8 @@ describe('bench-1 common settings', () => {
     expect(api.create).toHaveBeenCalledTimes(1);
     expect(vi.mocked(api.create).mock.calls[0][1].dataset).toEqual({ source: 'auto', dataset_id: null });
     expect(vi.mocked(api.create).mock.calls[0][1]).toMatchObject({
-      spec_version: 'bench-3',
+      spec_version: 'tls-benchmark-v1',
+      sampling_policy: 'successful_repeats',
       tls_mode: 'hybrid',
       classical_group: 'x25519'
     });
@@ -129,7 +130,8 @@ describe('bench-1 common settings', () => {
       pool_size: 2
     };
     const saved: api.Draft = {
-      spec_version: 'bench-5',
+      spec_version: 'tls-benchmark-v1',
+      sampling_policy: 'planned_cycles',
       workload,
       dataset: { source: 'existing', dataset_id: ID },
       key_establishment_ids: ['ke-nist-mlkem768'],
@@ -171,7 +173,8 @@ describe('bench-1 common settings', () => {
     expect(api.createDataset).not.toHaveBeenCalled();
     expect(await store.start()).toBe(ID);
     expect(vi.mocked(api.create).mock.calls[0]![1]).toMatchObject({
-      spec_version: 'bench-3',
+      spec_version: 'tls-benchmark-v1',
+      sampling_policy: 'successful_repeats',
       dataset: { source: 'existing', dataset_id: ID }
     });
   });

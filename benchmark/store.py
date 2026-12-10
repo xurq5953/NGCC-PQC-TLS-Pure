@@ -326,7 +326,7 @@ class Store:
             admission = self.path("admission.json")
             if admission.exists() and self.read_json(admission).get("accepting") is not True:
                 raise ContractError("EXPERIMENT_BUSY", "Benchmark service is stopping")
-            expected_count = (len(draft.signatures) if draft.spec_version == "bench-1" else 1) * len(draft.key_establishment_ids) * len(draft.tls_authentication_ids) * len(draft.network_profile_ids)
+            expected_count = draft.case_count
             if not cases or len(cases) != expected_count:
                 raise ContractError("CONTENT_CONFLICT", "Resolved cases do not match the exact draft product")
             previous = self.read_json(index_path) if index_path.exists() else None

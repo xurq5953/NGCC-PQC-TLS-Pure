@@ -1,20 +1,37 @@
-"""Immutable cycle manifests and atomic request acknowledgements for bench-5."""
+"""Shared TLS experiment packet, cycle manifest and acknowledgement."""
 
 from __future__ import annotations
 
 import base64
 import hashlib
-from uuid import UUID, uuid5
+from pathlib import Path
+from uuid import UUID, uuid4, uuid5
 
 from tools.contracts.errors import ContractError
 
 from .dataset import decode_item
 from .encoding import check_context, encode
 from .store import Store
-from .types import exact, uuid_text
-from .workloads import from_snapshot
+from .types import BENCHMARK_VERSION, exact, uuid_text
+from .workloads import Workload, from_snapshot
 
 FIELDS = {"spec_version", "group_id", "case_id", "repeat_index", "cycle_index", "request_index", "request_id", "records"}
+
+
+def open_cycle(store: Store, context: dict, repeat: int, profile: Workload) -> tuple[Path, dict]:
+    cycle = {**context, "workload_profile": profile.snapshot(), "repeat_index": repeat, "cycle_id": str(uuid4())}
+    root = store.group_path(cycle["group_id"]) / "cases" / cycle["case_id"] / "cycles" / str(repeat)
+    store.write_json(root / "context.json", cycle)
+    store.write_json(root / "ledger.json", {"closed": False, "accepted": {}, "confirmed_count": 0})
+    return root, cycle
+
+
+def close_cycle(store: Store, root: Path, cycle: dict) -> dict:
+    with store.lock("cycle-" + cycle["cycle_id"]):
+        ledger = store.read_json(root / "ledger.json")
+        ledger["closed"] = True
+        store.write_json(root / "ledger.json", ledger)
+    return ledger
 
 
 def request_id(context: dict, index: int) -> str:
@@ -25,7 +42,7 @@ def make_packet(context: dict, payloads: tuple[bytes, ...], index: int) -> dict:
     profile = from_snapshot(context["workload_profile"])
     indices = profile.indices(index)
     return {
-        "spec_version": "bench-5",
+        "spec_version": BENCHMARK_VERSION,
         **{key: context[key] for key in ("group_id", "case_id", "repeat_index")},
         "cycle_index": context["repeat_index"],
         "request_index": index,
@@ -34,7 +51,7 @@ def make_packet(context: dict, payloads: tuple[bytes, ...], index: int) -> dict:
             {
                 "item_index": i,
                 "payload_b64": base64.b64encode(
-                    encode(context["group_id"], context["case_id"], context["repeat_index"], i, context["dataset_digest"], context["config_digest"], payloads[i - 1], "bench-5")
+                    encode(context["group_id"], context["case_id"], context["repeat_index"], i, context["dataset_digest"], context["config_digest"], payloads[i - 1])
                 ).decode("ascii"),
             }
             for i in indices
@@ -45,8 +62,8 @@ def make_packet(context: dict, payloads: tuple[bytes, ...], index: int) -> dict:
 def confirm(packet: dict, context: dict, trusted_profile_id: str) -> dict:
     exact(packet, FIELDS, "packet")
     profile = from_snapshot(context["workload_profile"])
-    if packet["spec_version"] != "bench-5" or trusted_profile_id != context["tls_profile_id"]:
-        raise ContractError("PROFILE_MISMATCH", "Fixed workload TLS binding differs")
+    if packet["spec_version"] != BENCHMARK_VERSION or trusted_profile_id != context["tls_profile_id"]:
+        raise ContractError("PROFILE_MISMATCH", "TLS experiment binding differs")
     for key in ("group_id", "case_id", "repeat_index"):
         if type(packet[key]) is not type(context[key]) or packet[key] != context[key]:
             raise ContractError("RUN_CONTEXT_MISMATCH", "Packet is outside the immutable cycle")
@@ -70,7 +87,7 @@ def receive(store: Store, packet: dict, trusted_profile_id: str) -> dict:
     exact(packet, FIELDS, "packet")
     group_id, case_id = uuid_text(packet["group_id"]), uuid_text(packet["case_id"])
     cycle = packet["repeat_index"]
-    if type(cycle) is not int or not 1 <= cycle <= 100:
+    if type(cycle) is not int or not 1 <= cycle <= 200:
         raise ContractError("RUN_CONTEXT_MISMATCH", "Invalid transfer cycle")
     root = store.group_path(group_id) / "cases" / case_id / "cycles" / str(cycle)
     context = store.read_json(root / "context.json", 256 * 1024)
